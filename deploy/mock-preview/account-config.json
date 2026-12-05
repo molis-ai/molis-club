@@ -7,7 +7,6 @@
     "authOrigin": "https://molis-auth-preview.sparkling-silence-0a49.workers.dev",
     "productOrigin": "https://molis-club-preview.sparkling-silence-0a49.workers.dev",
     "clientId": "molis-club-unified-mock-preview",
-    "policyProfile": "unified-account-v2",
     "redirectAllowlist": [
       "https://molis-club-preview.sparkling-silence-0a49.workers.dev/account/callback"
     ],

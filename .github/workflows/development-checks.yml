@@ -63,5 +63,14 @@ jobs:
       - uses: ./.claude/auth-ci/.github/actions/account-fixture
         with:
           source: .claude/auth-ci
-      - name: Login regression against real Auth WASM
-        run: MOLIS_AUTH_SOURCE="$GITHUB_WORKSPACE/.claude/auth-ci" node scripts/test-account-live-login.mjs
+      - name: Check built account routes and Auth integration on isolated D1
+        run: |
+          export MOLIS_AUTH_SOURCE="$GITHUB_WORKSPACE/.claude/auth-ci"
+          node scripts/test-account-routes.mjs
+          node scripts/test-central-account.mjs
+          node scripts/test-account-live-login.mjs
+          node scripts/test-account-sessions.mjs
+          node scripts/test-account-authentication.mjs
+          node scripts/test-account-tenants.mjs
+          node scripts/test-account-platform.mjs
+          node scripts/test-business-identities.mjs

@@ -249,50 +249,10 @@ try {
     { expectedVersion: discarded.version },
   );
   const myMember = (await members()).items.find((m) => m.userId === owner.id);
-  const n = Date.now();
-  await db
-    .prepare(
-      "INSERT INTO billing_plan_version VALUES ('club05-plan',1,'Fixture',?,?)",
-    )
-    .bind(staff.id, n)
-    .run();
-  await db
-    .prepare("INSERT INTO billing_seat_type VALUES ('club05-seat','Fixture',?)")
-    .bind(n)
-    .run();
-  await db
-    .prepare(
-      "INSERT INTO billing_subscription(id,owner_tenant_id,plan_id,plan_version,enabled,starts_at,ends_at,created_at,updated_at) VALUES ('club05-sub',?,'club05-plan',1,1,?,?,?,?)",
-    )
-    .bind(alpha.tenantId, n, n + 86400000, n, n)
-    .run();
-  await db
-    .prepare(
-      "INSERT INTO billing_seat_pool(subscription_id,tenant_id,seat_type_id,quantity) VALUES ('club05-sub',?,'club05-seat',3)",
-    )
-    .bind(alpha.tenantId)
-    .run();
-  for (const [id, m] of [
-    ['owner', myMember],
-    ['member', newMember],
-  ])
-    await db
-      .prepare(
-        "INSERT INTO billing_seat_assignment(id,subscription_id,seat_type_id,tenant_id,membership_id,user_id,status,assigned_at) VALUES (?,'club05-sub','club05-seat',?,?,?,'ASSIGNED',?)",
-      )
-      .bind(id, alpha.tenantId, m.membershipId, m.userId, n)
-      .run();
   await api(member.b, root + '/members/' + newMember.membershipId + '/remove', {
     expectedVersion: newMember.version,
   });
-  assert.equal(
-    (
-      await db
-        .prepare("SELECT status FROM billing_seat_assignment WHERE id='member'")
-        .first()
-    ).status,
-    'ENDED',
-  );
+  await api(newcomer.b, root + '/members', undefined, 404);
   await api(
     owner.b,
     root + '/leave',
@@ -322,25 +282,11 @@ try {
   );
   assert.equal(accepted.previousOwner.role, 'MEMBER');
   assert.equal(accepted.owner.role, 'OWNER');
-  assert.equal(
-    (
-      await db
-        .prepare("SELECT status FROM billing_seat_assignment WHERE id='owner'")
-        .first()
-    ).status,
-    'ASSIGNED',
-  );
+  assert.equal((await api(owner.b, root)).myRole, 'MEMBER');
   await api(owner.b, root + '/leave', {
     expectedVersion: accepted.previousOwner.version,
   });
-  assert.equal(
-    (
-      await db
-        .prepare("SELECT status FROM billing_seat_assignment WHERE id='owner'")
-        .first()
-    ).status,
-    'ENDED',
-  );
+  await api(owner.b, root + '/members', undefined, 404);
   assert.equal(
     (await api(owner.b, '/tenants')).items[0].tenantId,
     beta.tenantId,
@@ -363,7 +309,20 @@ try {
     { tenantId: alpha.tenantId },
   );
   assert.equal((await api(member.b, '/tenants')).items[0].status, 'DISABLED');
-  await api(member.b, root + '/members', undefined, 403);
+  // The new owner retains directory access while a disabled tenant rejects writes.
+  assert.ok(
+    (await api(member.b, root + '/members')).items.some(
+      (m) => m.userId === member.id && m.role === 'OWNER',
+    ),
+  );
+  await api(
+    member.b,
+    root + '/invitations',
+    {
+      target: { kind: 'USER', value: stranger.id },
+    },
+    403,
+  );
   assert.equal((await api(member.b, '/session')).state, 'AUTHENTICATED');
   await api(owner.b, '/tenants', undefined, 403, 'GET', {
     Origin: 'http://foreign.test',
@@ -376,7 +335,7 @@ try {
     400,
   );
   process.stdout.write(
-    'PASS CLUB-05: real BFF pagination, tenant isolation, directed invite before signup, roles, optimistic conflicts, revoke/remove, atomic seat release, accepted ownership handoff, disabled tenant and CSRF/input refusal\n',
+    'PASS CLUB-05: real BFF pagination, tenant isolation, directed invite before signup, roles, optimistic conflicts, revoke/remove, revoked membership access, accepted ownership handoff, disabled tenant and CSRF/input refusal\n',
   );
 } finally {
   await proxy.dispose();

@@ -1,5 +1,4 @@
 import { exercisePlatformAccountUi } from '../tests/fixtures/account-platform-browser.mjs';
-import { exerciseBillingAccountUi } from '../tests/fixtures/account-billing-browser.mjs';
 import { exerciseTenantAccountUi } from '../tests/fixtures/account-tenants-browser.mjs';
 // CLUB-LIVE-03 / CLUB-03: exact production LoginForm and BFF, real Auth/temporary D1, isolated React browser harness.
 // The harness substitutes only Next navigation wrappers; Vinext route mounting is checked by the full build.
@@ -41,7 +40,6 @@ let proxy,
   origin,
   authOrigin,
   js = '',
-  failEntitlements = false,
   delayedCapabilities;
 async function forward(req, res, handler, base) {
   try {
@@ -121,11 +119,6 @@ const product = http.createServer((req, res) => {
         });
         const path = new URL(request.url).pathname;
         if (path === '/api/account/auth/capabilities') await delayedCapabilities;
-        if (failEntitlements && path === '/api/account/entitlements/check')
-          return Response.json(
-            { error: { code: 'AUTH_UNAVAILABLE' } },
-            { status: 503 },
-          );
         return path.includes('/auth/') ||
           path.endsWith('/password/reset') ||
           /\/(reauthentications|password\/change|login-methods\/(?:bind|[^/]+\/(?:replace|unlink)))$/.test(
@@ -362,7 +355,7 @@ try {
   await navigate(() => page.command('Page.navigate', {url: origin + '/login'}));
   await page.wait("document.querySelector('.m-auth-submit')&&!document.querySelector('.m-auth-submit').disabled");
   // Advance only this synthetic address's resend cooldown before the reset flow.
-  await proxy.env.DB.prepare('UPDATE auth_rate_bucket SET expires_at=0 WHERE bucket_hash=?').bind((await import('node:crypto')).createHash('sha256').update('v2-delivery-resend:EMAIL:club-browser@example.test').digest('hex')).run();
+  await proxy.env.DB.prepare('UPDATE auth_rate_bucket SET expires_at=0 WHERE bucket_hash=?').bind((await import('node:crypto')).createHash('sha256').update('delivery:resend:EMAIL:club-browser@example.test').digest('hex')).run();
   await clickText('找回密码');
   await page.fill('input[name=address]', 'club-browser@example.test');
   await page.click('.m-auth-submit');
@@ -526,7 +519,7 @@ try {
     .bind(
       (await import('node:crypto'))
         .createHash('sha256')
-        .update('v2-delivery-resend:SMS:+8613800000646')
+        .update('delivery:resend:SMS:+8613800000646')
         .digest('hex'),
     )
     .run();
@@ -554,19 +547,8 @@ try {
     evidence,
     getCode,
   });
-  await exerciseBillingAccountUi({
-    page,
-    browser,
-    db: proxy.env.DB,
-    client,
-    key,
-    origin,
-    evidence,
-    getCode,
-    setUnavailable: (value) => {
-      failEntitlements = value;
-    },
-  });
+  await page.wait("Boolean(document.querySelector('a[href=\"/api/account/management\"][target=\"_blank\"][rel~=\"noopener\"]'))");
+  assert.equal(await page.evaluate("document.body.textContent.includes('开通订阅')"), false);
   await exercisePlatformAccountUi({
     page,
     browser,

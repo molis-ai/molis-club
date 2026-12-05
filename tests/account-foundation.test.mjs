@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { readClubAccountConfig } from '../lib/account/config.ts';
@@ -22,7 +22,6 @@ export const configValue = () => ({
     authOrigin: 'http://127.0.0.1:8787',
     productOrigin: 'http://127.0.0.1:3000',
     clientId: 'molis-club-unified-local',
-    policyProfile: 'unified-account-v2',
     redirectAllowlist: ['http://127.0.0.1:3000/account/callback'],
     environmentKind: 'LOCAL',
     deliveryMode: 'MOCK',
@@ -123,6 +122,9 @@ void test('CLUB-01/UAS-11/28: deployment configuration is explicit, fixed-origin
   assert.ok(Object.isFrozen(configured().client));
   for (const mutate of [
     (c) => {
+      c.client.policyProfile = 'unified-account-v2';
+    },
+    (c) => {
       c.client.productOrigin = 'https://untrusted.test';
     },
     (c) => {
@@ -182,7 +184,7 @@ void test('CLUB-01/UAS-01/11/26: fixed server operations preserve versions and i
   );
   assert.equal(result.data.version, 2);
   const sent = requests.at(-1);
-  assert.equal(sent.url, 'http://127.0.0.1:8787/api/v2/users/me/profile');
+  assert.equal(sent.url, 'http://127.0.0.1:8787/api/v1/users/me/profile');
   assert.equal(sent.headers.get('Origin'), 'http://127.0.0.1:3000');
   assert.equal(sent.headers.get('Idempotency-Key'), key);
   assert.equal(
@@ -449,14 +451,69 @@ void test('CLUB-01/UAS-11/26: BFF validates same-origin CSRF, fixed scope/path a
 void test('CLUB-01: profile and login methods use only Auth me and preserve server display labels', async () => {
   const value = me();
   value.user.version = 7;
-  value.loginMethods = [{ bindingId: 'binding-phone', type: 'PHONE', maskedLabel: 'Auth-owned display label', verified: true, usableForLogin: true }];
+  value.loginMethods = [
+    {
+      bindingId: 'binding-phone',
+      type: 'PHONE',
+      maskedLabel: 'Auth-owned display label',
+      verified: true,
+      usableForLogin: true,
+    },
+  ];
   const { client, requests } = harness(() => envelope(value));
   const context = { session: binding() };
   const profile = await client.call('getMe', {}, context);
   const methods = await client.call('listLoginMethods', {}, context);
-  assert.deepEqual(methods.data, { loginMethods: profile.data.loginMethods, version: profile.data.user.version });
-  assert.ok(requests.every((r) => new URL(r.url).pathname === '/api/v2/users/me'));
+  const current = await client.call('getCurrentSession', {}, context);
+  assert.deepEqual(current.data, profile.data.session);
+  assert.equal('userId' in current.data, false);
+  assert.deepEqual(methods.data, {
+    loginMethods: profile.data.loginMethods,
+    version: profile.data.user.version,
+  });
+  assert.equal(requests.length, 3, 'one verified read per call');
+  assert.ok(
+    requests.every((r) => new URL(r.url).pathname === '/api/v1/users/me'),
+  );
   await assert.rejects(client.call('listLoginMethods', { body: {} }, context));
-  const wrong = harness(() => envelope({ ...value, user: { ...value.user, userId: 'other-user' } }));
-  await assert.rejects(wrong.client.call('listLoginMethods', {}, context), (e) => e.envelope.error.code === 'POLICY_MISMATCH');
+  const wrong = harness(() =>
+    envelope({ ...value, user: { ...value.user, userId: 'other-user' } }),
+  );
+  await assert.rejects(
+    wrong.client.call('listLoginMethods', {}, context),
+    (e) => e.envelope.error.code === 'POLICY_MISMATCH',
+  );
+});
+
+void test('Every Club account route follows the pinned product contract or a local entry point', async () => {
+  const paths = new Set(operations.map((op) => op.path));
+  const root = new URL('../app/api/account/', import.meta.url);
+  for (const file of readdirSync(root, { recursive: true })) {
+    if (!file.endsWith('/route.ts')) continue;
+    const path =
+      '/api/account/' +
+      file.replace(/\/route\.ts$/, '').replace(/\[(\w+)\]/g, '{$1}');
+    if (
+      ['/api/account/management', '/api/account/environment-health'].includes(
+        path,
+      )
+    )
+      continue;
+    assert.ok(paths.has(path), path);
+  }
+  const { client, requests } = harness();
+  const bff = createAccountBff(client, port());
+  for (const [method, path] of [
+    ['GET', '/subscriptions'],
+    ['GET', '/catalog/plans'],
+    ['POST', '/entitlements/check'],
+    ['POST', '/tenants/team/seat-assignments'],
+    ['GET', '/tenants/team/seat-pools'],
+    ['POST', '/platform/subscriptions'],
+    ['PATCH', '/platform/subscriptions/sub'],
+  ]) {
+    const response = await bff(req(path, { method }));
+    assert.equal(response.status, 404, path);
+  }
+  assert.equal(requests.length, 0);
 });

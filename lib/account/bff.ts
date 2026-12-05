@@ -60,7 +60,7 @@ export function mappedCentralOperation(
     specialMappings.get(productId) ??
     (productId.startsWith('product_') ? productId.slice(8) : null);
   if (!centralId) return null;
-  operationById(centralId, '/api/v2/');
+  operationById(centralId, '/api/v1/');
   return centralId as CentralOperationId;
 }
 function response(data: unknown, status = 200): Response {

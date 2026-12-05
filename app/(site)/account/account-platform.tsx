@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from 'react';
 import { accountErrorText } from '../../_site/central-account-client';
 import type { TenantClient, TenantMutation } from './account-tenants';
 import { PlatformTenants } from './platform-tenants';
-import { PlatformSubscriptions } from './platform-subscriptions';
 import { PlatformAudit } from './platform-audit';
 export type PlatformProps = {
   client: TenantClient;
@@ -38,8 +37,15 @@ export function AccountPlatform({
     client
       .session()
       .then((v) => {
-        if (active)
-          setCapabilities(v.state === 'AUTHENTICATED' ? v.capabilities : []);
+        if (!active) return;
+        const next = v.state === 'AUTHENTICATED' ? v.capabilities : [];
+        setCapabilities(next);
+        setView((current) =>
+          next.includes('AUDIT_READ') &&
+          (current === 'audit' || !next.some((c) => c.startsWith('TENANT_')))
+            ? 'audit'
+            : 'tenants',
+        );
       })
       .catch((e) => {
         if (active) {
@@ -84,8 +90,7 @@ export function AccountPlatform({
         </button>
         {[
           ['tenants', '租户管理', 'TENANT_'],
-          ['subscriptions', '订阅管理', 'SUBSCRIPTION_'],
-          ['audit', '订阅与席位操作记录', 'AUDIT_READ'],
+          ['audit', '操作记录', 'AUDIT_READ'],
         ]
           .filter(([, , prefix]) =>
             capabilities.some((c) => c.startsWith(prefix)),
@@ -124,8 +129,6 @@ export function AccountPlatform({
         <p>正在读取平台状态…</p>
       ) : view === 'tenants' ? (
         <PlatformTenants key={revision} {...props} />
-      ) : view === 'subscriptions' ? (
-        <PlatformSubscriptions key={revision} {...props} />
       ) : (
         <PlatformAudit key={revision} {...props} />
       )}

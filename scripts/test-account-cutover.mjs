@@ -31,18 +31,6 @@ const { getRustProxy, initializeLocalRuntime } = await load(
   source,
   'worker/scripts/local-runtime.mjs',
 );
-const { seedSynthetic, targets } = await load(
-  source,
-  'worker/scripts/account-migration/synthetic.mjs',
-);
-const { inventory } = await load(
-  source,
-  'worker/scripts/account-migration/inventory.mjs',
-);
-const { applyRehearsal, rollbackRehearsal } = await load(
-  source,
-  'worker/scripts/account-migration/cutover.mjs',
-);
 const { createMolisWorkLocalHost } = await load(
   work,
   'apps/local-host/dist/index.js',
@@ -86,7 +74,7 @@ await new Promise((r) => probe.close(r));
 const workConfig = {
   ...config.client,
   productOrigin: origin,
-  clientId: targets[0].newClientId,
+  clientId: 'molis-work-unified-local',
   applicationId: 'molis-work-unified-local-app',
   redirectAllowlist: [origin + '/account/callback'],
 };
@@ -141,10 +129,7 @@ async function clubApi(
       who.request(path, {
         body,
         method,
-        headers:
-          body === undefined || path === '/entitlements/check'
-            ? {}
-            : { 'Idempotency-Key': secret() },
+        headers: body === undefined ? {} : { 'Idempotency-Key': secret() },
       }),
     ),
   );
@@ -190,9 +175,7 @@ async function workApi(
       ...(body === undefined
         ? {}
         : {
-            ...(path === '/entitlements/check'
-              ? {}
-              : { 'Idempotency-Key': secret() }),
+            'Idempotency-Key': secret(),
             'x-molis-work-idempotency-key': secret(),
           }),
       Connection: 'close',
@@ -228,14 +211,21 @@ const sqlStatements = (text) =>
 const copy = new DatabaseSync(':memory:');
 try {
   await initializeLocalRuntime(proxy);
-  const seed = await seedSynthetic(proxy.env.DB);
+  for (const sql of sqlStatements(
+    readFileSync(
+      resolve(source, 'worker/unified-account-local-seed.sql'),
+      'utf8',
+    ),
+  ))
+    await proxy.env.DB.prepare(sql).run();
+  const password = secret();
   await proxy.env.DB.prepare(
     'UPDATE auth_client SET redirects=? WHERE client_id=?',
   )
     .bind(JSON.stringify(workConfig.redirectAllowlist), workConfig.clientId)
     .run();
   await proxy.env.DB.prepare(
-    'UPDATE auth_client_policy SET allowed_origins=? WHERE client_id=?',
+    'UPDATE auth_client SET allowed_origins=? WHERE client_id=?',
   )
     .bind(JSON.stringify([origin]), workConfig.clientId)
     .run();
@@ -290,7 +280,7 @@ try {
             ? {
                 body: JSON.stringify({
                   email: 'verified@example.test',
-                  password: seed.password,
+                  password,
                 }),
               }
             : {}),
@@ -347,8 +337,8 @@ try {
       applicationId: 'synthetic-products',
     },
     clientId: priorConfig.clientId,
-    access: seed.accesses['synthetic-old-work'],
-    refresh: seed.refreshes['synthetic-old-work'],
+    access: secret(),
+    refresh: secret(),
     expires: Date.now() + 600_000,
   });
   createLazyFileSecretStore(home).put(priorRef, priorState);
@@ -390,23 +380,35 @@ try {
     ).status,
     403,
   );
-  const plan = {
-    formatVersion: 1,
-    environment: 'SYNTHETIC_ONLY',
-    runId: crypto.randomUUID(),
-    inventoryDigest: (await inventory(proxy.env.DB, 'AUTH')).sourceDigest,
-    targets,
-    review: {
-      reviewedBy: 'synthetic-reviewer',
-      evidenceReference: 'work-club09-fixture',
-    },
-  };
-  await applyRehearsal(proxy.env.DB, plan);
+  // Create the fixture through the current Club and Auth flows, with no legacy Auth tables.
+  const creator = browser();
+  await clubApi(creator, '/session');
+  const signup = await clubApi(creator, '/auth/transactions', {
+    purpose: 'EMAIL_SIGNUP',
+    method: 'EMAIL_CODE',
+  });
+  const submit = (body) =>
+    clubApi(creator, '/auth/transactions/' + signup.handle + '/submit', body);
+  const email = 'verified@example.test';
+  const sent = await submit({ step: 'REQUEST_CHALLENGE', address: email });
+  const delivery = await proxy.env.DB.prepare(
+    'SELECT credential FROM auth_mock_delivery WHERE destination=? ORDER BY created_at DESC LIMIT 1',
+  )
+    .bind(email)
+    .first();
+  await submit({
+    step: 'VERIFY_CHALLENGE',
+    challengeHandle: sent.challengeHandle,
+    credential: delivery.credential,
+  });
+  await submit({ step: 'EMAIL_SIGNUP', email, password });
+  const verified = (await submit({ step: 'COMPLETE' })).account.user.userId;
+  await clubApi(creator, '/logout', { scope: 'CURRENT_LOGIN' });
   const decision = {
     formatVersion: 1,
     mode: 'LINK',
     issuer: authOrigin,
-    authUserId: 'verified',
+    authUserId: verified,
     localUserId: 'original',
     status: 'VERIFIED',
     evidence: 'VERIFIED_EXISTING_LINK',
@@ -436,9 +438,9 @@ try {
     club = (path, body, status, method) =>
       clubApi(b, path, body, status, method);
   await club('/session');
-  const first = await login(workApi, seed.password),
-    other = await login(club, seed.password);
-  assert.equal(first.user.userId, 'verified');
+  const first = await login(workApi, password),
+    other = await login(club, password);
+  assert.equal(first.user.userId, verified);
   assert.equal(other.user.userId, first.user.userId);
   await workApi(
     '/profile',
@@ -449,10 +451,6 @@ try {
   assert.equal((await club('/session')).user.displayName, 'Shared profile');
   await exerciseCrossProductManagement({
     authDb: proxy.env.DB,
-    clubDb: db,
-    client,
-    key,
-    browser: b,
     workApi,
     club,
     userId: first.user.userId,
@@ -535,7 +533,7 @@ try {
     {
       step: 'PASSWORD_LOGIN',
       email: 'verified@example.test',
-      password: seed.password,
+      password,
     },
     404,
   );
@@ -543,11 +541,11 @@ try {
     (await fetch(origin + '/account/callback?code=old&state=old')).status,
     403,
   );
-  await login(workApi, seed.password);
+  await login(workApi, password);
   await club('/logout', { scope: 'ALL_MOLIS_PRODUCTS' });
   assert.equal((await workApi('/session')).state, 'EXPIRED');
-  await login(workApi, seed.password);
-  await login(club, seed.password);
+  await login(workApi, password);
+  await login(club, password);
   // WORK09-03: switching to a different central account never switches local content or actor.
   await workApi('/logout', { scope: 'CURRENT_LOGIN' });
   const phone = '+8613800000909';
@@ -571,7 +569,7 @@ try {
     challengeHandle: challenge.challengeHandle,
     credential: delivered.credential,
   });
-  await phoneStep({ step: 'PHONE_LOGIN' });
+  await phoneStep({ step: 'CODE_LOGIN' });
   const switched = (await phoneStep({ step: 'COMPLETE' })).account;
   assert.notEqual(switched.user.userId, first.user.userId);
   assert.equal((await club('/session')).user.userId, first.user.userId);
@@ -609,16 +607,16 @@ try {
   assert.equal((await workApi('/tenants')).items.length, 0);
   assert.equal((await club(root + '/members')).items.length, 1);
   await preserved();
-  const writesBeforeRollback = await snapshot();
-  await rollbackRehearsal(proxy.env.DB, plan);
-  await workApi('/session', undefined, 403);
-  assert.equal((await club('/session')).state, 'EXPIRED');
+  const writesBeforeLogout = await snapshot();
+  await workApi('/logout', { scope: 'CURRENT_LOGIN' });
+  assert.equal((await club('/session')).state, 'AUTHENTICATED');
+  await club('/logout', { scope: 'CURRENT_LOGIN' });
   assert.ok(
     await proxy.env.DB.prepare('SELECT id FROM auth_user WHERE id=?')
       .bind(switched.user.userId)
       .first(),
   );
-  assert.deepEqual(await snapshot(), writesBeforeRollback);
+  assert.deepEqual(await snapshot(), writesBeforeLogout);
   await preserved();
   assert.equal(
     (await db.prepare("SELECT name FROM notes WHERE id='history'").first())
@@ -629,21 +627,8 @@ try {
     (await db.prepare('PRAGMA foreign_key_check').all()).results,
     [],
   );
-  // This root belongs to the same account; ordinary cutover/rollback did not revoke it.
-  assert.equal(
-    (
-      await proxy.fetch(
-        new Request(authOrigin + '/api/v1/users/me', {
-          headers: {
-            Authorization: 'Bearer ' + seed.accesses['synthetic-other-product'],
-          },
-        }),
-      )
-    ).status,
-    200,
-  );
   process.stdout.write(
-    'PASS WORK09/CLUB09: retired endpoints, prior credential isolation, one Auth identity/profile, encrypted Host restart/refresh, offline Home preservation, stale callback refusal, current/global logout, reviewed historic author mapping and non-destructive rollback\n',
+    'PASS WORK09/CLUB09: retired endpoints, prior credential isolation, one Auth identity/profile, encrypted Host restart/refresh, offline Home preservation, stale callback refusal, current/global logout, reviewed historic author mapping and independent logout\n',
   );
 } finally {
   server?.closeAllConnections();

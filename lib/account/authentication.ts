@@ -392,7 +392,7 @@ export async function createClubAuthentication(
       requireAccount(
         url.origin === config.client.authOrigin &&
           url.pathname ===
-            `/api/v2/auth/external/${p.method.toLowerCase()}/browser-start` &&
+            `/api/v1/auth/external/${p.method.toLowerCase()}/browser-start` &&
           !url.hash &&
           !url.username &&
           !url.password &&

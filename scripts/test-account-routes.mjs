@@ -103,36 +103,34 @@ try {
         MOLIS_CLUB_ACCOUNT_CONFIG: JSON.stringify(config),
         MOLIS_CLUB_ACCOUNT_KEY: randomSessionSecret(),
       },
-      serviceBindings: {
-        MOLIS_CLUB_AUTH(request) {
-          authCalls++;
-          assert.equal(request.method, 'POST');
-          assert.equal(
-            request.url,
-            config.client.authOrigin + '/api/v2/auth/transactions',
-          );
-          assert.equal(request.headers.get('origin'), origin);
-          assert.equal(request.headers.has('cookie'), false);
-          if (authCalls === 2)
-            return Response.redirect('https://untrusted.example.test/', 307);
-          return Response.json(
-            {
-              requestId: crypto.randomUUID(),
-              error: { code: 'INVALID_REQUEST' },
-            },
-            { status: 400 },
-          );
-        },
+      outboundService(request) {
+        authCalls++;
+        assert.equal(request.method, 'POST');
+        assert.equal(
+          request.url,
+          config.client.authOrigin + '/api/v1/auth/transactions',
+        );
+        assert.equal(request.headers.get('origin'), origin);
+        assert.equal(request.headers.has('cookie'), false);
+        if (authCalls === 2)
+          return Response.redirect('https://untrusted.example.test/', 307);
+        return Response.json(
+          {
+            requestId: crypto.randomUUID(),
+            error: { code: 'INVALID_REQUEST' },
+          },
+          { status: 400 },
+        );
       },
     }),
   );
   // Account management belongs to Auth. Query parameters cannot override the destination.
   const management = await mf.dispatchFetch(
-    origin + '/account?returnTo=https://untrusted.example.test/',
+    origin + '/api/account/management?returnTo=https://untrusted.example.test/',
     { redirect: 'manual' },
   );
-  assert.equal(management.status, 307);
-  assert.equal(management.headers.get('location'), '/api/account/management');
+  assert.equal(management.status, 400);
+  assert.equal(management.headers.get('location'), null);
   assert.equal(
     authCalls,
     0,
@@ -148,6 +146,11 @@ try {
       .split('--> statement-breakpoint')
       .map((sql) => db.prepare(sql.trim())),
   );
+  const anonymous = await mf.dispatchFetch(origin + '/api/account/management', {
+    redirect: 'manual',
+  });
+  assert.equal(anonymous.status, 303);
+  assert.equal(anonymous.headers.get('location'), '/login');
   const session = await mf.dispatchFetch(origin + '/api/account/session');
   const sessionBody = await session.json();
   assert.equal(session.status, 200, JSON.stringify(sessionBody));
@@ -182,7 +185,7 @@ try {
   assert.equal(redirected.status, 503);
   assert.equal((await redirected.json()).error.code, 'UPSTREAM_UNAVAILABLE');
   console.log(
-    'PASS built Vinext: retired APIs return 410, central pages and anonymous sessions work, missing config and upstream redirects fail closed, and transactions reach the Auth binding.',
+    'PASS built Vinext: retired APIs return 410, central pages and anonymous sessions work, missing config and upstream redirects fail closed, and transactions reach the configured Auth origin.',
   );
 } finally {
   await mf.dispose();

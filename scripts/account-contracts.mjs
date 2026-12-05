@@ -54,7 +54,7 @@ for (const [name, def] of Object.entries(schema.$defs))
   lines.push(`export type ${name} = ${type(def)};`);
 lines.push('export interface CentralOperations {');
 for (const [path, methods] of Object.entries(openapi.paths)) {
-  if (!path.startsWith('/api/v2/')) continue;
+  if (!path.startsWith('/api/v1/')) continue;
   for (const op of Object.values(methods)) {
     const body = op.requestBody?.content['application/json'].schema;
     const output = op.responses['200'].content['application/json'].schema;

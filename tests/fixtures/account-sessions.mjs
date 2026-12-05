@@ -17,7 +17,6 @@ export const configuration = () =>
         authOrigin: 'http://127.0.0.1:8787',
         productOrigin: 'http://127.0.0.1:3000',
         clientId: 'molis-club-unified-local',
-        policyProfile: 'unified-account-v2',
         redirectAllowlist: ['http://127.0.0.1:3000/account/callback'],
         deliveryMode: 'MOCK',
         providerMode: 'MOCK',

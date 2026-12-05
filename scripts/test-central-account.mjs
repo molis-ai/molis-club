@@ -58,7 +58,6 @@ try {
         authOrigin,
         productOrigin,
         clientId: 'molis-club-unified-local',
-        policyProfile: 'unified-account-v2',
         redirectAllowlist: [productOrigin + '/account/callback'],
         deliveryMode: 'MOCK',
         providerMode: 'MOCK',

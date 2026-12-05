@@ -16,7 +16,8 @@ import type {
   LoginMethodsView,
 } from '../../../lib/account/contracts/types';
 export function CentralAccount() {
-  const returnTo = internalReturnPath(useSearchParams().get('returnTo')) ?? '/account';
+  const returnTo =
+    internalReturnPath(useSearchParams().get('returnTo')) ?? '/account';
   const [client] = useState(createBrowserAccount),
     [platform, setPlatform] = useState(false),
     [view, setView] = useState<AccountView | null>(null),
@@ -102,15 +103,20 @@ export function CentralAccount() {
           ) : (
             <>
               {view.capabilities.some(
-                (c) =>
-                  c.startsWith('TENANT_') ||
-                  c.startsWith('SUBSCRIPTION_') ||
-                  c === 'AUDIT_READ',
+                (c) => c.startsWith('TENANT_') || c === 'AUDIT_READ',
               ) ? (
                 <button className="m-link" onClick={() => setPlatform(true)}>
                   平台管理
                 </button>
               ) : null}
+              <a
+                className="m-link"
+                href="/api/account/management"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                在账号中心管理订阅与席位
+              </a>
               <AccountTenants client={client} userId={view.user.userId}>
                 <AccountProfile
                   user={view.user}
@@ -148,7 +154,10 @@ export function CentralAccount() {
           </button>
         </div>
       ) : view ? (
-        <Link className="m-btn" href={`/login?returnTo=${encodeURIComponent(returnTo)}`}>
+        <Link
+          className="m-btn"
+          href={`/login?returnTo=${encodeURIComponent(returnTo)}`}
+        >
           登录 / 注册
         </Link>
       ) : null}
