@@ -1,6 +1,5 @@
 import { createTenantAccount } from './tenant-account-client';
 import { createPlatformAccount } from './platform-account-client';
-import { createBillingAccount } from './billing-account-client';
 import type {
   AccountView,
   LoginCapabilities,
@@ -46,8 +45,6 @@ export function accountErrorText(error: unknown): string {
     TENANT_DISABLED: '租户已停用，请联系平台管理人员。',
     OWNER_TRANSFER_REQUIRED: '请先完成所有权交接，再退出租户。',
     NOT_FOUND: '该记录已不可用，请刷新后重试。',
-    CAPACITY_CONFLICT: '席位容量或分配已变化，请重新读取后操作。',
-    SUBSCRIPTION_INACTIVE: '该订阅当前未生效，不能分配或换绑席位。',
     AUTH_UNAVAILABLE: '账号服务暂不可用，当前状态无法确认。',
     UPSTREAM_UNAVAILABLE: '验证码或第三方登录服务暂时无法连接，请稍后再试。',
     POLICY_MISMATCH: '登录服务配置暂不一致，请稍后再试。',
@@ -123,7 +120,6 @@ export function createBrowserAccount() {
   }
   return {
     ...createTenantAccount(call),
-    ...createBillingAccount(call),
     ...createPlatformAccount(call),
     loginPassword: (identifier: string, password: string, flow?: string) =>
       call<ProductLoginResult>('/auth/login/password', { identifier, password }, flowHeaders(flow)),

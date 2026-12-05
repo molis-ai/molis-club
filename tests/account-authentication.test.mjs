@@ -34,7 +34,7 @@ async function harness(t) {
         body = request.method === 'GET' ? null : await request.json();
       const response = (data) =>
         Response.json({ data, requestId: crypto.randomUUID() });
-      if (path === '/api/v2/auth/transactions') {
+      if (path === '/api/v1/auth/transactions') {
         const id = crypto.randomUUID();
         pending.set(id, body);
         return response({

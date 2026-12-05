@@ -49,7 +49,7 @@ if (local) {
     });
     await server.listen();
     const signal = AbortSignal.timeout(15000);
-    const authCheck = new URL('/api/v2/auth/capabilities', config.account.client.authOrigin);
+    const authCheck = new URL('/api/v1/auth/capabilities', config.account.client.authOrigin);
     authCheck.searchParams.set('clientId', config.account.client.clientId);
     const [health, capabilities] = await Promise.all([
       fetch(config.account.client.productOrigin + '/api/account/environment-health', { signal }),
@@ -94,7 +94,7 @@ if (local) {
     const deploy = ['deploy', '--config', deployConfig];
     if (args.includes('--dry-run')) deploy.push('--dry-run');
     else {
-      const target = new URL('/api/v2/auth/capabilities', config.account.client.authOrigin);
+      const target = new URL('/api/v1/auth/capabilities', config.account.client.authOrigin);
       target.searchParams.set('clientId', config.account.client.clientId);
       const auth = await fetch(target, {
         redirect: 'error', signal: AbortSignal.timeout(10000),

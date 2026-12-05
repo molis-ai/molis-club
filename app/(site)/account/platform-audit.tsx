@@ -56,7 +56,7 @@ export function PlatformAudit({ client, capabilities }: PlatformProps) {
     return <p>没有操作记录查看权限。</p>;
   return (
     <>
-      <h4>订阅与席位操作记录</h4>
+      <h4>操作记录</h4>
       <p role="alert" className="m-auth-error">
         {error}
       </p>
@@ -71,7 +71,7 @@ export function PlatformAudit({ client, capabilities }: PlatformProps) {
                 {a.result === 'SUCCEEDED' ? '成功' : '已拒绝'}
               </small>
 
-              {a.changes.map((c, i) => (
+              {a.changes?.map((c, i) => (
                 <p key={i}>
                   {c.field}: {c.before ?? '—'} → {c.after ?? '—'}
                 </p>

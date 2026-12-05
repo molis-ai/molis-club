@@ -71,7 +71,6 @@ try {
           clientId: work
             ? 'molis-work-unified-local'
             : 'molis-club-unified-local',
-          policyProfile: 'unified-account-v2',
           redirectAllowlist: [
             (work ? 'http://127.0.0.1:4207' : productOrigin) +
               '/account/callback',
@@ -115,7 +114,7 @@ try {
       .prepare('UPDATE auth_rate_bucket SET expires_at=0 WHERE bucket_hash=?')
       .bind(
         createHash('sha256')
-          .update('v2-delivery-resend:SMS:' + phone)
+          .update('delivery:resend:SMS:' + phone)
           .digest('hex'),
       )
       .run();

@@ -60,7 +60,7 @@ export function validParameter(parameter: Parameter, value: unknown): boolean {
 }
 export function operationById(
   id: string,
-  prefix: '/api/v2/' | '/api/account/',
+  prefix: '/api/v1/' | '/api/account/',
 ): OperationEntry {
   const found = operations.find(
     (entry) =>

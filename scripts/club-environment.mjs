@@ -34,7 +34,6 @@ export function clubEnvironment(name, local, configRoot = root) {
       clientId: name === 'test' && local ? config.localClientId : config.clientId,
       environmentId: config.environmentId,
       environmentKind: { dev: 'LOCAL', test: 'TEST', prod: 'PRODUCTION' }[name],
-      policyProfile: 'unified-account-v2',
       authOrigin: config.authOrigin, productOrigin,
       deliveryMode: 'LIVE', providerMode: 'LIVE', redirectAllowlist: [redirectUri],
     },

@@ -228,7 +228,7 @@ export function createCentralAccountClient(
     assertCurrent?: () => Promise<void>,
   ): Promise<MeView> {
     const result = (await request(
-      operationById('getMe', '/api/v2/'),
+      operationById('getMe', '/api/v1/'),
       {},
       { session: { accessToken }, signal, assertCurrent },
     )) as CentralOperations['getMe']['output'];
@@ -245,20 +245,23 @@ export function createCentralAccountClient(
     input: CallInput<K> = {},
     context: CallContext = {},
   ): Promise<CentralOperations[K]['output']> {
-    if (id === 'listLoginMethods') {
+    if (id === 'listLoginMethods' || id === 'getCurrentSession') {
       // One authoritative profile snapshot; never reconstruct display labels here.
       const result = await call('getMe', input as CallInput<'getMe'>, context);
       return {
         ...result,
-        data: { loginMethods: result.data.loginMethods, version: result.data.user.version },
+        data: id === 'getCurrentSession'
+          ? result.data.session
+          : { loginMethods: result.data.loginMethods, version: result.data.user.version },
       } as CentralOperations[K]['output'];
     }
-    const entry = operationById(id, '/api/v2/');
+    const entry = operationById(id, '/api/v1/');
     const sessionRequired =
       entry.operation.security.length > 0 &&
       entry.operation.security.every((security) => 'bearerAuth' in security);
     requireAccount(!sessionRequired || context.session, 401, 'SESSION_EXPIRED');
-    if (context.session)
+    // getMe verifies the same binding against its own response below.
+    if (context.session && id !== 'getMe')
       await readAccount(context.session, context.signal, context.assertCurrent);
     const body = input.body as Record<string, unknown> | undefined;
     if (
@@ -294,14 +297,6 @@ export function createCentralAccountClient(
         'POLICY_MISMATCH',
       );
     }
-    if (id === 'getCurrentSession') {
-      checkSession(output.data as SessionView);
-      requireAccount(
-        data.loginSessionId === context.session?.loginSessionId,
-        403,
-        'POLICY_MISMATCH',
-      );
-    }
     if (id === 'exchangeToken') checkSession(data.session as SessionView);
     if (id === 'updateProfile')
       requireAccount(
@@ -316,7 +311,7 @@ export function createCentralAccountClient(
       requireAccount(
         target.origin === pinned.client.authOrigin &&
           target.pathname ===
-            `/api/v2/auth/external/${provider}/browser-start` &&
+            `/api/v1/auth/external/${provider}/browser-start` &&
           !target.hash &&
           [...target.searchParams.keys()].join(',') === 'ticket',
         503,

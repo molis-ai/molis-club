@@ -1,18 +1,10 @@
 # 统一账号接入与持久会话
 
-状态：CLUB-01 至 CLUB-09 已实现并完成对应合成数据隔离验证；分阶段记录见文末。真实存量盘点/迁移仍依赖 D-09，AUTH-12 已汇总交付，完整矩阵及剩余事项在 Auth 仓库 `docs/unified-account/delivery.md`。
-
-后续执行按 Auth 仓库 `docs/unified-account/implementation-plan.md` 第 11 节，T-01 至 T-07 状态以其交付台账为准。本仓库仍遵守 [AGENTS.md](../../AGENTS.md)和[账号切换说明](../../docs/ACCOUNT-CUTOVER.md)；当前先做集成收尾，继续使用外部 mock 与合成数据，真实存量接续需先完成 D-09 盘点和方案确认。
-
-T-01 本地整理阶段已集成主线 `8bb5824`；被验源码基准为 `eb467ea7a4b2dbd3bfab3d48bc840cb1ff648a9d`，后续文档提交不改变其源码摘要。构建、类型、lint、77/77 单元测试、固定合同、完整构建路由、真实 BFF/Auth 的浏览器账号管理及三端合成切换/回退复验通过。
-
-2026-11-06 已按授权推送并建立 [Club #27](https://github.com/molis-ai/molis-club/pull/27)，本轮再次通过浏览器账号管理及三端合成切换/回退。仓库当前没有 GitHub Actions 工作流，本地证据不称为远端 CI。Work 最终集成验证仍在进行，三仓库结果、已知问题和源码摘要由 Auth 交付记录汇总；未合入 main、部署或读取真实账号数据。
-
-本阶段建立 Club 服务端到中央 Auth 的调用、持久会话和合同边界，注册登录与个人账号管理页面已接入中央服务。旧 Better Auth API 已关闭，旧账号、凭据、会话行和留言数据保留；留言写入使用中央身份与已审核映射，真实存量账号尚未切换。
+当前基线为 Auth `9762b88` 的统一账号契约 `2.0.0`，中央路径为 `/api/v1`。Club 对浏览器保留 `/api/account`。历史阶段的版本、测试结果和迁移计划仅描述当时实现。当前回归入口见 [登录与账号接入](../../docs/login-p1.md)。
 
 ## 结构
 
-- `lib/account/contracts/` 保存 Auth 1.1.0 的固定合同快照。schemas、OpenAPI、policy、校验器、校验器支持集与 580 个正反夹具逐字节保留，来源和 SHA-256 记录在 `snapshot.json`。原始来源为 AUTH-01 至 AUTH-10 工作树，因此以文件摘要标识准确版本，不把基础 Git 提交当作全部内容的来源。
+- `lib/account/contracts/` 保存 Auth 的六份原始契约。来源提交、版本和 SHA-256 记录在 `snapshot.json`。
 - `scripts/account-contracts.mjs` 核对原始文件摘要，从 JSON Schema 生成 `types.ts`。运行时仍执行原始 Schema 校验，不以 TypeScript 类型替代约束；产品不另维护登录方式、状态或错误业务枚举。
 - `config.ts` 读取可信部署绑定。`client.ts` 只接受固定中央 operationId，按原合同校验参数、请求和响应；服务器决定 Origin、中央地址和会话材料。浏览器不能指定任意 URL、请求头、主体或客户端。
 - `bff.ts` 将产品固定操作映射到中央操作，处理公开响应和错误。Scope、expectedVersion、幂等键按请求转交，成员和商业授权仍由 Auth 判定。活动、退出和安全会话视图交由会话 owner；注册登录事务由 `authentication.ts` 与 `auth-http.ts` 的固定窄入口编排，不以通用转发替代。
@@ -48,7 +40,6 @@ TokenSet 使用独立运行时密钥经 HKDF 派生的 AES-GCM 加密，密文�
     "authOrigin": "http://127.0.0.1:8787",
     "productOrigin": "http://127.0.0.1:3000",
     "clientId": "molis-club-unified-local",
-    "policyProfile": "unified-account-v2",
     "redirectAllowlist": ["http://127.0.0.1:3000/account/callback"],
     "deliveryMode": "MOCK",
     "providerMode": "MOCK"
@@ -158,32 +149,13 @@ MOLIS_AUTH_SOURCE=/absolute/path/to/auth MOLIS_WORK_SOURCE=/absolute/path/to/wor
 2026-11-05 CLUB-05 验证：类型、lint、合同摘要、69 项单元测试和完整 Vinext 构建通过。`scripts/test-account-tenants.mjs` 通过真实 Auth/BFF/临时 D1 的租户、邀请、角色、交接与席位释放联调；`scripts/test-account-browser.mjs` 通过原注册登录、资料安全及新增双账号租户流程，1440/1024/390 无横向溢出。没有新增数据库迁移，未提交、推送、部署或操作真实数据。浏览器覆盖范围同 CLUB-03/04，不包含部署后的 Vinext 全站 E2E。
 
 
-## CLUB-06：订阅、席位与权益
+## CLUB-06 订阅、席位与权益
 
-状态：实现与验证已完成，外部服务继续 mock。
+账号页通过 `/api/account/management` 打开中央账号控制台。跳转使用当前登录和浏览器证明，拒绝外部指定目的地。Club 不再代理套餐、订阅、席位和权益接口，也不直接读写 Billing 表。路由边界由 `tests/account-foundation.test.mjs` 逐项检查，交接和重放拒绝由 `scripts/test-account-live-login.mjs` 验证。
 
-- **CLUB06-01** 个人/当前租户订阅显示套餐、有效期与中央生效状态；完整读取游标分页，普通成员仅看到自己的分配，所有者/管理员查看类型库存。证明：`scripts/test-account-billing.mjs`、`tests/fixtures/account-billing-browser.mjs`。
-- **CLUB06-02** 分配使用池版本，回收/换绑使用分配版本；并发容量变化拒绝旧表单，重新读取后由用户重试，不自动替换分配。类型与容量的变更必须先回收受影响分配。证明：上述 BFF/Chrome 联调，中央 409 / CAPACITY_CONFLICT 明确断言。
-- **CLUB06-03** 当前分配与结束历史分开展示；到期保留分配与占用，不能新分配/换绑，允许回收；原订阅续期沿用当前分配，已结束的不恢复。证明：`scripts/test-account-billing.mjs`（到期/续期/释放），浏览器验证到期保留与回收后的减量。
-- **CLUB06-04** 权益只展示中央实际决定及个人订阅/租户席位来源，按本产品和共享功能过滤；个人来源与当前租户来源取并集，租户席位不跨范围。切换卸载旧结果，过期及服务不可用不显示已开放，刷新重新校验；不增加业务收费拦截。证明：上述接口和浏览器测试；1440/1024/390 无横向溢出。
+## CLUB-07 平台管理
 
-实现挂在原账号页个人/租户范围下，使用现有 BFF、中央合同与会话/CSRF；没有新增数据库迁移、支付或共享内容。套餐目录由中央接口发布；订阅开通/变更/续期仍由 CLUB-07 的平台入口交付，本期测试通过真实中央平台 API 准备数据。仅在隔离数据库授予测试账号平台能力，商业状态由真实 API 生成。
-
-权益的 `validUntil` 到期或页面重新获得焦点后超过期限即显示待重新校验；刷新开始清除旧决定，失败显示不可确认。超过 100 个本产品功能按合同分批查询，不拼接或比较不同请求范围的 revision，也不把界面展示当作后续业务授权凭据。
-
-
-2026-11-05 CLUB-06 最终验证：TypeScript、lint、69/69 单元测试、合同摘要、页面日期、完整 Vinext 构建与 diff 检查通过。新增 BFF/Auth 联调同时覆盖先回收再减量/更换类型、成员退出后重新加入不恢复旧分配；严格断言中央 409 / CAPACITY_CONFLICT。Chrome 联调通过 CLUB-03/04/05 原流程及新增订阅、席位与权益操作，另用隔离浏览器时钟/测试传输故障验证已过期结果、上游 503 不再显示已开放，并可刷新恢复。外部服务保持 mock，未新增迁移或操作真实数据；浏览器测试边界沿用 CLUB-03 的生产 React/BFF/Auth 与导航包装替代，不表示部署后的 Vinext 全站 E2E。
-
-
-## CLUB-07：平台管理入口（2026-11-05）
-
-- **CLUB07-01** 账号页按当前平台能力展示入口；平台创建租户时指定已有账号为所有者，可停用/恢复。普通注册用户不得创建租户，平台管理不隐式加入租户或取得成员权限。证明：`scripts/test-account-platform.mjs`、`tests/fixtures/account-platform-browser.mjs`（由 `scripts/test-account-browser.mjs` 运行）。
-- **CLUB07-02** 选择已发布套餐开通个人/租户订阅，管理期限、续期、数量、套餐与停用恢复；表单重读当前版本及库存，完整提交目标类型数量，保留分配限制减量，用户确认并记录原因，不接支付。证明：上述真实 BFF/Auth 与 Chrome 流程，覆盖非成员平台库存、保留期、容量冲突与回收后减量；中央原有席位回归覆盖类型删除前回收。
-- **CLUB07-03** 平台订阅与席位操作记录按权限分页显示。BFF 只开放冻结路由，检查 CSRF/Origin/幂等和结构，Auth 复核实时权限；撤权后即使页面旧入口仍在也拒绝接口。证明：上述平台 API 与浏览器测试。租户身份操作日志未包含在此商业审计接口，页面不声称完整展示全部平台日志。
-
-合同快照同步 Auth 1.1.0，新增 `GET /api/account/platform/subscriptions/{subscriptionId}/seat-pools`，对非租户成员的平台人员提供只读库存。其余平台写接口复用既有合同与中央实现。表单在 `/account` 内使用现有样式和会话，页面由同源 BFF 接入，浏览器不持有中央令牌。外部服务 mock，无数据库迁移或支付接入。
-
-最终验证：类型、lint、69/69 单元测试、合同摘要、页面日期、完整 Vinext 构建通过。真实 BFF/Auth/D1 平台测试及 CLUB-03 至 CLUB-07 的 Chrome 流程通过；补充验证个人开通、占用席位时拒绝减量及回收后减量、非成员/停用租户库存与实时撤权。一次浏览器复验在冲突后列表尚未加载时过早点击，补充等待真实列表可操作的条件后通过，未改动产品逻辑或弱化断言。1440/1024/390 截图无横向溢出。外部服务继续 mock，未运行部署后的全站 E2E，未提交、推送或部署。
+账号页按实时权限提供租户创建、停用、恢复和操作记录。允许审计变更详情为空。Auth 复核每次操作的权限与版本，BFF 核对来源和 CSRF。撤权、版本冲突、停用后的写入拒绝见 `scripts/test-account-platform.mjs` 和 `scripts/test-account-tenants.mjs`。
 
 ## CLUB-08：旧业务身份映射验收（2026-11-05）
 
@@ -216,10 +188,7 @@ CLUB-09 配置复验：Cloudflare 构建使用明确合成 D1 标识与中央 LO
 
 ## AUTH-12 联合验收与交付记录（2026-11-05）
 
-新增 `tests/fixtures/cross-product-account.mjs`，由 `scripts/test-account-cutover.mjs` 调用，验证同一 Auth 下两端交替进行平台开通、租户读取、席位分配/回收/历史与 SHARED 权益判定，双方结果一致且 Work 本地事实保留。其 AUTH12-03 追踪编号归 Auth 交付矩阵；字段、来源及有效期仍按合同校验，不比较不同登录的时间戳相等。
-
-本轮联合测试、77/77 单元、类型、lint、合同摘要及已有完整构建的路由挂载复验通过。没有修改 Club 产品代码/数据库迁移或界面；文档补充 v1 SDK 与 v2 Host/BFF 区别、版本与未完成项。UAS-08 帮助动线和 UAS-15 资源夹具尚需收尾；真实 D-09、正式提供方、部署及多设备验收未执行。
-
+联调脚本仅比较两端的租户与成员事实。订阅、席位和权益由 Billing 负责。跨端复验需要 Work 也接入同一版 Auth。
 
 ## K-03 登录方式丢失帮助（2026-11-05）
 
@@ -261,5 +230,5 @@ Cloudflare 非生产分支自动构建已按授权关闭，开发分支 push 由
 
 - **CLUB-LOGIN-04** 三个入口为账号密码、邮箱验证、手机验证，取消单独邮箱注册入口；Google/GitHub 保留。邮箱与手机号均可使用账号密码。
 - **CLUB-LOGIN-05** Auth 验证邮箱/手机号后，已有账号直接登录；新账号原子创建用户和已验证身份并登录，不强制设置密码。密码可在账号管理中设置；未设置密码的账号仍可验证码登录，不能凭任意密码登录。
-- **CLUB-LOGIN-06** 密码登录调用 `/api/v2/auth/login/password`；验证码登录调用 `/api/v2/auth/verification-codes` 与 `/api/v2/auth/login/code`。浏览器只接收 `verificationId`，发起证明、PKCE 和 token 交换留在 BFF。管理、找回密码和第三方授权使用独立用途。
+- **CLUB-LOGIN-06** 密码登录调用 `/api/v1/auth/login/password`；验证码登录调用 `/api/v1/auth/verification-codes` 与 `/api/v1/auth/login/code`。浏览器只接收 `verificationId`，发起证明、PKCE 和 token 交换留在 BFF。管理、找回密码和第三方授权使用独立用途。
 - 证明：`scripts/test-account-live-login.mjs` 覆盖首次验证前无身份、错误验证码、跨浏览器、重发旧编号、重复提交、过期、新账号无密码直接登录，以及已有账号和密码登录。`scripts/test-account-authentication.mjs` 覆盖找回密码、第三方、绑定与再次验证。本轮未重新运行浏览器布局验收。

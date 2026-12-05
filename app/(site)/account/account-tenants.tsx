@@ -11,7 +11,6 @@ import type {
   TenantView,
 } from '../../../lib/account/contracts/types';
 import { TenantMembers } from './tenant-members';
-import { AccountBilling } from './account-billing';
 export type TenantClient = ReturnType<typeof createBrowserAccount>;
 export type TenantMutation = (
   operation: () => Promise<unknown>,
@@ -239,19 +238,7 @@ export function AccountTenants({
         </section>
       ) : null}
       {!scope ? (
-        <>
-          {children}
-          <AccountBilling
-            key={'personal:' + revision}
-            client={client}
-            disabled={disabled}
-            mutate={mutate}
-            refresh={() => {
-              setLoading(true);
-              setRevision((v) => v + 1);
-            }}
-          />
-        </>
+        children
       ) : !loading && selected ? (
         selected.status === 'DISABLED' ? (
           <section className="m-account-section">
@@ -259,31 +246,18 @@ export function AccountTenants({
             <p>租户已停用，请联系平台管理人员。个人空间和其他租户仍可使用。</p>
           </section>
         ) : (
-          <>
-            <TenantMembers
-              key={selected.tenantId + ':' + revision}
-              tenant={selected}
-              client={client}
-              userId={userId}
-              disabled={disabled}
-              mutate={mutate}
-              refresh={() => {
-                setLoading(true);
-                setRevision((v) => v + 1);
-              }}
-            />
-            <AccountBilling
-              key={'billing:' + selected.tenantId + ':' + revision}
-              client={client}
-              tenantId={selected.tenantId}
-              disabled={disabled}
-              mutate={mutate}
-              refresh={() => {
-                setLoading(true);
-                setRevision((v) => v + 1);
-              }}
-            />
-          </>
+          <TenantMembers
+            key={selected.tenantId + ':' + revision}
+            tenant={selected}
+            client={client}
+            userId={userId}
+            disabled={disabled}
+            mutate={mutate}
+            refresh={() => {
+              setLoading(true);
+              setRevision((v) => v + 1);
+            }}
+          />
         )
       ) : null}
     </>

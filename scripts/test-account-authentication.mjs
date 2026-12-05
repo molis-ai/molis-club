@@ -109,7 +109,7 @@ async function verify(tx, target) {
     .bind(
       createHash('sha256')
         .update(
-          'v2-delivery-resend:' +
+          'delivery:resend:' +
             (target.startsWith('+') ? 'SMS:' : 'EMAIL:') +
             target,
         )
@@ -153,7 +153,7 @@ async function provider(
   assert.match(html, /仅用于隔离测试/);
   const granted = await proxy.fetch(
     new Request(
-      authOrigin + '/api/v2/auth/mock/' + method.toLowerCase() + '/authorize',
+      authOrigin + '/api/v1/auth/mock/' + method.toLowerCase() + '/authorize',
       {
         method: 'POST',
         headers: {
@@ -245,7 +245,7 @@ try {
     .prepare('UPDATE auth_rate_bucket SET expires_at=0 WHERE bucket_hash=?')
     .bind(
       createHash('sha256')
-        .update('v2-delivery-resend:EMAIL:' + email)
+        .update('delivery:resend:EMAIL:' + email)
         .digest('hex'),
     )
     .run();
@@ -288,7 +288,7 @@ try {
         .prepare('UPDATE auth_rate_bucket SET expires_at=0 WHERE bucket_hash=?')
         .bind(
           createHash('sha256')
-            .update('v2-delivery-resend:SMS:+8613800000644')
+            .update('delivery:resend:SMS:+8613800000644')
             .digest('hex'),
         )
         .run();
@@ -535,7 +535,8 @@ try {
     await api('/auth/callback' + p.query, undefined, 409, {}, attacker);
     const signed = await api('/auth/callback' + p.query);
     assert.equal(signed.account.state, 'AUTHENTICATED');
-    await api('/auth/callback' + p.query, undefined, 409);
+    await api('/auth/callback' + p.query, undefined, 403);
+    assert.equal((await api('/session')).session.loginSessionId, signed.account.session.loginSessionId);
     await end();
   }
   const cancelled = await provider('GOOGLE', 'CANCEL');

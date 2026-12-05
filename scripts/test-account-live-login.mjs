@@ -50,6 +50,7 @@ const proxy = await getRustProxy(
     ALIYUN_ACCESS_KEY_SECRET: secret(),
     ALIYUN_SMS_SIGN_NAME: 'Synthetic signature',
     ALIYUN_SMS_TEST_ALLOWLIST: target,
+    ALIYUN_MAIL_TEST_ALLOWLIST: [email, 'existing-' + email, 'direct@example.test'].join(','),
     ALIYUN_MAIL_REGION: 'cn-hangzhou',
     ALIYUN_MAIL_ACCOUNT_NAME: 'no-reply@notify.example.test',
     UNIFIED_GOOGLE_CLIENT_ID: 'club-test.apps.googleusercontent.com',
@@ -233,7 +234,7 @@ async function provider(method, cancel = false) {
   const result = await proxy.fetch(
     new Request(
       authOrigin +
-        '/api/v2/auth/external/' +
+        '/api/v1/auth/external/' +
         method.toLowerCase() +
         '/callback?' +
         query,
@@ -278,15 +279,9 @@ try {
     .run();
   await db
     .prepare(
-      `INSERT INTO auth_client(id,client_id,application_id,client_type,scopes,redirects) VALUES ('handoff-web','handoff-web',?,'WEB','["account","profile"]',?)`,
+      `INSERT INTO auth_client(id,client_id,application_id,client_type,redirects,environment_id,allowed_origins) VALUES ('handoff-web','handoff-web',?,'WEB',?,'unified-local',?)`,
     )
-    .bind(cfg.applicationId, JSON.stringify([authOrigin + '/account/callback']))
-    .run();
-  await db
-    .prepare(
-      `INSERT INTO auth_client_policy(client_id,policy_profile,environment_id,allowed_origins,created_at,updated_at) VALUES ('handoff-web','unified-account-v2','unified-local',?,0,0)`,
-    )
-    .bind(JSON.stringify([authOrigin]))
+    .bind(cfg.applicationId, JSON.stringify([authOrigin + '/account/callback']), JSON.stringify([authOrigin]))
     .run();
   await api('/session');
   assert.deepEqual((await api('/auth/capabilities')).methods, ['ACCOUNT_PASSWORD','EMAIL_CODE','PHONE_OTP','GOOGLE','GITHUB']);

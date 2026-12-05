@@ -1,4 +1,4 @@
-// CLUB06-01/02/03/04: actual Auth + product BFF, isolated D1 and directed invitations.
+// CLUB07-01/02/03: actual Auth + product BFF, isolated D1 and directed invitations.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve, isAbsolute } from 'node:path';
@@ -58,9 +58,7 @@ async function api(
         body,
         method,
         headers: {
-          ...(body && path !== '/entitlements/check'
-            ? { 'Idempotency-Key': crypto.randomUUID() }
-            : {}),
+          ...(body ? { 'Idempotency-Key': crypto.randomUUID() } : {}),
           ...headers,
         },
       }),
@@ -94,25 +92,6 @@ async function login(address) {
   const { account } = await api(b, path, { step: 'COMPLETE' });
   return { b, id: account.user.userId };
 }
-async function platform(actor, operation, body, params) {
-  const owner = await createClubSessionManager({
-      db,
-      client,
-      encryptionKey: key,
-    }),
-    request = actor.b.request('/session');
-  const session = await owner.sessions.read(request);
-  return (
-    await client.call(
-      operation,
-      {
-        ...(body ? { body, idempotencyKey: crypto.randomUUID() } : {}),
-        path: params,
-      },
-      { session, assertCurrent: () => owner.sessions.assertCurrent(session) },
-    )
-  ).data;
-}
 try {
   await initializeLocalRuntime(proxy);
   for (const file of [
@@ -134,9 +113,6 @@ try {
     'TENANT_CREATE',
     'TENANT_READ',
     'TENANT_STATUS',
-    'CATALOG_WRITE',
-    'SUBSCRIPTION_READ',
-    'SUBSCRIPTION_WRITE',
     'AUDIT_READ',
   ])
     await db
@@ -145,8 +121,7 @@ try {
       )
       .bind(staff.id, permission, staff.id, Date.now())
       .run();
-  const reason = 'CLUB07-01 CLUB07-02 CLUB07-03',
-    central = (id, body, path) => platform(staff, id, body, path);
+  const reason = 'CLUB07-01 CLUB07-02 CLUB07-03';
   let tenant = await api(staff.b, '/platform/tenants', {
     name: 'Platform tenant',
     ownerUserId: owner.id,
@@ -162,174 +137,55 @@ try {
     403,
   );
   const root = '/tenants/' + tenant.tenantId;
-  const { makeBillingFixture } =
-    await import('../tests/fixtures/billing-catalog.mjs');
-  const f = await makeBillingFixture(
-    central,
-    owner.id,
-    tenant.tenantId,
-    'club07',
-  );
-  let sub = await api(
-    staff.b,
-    '/platform/subscriptions/' + f.tenant.subscriptionId,
-  );
-  const path = '/platform/subscriptions/' + sub.subscriptionId;
-  assert.equal((await api(staff.b, path + '/seat-pools')).items[0].quantity, 1);
-  await api(staff.b, root + '/seat-pools', undefined, 404);
-  await api(owner.b, path + '/seat-pools', undefined, 403);
-  await api(member.b, '/platform/subscriptions', undefined, 403);
-  const ownerMember = (await api(owner.b, root + '/members')).items[0],
-    pool = (await api(owner.b, root + '/seat-pools')).items[0];
-  const assigned = await api(owner.b, root + '/seat-assignments', {
-    subscriptionId: sub.subscriptionId,
-    seatTypeId: f.seatType,
-    membershipId: ownerMember.membershipId,
-    expectedVersion: pool.version,
-  });
-  await api(
-    staff.b,
-    path,
-    {
-      expectedVersion: sub.version,
-      seatQuantities: { [f.seatType]: 0 },
-      reason,
-    },
-    409,
-    'PATCH',
-  );
-  assert.equal((await api(staff.b, path)).version, sub.version);
-  sub = await api(
-    staff.b,
-    path,
-    {
-      expectedVersion: sub.version,
-      seatQuantities: { [f.seatType]: 2 },
-      reason,
-    },
-    200,
-    'PATCH',
-  );
-  assert.equal(sub.endsAt, f.tenant.endsAt);
-  await api(
-    staff.b,
-    path,
-    {
-      expectedVersion: sub.version,
-      owner: { kind: 'USER', id: member.id },
-      reason,
-    },
-    400,
-    'PATCH',
-  );
-  await api(staff.b, path + '?ownerId=' + member.id, undefined, 400);
-  sub = await api(
-    staff.b,
-    path,
-    { expectedVersion: sub.version, enabled: false, reason },
-    200,
-    'PATCH',
-  );
-  const oldEnd = sub.endsAt;
-  sub = await api(staff.b, path + '/renew', {
-    expectedVersion: sub.version,
-    endsAt: new Date(Date.parse(sub.endsAt) + 86400000).toISOString(),
-    reason,
-  });
-  assert.equal(sub.enabled, false);
-  assert.ok(sub.endsAt > oldEnd);
-  sub = await api(
-    staff.b,
-    path,
-    { expectedVersion: sub.version, enabled: true, reason },
-    200,
-    'PATCH',
-  );
-  tenant = await api(
-    staff.b,
-    '/platform/tenants/' + tenant.tenantId + '/disable',
-    { expectedVersion: tenant.version, reason },
-  );
-  await api(owner.b, root + '/subscriptions', undefined, 403);
-  assert.equal(
-    (await api(staff.b, path + '/seat-pools')).items[0].assignedCount,
-    1,
-  );
-  sub = await api(
-    staff.b,
-    path,
-    {
-      expectedVersion: sub.version,
-      seatQuantities: { [f.seatType]: 3 },
-      reason,
-    },
-    200,
-    'PATCH',
-  );
-  tenant = await api(
-    staff.b,
-    '/platform/tenants/' + tenant.tenantId + '/enable',
-    { expectedVersion: tenant.version, reason },
-  );
-  assert.equal(
-    (await api(owner.b, root + '/seat-assignments')).items[0].assignmentId,
-    assigned.assignment.assignmentId,
-  );
+  const path = '/platform' + root;
+  const disable = { expectedVersion: tenant.version, reason };
+  for (const headers of [
+    { 'X-CSRF-Token': 'invalid' },
+    { Origin: 'https://untrusted.example' },
+  ])
+    await api(staff.b, path + '/disable', disable, 403, 'POST', headers);
+  tenant = await api(staff.b, path + '/disable', disable);
+  assert.equal(tenant.status, 'DISABLED');
+  await api(staff.b, path + '/enable', disable, 409);
   await api(
     owner.b,
-    root + '/seat-assignments/' + assigned.assignment.assignmentId + '/release',
-    { expectedVersion: assigned.assignment.version },
-  );
-  sub = await api(
-    staff.b,
-    path,
+    root + '/invitations',
     {
-      expectedVersion: sub.version,
-      seatQuantities: { [f.seatType]: 0 },
-      reason,
+      target: { kind: 'USER', value: member.id },
     },
-    200,
-    'PATCH',
+    403,
   );
-  assert.equal((await api(staff.b, path + '/seat-pools')).items[0].quantity, 0);
-  assert.ok(
-    (await api(staff.b, '/platform/audit-events')).items.some(
-      (a) => a.operation === 'subscription.update',
-    ),
-  );
+  tenant = await api(staff.b, path + '/enable', {
+    expectedVersion: tenant.version,
+    reason,
+  });
+  assert.equal(tenant.status, 'ACTIVE');
+  const audit = await api(staff.b, '/platform/audit-events');
+  for (const operation of ['tenant.create', 'tenant.disable', 'tenant.enable'])
+    assert.ok(
+      audit.items.some(
+        (a) =>
+          a.operation === operation &&
+          a.target.id === tenant.tenantId &&
+          a.result === 'SUCCEEDED',
+      ),
+    );
   await api(owner.b, '/platform/audit-events', undefined, 403);
-  // BFF independently enforces CSRF and origin on platform mutations.
-  await api(
-    staff.b,
-    path,
-    { expectedVersion: sub.version, enabled: false, reason },
-    403,
-    'PATCH',
-    { 'X-CSRF-Token': 'invalid' },
-  );
-  await api(
-    staff.b,
-    path,
-    { expectedVersion: sub.version, enabled: false, reason },
-    403,
-    'PATCH',
-    { Origin: 'https://untrusted.example' },
-  );
   await db
     .prepare(
-      "UPDATE auth_platform_permission SET status='REVOKED',revoked_at=?,version=version+1 WHERE user_id=? AND permission='SUBSCRIPTION_WRITE'",
+      "UPDATE auth_platform_permission SET status='REVOKED',revoked_at=?,version=version+1 WHERE user_id=? AND permission='TENANT_STATUS'",
     )
     .bind(Date.now(), staff.id)
     .run();
   await api(
     staff.b,
-    path,
-    { expectedVersion: sub.version, enabled: false, reason },
+    path + '/disable',
+    { expectedVersion: tenant.version, reason },
     403,
-    'PATCH',
   );
-  process.stdout.write(
-    'PASS CLUB-07: real BFF platform tenant/subscription lifecycle, nonmember inventory, disabled tenant, atomic capacity conflict/reclaim, audit and current permission/CSRF/origin/input denial\n',
+  assert.equal((await api(staff.b, path)).status, 'ACTIVE');
+  console.log(
+    'PASS CLUB-07 platform tenants, audit, permission revocation, CSRF and origin checks',
   );
 } finally {
   await proxy.dispose();
