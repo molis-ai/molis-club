@@ -35,7 +35,7 @@ const { createMolisWorkLocalHost } = await load(
   work,
   'apps/local-host/dist/index.js',
 );
-const { createDesktopWebHost, withMolisWorkProjectCatalog: withCatalog } =
+const { createDesktopWebCore, withMolisWorkProjectCatalog: withCatalog } =
   await load(work, 'apps/desktop/dist/index.js');
 const { createLazyFileSecretStore } = await load(
   work,
@@ -139,7 +139,7 @@ async function clubApi(
 }
 async function start() {
   host = createMolisWorkLocalHost({ homeDirectory: home, completeText: null });
-  server = createDesktopWebHost({
+  server = createDesktopWebCore({
     ptyClientFilePath: () => join(home, 'unused.js'),
   })({
     homeDirectory: home,

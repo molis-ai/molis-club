@@ -2,7 +2,7 @@
   "contractVersion": "2.0.0",
   "sourceRepository": "https://github.com/molis-ai/auth",
   "sourceDirectory": "contracts/unified-account",
-  "sourceRevision": "3f1f49a76c82a4f9fbfe3f0d994a5292327edb27",
+  "sourceRevision": "2477f6fcb4b58bcce0b0c0ee23d6714c29ef6d6c",
   "files": {
     "schemas.json": "54f7059e95dec596d0631a01e7237e533f7545ef3ef38c01dd14d17469a89cdc",
     "openapi.json": "0105d25e012ab986a6742e2e79cb74b2ff2ed72367cab5153663cf93a9e4a1d7",
