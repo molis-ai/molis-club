@@ -75,6 +75,18 @@ export function createBrowserAccount() {
     extra?: Record<string, string>,
     method?: 'PATCH',
   ): Promise<T> {
+    // The anonymous cookie can disappear while the form is idle. Rebind before a
+    // new login only. A challenge continuation must keep its original browser.
+    const purpose = body && typeof body === 'object' && 'purpose' in body ? body.purpose : undefined;
+    if (body !== undefined && (
+      path === '/auth/login/password' || path === '/auth/verification-codes' ||
+      (path === '/auth/transactions' && (purpose === 'LOGIN' || purpose === 'PASSWORD_RESET'))
+    )) {
+      const before = csrfRevision;
+      const session = await call<AccountView>('/session');
+      if (before !== csrfRevision || !['ANONYMOUS', 'EXPIRED'].includes(session.state))
+        throw new AccountRequestError('VERSION_CONFLICT');
+    }
     const revision = csrfRevision;
     if (body !== undefined) pendingSession = undefined;
     const response = path === '/session' ? await readSession() : await fetch('/api/account' + path, {

@@ -463,8 +463,8 @@ export async function createClubSessionManager(options: SessionManagerOptions) {
     return value;
   }
   /** Internal authentication orchestration only. No public token-install endpoint exists. */
-  async function beginLogin(request: Request): Promise<LoginPermit> {
-    const { row } = await writeBrowser(request);
+  async function beginLogin(request: Request, needsContinuation = false): Promise<LoginPermit> {
+    const { raw, row } = await writeBrowser(request);
     requireAccount(
       row.state === 'ANONYMOUS' || row.state === 'EXPIRED',
       409,
@@ -477,6 +477,8 @@ export async function createClubSessionManager(options: SessionManagerOptions) {
         now() + ANONYMOUS_MS,
       );
     requireAccount(updated, 409, 'VERSION_CONFLICT');
+    // Give a just-started verification or provider callback its full lifetime.
+    if (needsContinuation && row.state === 'ANONYMOUS') setCookie(request, raw, updated.expires_at);
     return Object.freeze({ browserDigest: row.id, epoch: row.epoch, nonce });
   }
   async function permitRow(request: Request, permit: LoginPermit) {

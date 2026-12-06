@@ -70,8 +70,8 @@ export function createSessionStore(db: D1Database, context: string) {
     },
     begin(row: SessionRow, nonce: string, expires: number) {
       return update(
-        "UPDATE central_account_sessions SET pending_nonce=?,pending_expires=?,version=version+1 WHERE id=? AND context=? AND epoch=? AND version=? AND state IN ('ANONYMOUS','EXPIRED') RETURNING *",
-        [nonce, expires, row.id, context, row.epoch, row.version],
+        "UPDATE central_account_sessions SET pending_nonce=?,pending_expires=?,expires_at=CASE WHEN state='ANONYMOUS' THEN ? ELSE expires_at END,version=version+1 WHERE id=? AND context=? AND epoch=? AND version=? AND state IN ('ANONYMOUS','EXPIRED') RETURNING *",
+        [nonce, expires, expires, row.id, context, row.epoch, row.version],
       );
     },
     activate(

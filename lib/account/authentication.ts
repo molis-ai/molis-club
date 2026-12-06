@@ -523,7 +523,7 @@ export async function createClubAuthentication(
     requireAccount(validateNamed(sending ? 'ProductSendVerificationRequest' : 'ProductLoginPasswordRequest', input));
     const method = sending ? input.channel === 'SMS' ? 'PHONE_OTP' : 'EMAIL_CODE' : 'ACCOUNT_PASSWORD';
     const metricsFlow = await openLoginFlow(db, request, method);
-    const permit = await owner.beginLogin(request), proof = randomSessionSecret(), verifier = randomSessionSecret(), state = randomSessionSecret();
+    const permit = await owner.beginLogin(request, sending), proof = randomSessionSecret(), verifier = randomSessionSecret(), state = randomSessionSecret();
     const common = { clientId: config.client.clientId, redirectUri: config.redirectUri, state, codeChallenge: await digestSessionSecret(verifier), codeChallengeMethod: 'S256' as const, initiatorChallenge: await digestSessionSecret(proof) };
     const id = crypto.randomUUID();
     const p: Pending = { permit, proof, verifier, state, purpose: 'LOGIN', method, metricsFlow, view: {handle:id,status:'PENDING',nextStep:'VERIFY_CHALLENGE',expiresAt:new Date(Date.now()+300000).toISOString()} };
@@ -686,7 +686,7 @@ export async function createClubAuthentication(
       const metricsFlow = input.purpose === 'LOGIN'
         ? await openLoginFlow(db, request, input.method)
         : undefined;
-      const permit = await owner.beginLogin(request),
+      const permit = await owner.beginLogin(request, true),
         proof = randomSessionSecret(),
         verifier = randomSessionSecret(),
         state = randomSessionSecret();
