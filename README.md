@@ -110,6 +110,6 @@ git worktree add --no-track -b site/home-copy .claude/worktrees/home-copy origin
 - [官网优化接手 prompt](docs/site-optimization-handoff-prompt-2026-10-18.md) · [样张与验收记录](docs/site-style-studies-2026-10-16.md)（仓库交付与仅本地样张范围见主清单）
 - [工作室介绍（文案事实来源）](docs/studio-intro.md) · [官网媒体清单](app/_site/media.json) · [图库主题与生成简报（2026-10-16）](docs/IMAGE-LIBRARY-BRIEF.md) · [图库原图与雾感版](docs/r8-materials-assets.md)
 - [当前登录与部署配置](docs/AUTH-SETUP.md) · [艺术家 Skill 来源](docs/ARTIST-SKILL-SOURCES.md)
-- 历史记录包括[早期部署与成本](docs/DEPLOYMENT.md)和[Cloudflare 首次预览部署](docs/CLOUDFLARE-DEPLOYMENT.md)。当前可执行命令见 [package.json](package.json)。
+- [官网部署与静态预览](docs/DEPLOYMENT.md) · [Cloudflare 测试与生产发布](docs/CLOUDFLARE-DEPLOYMENT.md) · [2026 年 11 月隔离模拟预览记录](docs/MOCK-PREVIEW.md)。当前可执行命令见 [package.json](package.json)。
 
 历轮比稿可在 `app/demos/` 回看，Work 的部分设计样张保存在 `specs/work-scenarios/`。已移出工作区的旧版可从 Git 历史查找。

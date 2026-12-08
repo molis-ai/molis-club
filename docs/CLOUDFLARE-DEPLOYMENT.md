@@ -1,62 +1,39 @@
-# Cloudflare 自有账号部署
+# 完整官网部署到 Cloudflare
 
-本文记录 `molis-club` 从现有私有 Sites 预览迁移到自有 Cloudflare 账号时的资源和安全边界。现有 Sites 构建保持默认行为；Cloudflare 构建必须显式使用 `npm run build:cloudflare`。
+完整官网的发布命令在仓库根目录执行，用 `--env test` 或 `--env prod` 选择带账号、表单和 D1 的目标环境。仅分享页面外观时，使用[静态预览流程](DEPLOYMENT.md#导出供评审的静态预览)。
 
-## 首次预览资源
+## 核对发布目标
 
-| 资源 | 名称 | 要求 |
+| 环境 | Worker | 官网域名 | 中央 Auth | D1（绑定名 `DB`） |
+| --- | --- | --- | --- | --- |
+| `test` | `molis-club-test` | `test.molis.ai` | `https://auth.test.molis.ai` | `molis-club-test` |
+| `prod` | `molis-club-production` | `molis.ai`，另有 `adeptify.me` 绑定 | `https://auth.molis.ai` | `molis-club-prod` |
+
+部署器用 `config/platform-targets.json` 核对 `config/<env>.properties` 里的账号、Worker、域名和 D1。两个 Worker 使用已登记的自定义域名，`workers.dev` 与版本预览地址均关闭。生产登录客户端登记在 `https://molis.ai`，回调为 `https://molis.ai/account/callback`。[目标登记](../config/platform-targets.json) · [配置生成与校验](../scripts/club-environment.mjs)
+
+## 准备密钥与数据库
+
+1. 运行 `npm ci`。从 `secrets.example/` 复制对应模板到忽略的 `secrets/<env>.properties`。每个环境使用自己稳定的 `MOLIS_CLUB_ACCOUNT_KEY`。生产实际发布还须在 `secrets/prod.properties` 中填写独立的内部指标读取令牌 `MOLIS_CLUB_METRICS_TOKEN`。密钥只保存在本环境的受限文件和 Worker Secret 中。[登录与环境配置](AUTH-SETUP.md)
+2. 核对该环境的 Auth 客户端、允许来源和回调地址。邮件、短信、Google 和 GitHub 的供应商凭据由中央 Auth 持有。执行实际发布的账号需要能部署已登记的 Worker 并检查其 D1。
+3. 核对目标 D1 的迁移记录。按 `drizzle/` 的 SQL 顺序补齐缺失迁移，最新一项是 `0007_club_business_metrics.sql`。部署脚本只检查现有结构，数据库迁移是单独操作。对存量库操作前保留恢复点，涉及旧业务身份时按现有映射方案处理。[迁移清单](../drizzle/meta/_journal.json) · [业务身份映射](BUSINESS-IDENTITY-MIGRATION.md)
+
+## 预演与发布
+
+先对将要发布的环境执行对应的预演命令。
+
+| 环境 | 构建与预演 | 实际发布 |
 | --- | --- | --- |
-| Worker | `molis-club-preview` | 首次验证只使用 `workers.dev`，不绑定正式域名。 |
-| D1 | `molis-club-preview` | 只保存预览数据；不得与 Production 共用。 |
-| GitHub | `molis-ai/molis-club` / `main` | Cloudflare GitHub App 只授权此仓库。 |
-| Access | Cloudflare account only / all traffic | Secret 和认证验证完成前保持私有。 |
-| 分支构建 | 关闭 | 未建立独立 Preview 数据库策略前，非生产分支不得自动部署。 |
+| 测试 | `npm run deploy -- --env test --dry-run` | `npm run deploy -- --env test` |
+| 生产 | `npm run deploy -- --env prod --dry-run` | `npm run deploy -- --env prod` |
 
-首次预览不创建 R2、KV、Queue、Durable Object、Vectorize 或额外数据库。
+预演会按所选环境构建 Vinext 应用，把 `dist/server/wrangler.json` 的 Worker、路由、D1 和绑定与目标配置逐项比对，再运行 Wrangler dry-run。检查输出中的 Worker 和 D1 名称。线上 Auth 的可达性与远端库的结构由实际发布步骤检查。
 
-## 构建配置
+执行实际发布前，记录目标 Worker 的上一版本及域名绑定。发布器读取 Auth 的能力接口，确认该客户端可用，然后用只读查询检查 D1 的会话、事务、业务身份、申请和留言表。生产额外检查联系请求和登录流程指标表。检查通过后，发布器通过临时文件向 Wrangler 提供本环境的运行时密钥并上传 Worker。[部署器](../scripts/club-environment-command.mjs)
 
-- Build command：`npm run build:cloudflare`
-- Deploy command：`npm run deploy:cloudflare`
-- Production branch：`main`
-- Root path：`/`
+## 验证与回退
 
-构建环境必须提供以下非 Secret 变量：
+发布后核对目标域名下的 `/health`（预期 `200`、`{"status":"UP"}`），并在该环境打开首页与登录入口。`/health` 只反映服务能响应。实际登录和表单提交分别在对应的 Auth 与 D1 上验证，测试数据使用测试环境。
 
-| 变量 | 用途 |
-| --- | --- |
-| `CLOUDFLARE_D1_DATABASE_NAME` | 预览 D1 名称，首次为 `molis-club-preview`。 |
-| `CLOUDFLARE_D1_DATABASE_ID` | Cloudflare 创建 D1 后返回的数据库 ID。 |
-| `MOLIS_CLUB_ACCOUNT_CONFIG` | 与中央登记一致的环境/客户端 JSON；来源、精确回调及 MOCK/LIVE 策略见登录配置。 |
+应用回退使用与当前 D1 结构、中央 Auth v1 兼容的已验证 Worker 版本，保留数据库和业务身份映射。旧认证入口应继续返回退役响应。[账号切换与验收](ACCOUNT-CUTOVER.md)
 
-`MOLIS_CLUB_ACCOUNT_KEY` 必须作为 Worker 的运行时 Secret 注入，使用随机 32 字节的无填充 base64url，不能保存为普通构建变量、仓库变量或文档内容。Google/GitHub 与投递配置由中央 Auth 管理，旧 BETTER_AUTH 配置不再启用认证。正式域名和真实提供方尚未准备，本轮仅本地或隔离 mock，不执行部署。
-
-## 数据库初始化
-
-下列命令是旧站结构初始化记录，仅适用于另行获准创建的空预览 D1。本轮不执行远程命令；当前中央账号还需按迁移日志应用 `0004` 至 `0006`，真实存量须先审核[切换方案](ACCOUNT-CUTOVER.md)。
-
-```sh
-npx wrangler d1 execute molis-club-preview --remote --file drizzle/0000_jittery_lady_deathstrike.sql
-npx wrangler d1 execute molis-club-preview --remote --file drizzle/0001_nebulous_power_man.sql
-npx wrangler d1 execute molis-club-preview --remote --file drizzle/0002_curved_ultron.sql
-npx wrangler d1 execute molis-club-preview --remote --file drizzle/0003_applications_multiple_submissions.sql
-```
-
-`0003` 去掉 `applications.email` 的唯一索引，新增 `topic`、`allow_display` 两列，不重建表、不删行。联系接口从这一版起写入这两列：已有数据库要先执行 `0003`，再部署新代码，否则提交会返回 503。
-
-初始化前确认目标名称为 `molis-club-preview`；不得对 Production 或现有 Sites 数据库运行。执行后检查 `user`、`account`、`session`、`verification`、`rate_limit`、`applications` 和 `notes` 表存在，但不读取或输出用户数据。
-
-## 安全检查
-
-1. 部署令牌仅授权 Workers Scripts、D1 和本项目构建所需账户权限；不得使用 Global API Key。
-2. Worker 在首次公开请求前启用 Cloudflare Access，策略只允许当前 Cloudflare 账号成员。
-3. `MOLIS_CLUB_ACCOUNT_KEY` 使用上述独立随机密钥，只在运行时 Secret 存储中保留；实例重启保持相同。
-4. 部署日志不得打印 Secret、会话令牌、OAuth Token、用户邮箱、IP 或表单内容。
-5. 预览通过后再建立独立 Production D1、独立 Secret 和正式域名；不得把预览数据库直接晋升为 Production。
-6. `adeptify.me` 的 Nameserver 和自定义域名绑定属于后续独立变更，首次预览不得修改。
-
-## 回滚
-
-- Worker 只能回退到仍保持旧认证入口关闭、能处理当前映射及可空邮箱结构的已验证版本；不回滚或覆盖 D1。不能重新接受旧 Cookie 或恢复旧写入口，详见[切换回退](ACCOUNT-CUTOVER.md)。
-- 数据库迁移执行前保留导出或 Time Travel 恢复点；结构变更必须另行审查。
-- 若首次部署失败，删除失败的预览 Worker 和空预览 D1，GitHub 与域名控制权不受影响。
+早期 `molis-club-preview` 的资源与验证结果另存于[隔离模拟预览记录](MOCK-PREVIEW.md)。
