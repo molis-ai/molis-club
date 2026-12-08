@@ -43,6 +43,8 @@ next-env.d.ts
 .dev.vars*
 
 # Local tooling and editor artifacts
+/.claude/worktrees/
+/.claude/design-refs/
 .impeccable/
 .idea/
 .vscode/
