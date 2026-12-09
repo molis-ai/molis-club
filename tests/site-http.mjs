@@ -199,6 +199,14 @@ for (const [from, to] of [
 
 // 评审页还在原处，不受新站影响
 assert.equal((await fetch(`${origin}/demos/brand/r8/seaside`)).status, 200);
+const seventhReview = await html('/demos/brand/r7');
+const previousReview = seventhReview.match(
+  /<a\b[^>]*\bhref="([^"]+)"[^>]*>\s*对照第六版\s*</,
+)?.[1];
+assert.equal(previousReview, '/demos/brand/pitch/white', '第七版的「对照第六版」链接');
+const sixthReview = await fetch(new URL(previousReview, origin), { redirect: 'manual' });
+assert.equal(sixthReview.status, 200, previousReview);
+assert.match(await sixthReview.text(), /<h1\b[^>]*\bid="wc-title"[^>]*>\s*Molis AI\s*<\/h1>/);
 
 // 404：一句干幽默和回去的路
 for (const path of [

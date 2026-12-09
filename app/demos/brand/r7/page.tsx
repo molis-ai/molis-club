@@ -190,7 +190,7 @@ function Review({
           </button>
         ))}
       </div>
-      <Link className="wh-review-link" href="/demos/brand/r6">
+      <Link className="wh-review-link" href="/demos/brand/pitch/white">
         对照第六版
         <ArrowUpRight size={12} aria-hidden="true" />
       </Link>

@@ -34,7 +34,7 @@ npx wrangler deploy --config wrangler.jsonc --dry-run
 
 ## 发布记录与费用
 
-完整官网的发布目标以仓库登记为准，已运行的版本以对应环境的发布记录为准。GitHub 的开发检查会构建测试 Worker、预演部署并验证账号集成。[环境登记](../config/platform-targets.json) · [开发检查工作流](../.github/workflows/development-checks.yml)
+完整官网的发布目标以仓库登记为准，已运行的版本以对应环境的发布记录为准。GitHub 的开发检查会构建测试 Worker、预演部署，在本地对构建产物运行整站 HTTP 检查，再验证账号集成。[环境登记](../config/platform-targets.json) · [开发检查工作流](../.github/workflows/development-checks.yml)
 
 估算自有 Cloudflare 账号的费用时，分别核对 Worker 用量、静态资源和 D1 读写及存储。私有 Sites 的费用另按托管账号核对。[Workers 计费](https://developers.cloudflare.com/workers/platform/pricing/) · [静态资源计费](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/) · [D1 计费](https://developers.cloudflare.com/d1/platform/pricing/)
 

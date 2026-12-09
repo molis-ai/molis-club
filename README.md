@@ -62,7 +62,7 @@ node scripts/test-account-routes.mjs # 临时 Worker/D1，验证构建产物旧�
 TEST_ORIGIN=http://127.0.0.1:3000 MOLIS_CLUB_TEST_ORIGIN=http://127.0.0.1:3000 npm run test:http
 ```
 
-中央账号的跨仓联调步骤见[切换与联合验收](docs/ACCOUNT-CUTOVER.md)和[开发检查工作流](.github/workflows/development-checks.yml)。
+GitHub Actions 会在运行器上启动构建好的测试版 Worker，运行同一套 HTTP 检查。中央账号的跨仓联调步骤见[切换与联合验收](docs/ACCOUNT-CUTOVER.md)和[开发检查工作流](.github/workflows/development-checks.yml)。
 
 ## 日常维护
 
