@@ -727,3 +727,19 @@ void test('ENV-12/13: returning to the same Club origin cannot restore an earlie
   const response = await createAccountBff(client, afterSwitch.sessions)(request);
   assert.equal((await response.json()).data.state, 'ANONYMOUS');
 });
+
+void test('a verification started near anonymous expiry gets a fresh cookie window', async t => {
+  let now = Date.now();
+  const h = await harness(t, { now: () => now }), b = browser();
+  await b.call(h.owner, h.client, '/session');
+  now += 14 * 60_000;
+  const request = b.request('/auth/transactions', { method: 'POST', body: {} });
+  const permit = await h.owner.beginLogin(request, true);
+  const response = h.owner.decorate(request, new Response());
+  assert.match(response.headers.get('set-cookie'), /Max-Age=900;/);
+  b.apply(response);
+  now += 2 * 60_000;
+  await h.owner.assertLogin(b.request(), permit);
+  now += 14 * 60_000;
+  await assert.rejects(h.owner.assertLogin(b.request(), permit), /VERSION_CONFLICT/);
+});
