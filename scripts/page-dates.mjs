@@ -8,16 +8,38 @@ import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
 const site = 'app/(site)';
-// 五个产品页共用的模板与第 3、4 章文字（首屏、章节、当前进展）
+// 旧产品页共用的模板与阶段说明
 const product = ['app/_site/product', 'content/site/products.ts'];
+const workWindow = ['app/_site/work-window.tsx', 'app/_site/work-window.css'];
+const matrix = [
+  'app/_site/matrix',
+  'content/site/matrix.ts',
+  'content/site/catalog.ts',
+];
+const resources = [
+  'content/site/resources.ts',
+  'content/site/catalog.ts',
+  `${site}/docs/reading.css`,
+];
 const pages = {
   '/': [
     `${site}/page.tsx`,
     'app/_site/home',
     'content/site/home.ts',
+    'content/site/home-work.ts',
     'content/site/studio.ts',
+    ...workWindow,
   ],
-  '/work': [`${site}/work`, 'content/site/work.ts', 'app/_site/cue.ts', ...product],
+  '/work': [
+    `${site}/work`,
+    'content/site/work.ts',
+    'content/site/products.ts',
+    'content/site/work-desktop.ts',
+    ...workWindow,
+  ],
+  '/cli': [`${site}/cli`, ...matrix],
+  '/molis-link': [`${site}/molis-link`, ...matrix],
+  '/drop-agent': [`${site}/drop-agent`, ...matrix],
   '/tool': [`${site}/tool`, 'content/site/tool.ts', 'content/site/products.ts'],
   '/life': [
     `${site}/life`,
@@ -40,12 +62,23 @@ const pages = {
     'app/_site/scenes/world.css',
     ...product,
   ],
-  '/enterprise': [`${site}/enterprise`, 'content/site/enterprise.ts'],
-  '/community': [
-    `${site}/community/page.tsx`,
-    `${site}/community/community.css`,
-    'content/site/community.ts',
+  '/enterprise': [
+    `${site}/enterprise`,
+    'content/site/enterprise.ts',
+    'content/site/enterprise-report.ts',
+    ...workWindow,
   ],
+  '/pricing': [`${site}/pricing`, 'content/site/pricing.ts'],
+  '/work-harness': [`${site}/work-harness`, 'content/site/work-harness.ts'],
+  '/docs': [
+    `${site}/docs`,
+    'content/site/handbooks',
+    'public/site/handbooks',
+    'content/site/catalog.ts',
+    'content/site/matrix.ts',
+  ],
+  '/changelog': [`${site}/changelog`, ...resources],
+  '/community': [`${site}/community`, 'content/site/community.ts'],
   '/community/methods': [
     `${site}/community/methods/page.tsx`,
     'content/knowledge.ts',
@@ -60,6 +93,7 @@ const pages = {
   '/about': [
     `${site}/about`,
     'content/site/about.ts',
+    'content/site/catalog.ts',
     'content/site/studio.ts',
     'content/site/team.ts',
   ],
@@ -69,12 +103,13 @@ const pages = {
   '/contact': [
     `${site}/contact`,
     'content/site/contact.ts',
+    'content/site/catalog.ts',
     'app/_site/contact-form.tsx',
   ],
   '/privacy': [`${site}/privacy`, 'content/site/privacy.ts'],
   '/login': [`${site}/login`, 'content/site/auth.ts'],
   '/account': [`${site}/account`, 'content/site/auth.ts'],
-  '*': ['app/_site/site.css', 'app/_site/chrome.tsx'],
+  '*': ['app/_site/site.css', 'app/_site/chrome.tsx', 'content/site/nav.ts'],
 };
 
 // 列的文件被删或改名时，Git 查不到它，这一页的日期会悄悄停在旧的一天：先停下来，改上面的清单

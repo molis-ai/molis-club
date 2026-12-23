@@ -8,6 +8,9 @@
 // topic 只记从哪个入口来：地址栏 ?topic= 优先，没有时用来意的 slug（enterprise / follow-<产品> / share / feedback / other）。
 
 import type { ProductId } from './products';
+import type { CatalogId } from './catalog';
+
+export type ContactProduct = CatalogId | ProductId;
 
 export type Intent = 'enterprise' | 'follow' | 'share' | 'feedback' | 'other';
 type Role = '企业合作' | '早期体验者' | '创造者';
@@ -60,10 +63,17 @@ export const intents: IntentOption[] = [
  */
 export const topics: Record<
   string,
-  { intent: Intent; product?: ProductId; idea?: string }
+  { intent: Intent; product?: ContactProduct; idea?: string }
 > = {
   enterprise: { intent: 'enterprise' },
-  work: { intent: 'follow', product: 'work' },
+  work: {
+    intent: 'follow',
+    product: 'work',
+    idea: '我想报名参加 Molis Work Desktop 内测。',
+  },
+  cli: { intent: 'follow', product: 'cli' },
+  'molis-link': { intent: 'follow', product: 'molis-link' },
+  'drop-agent': { intent: 'follow', product: 'drop-agent' },
   tool: { intent: 'follow', product: 'tool' },
   life: { intent: 'follow', product: 'life' },
   story: { intent: 'follow', product: 'story' },

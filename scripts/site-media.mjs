@@ -433,6 +433,13 @@ const images = [
     widths: [720, 1440],
     quality: 76,
   },
+  // 首页二屏星轨与工作台协作者及专属副手插画头像（几何水粉拼贴风格，仅出头像所需 160 / 320 两档 WebP）
+  ...['me', 'lin', 'zhou', 'su', 'chen', 'assistant'].map((id) => ({
+    key: `home-avatar-${id}`,
+    src: `public/images/home-avatars/${id}.jpg`,
+    widths: [160, 320],
+    quality: 86,
+  })),
 ];
 
 /** 视频：src 是重新编码后的文件；rate 是播放速度（延时素材放慢到让人静下来的速度） */

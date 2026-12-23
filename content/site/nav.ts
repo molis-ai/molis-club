@@ -1,10 +1,14 @@
-// 顶栏与页尾的文字。栏目按 specs/site-rebuild/spec.md 第 3 节：
-// Logo ｜ 产品 ▾ · 企业合作 · 社区 · 关于 ｜ 登录 · 聊一聊。「关于」是一整页，不下拉（C1，负责人 2026-10-18）。
-
 export const nav = {
   home: 'Molis AI 首页',
+  index: '首页',
   products: '产品',
-  enterprise: '企业合作',
+  enterprise: '企业',
+  pricing: '定价',
+  resources: '资源',
+  changelog: '更新日志',
+  docs: '产品文档',
+  aboutUs: '关于我们',
+  harness: 'Work Harness 评测',
   community: '社区',
   about: '关于',
   /** 「关于」页里的去处与页尾目录；team、about 两个名字只留给旧版展厅对照（/about?study=current） */
@@ -24,9 +28,8 @@ export const nav = {
 
 export const footer = {
   columns: {
-    products: '产品',
     studio: '工作室',
-    elsewhere: '其他',
+    elsewhere: '联系',
   },
   methods: '方法目录',
   privacy: '隐私说明',

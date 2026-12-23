@@ -18,7 +18,7 @@ import {
 } from '../../../content/site/community';
 import { at, Canvas, Cursor } from '../../_site/demo/demo';
 import { useReducedMotion, useVisible } from '../../_site/motion';
-import { artistHref, methodHref } from '../../_site/routes';
+import { artistHref, methodHref, DROP_AGENT } from '../../_site/routes';
 import { More } from '../../_site/ui';
 import { CopyAction, SkillDownload } from './copy';
 
@@ -100,6 +100,7 @@ export function DropTake() {
           {t.download}
           <ArrowUpRight size={15} aria-hidden="true" />
         </a>
+        <More href={DROP_AGENT}>体验 Drop Agent</More>
         <More href={DROPAGENT_REPO} external>
           {t.repo}
         </More>

@@ -1,10 +1,18 @@
+import type { CatalogId } from '../../content/site/catalog';
 import type { ProductId } from '../../content/site/products';
 
 // 新站的全部站内地址。顶栏、页尾、各页去处都读这里；旧地址的重定向在 next.config.ts。
 
 export const HOME = '/';
 export const PRODUCTS = '/#products';
+export const CLI = '/cli';
+export const MOLIS_LINK = '/molis-link';
+export const DROP_AGENT = '/drop-agent';
 export const ENTERPRISE = '/enterprise';
+export const PRICING = '/pricing';
+export const CHANGELOG = '/changelog';
+export const DOCS = '/docs';
+export const HARNESS = '/work-harness';
 export const COMMUNITY = '/community';
 export const METHODS = '/community/methods';
 export const ABOUT = '/about';
@@ -24,6 +32,13 @@ export const productHref: Record<ProductId, string> = {
   life: '/life',
   story: '/story',
   world: '/world',
+};
+
+export const catalogHref: Record<CatalogId, string> = {
+  work: productHref.work,
+  cli: CLI,
+  'molis-link': MOLIS_LINK,
+  'drop-agent': DROP_AGENT,
 };
 
 export const essayHref = (slug: string) => `${ESSAYS}/${slug}`;

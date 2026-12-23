@@ -1,0 +1,221 @@
+/* 工作台按当前 Workbench Frame 绘制。所有尺寸跟着展示窗口走。 */
+.m-work-window {
+  container: work-window / inline-size;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  isolation: isolate;
+  border-radius: clamp(12px, 1.3vw, 20px);
+  background: #f0f1f0;
+  color: #26282a;
+  font: 400 14px/1.5 var(--sans);
+  letter-spacing: 0;
+  box-shadow:
+    0 0 0 1px rgb(41 42 39 / 8%),
+    0 22px 65px -18px rgb(54 43 29 / 19%);
+}
+.m-ww-top,
+.m-ww-bar {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: clamp(8px, 1.1cqw, 17px);
+  padding: 0 clamp(10px, 1.35cqw, 20px);
+  font-size: clamp(11px, 1.14cqw, 14px);
+  color: #616462;
+  white-space: nowrap;
+}
+.m-ww-top {
+  height: clamp(39px, 4cqw, 52px);
+}
+.m-ww-bar {
+  height: clamp(56px, 6.4cqw, 84px);
+  justify-content: space-between;
+}
+.m-ww-top svg,
+.m-ww-bar svg {
+  flex: none;
+  width: 1.23em;
+  height: 1.23em;
+  stroke-width: 1.65;
+}
+.m-ww-top > span,
+.m-ww-circles,
+.m-ww-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.58em;
+  min-width: 0;
+}
+.m-ww-top .m-ww-lights {
+  flex: none;
+  gap: 0.47em;
+  margin-right: 0.7em;
+}
+.m-ww-lights i {
+  width: 0.8em;
+  height: 0.8em;
+  border-radius: 50%;
+  background: #fa655b;
+}
+.m-ww-lights i:nth-child(2) {
+  background: #f7bd46;
+}
+.m-ww-lights i:nth-child(3) {
+  background: #41c457;
+}
+.m-ww-top .m-ww-history {
+  flex: none;
+  gap: 1em;
+  margin-right: 0.55em;
+}
+.m-ww-history svg:last-child {
+  opacity: 0.42;
+}
+.m-ww-project > span,
+.m-ww-tab > span,
+.m-ww-value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.m-ww-tab {
+  background: #fff;
+  color: #232425;
+  padding: 0.45em 1.3em;
+  border-radius: 0.7em;
+  font-weight: 500;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 5%);
+}
+.m-ww-caption {
+  flex: none;
+  margin-left: auto;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+}
+.m-work-sheet {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  container-type: inline-size;
+  overflow: hidden;
+  margin: 0 clamp(5px, 0.8cqw, 11px);
+  border-radius: clamp(8px, 0.95cqw, 14px);
+  background: #fff;
+}
+.m-ww-circles,
+.m-ww-tools {
+  flex: 1;
+}
+.m-ww-circles > span,
+.m-ww-send {
+  width: 2.5em;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 5%);
+}
+.m-ww-circles > span:first-child {
+  background: #95624f;
+  color: white;
+}
+.m-ww-tools {
+  justify-content: flex-end;
+  gap: clamp(10px, 1.55cqw, 22px);
+}
+.m-ww-input {
+  min-width: 0;
+  width: 50%;
+  height: clamp(36px, 4.1cqw, 52px);
+  padding: 0 0.6em 0 1.3em;
+  border: 0;
+  background: #fff;
+  border-radius: 100px;
+  font: inherit;
+  color: inherit;
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 4%);
+  transition:
+    box-shadow 0.22s,
+    transform 0.22s;
+}
+.m-ww-dot {
+  width: 0.76em;
+  height: 0.76em;
+  border-radius: 50%;
+  background: #a7aaa9;
+  flex: none;
+}
+.m-work-window[data-attention] .m-ww-dot {
+  background: #e68545;
+  box-shadow: 0 0 0 0.36em #fff0e3;
+}
+.m-ww-send {
+  margin-left: auto;
+  width: 2.25em;
+  flex: none;
+  background: #efefef;
+}
+button.m-ww-input {
+  cursor: pointer;
+  color: #242527;
+}
+button.m-ww-input .m-ww-send {
+  background: #26282a;
+  color: white;
+}
+button.m-ww-input:hover {
+  box-shadow:
+    0 0 0 1px #d8d8d5,
+    0 5px 16px rgb(0 0 0 / 6%);
+}
+button.m-ww-input:active {
+  transform: scale(0.985);
+}
+@container work-window (max-width: 760px) {
+  .m-ww-tools svg:nth-child(-n + 2),
+  .m-ww-top .m-ww-history {
+    display: none;
+  }
+  .m-ww-circles {
+    gap: 0.32em;
+  }
+  .m-ww-top,
+  .m-ww-bar {
+    font-size: 12px;
+  }
+}
+@container work-window (max-width: 520px) {
+  .m-ww-top .m-ww-lights,
+  .m-ww-plus,
+  .m-ww-circles,
+  .m-ww-tools {
+    display: none;
+  }
+  .m-ww-input {
+    width: 100%;
+    font-size: 12.5px;
+  }
+  .m-ww-project {
+    max-width: 36%;
+  }
+  .m-ww-tab {
+    padding: 0.42em 0.75em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .m-ww-input {
+    transition: none;
+  }
+  button.m-ww-input:active {
+    transform: none;
+  }
+}

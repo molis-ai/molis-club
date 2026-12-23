@@ -1,9 +1,14 @@
-import { ArrowDown } from 'lucide-react';
+import { ArrowDown, ChevronDown } from 'lucide-react';
 import { pageMetadata } from '../../../lib/site';
 import { enterprise } from '../../../content/site/enterprise';
+import {
+  enterpriseReport,
+  pilotCopy,
+} from '../../../content/site/enterprise-report';
 import { ReviewSwitch } from '../../_site/review/comparison';
-import { ENTERPRISE } from '../../_site/routes';
-import { mediaOf, Phrases, Window, type Vars } from '../../_site/ui';
+import { ENTERPRISE, PRICING, TEAM, productHref } from '../../_site/routes';
+import { Btn, mediaOf, More, Phrases, Window, type Vars } from '../../_site/ui';
+import { BusinessNeeds, PilotForm } from './pilot';
 import { Explore } from './explore';
 import { People } from './people';
 import { Carry, EnterpriseForm, PickProvider, Slips } from './pick';
@@ -11,14 +16,16 @@ import { Route } from './course';
 import { Stages } from './stages';
 import { Vista } from './vista';
 import { Why } from './why';
+import { WeeklyReport } from './report';
 import './enterprise.css';
 import './line.css';
+import './pilot.css';
 
 const e = enterprise;
 
 export const metadata = pageMetadata(
   e.metaTitle,
-  `${e.title}${e.intro[2]}`,
+  `${e.title}${enterpriseReport.lead}`,
   ENTERPRISE,
 );
 
@@ -32,7 +39,8 @@ export const metadata = pageMetadata(
 // （路线之后原有一屏柱廊照片，负责人 2026-10-15 删去。）
 // 首屏照片很亮，字用墨色，顶栏透明（data-tone="light"）。
 //
-// 企业合作默认是照原文的主线（D1，负责人 2026-10-19 通过样张后切成默认）。旧的六屏暂留对照：
+// 默认页以两周周报、具体问题、共建范围和咨询为主线。两条 ?study= 路径保留原先的展示。
+// 企业合作原主线（D1，负责人 2026-10-19 通过样张后切成默认）。旧的六屏暂留对照：
 // /enterprise?study=current 是旧版，/enterprise?study=line 是带比较条的新版；不带参数时没有比较条。主线：
 // 长廊 → 你们卡在哪（五张纸条只做开场，选一张只带进末尾的表单，往下读时那张纸条留在左下角；不再有「都看看」）
 // → 满幅的一张图，开场第三段原句一拍一拍浮上来（vista.tsx）
@@ -69,6 +77,93 @@ function Plate({
         style={{ objectPosition: focus }}
       />
     </div>
+  );
+}
+
+function Pilot() {
+  return (
+    <section className="m-pilot-open" aria-labelledby="pilot-title">
+      <header>
+        <h1 id="pilot-title">
+          <Phrases text={e.title} />
+        </h1>
+        <p>
+          <Phrases text={enterpriseReport.lead} />
+        </p>
+        <div className="m-actions">
+          <Btn href={PRICING}>{pilotCopy.compare}</Btn>
+          <a href="#talk" className="m-btn m-btn-line" data-dir="down">
+            {e.talk.title}
+            <ArrowDown aria-hidden="true" size={14} />
+          </a>
+        </div>
+      </header>
+      <div className="m-pilot-stage">
+        <Plate name="enterprise-gallery" alt="" focus="50% 46%" eager />
+        <WeeklyReport />
+      </div>
+      <div className="m-pilot-caption">
+        <p>{enterpriseReport.caption}</p>
+        <More href={productHref.work}>了解 Molis Work</More>
+      </div>
+    </section>
+  );
+}
+
+function ProjectScope() {
+  return (
+    <section
+      className="m-pilot-scope"
+      id="path"
+      aria-labelledby="pilot-scope-title"
+    >
+      <div>
+        <h2 id="pilot-scope-title">{pilotCopy.project}</h2>
+        <p>{pilotCopy.projectLead}</p>
+        <div className="m-pilot-services">
+          {Object.values(e.path.stations).map((station) => (
+            <details key={station.id} id={`station-${station.id}`}>
+              <summary>
+                <span>{station.word}</span>
+                {station.leaves.join('、')}
+                <ChevronDown size={17} aria-hidden="true" />
+              </summary>
+              <p>{station.does}</p>
+            </details>
+          ))}
+        </div>
+        <p className="m-pilot-handover">{e.path.stages[2].paragraphs[1]}</p>
+      </div>
+      <div>
+        <Window
+          name="enterprise-vista"
+          alt={e.vista.alt}
+          ratio="3 / 2"
+          focus={e.vista.focus}
+        />
+        <div className="m-pilot-team">
+          <More href={TEAM}>{pilotCopy.people}</More>
+          <details id="explore">
+            <summary>
+              {pilotCopy.research}
+              <ChevronDown size={16} aria-hidden="true" />
+            </summary>
+            <p>{pilotCopy.researchNote}</p>
+            {e.explore.rows.map((row) => (
+              <div key={row.name}>
+                <h3>
+                  {row.name} · {row.stage}
+                </h3>
+                <p>
+                  {row.question}
+                  {row.paragraphs[1]}
+                </p>
+              </div>
+            ))}
+          </details>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -147,19 +242,30 @@ export default async function EnterprisePage({
             </p>
           ) : null}
         </header>
-        <EnterpriseForm />
+        {review ? <EnterpriseForm /> : <PilotForm />}
       </div>
     </section>
   );
 
-  const switcher = review ? (
+  if (!review) {
+    return (
+      <div className="m-ent m-pilot-page" data-study="line">
+        <Pilot />
+        <BusinessNeeds />
+        <ProjectScope />
+        {talk}
+      </div>
+    );
+  }
+
+  const switcher = (
     <ReviewSwitch
       label="企业合作"
       variant={sample ? 'sample' : 'current'}
       currentHref={`${ENTERPRISE}?study=current`}
       sampleHref={`${ENTERPRISE}?study=line`}
     />
-  ) : null;
+  );
 
   if (sample)
     return (

@@ -16,19 +16,37 @@ async function html(path) {
   return response.text();
 }
 const count = (text, pattern) => (text.match(pattern) || []).length;
+const mainOf = (page) =>
+  page.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] ?? '';
 /** 展厅的名牌、平面图、「下一个展厅」与墙色（「关于」收成一整页后不再出现） */
 const exhibit = /class="ex-(meta|plan|next)[\s"]|data-room=/;
 
-const pages = [
+const productPages = {
+  '/work': 'Molis Work Desktop',
+  '/cli': 'Molis Work CLI',
+  '/molis-link': 'Molis Link',
+  '/drop-agent': 'Drop Agent',
+};
+const resources = {
+  '/changelog': '更新日志',
+  '/docs': '产品文档',
+  '/about': '关于我们',
+  '/community': '社区',
+};
+const destinations = [
   '/',
-  '/work',
-  '/tool',
+  ...Object.keys(productPages),
   '/enterprise',
-  '/community',
+  '/pricing',
+  ...Object.keys(resources),
+  '/work-harness',
+];
+const pages = [
+  ...destinations,
+  '/tool',
   '/community/methods',
   '/community/methods/stagger',
   '/community/methods/artists/monet-impressionism',
-  '/about',
   '/essays',
   '/essays/human-scale',
   '/essays/idealism',
@@ -58,12 +76,42 @@ for (const path of pages) {
       `${path}: header/footer link ${href}`,
     );
   if (path !== '/login') {
-    const account = page.match(/<div class="m-header-account">([\s\S]*?)<\/div>/)?.[1] ?? '';
-    assert.match(account, /<button\b[^>]*aria-haspopup="dialog"[^>]*>登录<\/button>/,
-      `${path}: the header renders the dialog button before checking the session`);
+    const account =
+      page.match(/<div class="m-header-account">([\s\S]*?)<\/div>/)?.[1] ?? '';
+    assert.match(
+      account,
+      /<button\b[^>]*aria-haspopup="dialog"[^>]*>登录<\/button>/,
+      `${path}: the header renders the dialog button before checking the session`,
+    );
   }
-  for (const href of ['/work', '/tool'])
-    assert(page.includes(`href="${href}"`), `${path}: product link ${href}`);
+  // 目录顺序和分组取自用户的站点结构，独立检查桌面、移动、页尾，防止一处缺失由另一处掩盖。
+  for (const name of ['主导航', '移动导航', '页尾导航']) {
+    const nav = page.match(
+      new RegExp(`<nav[^>]*aria-label="${name}"[^>]*>([\\s\\S]*?)</nav>`),
+    )?.[1];
+    assert(nav, `${path} ${name}`);
+    const hrefs = Array.from(
+      nav.matchAll(/<a\b[^>]*href="([^"]+)"/g),
+      (match) => match[1],
+    );
+    if (name !== '页尾导航')
+      assert.deepEqual(
+        hrefs.filter((href) => !href.startsWith('/account')),
+        destinations,
+        `${path}: ${name} order`,
+      );
+    for (const [href, label] of Object.entries({
+      ...productPages,
+      ...resources,
+    })) {
+      assert(
+        hrefs.includes(href) && nav.includes(label),
+        `${path}: ${name} ${label}`,
+      );
+    }
+    for (const href of ['/tool', '/life', '/story', '/world'])
+      assert(!hrefs.includes(href), `${path}: ${name} old product ${href}`);
+  }
   // 「关于」是一整页：顶栏不下拉，不再链到退役的「认识我们」，也没有展厅名牌与「下一个展厅」。
   // 「关于」的《黑客与画家》把整张样式表当画面摆出来（里面有各种类名），查结构时先拿掉它和脚本
   const markup = page
@@ -75,7 +123,7 @@ for (const path of pages) {
     !exhibit.test(markup),
     `${path}: no exhibit plate, plan, wall or next room`,
   );
-  // Life、Story、World 先不开放（负责人 2026-10-18）：哪里都不链过去，阶段写「探索中，敬请期待」
+  // 保留旧路由重定向，正文不再链到退役地址
   for (const href of ['/life', '/story', '/world'])
     assert(!page.includes(`href="${href}"`), `${path}: no link to ${href}`);
   // 页尾：本页最近修改
@@ -95,10 +143,37 @@ for (const path of pages) {
 
 const home = await html('/');
 assert.match(home, /<h1[^>]*>Molis AI<\/h1>/);
-assert.match(home, /We build/);
-assert.match(home, /Beyond/);
-for (const stage of ['重点推进 · 开发中', '开发中', '探索中，敬请期待'])
-  assert(home.includes(stage), `home stage ${stage}`);
+const homeMain = mainOf(home);
+const hero = homeMain.split('</section>')[0];
+assert.match(hero, /home-sky\.mp4/);
+assert(!hero.includes('class="m-keys"'), '首屏去掉左下角中文');
+const homePlot = [
+  'Molis AI',
+  '重新定义',
+  'id="products"',
+  '人和 AI 共用的沉浸式工作空间',
+  'We build WarmHumanware',
+  'Beyond Software',
+];
+let last = -1;
+for (const phrase of homePlot) {
+  const at = homeMain.indexOf(phrase, last + 1);
+  assert(at > last, `home: ${phrase}`);
+  last = at;
+}
+for (const text of ['插件 Builder', '从 IM 到工作', '个人助理', '界面示意'])
+  assert(homeMain.includes(text), `home demo: ${text}`);
+assert.equal(
+  count(homeMain, /class="m-work-window/g),
+  1,
+  'home: one shared workbench',
+);
+assert.match(homeMain, /aria-label="了解 Molis Work"/);
+assert(!homeMain.includes('让口味相近的人'), 'home: old closing title removed');
+assert(
+  !homeMain.includes('探索中，敬请期待'),
+  'home: retired product list removed',
+);
 // 「我们相信」与「这些产品怎样联系」不放首页（负责人 2026-10-15）
 assert(
   !home.includes('有自己的判断，也有把它做成的本事。'),
@@ -106,22 +181,15 @@ assert(
 );
 assert(!home.includes('这些产品怎样联系'), 'no product relations on home');
 assert(!home.includes('目前如何了解与体验'), 'home: removed access overview');
-assert.match(home, /源代码/);
-// 产品舞台去产品页只留圆形箭头，读屏名写清是哪件（E3）；Life、Story、World 暂不开放，不放箭头
-for (const name of ['Work', 'Tool'])
-  assert(
-    home.includes(`aria-label="了解 Molis ${name}"`),
-    `home stage go ${name}`,
-  );
-for (const name of ['Life', 'Story', 'World'])
-  assert(
-    !home.includes(`aria-label="了解 Molis ${name}"`),
-    `home stage no go ${name}`,
-  );
-// 结尾：过渡句与企业合作、社区、关于我们三个去处；画室影像挪去了社区结尾（负责人 2026-10-22，D2）
-assert.match(home, /让口味相近的人/);
-for (const path of ['/enterprise', '/community', '/about'])
-  assert(home.includes(`href="${path}"`), `home closing links ${path}`);
+// 「想法」从首页直接进入文章页。
+const closing = homeMain.slice(last);
+for (const path of ['/enterprise', '/essays', '/about'])
+  assert(closing.includes(`href="${path}"`), `home closing links ${path}`);
+assert.match(
+  closing,
+  /<a\b(?=[^>]*href="\/essays")(?=[^>]*aria-label="想法")[^>]*>/,
+);
+assert(!closing.includes('href="/community"'), 'home: no community card');
 assert(!home.includes('home-painting'), 'painting moved to community');
 assert.match(home, /技术，回到人的尺度。/);
 assert(!home.includes('安装 Molis Work 开源版'), 'no install promise on home');
@@ -130,15 +198,41 @@ assert.match(home, new RegExp(`rel="canonical" href="${canonicalOrigin}/?"`));
 // 产品页：阶段、诚实标注；没有伪装可用的下载入口
 const work = await html('/work');
 assert.match(work, /界面示意/);
-// Work（第三轮）：是什么、怎么用、为什么不用我现在的（换个 AI，不用从头讲）、怎么开始；一扇窗从头到尾不离场，
-// 状态只写「开发中」，入口只有报名内测；Issue 插件是内部工具，不上官网
-assert.match(work, /不止于 AI 对话/);
-assert.match(work, /从开头接到做完/);
-assert.match(work, /换个 AI，不用从头讲/);
-assert.match(work, /判断归人，执行可以托付/);
+assert.equal(
+  count(work, /class="m-work-window/g),
+  1,
+  'Desktop: a single fixed window',
+);
+for (const text of [
+  '人和 AI 共用的沉浸式工作空间',
+  '工作简报',
+  '286 条反馈',
+  '反馈地图',
+  '专注',
+  '积累',
+  '托付',
+])
+  assert(work.includes(text), `Desktop scenario: ${text}`);
+const forecast = await html('/work?demo=forecast');
+assert.match(mainOf(forecast), /月底能收回 100 万吗/);
+assert.match(mainOf(forecast), /回款推演器/);
+assert.equal(count(forecast, /class="m-work-window/g), 1);
+for (const [path, name] of Object.entries(productPages)) {
+  const main = mainOf(await html(path));
+  assert(
+    main.includes(name) && main.includes('示意'),
+    `${name}: product name and demo label`,
+  );
+}
+assert.match(mainOf(work).replace(/<[^>]+>/g, ''), /判断归人，执行可以托付/);
 assert.match(work, /开发中/);
 assert.match(work, /对外分发或对外商业使用，须事先取得书面授权。/);
-assert(work.includes('href="https://github.com/molis-ai/molis-work/blob/main/LICENSE"'), 'work: license terms link to the current license');
+assert(
+  work.includes(
+    'href="https://github.com/molis-ai/molis-work/blob/main/LICENSE"',
+  ),
+  'work: license terms link to the current license',
+);
 assert(work.includes('href="/contact?topic='), 'work: sign up via contact');
 assert(!work.includes('Issue'), 'work: no internal Issue plugin');
 assert(!/下载 Molis|安装包下载|立即下载/.test(work), 'work: no download entry');
@@ -156,6 +250,56 @@ assert.match(tool, /计划成为 Molis Work 的基础能力/);
 // 产品页标签行不再写产品名（下面就是大字产品名）
 for (const page of [work, tool])
   assert(!/<p class="m-tagline[^"]*"><b/.test(page), 'tagline without name');
+
+// 即使未加载交互脚本，演示、价格和评测主张也应写清。
+const enterprise = mainOf(await html('/enterprise'));
+for (const text of ['门店周报', '界面示意', 'href="#talk"', 'id="talk"'])
+  assert(enterprise.includes(text), `enterprise: ${text}`);
+const pricing = mainOf(await html('/pricing'));
+for (const text of [
+  '价格和权益尚未确定',
+  '个人',
+  '团队',
+  '企业',
+  'href="/contact?topic=enterprise"',
+])
+  assert(pricing.includes(text), `pricing: ${text}`);
+const harness = mainOf(await html('/work-harness'));
+assert.equal(count(harness, /name="wh-approval"/g), 2);
+assert.equal(count(harness, /name="wh-evidence"/g), 4);
+assert.equal(count(harness, /name="wh-handover"/g), 3);
+assert.equal(count(harness, /先查送达记录/g), 2);
+for (const text of [
+  'Work Harness Benchmark',
+  '多人协作',
+  '评测标准',
+  '我们想推出',
+  '场景示意',
+  '交接示意',
+  '交互示意',
+  '接待组共享名单',
+  '晚班接手时',
+])
+  assert(harness.includes(text), `work-harness: ${text}`);
+assert.doesNotMatch(
+  harness,
+  /probe-v|core-v|双端校准|实测记录|正式参测|产品排名/,
+);
+
+const docs = mainOf(await html('/docs'));
+for (const path of Object.keys(productPages)) {
+  assert(docs.includes(`id="${path.slice(1)}"`), `docs: anchor for ${path}`);
+  assert(docs.includes(`href="${path}"`), `docs: product link ${path}`);
+}
+assert(docs.includes('molis-work plugin dev tide'), 'docs: plugin example');
+const changelog = mainOf(await html('/changelog'));
+for (const text of [
+  '主线开发',
+  '公开版本',
+  '/releases/tag/v0.2.0',
+  'href="/docs#cli"',
+])
+  assert(changelog.includes(text), `changelog: ${text}`);
 
 // 旧地址：全部转到新页面里对应的位置
 for (const [from, to] of [
@@ -203,10 +347,19 @@ const seventhReview = await html('/demos/brand/r7');
 const previousReview = seventhReview.match(
   /<a\b[^>]*\bhref="([^"]+)"[^>]*>\s*对照第六版\s*</,
 )?.[1];
-assert.equal(previousReview, '/demos/brand/pitch/white', '第七版的「对照第六版」链接');
-const sixthReview = await fetch(new URL(previousReview, origin), { redirect: 'manual' });
+assert.equal(
+  previousReview,
+  '/demos/brand/pitch/white',
+  '第七版的「对照第六版」链接',
+);
+const sixthReview = await fetch(new URL(previousReview, origin), {
+  redirect: 'manual',
+});
 assert.equal(sixthReview.status, 200, previousReview);
-assert.match(await sixthReview.text(), /<h1\b[^>]*\bid="wc-title"[^>]*>\s*Molis AI\s*<\/h1>/);
+assert.match(
+  await sixthReview.text(),
+  /<h1\b[^>]*\bid="wc-title"[^>]*>\s*Molis AI\s*<\/h1>/,
+);
 
 // 404：一句干幽默和回去的路
 for (const path of [
@@ -349,12 +502,18 @@ for (const [path, text] of [
     '我们曾是美团的同事。',
   ])
     assert.equal(text.split(line).length - 1, 1, `about one: 「${line}」 once`);
-  // 去处：沿途、两篇文章、正文里的 Work 与 Tool，最后四个：产品、企业合作、聊一聊、社区
+  // 正文沿着摄影展的故事介绍四个产品，同时保留早期 Tool 入口。
+  const aboutMain = mainOf(one);
+  let previousLink = -1;
+  for (const href of Object.keys(productPages)) {
+    const next = aboutMain.indexOf(`href="${href}"`, previousLink + 1);
+    assert(next > previousLink, `about: product link ${href}`);
+    previousLink = next;
+  }
   for (const href of [
     '/along-the-way',
     '/essays/human-scale',
     '/essays/idealism',
-    '/work',
     '/tool',
     '/#products',
     '/enterprise',

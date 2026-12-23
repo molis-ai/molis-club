@@ -1,24 +1,75 @@
+'use client';
+
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
-import type { CSSProperties } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
 import { homeClosing } from '../../../content/site/home';
-import { ABOUT, COMMUNITY, ENTERPRISE } from '../routes';
+import { ABOUT, ENTERPRISE, ESSAYS } from '../routes';
 import { mediaOf } from '../ui';
+import { Ware } from './ware';
 
-// 首页结尾（负责人 2026-10-22 / 10-23，D2 / B5）：画室那段影像挪去了社区结尾，这里回到纸面。
-// 过渡句「让口味相近的人认出彼此。」，下面三张卡横排——企业合作、社区、关于我们（同「关于」结尾的去处）。
-// 整张卡都是链接，只留一颗圆形箭头；鼠标停上去卡片浮起一点、透得少一些，箭头填黑。
-// 2026-10-31 负责人改成满版、换了照片：雾里的海面，一个人站在桨板上远远地划（静图）。
-// 水面碎光压不住字，地平线放低到画面约八成处，那句话和三张卡都写在上面的雾里，人和水留在下面；
-// 卡是半透明的纸，透得出后面的雾，上沿亮一点像迎着光。手机上照片只留那句话，三张卡落到照片下面的纸上。
+// 末屏雾海、桨板与三个入口延续原构图；随滚动从三屏柔和接力浮现，标题居中交错排布。
+const href = { enterprise: ENTERPRISE, essays: ESSAYS, about: ABOUT };
 
-const href = { enterprise: ENTERPRISE, community: COMMUNITY, about: ABOUT };
+function smoothstep(t: number) {
+  const x = Math.max(0, Math.min(1, t));
+  return x * x * (3 - 2 * x);
+}
 
 export function Closing() {
   const close = homeClosing;
   const photo = mediaOf('home-close');
+  const secRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const el = secRef.current;
+    if (!el) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const narrow = window.matchMedia('(max-width: 900px)');
+    let raf = 0;
+    let lastVal = '';
+
+    const setIn = (val: string) => {
+      if (val === lastVal) return;
+      lastVal = val;
+      el.style.setProperty('--cl-in', val);
+    };
+
+    const update = () => {
+      raf = 0;
+      if (reduce.matches || narrow.matches) {
+        setIn('1');
+        return;
+      }
+      const vh = window.innerHeight || 900;
+      const rect = el.getBoundingClientRect();
+      // 从底部进入视口（top = vh）到完全落位（top <= 0.08 * vh）顺滑推满 0 → 1
+      const raw = (vh - rect.top) / Math.max(1, vh * 0.92);
+      setIn(smoothstep(raw).toFixed(4));
+    };
+
+    const kick = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+
+    el.setAttribute('data-cl-js', '');
+    update();
+    window.addEventListener('scroll', kick, { passive: true });
+    window.addEventListener('resize', kick);
+    reduce.addEventListener('change', kick);
+    narrow.addEventListener('change', kick);
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', kick);
+      window.removeEventListener('resize', kick);
+      reduce.removeEventListener('change', kick);
+      narrow.removeEventListener('change', kick);
+    };
+  }, []);
+
   return (
     <section
+      ref={secRef}
       className="m-close"
       data-tone="paper"
       aria-labelledby="m-close-title"
@@ -37,17 +88,7 @@ export function Closing() {
           decoding="async"
         />
         <div className="m-close-head m-wrap">
-          <h2 id="m-close-title" className="m-close-lead">
-            {close.lead.map((line, index) => (
-              <span
-                key={line}
-                data-reveal
-                style={{ '--delay': `${index * 360}ms` } as CSSProperties}
-              >
-                {line}
-              </span>
-            ))}
-          </h2>
+          <Ware />
         </div>
       </div>
       <div className="m-close-in m-wrap">
@@ -55,22 +96,24 @@ export function Closing() {
           {close.paths.map((path, index) => (
             <li
               key={path.id}
-              data-reveal
-              style={{ '--delay': `${480 + index * 90}ms` } as CSSProperties}
+              className="m-close-door-item"
+              style={{ '--k': index } as CSSProperties}
             >
               <Link
                 className="m-close-door"
                 href={href[path.id]}
                 aria-label={path.label}
               >
-                <span className="m-close-door-head">{path.label}</span>
+                <span className="m-close-door-top">
+                  <span className="m-close-door-head">{path.label}</span>
+                  <span className="m-close-door-go" aria-hidden="true">
+                    <ArrowRight size={13.5} strokeWidth={1.75} />
+                  </span>
+                </span>
                 <span className="m-close-door-title">
                   {path.title.map((line) => (
                     <span key={line}>{line}</span>
                   ))}
-                </span>
-                <span className="m-close-door-go" aria-hidden="true">
-                  <ArrowRight size={16} />
                 </span>
               </Link>
             </li>

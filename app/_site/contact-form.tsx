@@ -14,17 +14,20 @@ import {
   form,
   intents,
   topics,
+  type ContactProduct,
   type Intent,
 } from '../../content/site/contact';
-import {
-  isSoon,
-  productIds,
-  products,
-  stageOf,
-  type ProductId,
-} from '../../content/site/products';
+import { catalog } from '../../content/site/catalog';
+import { isSoon, products, stageOf } from '../../content/site/products';
 import { takeDraft } from './contact-draft';
-import { COMMUNITY, CONTACT, ENTERPRISE, HOME, productHref } from './routes';
+import {
+  COMMUNITY,
+  CONTACT,
+  ENTERPRISE,
+  HOME,
+  catalogHref,
+  productHref,
+} from './routes';
 import './contact-form.css';
 
 // 联系表单：企业合作页（来意固定为企业合作）与联系页共用。
@@ -55,7 +58,30 @@ const onServer = () => false;
 /** 成功标题出现时把焦点移过去，读屏和键盘都从这里继续 */
 const focusOnMount = (node: HTMLHeadingElement | null) => node?.focus();
 
-function slugOf(intent: Intent, product: ProductId | null) {
+// 旧专题链接仍能预选原产品，常规表单只显示新矩阵。
+function productInfo(id: ContactProduct) {
+  switch (id) {
+    case 'tool':
+    case 'life':
+    case 'story':
+    case 'world':
+      return {
+        id,
+        name: products[id].name,
+        href: isSoon(id) ? null : productHref[id],
+        stage: stageOf(id),
+      };
+    default:
+      return {
+        id,
+        name: catalog.find((item) => item.id === id)!.name,
+        href: catalogHref[id],
+        stage: id === 'work' ? stageOf(id) : null,
+      };
+  }
+}
+
+function slugOf(intent: Intent, product: ContactProduct | null) {
   if (intent === 'follow') return product ? `follow-${product}` : 'follow';
   if (intent === 'share') return 'share';
   return intent;
@@ -69,12 +95,9 @@ function backTo(entry: string | null) {
   if (entry === 'feedback' || entry === 'creator' || entry.startsWith('share'))
     return { href: COMMUNITY, label: form.back.community };
   const product = topics[entry]?.product;
-  // 先不开放的产品没有详情页可回
-  return product && !isSoon(product)
-    ? {
-        href: productHref[product],
-        label: form.back.product(products[product].name),
-      }
+  const info = product && productInfo(product);
+  return info?.href
+    ? { href: info.href, label: form.back.product(info.name) }
     : null;
 }
 
@@ -105,7 +128,7 @@ export function ContactForm({
 
   // 访客自己选过、改过的以访客为准，没动过时用入口的预选与预填
   const [pickedIntent, setIntent] = useState<Intent | null>(null);
-  const [pickedProduct, setProduct] = useState<ProductId | null>(null);
+  const [pickedProduct, setProduct] = useState<ContactProduct | null>(null);
   const [typedIdea, setIdea] = useState<string | null>(null);
   // 别的页面替访客先写好的一句话（「关于」结尾那一行）：水合之后读一次，填进留言框
   useEffect(() => {
@@ -118,15 +141,19 @@ export function ContactForm({
   }, [fixed]);
   const intent = fixed ?? pickedIntent ?? preset?.intent ?? null;
   const product = pickedProduct ?? preset?.product ?? null;
+  const selected = product ? productInfo(product) : null;
+  const options =
+    preset?.product && !catalog.some((item) => item.id === preset.product)
+      ? [...catalog, productInfo(preset.product)]
+      : catalog;
   const option = intents.find((item) => item.id === intent);
+  const matchingIdea = intent === preset?.intent ? preset?.idea : undefined;
   const presetIdea =
-    intent === 'follow'
-      ? product
-        ? followIdea(products[product].name)
-        : ''
-      : intent && intent === preset?.intent
-        ? (preset.idea ?? '')
-        : '';
+    intent === 'follow' &&
+    selected &&
+    (!matchingIdea || selected.id !== preset?.product)
+      ? followIdea(selected.name)
+      : (matchingIdea ?? '');
   const idea = typedIdea ?? (seed || presetIdea);
   const sharing = intent === 'share';
 
@@ -255,7 +282,7 @@ export function ContactForm({
         <fieldset className="m-form-set">
           <legend className="m-form-label">{form.productLegend}</legend>
           <div className="m-form-chips">
-            {productIds.map((item) => (
+            {options.map(({ id: item, name }) => (
               <label key={item} className="m-form-chip">
                 <input
                   type="radio"
@@ -265,19 +292,17 @@ export function ContactForm({
                   checked={product === item}
                   onChange={() => setProduct(item)}
                 />
-                <span lang="en">{products[item].name}</span>
+                <span lang="en">{name}</span>
               </label>
             ))}
           </div>
-          {product ? (
+          {selected?.stage ? (
             <p className="m-form-stage">
               <span
                 className="m-status"
-                data-concept={
-                  product === 'world' || isSoon(product) || undefined
-                }
+                data-concept={!selected.href || undefined}
               >
-                {stageOf(product)}
+                {selected.stage}
               </span>
             </p>
           ) : null}

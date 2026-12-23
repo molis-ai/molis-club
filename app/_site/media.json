@@ -1359,6 +1359,102 @@
       ]
     ]
   },
+  "home-avatar-me": {
+    "width": 1024,
+    "height": 1024,
+    "avg": "#ac9780",
+    "src": "/site/home-avatar-me-320.webp",
+    "srcset": [
+      [
+        "/site/home-avatar-me-160.webp",
+        160
+      ],
+      [
+        "/site/home-avatar-me-320.webp",
+        320
+      ]
+    ]
+  },
+  "home-avatar-lin": {
+    "width": 1024,
+    "height": 1024,
+    "avg": "#a17e69",
+    "src": "/site/home-avatar-lin-320.webp",
+    "srcset": [
+      [
+        "/site/home-avatar-lin-160.webp",
+        160
+      ],
+      [
+        "/site/home-avatar-lin-320.webp",
+        320
+      ]
+    ]
+  },
+  "home-avatar-zhou": {
+    "width": 1024,
+    "height": 1024,
+    "avg": "#9da7ab",
+    "src": "/site/home-avatar-zhou-320.webp",
+    "srcset": [
+      [
+        "/site/home-avatar-zhou-160.webp",
+        160
+      ],
+      [
+        "/site/home-avatar-zhou-320.webp",
+        320
+      ]
+    ]
+  },
+  "home-avatar-su": {
+    "width": 1024,
+    "height": 1024,
+    "avg": "#beafb4",
+    "src": "/site/home-avatar-su-320.webp",
+    "srcset": [
+      [
+        "/site/home-avatar-su-160.webp",
+        160
+      ],
+      [
+        "/site/home-avatar-su-320.webp",
+        320
+      ]
+    ]
+  },
+  "home-avatar-chen": {
+    "width": 1024,
+    "height": 1024,
+    "avg": "#8b9387",
+    "src": "/site/home-avatar-chen-320.webp",
+    "srcset": [
+      [
+        "/site/home-avatar-chen-160.webp",
+        160
+      ],
+      [
+        "/site/home-avatar-chen-320.webp",
+        320
+      ]
+    ]
+  },
+  "home-avatar-assistant": {
+    "width": 1024,
+    "height": 1024,
+    "avg": "#dac8b0",
+    "src": "/site/home-avatar-assistant-320.webp",
+    "srcset": [
+      [
+        "/site/home-avatar-assistant-160.webp",
+        160
+      ],
+      [
+        "/site/home-avatar-assistant-320.webp",
+        320
+      ]
+    ]
+  },
   "home-sky": {
     "width": 2560,
     "height": 1440,

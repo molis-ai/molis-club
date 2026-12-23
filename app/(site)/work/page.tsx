@@ -1,29 +1,55 @@
 import { pageMetadata } from '../../../lib/site';
 import { products } from '../../../content/site/products';
-import { workHero } from '../../../content/site/work';
-import { productHref } from '../../_site/routes';
-import { Flow } from './flow';
-import { Stack } from './stack';
-import './work.css';
+import { workEnd, workHero, workWhy } from '../../../content/site/work';
+import { contactHref, productHref } from '../../_site/routes';
+import { Btn, Phrases } from '../../_site/ui';
+import { Studio } from './studio';
+import { WorkLicense } from './license';
+import './desktop.css';
 
-const work = products.work;
+const name = 'Molis Work Desktop';
+const intro = '人和 AI 共用的沉浸式工作空间。';
+const apply = contactHref('work');
 
 export const metadata = pageMetadata(
-  `${work.name} · ${workHero.title}`,
-  workHero.what,
+  name,
+  intro + products.work.what,
   productHref.work,
 );
 
-// Molis Work（2026-10-24 重做；2026-11-02 第三轮，提案见「Molis Work 页第三轮提案」）。
-// 一扇窗从头到尾不离场，四屏按读者的问题排：是什么 → 怎么用（镜头在窗里走三拍）→ 为什么不用我现在的（换个 AI，不用从头讲）→ 怎么开始（一封信）。
-// 大屏是 flow.tsx（舞台钉住、镜头推拉）；窄屏、矮屏、没有 JS 是 stack.tsx（同样几拍上下排）。两套都在服务端出好，CSS 只显示一套。
-// 窗里的画面在 desk.tsx，照 Molis Work 桌面端的浅色 Soft Workbench 画；名字、时间、数字都是示意。
-
-export default function WorkPage() {
+export default async function WorkPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ demo?: string }>;
+}) {
+  const { demo } = await searchParams;
+  const example = demo === 'forecast' ? 'forecast' : 'feedback';
   return (
-    <div className="wk">
-      <Flow />
-      <Stack />
+    <div className="m-desktop">
+      <header className="m-d-intro">
+        <div>
+          <h1 lang="en">{name}</h1>
+          <p>{intro}</p>
+        </div>
+        <Btn href={apply}>{workHero.go}</Btn>
+      </header>
+      <Studio key={example} example={example} />
+      <section className="m-d-end">
+        <h2>
+          <Phrases text={workEnd.belief} />
+        </h2>
+        <p>
+          用过的资料，做出的工具，定下的规则。
+          <br />
+          下一次工作，从这里接着做。
+        </p>
+        <Btn href={apply}>{workHero.go}</Btn>
+        <div className="m-d-release">
+          <p>Molis Work Desktop 开发中，插件创作处于预览阶段。</p>
+          <p>{workWhy.own}</p>
+          <WorkLicense />
+        </div>
+      </section>
     </div>
   );
 }

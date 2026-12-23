@@ -8,7 +8,7 @@ web
 
 ## Product Purpose
 
-Molis AI 是一间围绕工作、生活与体验研发 AI 产品的工作室。官网介绍工作室和五件产品（Molis Work、Tool、Life、Story，以及概念中的 World），也接住企业合作、社区分享与联系。文案事实以 `docs/studio-intro.md` 为准。
+Molis AI 是一间围绕工作、生活与体验研发 AI 产品的工作室。官网围绕「人和 AI 怎样一起工作」展开，访客可以在工作台里动手体验，了解各产品的用途和当前阶段，再选择试用、阅读文档、参与社区或洽谈合作。
 
 ## Users
 
@@ -20,7 +20,9 @@ Molis AI 是一间围绕工作、生活与体验研发 AI 产品的工作室。�
 
 ## Capabilities and Constraints
 
-- **首页产品区**（`/#products`）介绍五件产品。Work（`/work`）提供「报名内测」，Tool（`/tool`）提供「关注 Molis Tool 的进展」，均进入预选产品的联系表单。Life、Story、World 标为「探索中，敬请期待」，访问 `/life`、`/story`、`/world` 会跳回首页产品区。产品界面演示标明「示意」。[产品入口](app/_site/routes.ts) · [重定向](next.config.ts)
+- **首页工作台**（`/#products`）用一个项目串起插件创作、IM 讨论和个人助理。产品菜单依次提供 Molis Work Desktop、Molis Work CLI、Molis Link、Drop Agent。产品界面演示标明「示意」。Desktop 的内测入口会预选联系表单。旧产品链接和联系来意继续兼容。[产品入口](app/_site/routes.ts) · [重定向](next.config.ts)
+- **定价**（`/pricing`）供比较方案，金额与权益尚待确认。**Work Harness 评测**（`/work-harness`）说明为什么要为 AI 助手在多人协作中完成工作的能力建立共同的评测标准。页面只展示场景示意，暂不展示试验进度或产品成绩。
+- **资源**包括更新日志、产品文档、关于我们和社区。日志分别标示主线开发和公开版本。产品文档各节可用产品标识直接定位，如 `/docs#cli`。
 - 在**企业合作页**（`/enterprise`），访客可以选择业务问题、查看合作路径，再把选中的问题带入页末表单。独立联系页 `/contact` 支持用 `?topic=` 预选来意。两个入口都通过 `/api/join` 把内容交给团队私密收件箱。
 - **社区**（`/community`）展示作品及其项目入口，包括 DropAgent 的发布页。`/community/methods` 提供方法条目、动效提示词和可下载的艺术家 Skill。团队位于 `/about#people`，旧地址 `/team` 跳到这里。文章在 `/essays`，工作室过往尝试在 `/along-the-way`。
 - **登录页**（`/login`）接入中央 Auth v1，邮箱、短信、Google 和 GitHub 的可用方式取决于当前环境的 Auth 配置。`/account` 管理个人资料、登录方式和租户成员，平台管理按权限显示，订阅和席位由中央账号中心管理。隐私说明在 `/privacy`。旧 Better Auth 入口已关闭，旧业务记录和留言接口的处理见[账号切换记录](docs/ACCOUNT-CUTOVER.md)。
@@ -31,7 +33,7 @@ Molis AI 是一间围绕工作、生活与体验研发 AI 产品的工作室。�
 
 ## Evidence on Hand
 
-编辑产品文案和阶段说明时，采用工作室底稿的原句，内部编辑备注仅供团队使用。正式站文案在 `content/site/`，对外展示的产品阶段由 `content/site/products.ts` 决定。重构规格保留当时的设计方案，当前开放的页面以正式路由和重定向为准。[工作室底稿](docs/studio-intro.md) · [原句检查](tests/site-copy.test.mjs) · [重构规格](specs/site-rebuild/spec.md)
+沿用工作室底稿的段落保留原句，内部编辑备注仅供团队使用。正式站文案在 `content/site/`。产品次序见 `catalog.ts`，界面示例、使用条件和发布记录分别见 `home-work.ts`、`work-desktop.ts`、`matrix.ts` 和 `resources.ts`。核对阶段时以对应产品的代码与发布记录为准。重构规格保留当时的设计方案，当前开放的页面以正式路由和重定向为准。[工作室底稿](docs/studio-intro.md) · [原句检查](tests/site-copy.test.mjs) · [重构规格](specs/site-rebuild/spec.md)
 
 ## Product Principles
 

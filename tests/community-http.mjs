@@ -27,6 +27,9 @@ assert.match(community, /一朵好奇/);
 assert.match(community, /Artist Skill/);
 assert.match(community, /niul\.ai/);
 assert.match(community, /DropAgent/);
+const gallery = community.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] ?? '';
+for (const href of ['/drop-agent', '/docs#drop-agent', '/docs#cli'])
+  assert(gallery.includes(`href="${href}"`), `community: ${href}`);
 assert.match(community, /AI 创作试样/);
 // 一朵好奇可以存成 SVG；艺术家 Skill 可以下载
 assert(community.includes('download="一朵好奇-Molis-AI.svg"'), 'flower SVG');

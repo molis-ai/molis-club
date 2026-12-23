@@ -1,11 +1,31 @@
-/* 首页四屏（第八轮的画面与结构，负责人 2026-10-15 重新配过）：
-   前两屏的骨架在 r8.css；这里是两屏的画面令牌、产品列表的骨架（主画面在 stages.css）与结尾。 */
+/* 首页与登录页共享首屏天空，首页末屏保留雾海和原有入口。 */
 
-/* ---------- 前两屏的画面令牌 ----------
-   首屏是天空（第八轮天空版：纸面偏天光的灰，压暗的那层减半），第二屏是海边（柔、暖、低对比）。 */
+/* ---------- 首屏天空 ---------- */
 .m-film {
   --film-tint: 16 24 36;
 }
+.m-home .m-real-hero {
+  overflow: clip;
+  isolation: isolate;
+  --out: clamp(0, (var(--p, 0.5) - 0.51) * 4.5, 1);
+  --swap: 0;
+}
+.m-home .m-film-media,
+.m-home .m-film-content {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  margin: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .m-home .m-real-hero {
+    --out-s: 0;
+  }
+  .m-home .m-film-a {
+    transform: scale(1.02);
+  }
+}
+
 /* 画面载入前的底色：按天空封面帧从上到下取的六个颜色，一进来就是天，不是一块灰 */
 .m-film .m-film-media,
 .m-auth-sky-media {
@@ -320,30 +340,28 @@ button.m-prow {
 }
 
 /* =====================================================================
-   结尾：满版的雾海（负责人 2026-10-31 定），过渡句和三张半透明的卡写在上面的雾里，
-   人和水留在下面。卡是企业合作 / 社区 / 关于我们（画室影像 2026-10-22 挪去社区结尾）
+   结尾：满版雾海无缝承接三屏；居中交错排布的 We build / Beyond Software
+   与温润瓷白折射质感入口卡片（企业合作 / 想法 / 关于我们）
    ===================================================================== */
 .m-close {
-  /* 接着产品列表那张暖白纸（stages.css），和页尾之间才换纸 */
-  --paper: #f6f2ec;
+  --paper: #fbfaf7;
   --white: #fffcf7;
   --ink: #23201c;
   --ink-2: #48423a;
   --mute: #6a6257;
   --hair: rgb(35 32 28 / 0.12);
   --shade: 46 34 22;
+  --cl-in: 1;
   position: relative;
   display: grid;
   grid-template-rows: auto auto 1fr;
   min-height: 100vh;
   min-height: 100svh;
   overflow: hidden;
-  /* 载入前：上面是纸，往下渐到这张图的平均色 */
-  background: linear-gradient(var(--paper) 30%, var(--avg));
+  /* 上沿与三屏底纸 #fbfaf7 完全同色衔接，往下化入雾海 */
+  background: linear-gradient(180deg, var(--paper) 0%, var(--paper) 16%, var(--avg) 54%);
   color: var(--ink);
 }
-/* 宽屏：照片铺满整屏，雾的上沿化进上一屏的纸里。人在竖幅约 63% 高处，
-   横着取下半段，地平线落在画面约八成处 */
 .m-close-sky {
   display: contents;
 }
@@ -356,117 +374,241 @@ button.m-prow {
   object-fit: cover;
   object-position: 50% 48%;
   filter: var(--grade);
-  mask-image: linear-gradient(transparent, #000 clamp(96px, 18%, 200px));
+  mask-image: linear-gradient(
+    transparent 0%,
+    rgb(0 0 0 / 0.22) 12%,
+    rgb(0 0 0 / 0.78) 24%,
+    #000 36%
+  );
+  -webkit-mask-image: linear-gradient(
+    transparent 0%,
+    rgb(0 0 0 / 0.22) 12%,
+    rgb(0 0 0 / 0.78) 24%,
+    #000 36%
+  );
+  transform-origin: center 52%;
+  will-change: transform, opacity;
 }
+.m-close[data-cl-js] .m-close-photo {
+  opacity: clamp(0.18, var(--cl-in, 1) * 1.15, 1);
+  transform:
+    translate3d(0, calc((1 - var(--cl-in, 1)) * -32px), 0)
+    scale(calc(1.065 - var(--cl-in, 1) * 0.065));
+}
+
 .m-close-head {
   position: relative;
-  padding-top: calc(var(--header) + clamp(20px, 6vh, 64px));
+  padding-top: calc(var(--header) + clamp(28px, 6.8vh, 74px));
   text-align: center;
 }
+.m-close[data-cl-js] .m-close-head {
+  --h-in: clamp(0, (var(--cl-in, 1) - 0.14) / 0.62, 1);
+  opacity: var(--h-in);
+  transform: translate3d(0, calc((1 - var(--h-in)) * 28px), 0);
+}
+
 .m-close-in {
   position: relative;
   display: grid;
   align-self: start;
   justify-items: center;
-  padding-block: clamp(32px, 5vh, 56px) 0;
+  padding-block: clamp(46px, 7.2vh, 92px) 0;
 }
-.m-close-lead {
-  margin: 0;
-  font: 300 clamp(30px, 3.4vw, 54px) / 1.42 var(--sans);
-  letter-spacing: 0.04em;
-  font-feature-settings: 'palt' 1;
-  text-wrap: balance;
-}
-.m-close-lead span {
+
+/* 居中交错排布：整块居中，第二行 Beyond 的 B 与第一行变词首字 W 像素级对齐 */
+.m-close .m-ware {
   display: block;
+  width: min(100%, 1080px);
+  margin-inline: auto;
+  padding: 0;
+  min-height: 0;
 }
+.m-close .m-ware-inner {
+  display: flex;
+  justify-content: center;
+}
+.m-close .m-ware-line {
+  display: inline-block;
+  width: max-content;
+  min-width: min(100%, 10.2em);
+  font-size: clamp(36px, min(4.9vw, 8svh), 86px);
+  line-height: 1.12;
+  letter-spacing: -0.026em;
+  text-align: left;
+}
+/* 左锚定在 We build 之后，保证第一行换词时起点 W 与下方 Beyond 的 B 纹丝不动对齐 */
+.m-close .m-ware-slot {
+  clip-path: inset(-0.65em -0.08em -0.35em -0.06em);
+}
+.m-close .m-ware-pre {
+  left: 0;
+  right: auto;
+}
+.m-close .m-ware-row-2 {
+  margin-top: 0.05em;
+  text-align: left;
+  font-style: normal;
+}
+.m-ware-indent {
+  visibility: hidden;
+  user-select: none;
+  font-style: normal;
+}
+.m-ware-beyond {
+  font-style: italic;
+}
+.m-close .m-ware-measure {
+  max-width: 100%;
+  overflow: hidden;
+}
+.m-close .m-ware-measure span {
+  flex: none;
+}
+.m-close .m-ware-pause:focus-visible {
+  color: var(--ink);
+  background: var(--white);
+}
+@media (max-width: 640px) {
+  .m-close .m-ware-line {
+    font-size: clamp(23px, 7.4vw, 38px);
+    min-width: 0;
+  }
+  .m-close .m-ware-we {
+    display: inline;
+  }
+}
+
 .m-close-doors {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  width: min(100%, 1040px);
+  gap: 14px;
+  width: min(100%, 756px);
   margin: 0;
   padding: 0;
   list-style: none;
   text-align: left;
 }
-/* 半透明的纸：透得出后面的雾，不磨砂；光从上面来，纸面上浅下透、上沿一道亮边；只有一层暖色的影子 */
+.m-close-door-item {
+  height: 100%;
+}
+.m-close[data-cl-js] .m-close-door-item {
+  --d-in: clamp(0, (var(--cl-in, 1) - (0.34 + var(--k, 0) * 0.08)) / 0.44, 1);
+  opacity: var(--d-in);
+  transform:
+    translate3d(0, calc((1 - var(--d-in)) * 26px), 0)
+    scale(calc(0.97 + var(--d-in) * 0.03));
+}
+
+/* 精致窄幅毛玻璃小卡片：轻透雾感 + 上沿一道迎光细边 + 克制浮影 */
 .m-close-door {
   position: relative;
-  display: grid;
-  align-content: start;
-  gap: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   height: 100%;
-  min-height: clamp(136px, 17vh, 164px);
-  padding: 22px 24px;
+  padding: 18px 20px 18px;
+  border-radius: 16px;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(
+    158deg,
+    rgb(255 255 255 / 0.42) 0%,
+    rgb(255 253 249 / 0.24) 56%,
+    rgb(251 249 245 / 0.16) 100%
+  );
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  backdrop-filter: blur(18px) saturate(135%);
   border: 1px solid;
-  border-color: rgb(255 255 255 / 0.8) rgb(255 255 255 / 0.45)
-    rgb(255 255 255 / 0.3);
-  border-radius: var(--r-card);
-  background: linear-gradient(rgb(255 253 249 / 0.5), rgb(251 250 247 / 0.26))
-    rgb(251 250 247 / 0);
+  border-color:
+    rgb(255 255 255 / 0.78)
+    rgb(255 255 255 / 0.42)
+    rgb(255 255 255 / 0.26)
+    rgb(255 255 255 / 0.48);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.55),
-    0 24px 44px -36px rgb(var(--shade) / 0.5);
+    inset 0 1px 0 rgb(255 255 255 / 0.68),
+    0 18px 38px -28px rgb(var(--shade) / 0.34);
   color: var(--ink);
   text-decoration: none;
   transition:
-    translate 0.5s var(--ease),
-    background-color 0.5s var(--ease),
-    border-color 0.5s var(--ease),
-    box-shadow 0.5s var(--ease);
+    translate 0.42s var(--ease),
+    background-color 0.38s var(--ease),
+    border-color 0.38s var(--ease),
+    box-shadow 0.42s var(--ease);
 }
-.m-close-door:hover {
-  translate: 0 -3px;
-  border-color: rgb(255 255 255 / 0.95) rgb(255 255 255 / 0.7)
-    rgb(255 255 255 / 0.5);
-  background-color: rgb(251 250 247 / 0.4);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.8),
-    0 28px 48px -32px rgb(var(--shade) / 0.55);
+@media (hover: hover) and (pointer: fine) {
+  .m-close-door:hover {
+    translate: 0 -3px;
+    border-color:
+      rgb(255 255 255 / 0.92)
+      rgb(255 255 255 / 0.58)
+      rgb(255 255 255 / 0.38)
+      rgb(255 255 255 / 0.62);
+    background-color: rgb(255 255 255 / 0.18);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.85),
+      0 22px 44px -26px rgb(var(--shade) / 0.42);
+  }
 }
 .m-close-door:focus-visible {
   outline: 1.5px solid var(--ink);
   outline-offset: 4px;
 }
-.m-close-door-head {
-  font: 400 17px / 1.4 var(--sans);
-  letter-spacing: 0.08em;
+
+.m-close-door-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
 }
-.m-close-door-title {
-  padding-right: 44px;
-  font: 400 14.5px / 1.8 var(--sans);
+
+.m-close-door-head {
+  font: 460 16.5px / 1.3 var(--sans);
   letter-spacing: 0.04em;
-  color: var(--ink-2);
+  color: var(--ink);
+}
+
+.m-close-door-title {
+  font: 380 13px / 1.48 var(--sans);
+  letter-spacing: 0.02em;
+  color: rgb(35 32 28 / 0.68);
   font-feature-settings: 'palt' 1;
 }
 .m-close-door-title span {
   display: block;
 }
+
 .m-close-door-go {
-  position: absolute;
-  right: 16px;
-  bottom: 16px;
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 1px var(--hair-2);
+  background: rgb(255 255 255 / 0.36);
+  box-shadow: inset 0 0 0 1px rgb(35 32 28 / 0.12);
+  color: var(--ink);
+  flex-shrink: 0;
   transition:
-    background-color 0.4s var(--ease),
-    color 0.4s var(--ease);
+    background-color 0.34s var(--ease),
+    color 0.34s var(--ease),
+    box-shadow 0.34s var(--ease);
 }
 .m-close-door-go svg {
-  transition: translate 0.5s var(--ease);
+  transition: translate 0.38s var(--ease);
 }
-.m-close-door:hover .m-close-door-go,
 .m-close-door:focus-visible .m-close-door-go {
   background: var(--ink);
   color: var(--paper);
+  box-shadow: none;
 }
-.m-close-door:hover .m-close-door-go svg {
-  translate: 2px 0;
+@media (hover: hover) and (pointer: fine) {
+  .m-close-door:hover .m-close-door-go {
+    background: var(--ink);
+    color: var(--paper);
+    box-shadow: none;
+  }
+  .m-close-door:hover .m-close-door-go svg {
+    translate: 1.5px 0;
+  }
 }
 
 /* 手机：照片只留那句话，按高裁、人在正中；三张卡竖排落到照片下面的纸上 */
@@ -481,7 +623,7 @@ button.m-prow {
     display: block;
     height: max(520px, 76svh);
     overflow: hidden;
-    background: linear-gradient(var(--paper) 30%, var(--avg));
+    background: linear-gradient(var(--paper) 22%, var(--avg));
   }
   .m-close-photo {
     object-position: 50% 50%;
@@ -494,17 +636,30 @@ button.m-prow {
   }
   .m-close-doors {
     grid-template-columns: minmax(0, 1fr);
+    width: min(100%, 420px);
     gap: 10px;
   }
   .m-close-door {
-    min-height: 0;
+    padding: 16px 18px;
+    background: rgb(255 255 255 / 0.58);
     border-color: var(--hair);
-    background: rgb(255 255 255 / 0.55);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.8);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.85);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .m-close-photo,
+  .m-close-head,
+  .m-close-door-item {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .m-hw[data-leaving] .m-hw-desktop-inner,
+  .m-hw[data-leaving] .m-hw-foot {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
   .m-close-door,
   .m-close-door-go,
   .m-close-door-go svg {

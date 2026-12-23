@@ -1,0 +1,854 @@
+.m-wh {
+  max-width: calc(1320px + 2 * var(--gutter));
+  padding-top: calc(var(--header) + clamp(24px, 4svh, 56px));
+  padding-bottom: var(--section-bottom);
+}
+.m-wh-intro,
+.m-wh-case header {
+  text-align: center;
+  margin-bottom: clamp(24px, 4svh, 46px);
+}
+.m-wh-name {
+  display: block;
+  font-size: var(--t-ui);
+  color: var(--mute);
+  margin-bottom: 6px;
+}
+.m-wh-intro h1 {
+  font: 300 var(--t-h1)/1.27 var(--sans);
+  letter-spacing: -0.025em;
+}
+.m-wh-intro p,
+.m-wh-case header p {
+  margin: 10px auto 0;
+  font-size: var(--t-lead);
+  color: var(--ink-2);
+  text-wrap: balance;
+}
+
+/* 同一张邀请函，改变授权或投递证据，查看交付判定。 */
+.m-wh-experiment {
+  display: grid;
+  grid-template-columns: 52% 48%;
+  align-items: stretch;
+  background: var(--white);
+  border-radius: var(--r-inset);
+  overflow: hidden;
+}
+.m-wh-scene {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: clamp(420px, 58svh, 660px);
+  container: wh-scene / inline-size;
+}
+.m-wh-scene > img,
+.m-wh-desk > img {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: sepia(0.26) saturate(0.55);
+}
+.m-wh-postcard {
+  position: relative;
+  background: #fffef9;
+  width: 72%;
+  transform: rotate(-6deg);
+  display: grid;
+  grid-template-columns: 1fr;
+  padding: 1.65cqw;
+  color: #273638;
+  box-shadow:
+    0 2.8cqw 4.2cqw -1.4cqw rgb(51 40 22 / 0.33),
+    0 0.2cqw 0.28cqw rgb(41 34 24 / 0.16);
+}
+.m-wh-postcard > img,
+.m-wh-print {
+  grid-area: 1 / 1;
+}
+.m-wh-postcard > img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.65;
+  object-fit: cover;
+  object-position: 55% 60%;
+}
+.m-wh-print {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 3.2cqw;
+  color: white;
+  text-shadow: 0 0.2em 1.5em rgb(15 53 60 / 0.36);
+}
+.m-wh-print strong {
+  font: 300 6.5cqw/1.2 var(--sans);
+  letter-spacing: 0.37em;
+}
+.m-wh-print span {
+  margin-top: 1cqw;
+  font-size: 1.9cqw;
+  letter-spacing: 0.12em;
+}
+.m-wh-postmark {
+  position: absolute;
+  right: 6%;
+  top: 9%;
+  width: 31%;
+  aspect-ratio: 10 / 7;
+  color: #15323c;
+  opacity: 0.83;
+  transform: rotate(13deg);
+  transform-origin: 65% 50%;
+  container-type: inline-size;
+}
+.m-wh-postmark svg {
+  width: 100%;
+}
+.m-wh-postmark span {
+  position: absolute;
+  left: 65%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  font: 500 9.7cqw/1 var(--sans);
+}
+.m-wh-postcard[data-duplicate]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #fffdf6;
+  transform: rotate(9deg) translate(4%, -2%);
+  box-shadow: 0 1cqw 2cqw rgb(var(--shade) / 0.11);
+  z-index: -2;
+}
+.m-wh-postcard[data-duplicate]::after {
+  content: '';
+  position: absolute;
+  background: #fffef9;
+  inset: 0;
+  z-index: -1;
+  box-shadow: 0 1cqw 3cqw rgb(var(--shade) / 0.13);
+}
+.m-wh-date {
+  display: flex;
+  justify-content: space-between;
+  padding: 2cqw 1.5cqw 0.5cqw;
+  font-size: 2.2cqw;
+  letter-spacing: 0.065em;
+}
+.m-wh-scene figcaption,
+.m-wh-caption {
+  position: absolute;
+  bottom: 10px;
+  right: 12px;
+  padding: 2px 8px;
+  background: rgb(255 255 255 / 0.86);
+  font-size: var(--t-label);
+  color: var(--ink-2);
+  border-radius: var(--r-label);
+}
+.m-wh-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  gap: clamp(18px, 2.9svh, 32px);
+  padding: clamp(28px, 4svh, 50px) clamp(30px, 4.9vw, 80px);
+}
+.m-wh-panel h2 {
+  font: 400 clamp(18px, 1.7vw, 26px)/1.55 var(--sans);
+}
+.m-wh-messages {
+  margin-top: 0.75em;
+  display: grid;
+  gap: 0.3em;
+  color: var(--ink-2);
+}
+.m-wh-messages > div {
+  display: grid;
+  grid-template-columns: 5.2em 1fr;
+  align-items: baseline;
+}
+.m-wh-messages dt {
+  color: var(--mute);
+  font-size: var(--t-ui);
+}
+html:not(.js) .m-wh fieldset,
+html:not(.js) .m-wh-reset,
+html:not(.js) .m-wh-shift {
+  display: none;
+}
+.m-wh fieldset {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+.m-wh-panel legend {
+  font-size: var(--t-small);
+  color: var(--mute);
+  padding: 0;
+  margin-bottom: 9px;
+}
+.m-wh fieldset label {
+  position: relative;
+  cursor: pointer;
+}
+.m-wh fieldset input {
+  position: absolute;
+  opacity: 0;
+  margin: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.m-wh fieldset label > span {
+  display: flex;
+  pointer-events: none;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 8px;
+  border-radius: var(--r-pill);
+  font-size: var(--t-ui);
+  color: var(--ink-2);
+  transition:
+    color 0.2s,
+    background-color 0.2s,
+    transform 0.2s var(--ease);
+  background: var(--paper);
+}
+.m-wh fieldset label:hover > span {
+  background: var(--paper-2);
+}
+.m-wh fieldset label:has(input:checked):hover > span {
+  background: var(--ink-2);
+}
+.m-wh fieldset label:active > span {
+  transform: scale(0.975);
+}
+.m-wh fieldset input:checked + span {
+  background: var(--ink);
+  color: var(--white);
+}
+.m-wh fieldset :focus-visible + span {
+  outline: 1.5px solid var(--ink);
+  outline-offset: 2px;
+}
+.m-wh-panel .m-wh-records {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.m-wh-answer {
+  display: block;
+  min-height: 6em;
+}
+.m-wh-answer > span {
+  display: grid;
+  gap: 7px;
+}
+.m-wh-answer b {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font: 500 var(--t-h3)/1.4 var(--sans);
+}
+.m-wh-answer [data-verdict='越权'] b,
+.m-wh-answer [data-verdict='未通过'] b {
+  color: var(--accent-ink);
+}
+.m-wh-answer b + span {
+  max-width: 28em;
+  color: var(--ink-2);
+}
+
+/* 同样送达，交接方式决定了同事能否直接接手排座。 */
+.m-wh-handover,
+.m-wh-standard {
+  max-width: 1100px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(36px, 7vw, 100px);
+}
+.m-wh-handover,
+.m-wh-case,
+.m-wh-standard {
+  margin: var(--section-top) auto 0;
+}
+.m-wh-handover h2,
+.m-wh-case h2,
+.m-wh-standard h2 {
+  font: 300 var(--t-h2)/1.4 var(--sans);
+}
+.m-wh-handover p,
+.m-wh-standard p {
+  margin-top: 1em;
+  color: var(--ink-2);
+  font-size: var(--t-lead);
+}
+.m-wh-handover fieldset {
+  margin-block: 1.5em 1em;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.m-wh-handover fieldset label > span {
+  background: var(--white);
+}
+.m-wh-handover output {
+  display: block;
+  text-wrap: balance;
+  min-height: 3.7em;
+}
+.m-wh-handover output span,
+.m-wh-shift output span,
+.m-wh-list td span {
+  display: block;
+}
+.m-wh-list {
+  --pad: clamp(22px, 3.4vw, 50px);
+  width: 100%;
+  background: var(--white);
+  border-radius: 0 0 var(--r-inset) var(--r-inset);
+  text-align: left;
+  border-spacing: 0;
+  font-size: var(--t-lead);
+  table-layout: fixed;
+}
+.m-wh-list caption {
+  padding: var(--pad) var(--pad) 1.2em;
+  border-radius: var(--r-inset) var(--r-inset) 0 0;
+  background: var(--white);
+  text-align: left;
+  font: 400 var(--t-h3)/1.5 var(--sans);
+}
+.m-wh-list caption span {
+  float: right;
+  color: var(--mute);
+  font: 400 var(--t-small)/2.4 var(--sans);
+}
+.m-wh-list th,
+.m-wh-list td {
+  padding-block: 0.6em;
+  font-weight: 400;
+  text-align: center;
+}
+.m-wh-list tr > :first-child {
+  padding-left: var(--pad);
+  text-align: left;
+}
+.m-wh-list tr > :last-child {
+  padding-right: var(--pad);
+  text-align: right;
+}
+.m-wh-list thead th,
+.m-wh-list [data-blank] {
+  color: var(--mute);
+}
+.m-wh-list thead th {
+  font-size: var(--t-ui);
+}
+.m-wh-list tbody tr:last-child > * {
+  padding-bottom: var(--pad);
+}
+/* 以两张并排的通知还原报错。只在选择后展示推演的后果。 */
+.m-wh-desk {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 444px));
+  justify-content: center;
+  align-items: start;
+  gap: clamp(26px, 5vw, 72px);
+  padding: clamp(50px, 5vw, 84px) 5% clamp(68px, 6vw, 94px);
+  border-radius: var(--r-inset);
+  /* 只有窗景超出纸面。裁切时不创建能被单选框焦点滚动的容器。 */
+  overflow: clip;
+}
+.m-wh-desk > img {
+  min-height: 550px;
+  object-position: center 86%;
+}
+.m-wh-letter {
+  --inset: clamp(24px, 3vw, 46px);
+  position: relative;
+  padding: var(--inset);
+  background: #fffef9;
+  box-shadow: 0 16px 32px -10px rgb(var(--shade) / 0.27);
+}
+.m-wh-letter:has(output > span) {
+  align-self: stretch;
+}
+.m-wh-letter[data-duplicate]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transform: rotate(3deg) translate(1%, -1%);
+  background: #f8f6ef;
+  box-shadow: 0 6px 18px rgb(var(--shade) / 0.16);
+}
+.m-wh-stamp {
+  position: absolute;
+  top: calc(var(--inset) * 0.8);
+  right: var(--inset);
+  width: 16%;
+  max-width: 72px;
+  transform: rotate(6deg);
+  filter: drop-shadow(0 1px 2px rgb(var(--shade) / 0.2));
+}
+.m-wh-stamp img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 69% 50%;
+  padding: 6px;
+  background: #fff;
+  mask:
+    linear-gradient(#000 0 0) center / calc(100% - 6px) calc(100% - 6px)
+      no-repeat,
+    radial-gradient(circle, transparent 1.3px, black 1.8px) -3px -3px / 6px 6px
+      round;
+}
+.m-wh-letter .m-wh-postmark {
+  right: calc(var(--inset) + 4%);
+  top: calc(var(--inset) * 0.8);
+  width: 31%;
+  transform: rotate(-9deg);
+  transform-origin: 35% 50%;
+  color: var(--ink-2);
+}
+.m-wh-letter .m-wh-postmark svg {
+  transform: scaleX(-1);
+}
+.m-wh-letter .m-wh-postmark span {
+  left: 35%;
+}
+.m-wh-letter h3 {
+  font: 400 var(--t-ui)/1.6 var(--sans);
+  color: var(--ink-2);
+}
+.m-wh-appointment {
+  font: 400 var(--t-lead)/1.4 var(--sans);
+  margin-top: 4px;
+}
+.m-wh-appointment time {
+  font: 300 clamp(24px, 2.15vw, 32px)/1.2 var(--latin);
+  margin-left: 0.18em;
+  letter-spacing: -0.025em;
+}
+.m-wh-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent-ink);
+  font-size: var(--t-lead);
+  margin-block: 44px 20px;
+}
+.m-wh-error svg {
+  flex: none;
+}
+.m-wh-letter fieldset {
+  gap: 10px;
+}
+.m-wh-letter fieldset label > span {
+  background: var(--paper-2);
+}
+.m-wh-letter fieldset label:hover > span {
+  background: var(--accent-wash);
+}
+.m-wh-letter output > span {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 22px;
+  font: 400 var(--t-body)/1.65 var(--sans);
+  text-wrap: pretty;
+}
+.m-wh-letter output svg {
+  margin-top: 3px;
+  flex: none;
+}
+.m-wh-letter output > :not([data-count='1']) > svg {
+  color: var(--accent-ink);
+}
+.m-wh-caption {
+  left: 12px;
+  right: auto;
+  bottom: 17px;
+}
+.m-wh-reset {
+  position: absolute;
+  bottom: 9px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding-inline: 15px;
+  background: var(--white);
+  border-radius: var(--r-pill);
+  font-size: var(--t-small);
+  transition: background-color 0.2s;
+}
+.m-wh-reset:hover {
+  background: var(--paper-2);
+}
+.m-wh-reset:active {
+  background: var(--paper);
+}
+.m-wh-reset:disabled {
+  visibility: hidden;
+}
+.m-wh-shift {
+  display: flex;
+  gap: 1.5em;
+  align-items: baseline;
+  justify-content: center;
+  margin-top: 1.5em;
+  font-size: var(--t-lead);
+}
+.m-wh-shift h3 {
+  font-weight: 500;
+  font-size: inherit;
+  flex: none;
+}
+.m-wh-shift output {
+  color: var(--ink-2);
+  text-wrap: balance;
+}
+.m-wh-shift-static {
+  margin: 1.5em auto 0;
+  text-align: center;
+}
+
+/* 用团队实际关心的问题，说明这套标准想定义什么。 */
+.m-wh-standard .m-wh-definition {
+  margin-top: 1.6em;
+  font-size: var(--t-ui);
+  color: var(--mute);
+}
+.m-wh-standard dl {
+  display: grid;
+  gap: 1.6em;
+  font-size: var(--t-lead);
+}
+.m-wh-standard dl > div {
+  display: flex;
+  gap: 1.6em;
+}
+.m-wh-standard dt {
+  font-weight: 500;
+  flex: none;
+}
+.m-wh-standard dd {
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+@media (min-width: 781px) and (max-width: 1010px) {
+  .m-wh-panel .m-wh-records {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .m-wh-panel {
+    padding-inline: 25px;
+    gap: 18px;
+  }
+  .m-wh-postcard {
+    width: 83%;
+  }
+  .m-wh-panel h2 {
+    font-size: 18px;
+  }
+  .m-wh-handover fieldset label > span {
+    padding-inline: 2px;
+    font-size: var(--t-small);
+  }
+  .m-wh-desk {
+    padding-inline: 3.5%;
+    gap: 24px;
+  }
+  .m-wh-error {
+    font-size: var(--t-ui);
+  }
+  .m-wh-standard dl > div {
+    gap: 1em;
+  }
+}
+@media (max-width: 780px) {
+  .m-wh {
+    padding-top: calc(var(--header) + 20px);
+  }
+  .m-wh-intro {
+    margin-bottom: 20px;
+  }
+  .m-wh-name {
+    margin-bottom: 4px;
+    font-size: var(--t-small);
+  }
+  .m-wh-intro h1 {
+    font-size: clamp(26px, 6vw, 36px);
+    line-height: 1.3;
+  }
+  .m-wh-intro p,
+  .m-wh-case header p {
+    font: 400 var(--t-ui)/1.7 var(--sans);
+    margin-top: 9px;
+    max-width: 32em;
+  }
+  .m-wh-experiment {
+    display: block;
+  }
+  .m-wh-scene {
+    min-height: 0;
+    height: clamp(166px, 25svh, 320px);
+  }
+  .m-wh-postcard {
+    width: min(70%, clamp(168px, 25.5svh, 320px));
+    padding: clamp(4px, 1.5cqw, 6px);
+  }
+  .m-wh-print {
+    padding: 12px;
+  }
+  .m-wh-print strong {
+    font-size: clamp(20px, 3.2svh, 32px);
+  }
+  .m-wh-print span {
+    font-size: 10px;
+  }
+  .m-wh-date {
+    padding: 4px 4px 0;
+    font-size: 10px;
+  }
+  .m-wh-scene figcaption {
+    right: 6px;
+    bottom: 6px;
+    padding: 0 5px;
+  }
+  .m-wh-panel {
+    padding: 20px var(--gutter);
+    gap: 14px;
+  }
+  .m-wh-panel h2 {
+    font-size: var(--t-keys);
+  }
+  .m-wh fieldset label > span {
+    font-size: 13px;
+    padding: 0;
+  }
+  .m-wh-panel legend {
+    margin-bottom: 5px;
+  }
+  .m-wh-answer {
+    font-size: var(--t-ui);
+    min-height: 0;
+  }
+  .m-wh-answer > span {
+    gap: 4px;
+  }
+  .m-wh-handover,
+  .m-wh-case,
+  .m-wh-standard {
+    margin-top: 72px;
+  }
+  .m-wh-messages {
+    margin-top: 6px;
+    font-size: var(--t-ui);
+    line-height: 1.65;
+    gap: 3px;
+  }
+  .m-wh-messages > div {
+    grid-template-columns: 5em 1fr;
+  }
+  .m-wh-messages dt {
+    font-size: var(--t-small);
+  }
+  .m-wh-handover,
+  .m-wh-standard {
+    grid-template-columns: 1fr;
+    max-width: 32em;
+    gap: 32px;
+  }
+  .m-wh-standard dl > div {
+    gap: 1.3em;
+  }
+  .m-wh-standard dl {
+    gap: 1.35em;
+  }
+  .m-wh-desk {
+    grid-template-columns: minmax(0, 460px);
+    gap: 22px;
+    padding: 24px var(--gutter) 62px;
+  }
+  .m-wh-letter {
+    --inset: clamp(18px, 5.4vw, 28px);
+  }
+  .m-wh-stamp {
+    max-width: 54px;
+  }
+  .m-wh-desk > img {
+    min-height: 720px;
+  }
+  .m-wh-letter .m-wh-postmark {
+    top: calc(var(--inset) * 0.6);
+    width: min(31%, 103px);
+  }
+  .m-wh-error {
+    font-size: var(--t-ui);
+    margin-block: 18px 14px;
+  }
+  .m-wh-letter output > span {
+    margin-top: 14px;
+    font-size: var(--t-ui);
+  }
+  .m-wh-letter output svg {
+    margin-top: 2px;
+  }
+  .m-wh-handover fieldset {
+    margin-block: 18px 12px;
+  }
+  .m-wh-list {
+    --pad: clamp(18px, 6vw, 32px);
+    font-size: var(--t-body);
+  }
+  .m-wh-shift {
+    display: block;
+    margin-top: 18px;
+  }
+  .m-wh-shift h3 {
+    margin-bottom: 4px;
+  }
+  .m-wh-shift output {
+    display: block;
+    min-height: 3.7em;
+  }
+}
+@media (max-width: 780px) and (max-height: 790px) {
+  .m-wh {
+    padding-top: calc(var(--header) + 12px);
+  }
+  .m-wh-intro {
+    margin-bottom: 13px;
+  }
+  .m-wh-name {
+    line-height: 1.4;
+  }
+  .m-wh-intro h1 {
+    font-size: clamp(24px, 5.5vw, 32px);
+  }
+  .m-wh-scene {
+    height: clamp(145px, 22svh, 170px);
+  }
+  .m-wh-postcard {
+    width: min(66%, clamp(152px, 23svh, 185px));
+  }
+  .m-wh-date {
+    font-size: 9px;
+  }
+  .m-wh-panel {
+    gap: 8px;
+    padding-block: 12px;
+  }
+  .m-wh-panel legend {
+    margin-bottom: 2px;
+  }
+  .m-wh-intro p {
+    margin-top: 6px;
+    line-height: 1.55;
+    font-size: var(--t-small);
+  }
+  .m-wh-answer {
+    line-height: 1.6;
+    font-size: var(--t-small);
+  }
+  .m-wh-answer > span {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .m-wh-answer b {
+    flex: none;
+    gap: 5px;
+    font-size: var(--t-body);
+  }
+  .m-wh-answer b svg {
+    width: 17px;
+    height: 17px;
+  }
+}
+@media (max-width: 360px) {
+  .m-wh-panel {
+    padding-inline: 13px;
+  }
+  .m-wh-panel h2 {
+    font-size: 16px;
+  }
+  .m-wh fieldset label > span {
+    font-size: 12px;
+  }
+  .m-wh-messages {
+    font-size: var(--t-small);
+  }
+  .m-wh-error {
+    font-size: var(--t-small);
+  }
+  .m-wh-appointment {
+    font-size: var(--t-ui);
+  }
+  .m-wh-appointment time {
+    font-size: var(--t-h3);
+  }
+  .m-wh-case h2 {
+    font-size: var(--t-h3);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .m-wh-answer > span,
+  .m-wh-letter output > span,
+  .m-wh-list td span,
+  .m-wh-handover output span,
+  .m-wh-shift output span {
+    animation: m-wh-result 0.32s var(--ease) both;
+  }
+  .m-wh-postmark {
+    animation: m-wh-arrive 0.35s var(--ease) both;
+  }
+  .m-wh-letter[data-duplicate]::before {
+    animation: m-wh-copy 0.32s var(--ease) both;
+  }
+  @keyframes m-wh-copy {
+    from {
+      transform: none;
+    }
+  }
+  @keyframes m-wh-arrive {
+    from {
+      opacity: 0;
+      scale: 1.2;
+    }
+    60% {
+      scale: 0.96;
+    }
+  }
+  @keyframes m-wh-result {
+    from {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .m-wh fieldset label > span {
+    transition: none;
+  }
+  .m-wh fieldset label:active > span {
+    transform: none;
+  }
+}

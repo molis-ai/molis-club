@@ -1,47 +1,110 @@
 'use client';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ArrowUpRight, ChevronDown, Menu, X } from 'lucide-react';
+import {
+  ArrowUpRight,
+  BookOpen,
+  ChevronDown,
+  FileClock,
+  Menu,
+  MessagesSquare,
+  Monitor,
+  PanelsTopLeft,
+  ScanLine,
+  Terminal,
+  Users,
+  X,
+  type LucideIcon,
+} from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { footer, nav } from '../../content/site/nav';
-import {
-  isSoon,
-  productIds,
-  products,
-  stageOf,
-} from '../../content/site/products';
+import { catalog, type CatalogId } from '../../content/site/catalog';
 import { HeaderAccount } from './header-account';
+import { BrandLogo } from './brand-icons';
 import pageDates from '../../content/site/page-dates.json';
 import {
   ABOUT,
   ACCOUNT,
   ALONG,
+  CHANGELOG,
   COMMUNITY,
   CONTACT,
+  DOCS,
   ENTERPRISE,
   ESSAYS,
   GITHUB,
+  HARNESS,
+  HOME,
   METHODS,
+  PRICING,
   PRIVACY,
-  productHref,
+  catalogHref,
 } from './routes';
 
-// 顶栏与页尾。顶栏固定在上方：平时是实心的纸，滚动后下面出现一道细线；
-// 首页前两屏压在画面上时透明、白字（读 [data-tone="film"]）；压在明亮的建筑照片上时透明、墨字（[data-tone="light"]）。「产品」下拉和窄屏菜单都用 <details>，没有 JS 也能打开；
-// 有 JS 时补上点外面、按 Esc、换页时收起。
-// 先不开放的产品（Life、Story、World）在下拉、菜单和页尾都留着名字，但不是链接，阶段写「探索中，敬请期待」。
+const productIcons: Record<CatalogId, LucideIcon> = {
+  work: Monitor,
+  cli: Terminal,
+  'molis-link': PanelsTopLeft,
+  'drop-agent': ScanLine,
+};
 
-const pad = (n: number) => String(n).padStart(2, '0');
-
-// 「关于」是一整页（C1，负责人 2026-10-18）：顶栏直接链过去，不下拉；文章、沿途只在页尾目录和「关于」页里出现。
-const aboutLinks = [
-  { href: ABOUT, label: nav.about },
-  { href: ESSAYS, label: nav.aboutItems.essays },
-  { href: ALONG, label: nav.aboutItems.along },
+const productLinks = catalog.map(({ id, name }) => ({
+  label: name,
+  href: catalogHref[id],
+  icon: productIcons[id],
+}));
+const resourceLinks = [
+  { label: nav.changelog, href: CHANGELOG, icon: FileClock },
+  { label: nav.docs, href: DOCS, icon: BookOpen },
+  { label: nav.aboutUs, href: ABOUT, icon: Users },
+  { label: nav.community, href: COMMUNITY, icon: MessagesSquare },
+];
+const studioLinks = [
+  { label: nav.enterprise, href: ENTERPRISE },
+  { label: nav.pricing, href: PRICING },
+  { label: nav.harness, href: HARNESS },
+  { label: nav.aboutItems.essays, href: ESSAYS },
+  { label: nav.aboutItems.along, href: ALONG },
 ];
 
 const isUnder = (path: string, href: string) =>
   href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`);
+
+// 两个入口和窄屏都使用原生 details，脚本加载之前也能选择页面。
+function Dropdown({
+  label,
+  links,
+  path,
+}: {
+  label: string;
+  links: { href: string; label: string; icon: LucideIcon }[];
+  path: string;
+}) {
+  return (
+    <details
+      className="m-drop"
+      name="site-menu"
+      data-current={links.some(({ href }) => isUnder(path, href)) || undefined}
+    >
+      <summary>
+        {label}
+        <ChevronDown size={14} aria-hidden="true" />
+      </summary>
+      <div className="m-drop-panel">
+        {links.map(({ href, label, icon: Icon }) => (
+          <Link
+            key={href}
+            href={href}
+            aria-current={isUnder(path, href) ? 'page' : undefined}
+          >
+            <Icon size={17} strokeWidth={1.55} aria-hidden="true" />
+            {label}
+          </Link>
+        ))}
+      </div>
+    </details>
+  );
+}
 
 function useCloseDetails(path: string) {
   const ref = useRef<HTMLElement>(null);
@@ -62,6 +125,9 @@ function useCloseDetails(path: string) {
       const inside = (event.target as Element | null)?.closest('details');
       close(inside && root.contains(inside) ? inside : null);
     };
+    const onFollow = (event: MouseEvent) => {
+      if ((event.target as Element)?.closest('a')) close();
+    };
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
       const open = root.querySelector<HTMLDetailsElement>('details[open]');
@@ -72,15 +138,14 @@ function useCloseDetails(path: string) {
     // 键盘焦点离开下拉时收起
     const onFocus = (event: FocusEvent) => {
       const inside = (event.target as Element | null)?.closest('details');
-      root.querySelectorAll('details[open]').forEach((node) => {
-        if (node !== inside && !node.classList.contains('m-menu'))
-          node.removeAttribute('open');
-      });
+      close(inside);
     };
+    root.addEventListener('click', onFollow);
     document.addEventListener('pointerdown', onPointer);
     document.addEventListener('keydown', onKey);
     document.addEventListener('focusin', onFocus);
     return () => {
+      root.removeEventListener('click', onFollow);
       document.removeEventListener('pointerdown', onPointer);
       document.removeEventListener('keydown', onKey);
       document.removeEventListener('focusin', onFocus);
@@ -89,12 +154,56 @@ function useCloseDetails(path: string) {
   return ref;
 }
 
+// Vinext 换页时可能沿用原滚动位置，长页跳到 /work 就会直接落到后面的场景。
+// 只处理新路径。浏览器前进、后退以及带锚点的链接保留各自的位置。
+function usePageStart(path: string) {
+  const destination = useRef<string | null>(null);
+  useEffect(() => {
+    const follow = (event: MouseEvent) => {
+      if (
+        event.button ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey ||
+        event.altKey
+      )
+        return;
+      const a = (event.target as Element)?.closest<HTMLAnchorElement>(
+        'a[href]',
+      );
+      destination.current =
+        a &&
+        a.origin === location.origin &&
+        a.pathname !== location.pathname &&
+        !a.hash &&
+        !a.target &&
+        !a.hasAttribute('download')
+          ? a.pathname
+          : null;
+    };
+    const clear = () => {
+      destination.current = null;
+    };
+    document.addEventListener('click', follow, true);
+    window.addEventListener('popstate', clear);
+    return () => {
+      document.removeEventListener('click', follow, true);
+      window.removeEventListener('popstate', clear);
+    };
+  }, []);
+  useLayoutEffect(() => {
+    if (destination.current === path) {
+      destination.current = null;
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    }
+  }, [path]);
+}
+
 type Tone = 'film' | 'light' | 'paper';
 /** 首屏是满幅照片的页：服务端渲染时就按压在照片上画（没有 JS 时也是这个样子） */
 const topTone: Record<string, Tone> = {
   '/': 'film',
   '/login': 'film',
-  [ENTERPRISE]: 'light',
   // 「关于」第二版首屏是压暗的白展厅，白字（负责人 2026-10-19）
   [ABOUT]: 'film',
 };
@@ -105,9 +214,23 @@ function useTone(path: string) {
   const [scrolled, setScrolled] = useState(false);
   useLayoutEffect(() => {
     let frame = 0;
-    const read = () => {
+    let trail = 0;
+    let lastHitAt = 0;
+    const read = (force = false) => {
       frame = 0;
-      setScrolled(window.scrollY > 8);
+      const y = window.scrollY;
+      setScrolled(y > 8);
+      const now = performance.now();
+      if (!force && now - lastHitAt < 96) {
+        if (!trail) {
+          trail = window.setTimeout(() => {
+            trail = 0;
+            read(true);
+          }, 110);
+        }
+        return;
+      }
+      lastHitAt = now;
       const under = document
         .elementsFromPoint(window.innerWidth / 2, 40)
         .map((node) => node.closest('[data-tone]'))
@@ -116,18 +239,28 @@ function useTone(path: string) {
       setTone(next === 'film' || next === 'light' ? next : 'paper');
     };
     const request = () => {
-      if (!frame) frame = requestAnimationFrame(read);
+      if (!frame) frame = requestAnimationFrame(() => read(false));
     };
-    read();
+    const refreshNow = () => {
+      if (frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      }
+      read(true);
+    };
+    read(true);
     // 刷新后浏览器会恢复滚动位置，稍后再读一次
-    const again = window.setTimeout(request, 150);
+    const again = window.setTimeout(refreshNow, 150);
     window.addEventListener('scroll', request, { passive: true });
-    window.addEventListener('resize', request);
+    window.addEventListener('resize', refreshNow);
+    window.addEventListener('m-tone-refresh', refreshNow);
     return () => {
       window.clearTimeout(again);
+      if (trail) window.clearTimeout(trail);
       if (frame) cancelAnimationFrame(frame);
       window.removeEventListener('scroll', request);
-      window.removeEventListener('resize', request);
+      window.removeEventListener('resize', refreshNow);
+      window.removeEventListener('m-tone-refresh', refreshNow);
     };
   }, [path]);
   return { tone, scrolled };
@@ -136,17 +269,29 @@ function useTone(path: string) {
 export function Header() {
   const path = usePathname() ?? '/';
   const router = useRouter();
-  const accountHref = path === ACCOUNT ? ACCOUNT : `${ACCOUNT}?returnTo=${encodeURIComponent(path)}`;
+  const accountHref =
+    path === ACCOUNT
+      ? ACCOUNT
+      : `${ACCOUNT}?returnTo=${encodeURIComponent(path)}`;
   const openAccount = (event: { preventDefault(): void }) => {
     if (path === ACCOUNT) return;
     event.preventDefault();
     const { pathname, search, hash } = window.location;
-    router.push(`${ACCOUNT}?returnTo=${encodeURIComponent(pathname + search + hash)}`);
+    router.push(
+      `${ACCOUNT}?returnTo=${encodeURIComponent(pathname + search + hash)}`,
+    );
   };
+  usePageStart(path);
   const ref = useCloseDetails(path);
   const { tone, scrolled } = useTone(path);
-  const productCurrent = productIds.some((id) =>
-    isUnder(path, productHref[id]),
+  const pageLink = (href: string, label: string) => (
+    <Link
+      key={href}
+      href={href}
+      aria-current={isUnder(path, href) ? 'page' : undefined}
+    >
+      {label}
+    </Link>
   );
   return (
     <header
@@ -155,77 +300,16 @@ export function Header() {
       data-over={tone}
     >
       <Link href="/" className="m-logo" aria-label={nav.home}>
-        <img
-          src="/site/molis-logo-clear-64.png"
-          srcSet="/site/molis-logo-clear-64.png 2x, /site/molis-logo-clear-96.png 3x"
-          width="30"
-          height="30"
-          alt=""
-        />
+        <BrandLogo size={30} />
         <span lang="en">Molis AI</span>
       </Link>
       <nav className="m-nav" aria-label="主导航">
-        <details className="m-drop" data-current={productCurrent || undefined}>
-          <summary>
-            {nav.products}
-            <ChevronDown size={14} aria-hidden="true" />
-          </summary>
-          <div className="m-drop-panel m-drop-products">
-            {productIds.map((id, index) => {
-              const product = products[id];
-              const inner = (
-                <>
-                  <span className="m-no" aria-hidden="true">
-                    {pad(index + 1)}
-                  </span>
-                  <strong lang="en">{product.name}</strong>
-                  <small>
-                    <span>{product.overview}</span>
-                    <span
-                      className="m-status"
-                      data-concept={id === 'world' || isSoon(id) || undefined}
-                    >
-                      {stageOf(id)}
-                    </span>
-                  </small>
-                </>
-              );
-              return isSoon(id) ? (
-                <div key={id} className="m-soon">
-                  {inner}
-                </div>
-              ) : (
-                <Link
-                  key={id}
-                  href={productHref[id]}
-                  aria-current={
-                    isUnder(path, productHref[id]) ? 'page' : undefined
-                  }
-                >
-                  {inner}
-                </Link>
-              );
-            })}
-          </div>
-        </details>
-        <Link
-          href={ENTERPRISE}
-          aria-current={isUnder(path, ENTERPRISE) ? 'page' : undefined}
-        >
-          {nav.enterprise}
-        </Link>
-        <Link
-          href={COMMUNITY}
-          aria-current={isUnder(path, COMMUNITY) ? 'page' : undefined}
-        >
-          {nav.community}
-        </Link>
-        <Link
-          href={ABOUT}
-          aria-current={isUnder(path, ABOUT) ? 'page' : undefined}
-        >
-          {nav.about}
-        </Link>
+        {pageLink(HOME, nav.index)}
+        <Dropdown label={nav.products} links={productLinks} path={path} />
+        {pageLink(ENTERPRISE, nav.enterprise)}
+        {pageLink(PRICING, nav.pricing)}
+        <Dropdown label={nav.resources} links={resourceLinks} path={path} />
+        {pageLink(HARNESS, nav.harness)}
       </nav>
       <div className="m-head-end">
         <HeaderAccount path={path} />
@@ -238,42 +322,30 @@ export function Header() {
         </Link>
         <details className="m-menu">
           <summary aria-label={nav.menu}>
-            <Menu size={18} aria-hidden="true" />
+            <Menu size={20} aria-hidden="true" />
+            <X size={20} aria-hidden="true" />
           </summary>
-          <div className="m-menu-sheet">
-            <h2>{nav.products}</h2>
-            {productIds.map((id) =>
-              isSoon(id) ? (
-                <p key={id} className="m-soon">
-                  <span lang="en">{products[id].name}</span>
-                  <small>{stageOf(id)}</small>
-                </p>
-              ) : (
-                <Link key={id} href={productHref[id]}>
-                  <span lang="en">{products[id].name}</span>
-                  <small>{stageOf(id)}</small>
-                </Link>
-              ),
-            )}
-            <h2>{footer.columns.studio}</h2>
-            <Link href={ENTERPRISE}>{nav.enterprise}</Link>
-            <Link href={COMMUNITY}>{nav.community}</Link>
-            <Link href={ABOUT}>{nav.about}</Link>
-            <Link href={accountHref} onNavigate={openAccount}>{nav.account}</Link>
-            <Link className="m-btn" href={CONTACT}>
-              {nav.chat}
+          <nav className="m-menu-sheet" aria-label="移动导航">
+            {pageLink(HOME, nav.index)}
+            <div className="m-menu-group">
+              <h2>{nav.products}</h2>
+              <div>
+                {productLinks.map(({ href, label }) => pageLink(href, label))}
+              </div>
+            </div>
+            {pageLink(ENTERPRISE, nav.enterprise)}
+            {pageLink(PRICING, nav.pricing)}
+            <div className="m-menu-group">
+              <h2>{nav.resources}</h2>
+              <div>
+                {resourceLinks.map(({ href, label }) => pageLink(href, label))}
+              </div>
+            </div>
+            {pageLink(HARNESS, nav.harness)}
+            <Link href={accountHref} onNavigate={openAccount}>
+              {nav.account}
             </Link>
-            <button
-              type="button"
-              className="m-link m-menu-close"
-              onClick={(event) =>
-                event.currentTarget.closest('details')?.removeAttribute('open')
-              }
-            >
-              <X size={14} aria-hidden="true" />
-              {nav.close}
-            </button>
-          </div>
+          </nav>
         </details>
       </div>
     </header>
@@ -308,43 +380,28 @@ export function Footer() {
             </p>
           </div>
           <nav className="m-footer-cols" aria-label="页尾导航">
-            <div>
-              <h2>{footer.columns.products}</h2>
-              <ul>
-                {productIds.map((id) => (
-                  <li key={id}>
-                    {isSoon(id) ? (
-                      <span className="m-soon" lang="en">
-                        {products[id].name}
-                      </span>
-                    ) : (
-                      <Link href={productHref[id]} lang="en">
-                        {products[id].name}
-                      </Link>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <h2>{footer.columns.studio}</h2>
-              <ul>
-                <li>
-                  <Link href={ENTERPRISE}>{nav.enterprise}</Link>
-                </li>
-                <li>
-                  <Link href={COMMUNITY}>{nav.community}</Link>
-                </li>
-                <li>
-                  <Link href={METHODS}>{footer.methods}</Link>
-                </li>
-                {aboutLinks.map((link) => (
-                  <li key={link.href}>
-                    <Link href={link.href}>{link.label}</Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            {[
+              { title: nav.products, links: productLinks },
+              {
+                title: nav.resources,
+                links: [
+                  ...resourceLinks,
+                  { label: footer.methods, href: METHODS },
+                ],
+              },
+              { title: footer.columns.studio, links: studioLinks },
+            ].map(({ title, links }) => (
+              <div key={title}>
+                <h2>{title}</h2>
+                <ul>
+                  {links.map(({ href, label }) => (
+                    <li key={href}>
+                      <Link href={href}>{label}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
             <div>
               <h2>{footer.columns.elsewhere}</h2>
               <ul>

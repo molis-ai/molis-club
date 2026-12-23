@@ -14,14 +14,17 @@ export function useSiteMotion<T extends HTMLElement>() {
   useEffect(() => {
     const root = ref.current;
     if (!root) return;
+    // 仅绑定全站滚动进度舞台，跳过首页工作台内部场景状态容器（.m-hw / .m-hw-scene）
     const scenes = Array.from(
-      root.querySelectorAll<HTMLElement>('[data-scene]'),
+      root.querySelectorAll<HTMLElement>('[data-scene]:not(.m-hw):not(.m-hw-scene)'),
     );
     const still = matchMedia('(prefers-reduced-motion: reduce)');
     const current = scenes.map(() => [-1, -1]);
     const target = scenes.map(() => [0, 0]);
+    const written = scenes.map(() => ['', '']);
     let frame = 0;
     let last = 0;
+    let dirty = true;
 
     const measure = () => {
       const vh = window.innerHeight || 1;
@@ -39,6 +42,10 @@ export function useSiteMotion<T extends HTMLElement>() {
 
     const step = (now: number) => {
       frame = 0;
+      if (dirty) {
+        measure();
+        dirty = false;
+      }
       const dt = last ? Math.min(64, now - last) : 16.7;
       last = now;
       const k = still.matches ? 1 : 1 - Math.pow(1 - FOLLOW, dt / 16.7);
@@ -54,8 +61,16 @@ export function useSiteMotion<T extends HTMLElement>() {
           if (next !== to) moving = true;
           current[index][slot] = next;
         }
-        scene.style.setProperty('--p', current[index][0].toFixed(4));
-        scene.style.setProperty('--pin', current[index][1].toFixed(4));
+        const pStr = current[index][0].toFixed(4);
+        const pinStr = current[index][1].toFixed(4);
+        if (written[index][0] !== pStr) {
+          written[index][0] = pStr;
+          scene.style.setProperty('--p', pStr);
+        }
+        if (written[index][1] !== pinStr) {
+          written[index][1] = pinStr;
+          scene.style.setProperty('--pin', pinStr);
+        }
       });
       if (moving) frame = requestAnimationFrame(step);
       else last = 0;
@@ -63,7 +78,7 @@ export function useSiteMotion<T extends HTMLElement>() {
 
     const request = () => {
       if (!scenes.length) return;
-      measure();
+      dirty = true;
       if (!frame) frame = requestAnimationFrame(step);
     };
     request();

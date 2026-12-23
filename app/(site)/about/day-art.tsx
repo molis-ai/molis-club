@@ -84,3 +84,36 @@ export function StoryArt() {
     </Art>
   );
 }
+
+/** 和 Work 放在同一扇窗里，沿用线描和一个杏色落点。 */
+export function CliArt() {
+  return (
+    <Art>
+      <rect x="12" y="11" width="72" height="49" rx="4" />
+      <path d="M12 21h72M18 16h2m4 0h2m4 0h2M22 32l6 5-6 5M35 42h17" />
+      <Dot cx={58} cy={42} />
+    </Art>
+  );
+}
+
+export function LinkArt() {
+  return (
+    <Art>
+      <path d="M56 49H13a3 3 0 0 1-3-3V15a3 3 0 0 1 3-3h57a3 3 0 0 1 3 3v6M42 49v9M30 58h24" />
+      <rect x="61" y="26" width="23" height="38" rx="3" />
+      <path d="M69 59h7M33 32h17l-5-5m5 5-5 5" />
+      <Dot cx={72.5} cy={44} />
+    </Art>
+  );
+}
+
+export function DropArt() {
+  return (
+    <Art>
+      <path d="M12 11h72M18 15h59M30 27v-4a2 2 0 0 1 2-2h28l8 8v21a2 2 0 0 1-2 2h-3M60 21v8h8" />
+      <rect x="21" y="31" width="36" height="29" rx="2" />
+      <path d="M27 40h23M27 45h17M27 50h8" />
+      <Dot cx={48} cy={15} />
+    </Art>
+  );
+}

@@ -14,6 +14,8 @@ import {
   communityUi,
   works,
 } from '../../../content/site/community';
+import Link from 'next/link';
+import { DOCS } from '../../_site/routes';
 import { Status } from '../../_site/ui';
 import { FlowerTake } from './flower';
 import {
@@ -23,13 +25,7 @@ import {
   NiulWindow,
   WebWindow,
 } from './stages';
-import {
-  ArtistTake,
-  DropTake,
-  NiulTake,
-  techniques,
-  WebTake,
-} from './works';
+import { ArtistTake, DropTake, NiulTake, techniques, WebTake } from './works';
 
 // 五件作品一个画廊（负责人 2026-10-24 定新版，D2）。
 // 题目「从一个可以亲手试的作品开始」单独一屏开场。之后宽屏、有 JS：左边一扇大窗钉住（约六成宽、接近一屏高），
@@ -125,7 +121,12 @@ export function WorksGallery() {
       take: (
         <>
           <DropTake />
-          <p className="m-com-fine">{appendixTools.both}</p>
+          <p className="m-com-fine">
+            没有装 Agent 也能试试。
+            <Link className="m-inline" href={DOCS + '#drop-agent'}>
+              从一张截图里取出文字
+            </Link>
+          </p>
         </>
       ),
     },
@@ -133,9 +134,8 @@ export function WorksGallery() {
 
   // 点名字：跳到那一件（它的字滚到视口里，窗跟着换）
   const go = (index: number) => {
-    const row = root.current?.querySelectorAll<HTMLElement>('.m-com-show')[
-      index
-    ];
+    const row =
+      root.current?.querySelectorAll<HTMLElement>('.m-com-show')[index];
     if (!row) return;
     setActive(index);
     row.scrollIntoView({

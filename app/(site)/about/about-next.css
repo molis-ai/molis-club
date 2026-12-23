@@ -2612,3 +2612,27 @@ html:not(.js) .te-say {
     clip-path: none;
   }
 }
+
+/* 同一扇窗里的四个工作片段。文字和画一起缩放，窄屏也保留两列。 */
+.an-work-drawings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: min(48vw, 100% - 24px, 60svh, 460px);
+  gap: clamp(16px, 3svh, 32px) 12px;
+  color: var(--tone-mute);
+  text-align: center;
+  font: 400 var(--t-small)/1.35 var(--latin);
+}
+.an-work-drawings .da {
+  width: 81%;
+  max-width: 150px;
+  color: var(--tone-ink);
+  margin: 0 auto 8px;
+}
+.dy-fig .an-work-drawings {
+  width: min(100%, 460px);
+}
+
+.dy-step[data-tone='work'] .m-inline {
+  white-space: nowrap;
+}

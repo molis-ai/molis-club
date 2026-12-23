@@ -6,12 +6,27 @@ import { alongGroups } from '../../../content/site/along';
 import { nav } from '../../../content/site/nav';
 import { products } from '../../../content/site/products';
 import { aboutNext } from '../../../content/site/about';
-import { ALONG, COMMUNITY, ENTERPRISE, PRODUCTS } from '../../_site/routes';
+import { catalog } from '../../../content/site/catalog';
+import {
+  ALONG,
+  COMMUNITY,
+  ENTERPRISE,
+  PRODUCTS,
+  catalogHref,
+  productHref,
+} from '../../_site/routes';
 import { mediaOf, Note, Phrases, type Vars } from '../../_site/ui';
 import { exUi, pieces } from '../../../content/site/exhibit';
 import { Crew } from './crew';
 import { Day, type DayStep } from './day';
-import { LifeArt, StoryArt, ToolArt, WorkArt } from './day-art';
+import {
+  LifeArt,
+  StoryArt,
+  WorkArt,
+  CliArt,
+  LinkArt,
+  DropArt,
+} from './day-art';
 import { HeroLight } from './hero-light';
 import { Makers } from './makers';
 import {
@@ -99,24 +114,61 @@ export function AboutNext() {
     </>
   );
 
-  // ③ 一扇窗，一天：Work 与 Tool 同一段 → Life → Story
+  // ③ 先讲这一场摄影展怎样接着做，再沿着旧线索走向工作之外。
+  const workArt = {
+    work: WorkArt,
+    cli: CliArt,
+    'molis-link': LinkArt,
+    'drop-agent': DropArt,
+  };
+  const workLinks: [string, string][] = catalog.map(({ id, name }) => [
+    name,
+    catalogHref[id],
+  ]);
   const day: DayStep[] = [
     {
       key: 'work',
       tone: 'work',
       art: (
+        <span className="an-work-drawings">
+          {catalog.map(({ id, name }) => {
+            const Drawing = workArt[id];
+            return (
+              <span key={id} lang="en">
+                <Drawing />
+                {name}
+              </span>
+            );
+          })}
+        </span>
+      ),
+      body: (
         <>
-          <WorkArt />
-          <ToolArt />
+          {para(toLife[0])}
+          <p>
+            想象你正在筹备一场摄影展。昨晚和 AI
+            一起选好了照片，今早同伴发来消息，开幕时间改了。再坐回桌前，你希望手边还有昨天的选片、今天的消息和那封写了一半的邀请函。
+          </p>
+          <p>
+            我们想重新设计人和 AI 一起工作的方式。
+            <Linked
+              text="在 Molis Work Desktop 里，资料、决定和下一步都跟着项目走。要是缺一件趁手的选片工具，还可以用 Molis Work CLI 做一个插件。"
+              links={workLinks}
+            />
+          </p>
+          <p>
+            <Linked
+              text="出门后想看一眼电脑上的排版，可以用 Molis Link。只想从一张截图里取几行字，就把它放进 Drop Agent。"
+              links={workLinks}
+            />
+            对这些小动作的关注，从早期的{' '}
+            <Link className="m-inline" href={productHref.tool}>
+              Molis Tool
+            </Link>{' '}
+            延续到了今天。
+          </p>
         </>
       ),
-      caption: (
-        <>
-          <span lang="en">{products.work.name}</span>
-          <span lang="en">{products.tool.name}</span>
-        </>
-      ),
-      body: toLife.slice(0, 2).map(para),
     },
     {
       key: 'life',
@@ -139,7 +191,7 @@ export function AboutNext() {
       art: (
         <>
           <WorkArt />
-          <ToolArt />
+          <DropArt />
           <LifeArt />
           <StoryArt />
         </>

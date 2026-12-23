@@ -10,7 +10,7 @@ import {
   showcase,
 } from '../../../content/site/community';
 import { exUi } from '../../../content/site/exhibit';
-import { COMMUNITY, contactHref, METHODS } from '../../_site/routes';
+import { COMMUNITY, contactHref, METHODS, DOCS } from '../../_site/routes';
 import { artistImage, mediaOf, Phrases, type Vars } from '../../_site/ui';
 import { Ending } from './ending';
 import { WorksGallery } from './gallery';
@@ -190,6 +190,12 @@ export default function CommunityPage() {
                 </button>
               </form>
             </search>
+            <p data-reveal>
+              想把常用的方法做成自己的工具？
+              <Link className="m-inline" href={DOCS + '#cli'}>
+                用 Molis Work CLI 试做一个插件
+              </Link>
+            </p>
           </div>
           <Plate
             name="art-book"

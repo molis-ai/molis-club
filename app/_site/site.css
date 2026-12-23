@@ -5,24 +5,65 @@
    类名一律 m- 前缀；令牌只在 .m 上定义，各页的样式只读令牌，不另起颜色和字号。
    ===================================================================== */
 
+/* =====================================================================
+   自托管中文圆润无衬线：思源柔黑（Resource Han Rounded CN · SIL OFL）
+   仅覆盖中文与全角标点码位，英文与数字始终保持 Jost 几何人文无衬线。
+   ===================================================================== */
+@font-face {
+  font-family: 'Resource Han Rounded SC';
+  src: url('/fonts/resource-han-rounded-cn-300.woff2') format('woff2');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 97%;
+  unicode-range:
+    U+2000-206F, U+2E80-2EFF, U+3000-30FF, U+3400-4DBF, U+4E00-9FFF,
+    U+F900-FAFF, U+FE10-FE6F, U+FF00-FFEF;
+}
+@font-face {
+  font-family: 'Resource Han Rounded SC';
+  src: url('/fonts/resource-han-rounded-cn-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 97%;
+  unicode-range:
+    U+2000-206F, U+2E80-2EFF, U+3000-30FF, U+3400-4DBF, U+4E00-9FFF,
+    U+F900-FAFF, U+FE10-FE6F, U+FF00-FFEF;
+}
+@font-face {
+  font-family: 'Resource Han Rounded SC';
+  src: url('/fonts/resource-han-rounded-cn-500.woff2') format('woff2');
+  font-weight: 500 700;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 97%;
+  unicode-range:
+    U+2000-206F, U+2E80-2EFF, U+3000-30FF, U+3400-4DBF, U+4E00-9FFF,
+    U+F900-FAFF, U+FE10-FE6F, U+FF00-FFEF;
+}
+
 .m {
-  /* ---------- 字体：「留白」 ---------- */
+  /* ---------- 字体：「全站统一温润气质（Jost + 思源柔黑）」 ---------- */
   --latin: var(--font-jost), 'Jost', sans-serif;
   --cjk:
-    'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei',
-    sans-serif;
+    'Resource Han Rounded SC', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC',
+    'Microsoft YaHei', sans-serif;
   --sans: var(--font-jost), 'Jost', var(--cjk);
+  /* 全站（含内嵌工作台 Demo 与插件宇宙）统一温润字体，不再切回偏硬的系统冷黑体 */
+  --ui-system: var(--sans);
+  --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
 
   /* ---------- 颜色 ---------- */
   --paper: #fbfaf7; /* 近白略暖的纸 */
   --paper-2: #f3f1ec; /* 次一级的面 */
   --white: #ffffff;
-  --ink: #1b1a18; /* 正文 16.7:1 */
-  --ink-2: #3e3c38; /* 次要 10.5:1 */
-  --mute: #69665f; /* 辅助 5.5:1（在 paper-2 上 5.0:1） */
+  --ink: #1e1d1b; /* 温润矿物炭黑（去冷硬感） */
+  --ink-2: #44413c; /* 次要正文 */
+  --mute: #6d6961; /* 辅助说明（保持高可读对比） */
   --faint: #d8d5ce; /* 只做装饰的线与块，不写字 */
-  --hair: rgb(27 26 24 / 0.12);
-  --hair-2: rgb(27 26 24 / 0.2);
+  --hair: rgb(34 30 24 / 0.1);
+  --hair-2: rgb(34 30 24 / 0.18);
   --accent: #ea9260; /* Logo 杏橙：只做圆点、细线、选中淡底 */
   --accent-ink: #a4552f; /* 需要用杏橙写字时用这一档（5.1:1） */
   --accent-wash: rgb(234 146 96 / 0.13);
@@ -188,6 +229,7 @@ body:has(.m) .skip-link {
   color: #fbfaf7;
   font:
     500 13px/1.4 var(--font-jost),
+    'Resource Han Rounded SC',
     'PingFang SC',
     sans-serif;
   letter-spacing: 0.06em;
@@ -676,7 +718,7 @@ body:has(.m) .skip-link {
 .m-header.is-scrolled {
   box-shadow: 0 1px 0 var(--hair);
 }
-/* 首页前两屏与结尾：压在画面上，透明、白字 */
+/* 顶栏压在深色影像上时用透明底和白字。 */
 .m-header[data-over='film'] {
   background: transparent;
   box-shadow: none;
@@ -729,7 +771,8 @@ body:has(.m) .skip-link {
   display: flex;
   align-items: center;
   gap: 2px;
-  margin-left: auto;
+  margin-inline: auto;
+  white-space: nowrap;
 }
 .m-nav > a,
 .m-nav summary {
@@ -795,41 +838,27 @@ body:has(.m) .skip-link {
     transform: translateY(-6px);
   }
 }
-.m-drop-panel a,
-.m-drop-panel .m-soon {
-  display: grid;
-  grid-template-columns: 26px minmax(0, 1fr);
-  gap: 2px 10px;
-  padding: 10px 12px;
+.m-nav .m-drop-panel a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 14px;
   border-radius: var(--r-inset);
-  transition: background-color 0.25s;
+  transition: background-color 0.2s;
+  font: 400 15px/1.6 var(--sans);
+}
+.m-nav .m-drop-panel svg {
+  color: var(--mute);
+}
+.m-nav .m-drop-panel a[aria-current='page'] svg {
+  color: var(--accent-ink);
+}
+.m-header[data-over='film'] .m-nav > a[aria-current='page'] {
+  background-color: rgb(255 255 255 / 0.1);
 }
 .m-drop-panel a:hover,
 .m-drop-panel a[aria-current='page'] {
   background: var(--paper);
-}
-.m-drop-panel .m-no {
-  grid-row: span 2;
-  padding-top: 4px;
-  font-size: 14px;
-}
-.m-drop-panel strong {
-  font: 400 15px/1.4 var(--sans);
-}
-.m-drop-panel small {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 10px;
-  font-size: 12.5px;
-  line-height: 1.6;
-  color: var(--mute);
-}
-.m-drop-products {
-  width: 400px;
-}
-.m-drop-about a {
-  grid-template-columns: minmax(0, 1fr);
 }
 .m-head-end {
   display: flex;
@@ -862,7 +891,7 @@ body:has(.m) .skip-link {
   display: none;
 }
 
-/* 窄屏：一张整屏的白纸菜单（details，不用 JS 也能开） */
+/* 窄屏沿用原生菜单，较矮的视口允许在整张菜单上滚动。 */
 @media (max-width: 960px) {
   .m-nav,
   .m-head-end .m-login {
@@ -888,67 +917,79 @@ body:has(.m) .skip-link {
   .m-menu > summary::-webkit-details-marker {
     display: none;
   }
-  /* 手机上一屏放下，不在菜单里再滚（D3）：390×844、360×800 留足浏览器地址栏的高度，
-     375×667 也刚好放下；更矮的屏幕才退回菜单内滚动 */
+  .m-menu:not([open]) > summary svg:last-child,
+  .m-menu[open] > summary svg:first-child {
+    display: none;
+  }
+  .m-header:has(.m-menu[open]) {
+    color: var(--ink);
+    background: var(--paper);
+    text-shadow: none;
+  }
+  .m-header:has(.m-menu[open])::before {
+    display: none;
+  }
+  .m-header:has(.m-menu[open]) .m-chat {
+    background: var(--ink);
+    color: var(--white) !important;
+  }
   .m-menu-sheet {
     position: fixed;
     inset: var(--header) 0 0;
     z-index: 49;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 4px var(--gutter) 12px;
+    padding: 12px var(--gutter) max(20px, env(safe-area-inset-bottom));
     background: var(--paper);
     color: var(--ink);
     text-shadow: none;
     box-shadow: inset 0 1px 0 var(--hair);
     animation: m-page-in 0.4s var(--ease) both;
   }
-  .m-menu-sheet h2 {
-    margin: 18px 0 4px;
-    font: 500 var(--t-label) / 1.4 var(--sans);
-    letter-spacing: 0.16em;
-    color: var(--mute);
+  .m-menu-group {
+    display: grid;
+    grid-template-columns: 23% minmax(0, 1fr);
+    margin-block: 10px;
   }
-  .m-menu-sheet h2:first-child {
-    margin-top: 12px;
+  .m-menu-group h2 {
+    font: 400 18px/44px var(--sans);
   }
-  .m-menu-sheet a,
-  .m-menu-sheet .m-soon {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 16px;
-    min-height: 44px;
-    padding: 8px 0;
-    border-bottom: 1px solid var(--hair);
-    font: 300 21px/1.35 var(--sans);
-    letter-spacing: 0.02em;
-  }
-  .m-menu-sheet .m-soon {
+  .m-menu-group a {
+    font-size: 16px;
     color: var(--ink-2);
   }
-  .m-menu-sheet a small,
-  .m-menu-sheet .m-soon small {
-    font: 400 12px/1.4 var(--sans);
-    color: var(--mute);
-    letter-spacing: 0.06em;
-  }
-  .m-menu-sheet .m-btn {
+  .m-menu-sheet :where(a) {
     display: flex;
-    justify-content: center;
-    margin-top: 20px;
-    font: 500 15px/1 var(--sans);
-    border: 0;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 7px 0;
+    font: 400 18px/1.4 var(--sans);
+  }
+  .m-menu-sheet a[aria-current='page']::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+  }
+  .m-menu-sheet a:active {
+    color: var(--accent-ink);
+  }
+  .m-menu-sheet > a:last-child {
+    margin-top: 12px;
+    color: var(--mute);
+    font-size: 15px;
   }
 }
-@media (max-width: 520px) {
+@media (max-width: 370px) {
   .m-logo span {
     display: none;
   }
 }
 
 /* =====================================================================
-   页尾：左侧字标与单句口号、右侧三栏目录；底部保留本页最近修改
+   页尾：左侧字标与单句口号、右侧四栏目录；底部保留本页最近修改
    ===================================================================== */
 .m-footer {
   position: relative;
@@ -965,7 +1006,7 @@ body:has(.m) .skip-link {
   row-gap: 40px;
 }
 .m-footer-lead {
-  grid-column: 1 / span 5;
+  grid-column: 1 / span 4;
   display: grid;
   align-content: start;
   gap: 24px;
@@ -979,9 +1020,9 @@ body:has(.m) .skip-link {
   color: var(--ink-2);
 }
 .m-footer-cols {
-  grid-column: 7 / -1;
+  grid-column: 5 / -1;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: 1.35fr 1fr 1.25fr 0.7fr;
   gap: 32px var(--col-gap);
 }
 .m-footer-cols h2 {
@@ -990,18 +1031,13 @@ body:has(.m) .skip-link {
   letter-spacing: 0.16em;
   color: var(--mute);
 }
-.m-footer-cols a,
-.m-footer-cols .m-soon {
+.m-footer-cols a {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   min-height: 30px;
   font-size: 13.5px;
   line-height: 2;
-}
-/* 先不开放的产品：只留名字，不是链接 */
-.m-footer-cols .m-soon {
-  color: var(--mute);
 }
 .m-footer-cols a:hover {
   text-decoration: underline;
@@ -1041,7 +1077,7 @@ body:has(.m) .skip-link {
     grid-column: 1 / -1;
   }
 }
-@media (max-width: 560px) {
+@media (max-width: 640px) {
   .m-footer-cols {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1136,12 +1172,14 @@ body:has(.m) .skip-link {
   z-index: 1000;
   margin: 0;
   padding: 3px 9px;
-  border: 1px solid rgba(255, 255, 255, .28);
+  border: 1px solid rgba(255, 255, 255, 0.28);
   border-radius: 999px;
   background: #343943;
   color: #fff;
-  font: 500 11px/16px system-ui, sans-serif;
-  letter-spacing: .02em;
+  font:
+    500 11px/16px system-ui,
+    sans-serif;
+  letter-spacing: 0.02em;
   white-space: nowrap;
   pointer-events: none;
   user-select: none;
