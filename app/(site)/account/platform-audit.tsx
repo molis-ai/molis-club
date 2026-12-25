@@ -3,6 +3,9 @@ import { useEffect, useRef, useState } from 'react';
 import { accountErrorText } from '../../_site/central-account-client';
 import type { AuditEvent } from '../../../lib/account/contracts/types';
 import type { PlatformProps } from './account-platform';
+import { ScrollText } from 'lucide-react';
+import { QuietState, Wrong } from '../login/auth-fields';
+import { RowsSkeleton } from './account-parts';
 export function PlatformAudit({ client, capabilities }: PlatformProps) {
   const [rows, setRows] = useState<AuditEvent[]>([]),
     [cursor, setCursor] = useState<string | null>(null),
@@ -55,41 +58,60 @@ export function PlatformAudit({ client, capabilities }: PlatformProps) {
   if (!capabilities.includes('AUDIT_READ'))
     return <p>没有操作记录查看权限。</p>;
   return (
-    <>
-      <h4>操作记录</h4>
-      <p role="alert" className="m-auth-error">
-        {error}
-      </p>
-      <ul className="m-account-methods">
-        {rows.map((a) => (
-          <li key={a.auditEventId}>
-            <div>
-              <strong>{a.operation}</strong>
-              <p>{a.target.id}</p>
-              <small>
-                {a.actorUserId} · {new Date(a.occurredAt).toLocaleString()} ·{' '}
-                {a.result === 'SUCCEEDED' ? '成功' : '已拒绝'}
-              </small>
-
-              {a.changes?.map((c, i) => (
-                <p key={i}>
-                  {c.field}: {c.before ?? '—'} → {c.after ?? '—'}
-                </p>
-              ))}
-            </div>
-          </li>
-        ))}
-      </ul>
+    <section className="m-account-section">
+      <header className="m-account-title">
+        <h4>操作记录</h4>
+      </header>
+      <Wrong>{error}</Wrong>
+      {rows.length ? (
+        <ul className="m-account-rows m-account-audit">
+          {rows.map((a) => (
+            <li key={a.auditEventId} className="m-account-row">
+              <time dateTime={a.occurredAt}>
+                {new Date(a.occurredAt).toLocaleString()}
+              </time>
+              <div>
+                <strong>{a.operation}</strong>
+                <code>{a.target.id}</code>
+                {a.changes?.map((c, i) => (
+                  <p key={i}>
+                    {c.field}: {c.before ?? '—'} → {c.after ?? '—'}
+                  </p>
+                ))}
+              </div>
+              <div>
+                <span
+                  className="m-account-dot"
+                  data-on={a.result === 'SUCCEEDED' || undefined}
+                  data-off={a.result !== 'SUCCEEDED' || undefined}
+                >
+                  {a.result === 'SUCCEEDED' ? '成功' : '已拒绝'}
+                </span>
+                <small>
+                  <code>{a.actorUserId}</code>
+                </small>
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : null}
       {busy ? (
-        <p>正在读取操作记录…</p>
+        <>
+          <output className="sr-only">正在读取操作记录…</output>
+          {rows.length ? null : <RowsSkeleton />}
+        </>
       ) : !rows.length && !error ? (
-        <p>暂无操作记录。</p>
+        <div className="m-account-empty">
+          <QuietState icon={<ScrollText size={20} strokeWidth={1.5} />}>
+            <p>暂无操作记录。</p>
+          </QuietState>
+        </div>
       ) : null}
       {cursor ? (
         <button className="m-link" disabled={busy} onClick={() => void next()}>
           加载更多
         </button>
       ) : null}
-    </>
+    </section>
   );
 }
