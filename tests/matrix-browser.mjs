@@ -32,71 +32,6 @@ async function visit(page, slug) {
   );
 }
 
-async function cli(page) {
-  await visit(page, 'cli');
-  const stage = page.locator('.cl-stage');
-  const seated = () =>
-    page.waitForFunction(
-      () => document.querySelector('.cl-stage').dataset.seat === 'open',
-    );
-  const name = stage.getByLabel('插件名字');
-  await name.fill(`阿海的"潮"$表`);
-  await name.press('Enter');
-  await seated();
-  assert.equal(await stage.locator('.cl-tide h2').innerText(), '阿海的"潮"$表');
-  // 减少动态时四条命令也都写出来。
-  assert.match(
-    await stage.locator('.cl-lines').innerText(),
-    /plugin install tide\.json personal/,
-  );
-  // 会被 shell 解释的字符，显示和复制时都换成单引号。
-  assert.match(await stage.locator('.cl-first').innerText(), /'阿海的"潮"\$表/);
-  const time = stage.getByLabel('查看潮位的时间');
-  const high = await stage.locator('.cl-tide strong').innerText();
-  await time.fill('12.75');
-  assert.notEqual(await stage.locator('.cl-tide strong').innerText(), high);
-  await name.fill('   ');
-  await button(stage, '运行').click();
-  await seated();
-  assert.equal(await stage.locator('.cl-tide h2').innerText(), '潮汐笔记');
-
-  // 缺词、参数对不上、补齐，三种判断依次出现。
-  const gate = page.locator('.cl-gate');
-  const said = () => gate.locator('output').innerText();
-  assert.match(await said(), /ui\.locale_missing_key/);
-  const gap = gate.getByLabel('补上 main.rise 的日语译文');
-  await gap.fill('潮が満ちていきます');
-  await gap.press('Enter');
-  assert.match(await said(), /ui\.locale_args/);
-  await button(gate, '补上译文').click();
-  assert.match(await said(), /"packed": true/);
-
-  // 声明了 mcp，又开着对外接入，AI 才查得到。
-  const reach = page.locator('.cl-reach');
-  const chat = reach.locator('.cl-chat');
-  const access = reach.getByRole('switch', { name: '对外接入' });
-  assert.match(await chat.innerText(), /18:52/);
-  await button(reach, '对 AI 开放这个动作').click();
-  assert.match(await chat.innerText(), /查不到/);
-  await button(reach, '对 AI 开放这个动作').click();
-  await access.press('Space');
-  assert.match(await chat.innerText(), /没有开放对外接入/);
-  await access.press('Space');
-  assert.match(await chat.innerText(), /18:52/);
-
-  // 存一份，删一件，再换回来。
-  const keep = page.locator('.cl-keep');
-  const rows = keep.locator('.cl-card:last-child li:not([data-gone=true])');
-  const before = await rows.count();
-  await keep.getByRole('button', { name: /home restore/ }).click();
-  assert.equal(await rows.count(), before + 1);
-  await button(keep, '删掉「约好投影师傅」').click();
-  await keep.getByRole('button', { name: /home snapshot/ }).click();
-  await button(keep, '删掉「确认西岸灯塔的场地」').click();
-  await keep.getByRole('button', { name: /home restore/ }).click();
-  assert.equal(await rows.count(), before);
-}
-
 async function link(page) {
   await visit(page, 'molis-link');
   const trip = page.locator('.lk-journey');
@@ -479,7 +414,6 @@ try {
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     try {
-      await cli(page);
       await link(page);
       await drop(page);
       assert.deepEqual(errors, []);
@@ -488,7 +422,7 @@ try {
           () => document.documentElement.scrollWidth <= innerWidth,
         ),
       );
-      console.log(width, 'CLI、Molis Link 和 Drop Agent 交互通过');
+      console.log(width, 'Molis Link 和 Drop Agent 交互通过');
     } finally {
       await page.close();
     }

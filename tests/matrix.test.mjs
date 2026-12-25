@@ -8,7 +8,6 @@ const bundle = await build({
     resolveDir: process.cwd(),
     contents: `
       export { matrix } from './content/site/matrix';
-      export { clean, createCommand, inspect, phrase, tide } from './app/(site)/cli/session';
       export { example, petals } from './app/(site)/drop-agent/samples';
       export { claims, hands } from './app/(site)/drop-agent/story';
       export { invert, multiply, project, toQuad } from './app/(site)/molis-link/homography';
@@ -25,11 +24,6 @@ const bundle = await build({
 });
 const {
   matrix,
-  clean,
-  createCommand,
-  inspect,
-  phrase,
-  tide,
   example,
   petals,
   claims,
@@ -49,20 +43,6 @@ const {
     Buffer.from(bundle.outputFiles[0].contents).toString('base64')
 );
 
-void test('复制出去的创建命令，粘贴后仍是访客写的名字', () => {
-  assert.match(createCommand('潮汐笔记'), /--name "潮汐笔记" --source/);
-  assert.match(createCommand('$(whoami)'), /--name '\$\(whoami\)' --source/);
-  assert.match(createCommand("a'b`c"), /--name 'a'\\''b`c' --source/);
-  assert.equal(clean('  \n '), '潮汐笔记');
-  assert.equal(clean('海\u0007 面\n'), '海 面');
-});
-
-void test('示例里的满潮落在放映开场前后', () => {
-  const hours = Array.from({ length: 49 }, (_, i) => 12 + i / 4);
-  const high = hours.reduce((a, b) => (tide(b) > tide(a) ? b : a));
-  assert.ok(Math.abs(high - 19) <= 0.25);
-});
-
 void test('轮盘六瓣各归各位，圆心、缝隙和外圈都不承接文件', () => {
   petals.forEach((petal, i) => {
     const { x, y } = petalAt(i);
@@ -81,13 +61,6 @@ void test('访客拖走的文件与面板里显示的结果一致', async () => 
   }
   const pdf = await readFile('public/site/drop-agent/by-the-sea.pdf');
   assert.equal(pdf.subarray(0, 5).toString(), '%PDF-');
-});
-
-void test('pack 对译文的三种判断：缺词、参数对不上、通过', () => {
-  assert.equal(inspect(' ').code, 'ui.locale_missing_key');
-  assert.equal(inspect('潮が満ちていきます').code, 'ui.locale_args');
-  assert.match(inspect('{time} 時').reason, /用 time，/);
-  assert.ok(inspect(phrase.ja).ok);
 });
 
 void test('纸角对准时，取景框里正好是一张正的纸', () => {

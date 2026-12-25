@@ -1,88 +1,83 @@
-// 输出摘自真实运行（Node 24.15.0，2026-12-24 的 molis-work 源码构建），只改了目录名。
-// 安装一行沿用 /docs#cli 手册里的实测截图。网页不执行命令。
-export const FALLBACK = '潮汐笔记';
-const id = '16b89b2d-24fe-492b-8bfc-dee128112137';
+/**
+ * 五屏里出现的命令和输出。create、dev、pack、snapshot、restore、两份清单都在隔离目录里真跑过，
+ * 这里是节选，省略处写成 …；右边的耗时也是那几次实测。install 的输出按源码的返回结构写。
+ */
 
+/** 第 1 屏：四步，把一件工具从空目录做到工作台上 */
 export const steps = [
   {
-    command: 'molis-work plugin create tide --name',
-    tail: '--source local-results',
-    output: `{"created":true,"directory":"/Users/demo/Studio/tide","plugin_id":"${id}"}`,
+    note: '新建',
+    verb: 'create',
+    rest: 'tide',
+    time: '0.14s',
+    out: '{"created":true,"directory":"~/plugins/tide",…}',
+    said: '插件 tide 建好了。',
   },
   {
-    command: 'molis-work plugin dev tide --locale zh',
-    output:
-      '{"health":{"ok":true,"status":"connected",…},"poll":{"ok":true,…},"locale":"zh",…}',
+    note: '试跑',
+    verb: 'dev',
+    rest: 'tide',
+    time: '4.3s',
+    out: '{"health":{"ok":true,"status":"connected",…},…}',
+    said: '试跑通过。',
   },
   {
-    command: 'molis-work plugin pack tide tide.json',
-    output: `{"packed":true,"plugin_id":"${id}","output":"…/Studio/`,
-    parcel: 'tide.json',
-    rest: '",…}',
+    note: '打包',
+    verb: 'pack',
+    rest: 'tide',
+    time: '0.93s',
+    out: '{"packed":true,"output":"~/plugins/tide.json",…}',
+    said: '打好了包 tide.json。',
   },
   {
-    command: 'molis-work plugin install tide.json personal',
-    output: `{"installed":{"plugin_id":"${id}"}}`,
+    note: '装进工作台',
+    verb: 'install',
+    rest: 'tide.json',
+    time: undefined,
+    out: '{"preview":{…},"installed":{"plugin_id":"3fd727e5-…"}}',
+    said: '装好了，工作台多了「潮汐笔记」。',
   },
 ] as const;
 
-/** 双引号里会被 shell 解释的字符改用单引号包住，复制出去的命令粘贴后仍是原来的名字。 */
-export function quote(name: string) {
-  return /["$`\\!]/.test(name)
-    ? `'${name.replaceAll("'", String.raw`'\''`)}'`
-    : `"${name}"`;
-}
+/** 第 2 屏：pack 挑出来的错，和 CLI 给的补法 */
+export const refusal = [
+  '{"packed":false,"code":"plugin.package_invalid",…',
+  ' "file":"locales/ja.json",',
+  ' "reason":"ja 还没有这个键，会显示默认语言的文字",',
+] as const;
 
-export function clean(name: string) {
-  return (
-    Array.from(name)
-      .filter((c) => c >= ' ' && c !== '\u007f')
-      .join('')
-      .trim() || FALLBACK
-  );
-}
+/** 第 3 屏：装第一次，和同一份内容再装一次 */
+export const installed = [
+  '{"preview":{…},"installed":{"plugin_id":"3fd727e5-…"}}',
+  '{"preview":{"already_installed_here":true,…},…}',
+] as const;
 
-export const createCommand = (name: string) =>
-  `${steps[0].command} ${quote(name)} ${steps[0].tail}`;
+/** 第 4 屏：一次真实快照里的几个文件。最后一个 44 字节，改掉一个字节后的摘要也是算出来的 */
+export const backup = [
+  { path: 'home/home.db', size: '4.6 MB', sum: '3feb4dafa8d9' },
+  { path: 'observation/observation.db', size: '233 KB', sum: '42cbeabd52d9' },
+  { path: 'plugin-files/…/catalog.json', size: '1 KB', sum: '0cce7a706ea5' },
+  {
+    path: 'blobs/6a/6a562520-…',
+    size: '44 B',
+    sum: '92a3cdc99fc6',
+    broken: '70d98125111c',
+  },
+] as const;
 
-/** 周六的潮位（米）。示意数据：半日潮，满潮 18:52，低潮 12:40。 */
-const HIGH = 18 + 52 / 60;
-export const tide = (hour: number) =>
-  1.6 + 1.2 * Math.cos((2 * Math.PI * (hour - HIGH)) / 12.42);
+/** 第 5 屏：service install 会改的两样，和 uninstall 会移除的 */
+export const changes = [
+  {
+    verb: 'create',
+    target: '~/Library/LaunchAgents/com.molis.work.web.plist',
+    note: '登录后自动运行',
+  },
+  { verb: 'start', target: 'com.molis.work.web', note: '关掉终端也不停' },
+] as const;
 
-export const clock = (hour: number) => {
-  const minutes = Math.round(hour * 60);
-  return `${Math.floor(minutes / 60) % 24}:${String(minutes % 60).padStart(2, '0')}`;
-};
-
-/** 语言文件里的那一条，和 pack 的真实判断：键要在，参数要和默认语言一样。 */
-export const phrase = {
-  key: 'main.rise',
-  zh: '{hours} 点开始，海面一路上涨',
-  en: 'The water rises from {hours}:00',
-  ja: '{hours} 時から潮が満ちていきます',
-};
-export type Verdict = {
-  ok: boolean;
-  code?: string;
-  reason?: string;
-  fix?: string;
-};
-export function inspect(text: string): Verdict {
-  if (!text.trim())
-    return {
-      ok: false,
-      code: 'ui.locale_missing_key',
-      reason: 'ja 还没有这个键，会显示默认语言的文字',
-      fix: '补上译文',
-    };
-  const names = [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]);
-  if (names.length !== 1 || names[0] !== 'hours')
-    return {
-      ok: false,
-      code: 'ui.locale_args',
-      reason: `参数和默认语言不一样：locales/ja.json 用 ${names.join('、') || '没有参数'}，默认语言 en 的 locales/en.json 用 hours`,
-      fix: '两个文件写一样的参数，改写错的那一边',
-    };
-  return { ok: true };
-}
+export const removals = [
+  '启动器 ~/.molis-work/bin/molis-work',
+  '启动器 ~/.molis-work/bin/molis-work-mcp',
+  '启动器 ~/.molis-work/bin/molis-work-web',
+  '程序 ~/.molis-work/releases/molis-work-0.1.0',
+] as const;

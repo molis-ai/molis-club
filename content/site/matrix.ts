@@ -20,10 +20,10 @@ type ProductGuide = {
 };
 
 export const matrix = {
-  // 核对 molis-work 的 apps/cli、tooling/plugin-cli 和 docs/platform/PLUGIN-DEVELOPMENT.md。
+  // 核对 molis-work 的 tooling/plugin-cli、apps/local-host 和 docs/platform/PLUGIN-DEVELOPMENT.md。
   cli: {
     name: 'Molis Work CLI',
-    line: '四条命令，工作台多一件你的工具。',
+    line: '在终端里，给工作台添一件工具。',
     // 官网主按钮去站内中文手册。primary 是完整的英文开发文档，手册在引用。
     start: ['做第一个插件', '/docs#cli'],
     lead: '在终端里做一个插件，装进自己的工作台。',
@@ -31,7 +31,7 @@ export const matrix = {
       '插件开发手册',
       `${work}/blob/main/docs/platform/PLUGIN-DEVELOPMENT.md`,
     ],
-    secondary: ['查看源码', `${work}/tree/main/apps/cli`],
+    secondary: ['查看源码', `${work}/tree/main/tooling/plugin-cli`],
     more: ['命令行文档', `${work}/blob/main/docs/cli-and-development.md`],
     plate: [
       [
@@ -50,6 +50,8 @@ export const matrix = {
         '包含服务连接和加密凭据，不含解密密钥和浏览器登录状态。',
         '只能恢复到原路径的同一个 Home，恢复前要先停服务。',
       ],
+      ['装进系统', 'service install 和 remove 先打印计划，加 --confirm 才执行。'],
+      ['清空数据', 'uninstall --purge-user-data 要再报一遍路径和项目数。'],
     ],
     close: ['缺哪件工具，', '就做哪件。'],
   },
