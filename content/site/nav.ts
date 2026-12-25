@@ -35,9 +35,9 @@ type Crop = { zoom: number; x?: number; y?: number };
 type Showcase = {
   /** 手机菜单卡片上的短名 */
   short: string;
-  /** 「产品文档」一行里的直达小胶囊 */
-  chip: string;
-  /** 截图下的那一句，逐字取自 docs/studio-intro.md 第 3 节（tests/shell.test.mjs 会核对） */
+  /** 「产品文档」一行里的直达小胶囊。还没有手册的不填 */
+  chip?: string;
+  /** 截图下的那一句，逐字取自 docs/studio-intro.md 第 3 节；底稿还没写 Molis Tool，它取自 products.ts（tests/shell.test.mjs 会核对） */
   say: string;
   src: string;
   width: number;
@@ -94,6 +94,16 @@ export const showcase: Record<CatalogId, Showcase> = {
     // 原图四周留了一圈窗口投影，裁掉，让窗口的左上角贴住取景框
     panel: { zoom: 1.42, x: 0.0315, y: 0.064 },
     tile: { zoom: 2.1, x: 0.0315, y: 0.064 },
+  },
+  tool: {
+    short: 'Molis Tool',
+    say: '围绕眼前的文字、文件和网页，随手完成下一步的 Mac 工具。',
+    src: '/site/tool/menu.webp',
+    width: 1440,
+    height: 860,
+    panel: { zoom: 1.47, y: 0.013 },
+    // 只在平板宽度的菜单里出现，框比另外几件宽
+    tile: { zoom: 1, y: 0.134 },
   },
 };
 

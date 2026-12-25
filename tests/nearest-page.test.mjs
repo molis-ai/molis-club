@@ -22,6 +22,7 @@ void test('404 按拼写猜最近的一页，并标出对不上的字', () => {
     ['/chagelog', '/changelog'],
     ['/entreprise', '/enterprise'],
     ['/dropagent', '/drop-agent'],
+    ['/molis-tool', '/tool'],
     ['/work-harnes', '/work-harness'],
     ['/privcy', '/privacy'],
     ['/link', '/molis-link'],

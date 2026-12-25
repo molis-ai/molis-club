@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
-import type { CatalogId } from '../../../content/site/catalog';
+import type { ManualId } from '../../../content/site/catalog';
 
 // 四件产品的线条图形，与顶栏下拉里的是同一组。
-const marks: Record<CatalogId, ReactNode> = {
+const marks: Record<ManualId, ReactNode> = {
   work: (
     <>
       <rect x="3" y="4.5" width="18" height="15" rx="3.6" />
@@ -31,7 +31,7 @@ const marks: Record<CatalogId, ReactNode> = {
   ),
 };
 
-export function ProductGlyph({ id }: { id: CatalogId }) {
+export function ProductGlyph({ id }: { id: ManualId }) {
   return (
     <svg className="hb-glyph" viewBox="0 0 24 24" aria-hidden>
       {marks[id]}

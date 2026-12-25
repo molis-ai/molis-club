@@ -21,7 +21,7 @@ import { footer, nav } from '../../content/site/nav.ts';
 // 404 用：猜访客最可能想去的那一页。只比对字符，不联网，也不拿输入去拼地址；去处永远是下面这张表里的。
 
 export type Page = { href: string; label: string };
-const [work, cli, link, drop] = catalog.map(({ name }) => name);
+const [work, cli, link, drop, tool] = catalog.map(({ name }) => name);
 
 // 社区不在候选里；文章与沿途并进「关于」，所以那两个地址都算作 /about
 const pages: (Page & { also?: string[] })[] = [
@@ -29,6 +29,7 @@ const pages: (Page & { also?: string[] })[] = [
   { href: CLI, label: cli },
   { href: MOLIS_LINK, label: link, also: ['/link'] },
   { href: DROP_AGENT, label: drop, also: ['/drop'] },
+  { href: productHref.tool, label: tool, also: ['/molis-tool'] },
   { href: ENTERPRISE, label: nav.enterprise },
   { href: PRICING, label: nav.pricing, also: ['/price'] },
   { href: HARNESS, label: nav.harness, also: ['/harness'] },

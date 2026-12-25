@@ -38,6 +38,7 @@ export const catalogHref: Record<CatalogId, string> = {
   cli: CLI,
   'molis-link': MOLIS_LINK,
   'drop-agent': DROP_AGENT,
+  tool: productHref.tool,
 };
 
 export const essayHref = (slug: string) => `/essays/${slug}`;
