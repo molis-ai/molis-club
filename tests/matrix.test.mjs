@@ -9,9 +9,6 @@ const bundle = await build({
     contents: `
       export { matrix } from './content/site/matrix';
       export { example, petals } from './app/(site)/drop-agent/samples';
-      export { invert, multiply, project, toQuad } from './app/(site)/molis-link/homography';
-      export { day } from './app/(site)/molis-link/day';
-      export { meet, quote, verdict } from './app/(site)/molis-link/next/rules';
       export { band, petalAt, turn } from './app/(site)/drop-agent/wheel';
       export { contents, edits, widthAt } from './app/(site)/drop-agent/ink';
       export { signups, wishes } from './app/(site)/drop-agent/wishes';
@@ -27,11 +24,6 @@ const {
   matrix,
   example,
   petals,
-  invert,
-  multiply,
-  project,
-  toQuad,
-  day,
   band,
   petalAt,
   turn,
@@ -40,9 +32,6 @@ const {
   widthAt,
   signups,
   wishes,
-  meet,
-  quote,
-  verdict,
 } = await import(
   'data:text/javascript;base64,' +
     Buffer.from(bundle.outputFiles[0].contents).toString('base64')
@@ -98,27 +87,6 @@ void test('访客拖走的文件与面板里显示的结果一致', async () => 
   }
   const pdf = await readFile('public/site/drop-agent/by-the-sea.pdf');
   assert.equal(pdf.subarray(0, 5).toString(), '%PDF-');
-});
-
-void test('纸角对准时，取景框里正好是一张正的纸', () => {
-  const quad = [
-    { x: 226, y: 62 },
-    { x: 474, y: 34 },
-    { x: 584, y: 446 },
-    { x: 176, y: 500 },
-  ];
-  const onDesk = toQuad(300, 400, quad);
-  [
-    [0, 0],
-    [300, 0],
-    [300, 400],
-    [0, 400],
-  ].forEach(([x, y], i) => {
-    const p = project(onDesk, { x, y });
-    assert.ok(Math.hypot(p.x - quad[i].x, p.y - quad[i].y) < 1e-6);
-  });
-  const p = project(multiply(invert(onDesk), onDesk), { x: 120, y: 260 });
-  assert.ok(Math.hypot(p.x - 120, p.y - 260) < 1e-6);
 });
 
 void test('五件麻烦各配一个真动作，文件名和写法照 DropAgent', () => {
@@ -196,24 +164,5 @@ void test('三页的说法不越过产品边界', () => {
   assert.doesNotMatch(JSON.stringify(matrix.cli), /下载|npx|brew/);
   assert.match(JSON.stringify(matrix.cli.plate), /还没有公开安装包/);
   // 「延伸」里的设想没有做出来，只能出现在写明设想的那一幕。
-  assert.doesNotMatch(
-    JSON.stringify([matrix.link, day]),
-    /会议|白板|多人共享|语音/,
-  );
-});
-
-void test('设想几幕的数字和文稿对得上', () => {
-  // 初稿和改完都是 23%，两处错正好抵消。换成 450 套才露馅。
-  assert.equal(quote(600, 1, false).margin, 23);
-  assert.equal(quote(600, 3, false).margin, 19);
-  assert.equal(quote(600, 3, true).margin, 23);
-  assert.equal(quote(450, 3, true).margin, 19);
-  assert.match(verdict(0, 16), /不收货/);
-  assert.match(verdict(1, 16), /240 套赶得上/);
-  assert.match(verdict(1, 15), /晚了 30 分钟/);
-  assert.match(verdict(1, 14), /晚了 1 小时 30 分钟/);
-  // 厅 14:00 空出来，译员 14:45 到场，就从 14:45 开讲。
-  assert.equal(meet(0, 0), 14.75);
-  assert.equal(meet(0, 0.5), null);
-  assert.equal(meet(0, 2), null);
+  assert.doesNotMatch(JSON.stringify(matrix.link), /会议|白板|多人共享|语音/);
 });

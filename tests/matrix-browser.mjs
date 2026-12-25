@@ -34,265 +34,346 @@ async function visit(page, slug) {
 
 async function link(page) {
   await visit(page, 'molis-link');
-  const trip = page.locator('.lk-journey');
-  const phone = trip.locator('.lk-held');
+  const center = (locator) =>
+    locator.evaluate((e) =>
+      e.scrollIntoView({ block: 'center', behavior: 'instant' }),
+    );
+  /** 从 (x, y) 按住，拖出 (dx, dy)，松手前停一下，不带惯性。 */
+  const pull = async (x, y, dx, dy, steps = 24) => {
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + dx, y + dy, { steps });
+    await page.waitForTimeout(120);
+    await page.mouse.up();
+  };
+
+  // 首屏：桌上和手机里是同一张清单。
+  const walk = page.locator('.co-walk[data-on]');
+  await walk.waitFor();
   const says = (text) =>
     page.waitForFunction(
-      (t) => document.querySelector('.lk-bar output').innerText.includes(t),
+      (t) => document.querySelector('.co-walk output').textContent.includes(t),
       text,
     );
-  const at = (place) =>
-    page.waitForFunction(
-      (n) => document.querySelector('.lk-journey').dataset.place === n,
+  const go = async (name, place) => {
+    await button(walk, name).click();
+    await page.waitForFunction(
+      (n) => document.querySelector('.co-walk').dataset.place === n,
       String(place),
     );
-  const go = async (name, place) => {
-    await button(trip, name).click();
-    await at(place);
   };
+  const ticked = (row) =>
+    walk
+      .locator(`.co-row[data-row="${row}"]`)
+      .evaluateAll((all) => all.map((e) => e.dataset.done));
   await says('近控 · 4K');
-  const chore = button(phone, '坐垫搬上车');
-  await chore.click();
-  assert.equal(await chore.getAttribute('aria-pressed'), 'true');
+  await button(walk, '放映单印二十份').click();
+  assert.deepEqual(await ticked(2), ['true', 'true']);
+  // 从手机里的按钮上也能拖着走，松手不算点按。
+  const row = button(walk, '幕布送到草坡');
+  await center(row);
+  const box = await row.boundingBox();
+  await pull(box.x + 60, box.y + 12, -Math.min(200, box.x + 50), 0);
+  assert.notEqual(await walk.getAttribute('data-place'), '0');
+  assert.deepEqual(await ticked(4), ['false', 'false']);
+  await says('远控 · 1080p');
 
-  // 出门那一下要重新接。上一帧还在，但按不动。这一刻很短，在页面里当场按。
-  const held = await page.evaluate(
-    () =>
+  await go('镇上', 1);
+  await button(walk, '下载到本机').click();
+  await button(walk, '已下载').waitFor();
+  await button(walk, '镇上').press('ArrowRight');
+  await button(walk, '1. 宁可大一点，保住清楚').click();
+  await walk.getByText('都好了，最大 3.1 MB').waitFor();
+  await go('作坊', 3);
+  await button(walk, '添加到 Mac 当前窗口').click();
+  await button(walk, '已添加到 Mac').waitFor();
+  // 在海边勾掉最后一项，回到工作室，桌上已经勾好。
+  await go('海边', 4);
+  await row.click();
+  await go('工作室', 0);
+  await says('近控 · 4K');
+  assert.deepEqual(await ticked(4), ['true', 'true']);
+
+  // 三种屏幕是同一扇窗。在手机上接着写，桌上当场多一行，换到电脑上还在。
+  const any = page.locator('.co-any');
+  const corner = any.getByRole('slider', { name: '屏幕大小' });
+  await center(corner);
+  const line = any.getByLabel('接着写');
+  await line.fill('风大，带一条毯子和一壶水。');
+  assert.equal(
+    await any.locator('[data-mirror]').innerText(),
+    '风大，带一条毯子和一壶水。',
+  );
+  await corner.press('ArrowRight');
+  assert.equal(await corner.getAttribute('aria-valuetext'), 'iPad');
+  await button(any, '另一台电脑').click();
+  assert.equal(await corner.getAttribute('aria-valuetext'), '另一台电脑');
+  assert.equal(await line.inputValue(), '风大，带一条毯子和一壶水。');
+  // 角往里推，又收回手机。
+  await center(corner);
+  const grip = await corner.boundingBox();
+  const wide = page.viewportSize().width > 780;
+  await pull(grip.x + 29, grip.y + 29, wide ? -900 : -300, wide ? 0 : 100);
+  assert.equal(await corner.getAttribute('aria-valuetext'), '手机');
+
+  // 文件扔过去就到。拖到半空松手前，进度停在那儿。
+  const pass = page.locator('.co-pass');
+  const paper = pass.locator('[data-sheet=chair]');
+  await center(pass.locator('.co-stage'));
+  const from = await paper.boundingBox();
+  const goal = await pass
+    .locator('[data-pad=mac][data-n="0"]')
+    .boundingBox();
+  const middle = (b) => [b.x + b.width / 2, b.y + b.height / 2];
+  const [[x0, y0], [x1, y1]] = [middle(from), middle(goal)];
+  await page.mouse.move(x0, y0);
+  await page.mouse.down();
+  await page.mouse.move((x0 + x1) / 2, (y0 + y1) / 2, { steps: 12 });
+  const going = pass.locator('[data-going=chair]');
+  assert.match(await going.innerText(), /已暂停/);
+  const held = await going.innerText();
+  assert.match(held, /(4[5-9]|5[0-5])%/);
+  await page.waitForTimeout(200);
+  assert.equal(await going.innerText(), held);
+  await page.mouse.move(x0 + (x1 - x0) * 0.8, y0 + (y1 - y0) * 0.8, {
+    steps: 6,
+  });
+  await page.waitForTimeout(120);
+  await page.mouse.up();
+  await pass.locator('[data-sheet=chair][data-at=mac]').waitFor();
+  assert.equal(await going.isVisible(), false);
+  // 键盘也能传回来。
+  await paper.press('Enter');
+  await pass.locator('[data-sheet=chair][data-at=phone]').waitFor();
+
+  // 火车：两根线都够得着的那一段换得成，换的时候画面不停。
+  const ride = page.locator('.co-cross');
+  const train = ride.getByRole('slider', { name: '火车开到哪儿' });
+  const route = (text) =>
+    page.waitForFunction(
+      (t) => document.querySelector('.co-cross output').textContent.includes(t),
+      text,
+    );
+  await center(train);
+  await route('近控 · 4K');
+  await train.press('ArrowRight');
+  await train.press('ArrowRight');
+  await route('远控 · 1080p');
+  await train.press('ArrowLeft');
+  await train.press('ArrowLeft');
+  await route('近控 · 4K');
+  // 一下子冲出 Wi-Fi，来不及换：先停在上一幅画面，再从远控接上。
+  const seen = await train.evaluate(
+    (el) =>
       new Promise((resolve) => {
-        const root = document.querySelector('.lk-journey');
+        const ui = document.querySelector('.co-cross .co-ui');
+        const all = [];
         const watch = new MutationObserver(() => {
-          const first = root.querySelector('.lk-term button');
-          if (root.dataset.path !== 'resume' || !first) return;
+          all.push(ui.dataset.link);
+          if (ui.dataset.link !== 'far') return;
           watch.disconnect();
-          first.click();
-          resolve(first.getAttribute('aria-disabled'));
+          resolve(all);
         });
-        watch.observe(root, {
-          attributes: true,
-          childList: true,
-          subtree: true,
-        });
-        root.querySelectorAll('.lk-stops button')[2].click();
+        watch.observe(ui, { attributes: true, attributeFilter: ['data-link'] });
+        const { x, y, width, height } = el.getBoundingClientRect();
+        const at = (type, dx) =>
+          new PointerEvent(type, {
+            bubbles: true,
+            isPrimary: true,
+            clientX: x + width / 2 + dx,
+            clientY: y + height / 2,
+          });
+        el.dispatchEvent(at('pointerdown', 0));
+        dispatchEvent(at('pointermove', 600));
+        dispatchEvent(at('pointerup', 600));
       }),
   );
-  assert.equal(held, 'true');
-  await at(2);
-  const answer = button(phone, '1. 宁可大一点，保住清楚');
-  await says('远控 · 1080p');
-  await answer.click();
-  await phone.getByText('都好了，最大 3.1 MB').waitFor();
+  assert.deepEqual(seen, ['resume', 'far']);
 
-  await go('客户家', 1);
-  await phone.getByRole('button', { name: /场地平面图\.pdf/ }).click();
-  await phone.getByText('场地平面图.pdf 已保存到手机').waitFor();
-  await go('作坊', 3);
-  await button(phone, '添加到 Mac 当前窗口').click();
-  await button(phone, '已添加到 Mac').waitFor();
-  await go('海边', 4);
-  await button(phone, '断开控制').click();
-  await phone.getByRole('button', { name: /工作室 Mac/ }).click();
-  await says('远控 · 1080p');
-
-  // 回到工作室，早上勾的还在。
-  await go('工作室', 0);
-  await says('近控 · 4K');
-  assert.equal(await phone.locator('[aria-pressed=true]').count(), 3);
-  // 拖着手机走：松手时落在清单上，不算点按。
-  const box = await phone.boundingBox();
-  const x = box.x + box.width / 2;
-  const y = box.y + box.height * 0.4;
-  await page.mouse.move(x, y);
-  await page.mouse.down();
-  await page.mouse.move(x - 150, y, { steps: 8 });
-  await page.mouse.move(x - Math.min(330, x - 4), y, { steps: 8 });
-  await page.waitForTimeout(150);
-  await page.mouse.up();
-  await at(1);
-  await go('工作室', 0);
-  await says('近控 · 4K');
-  assert.equal(await phone.locator('[aria-pressed=true]').count(), 3);
-
-  const slide = (box, name, value) =>
-    box.getByLabel(name).evaluate((el, v) => {
-      el.value = String(v);
-      el.dispatchEvent(new Event('input', { bubbles: true }));
-    }, value);
-
-  // 拿起哪块屏幕，另外两块就停住。
-  const any = page.locator('.lk-any');
-  await button(any, '拿起另一台电脑').click();
-  assert.equal(await any.locator('[aria-pressed=true]').count(), 1);
-  assert.equal(await any.getAttribute('data-on'), 'laptop');
-
-  // 文件抛过去就到。话送到输入框就停，回车由人按；输入位置变了，草稿不动。
-  const carry = page.locator('.lk-carry');
-  await button(carry, '把改过的图纸传到 Mac').press('Enter');
-  await button(carry, '把改过的图纸取回手机').waitFor();
-  const chat = carry.locator('.lk-chat-input > div span');
-  await carry.getByLabel('草稿').fill('幕布带两块');
-  await carry.locator('.lk-finder-bar').click();
-  await button(carry, '填入 Mac').click();
+  // 推到右半边是白天的工作室，推到左半边是夜里的家。
+  const two = page.locator('.co-two');
+  const push = two.getByRole('slider', { name: '在哪台 Mac 前' });
+  await center(two.locator('.co-stage'));
+  const phone = await push.boundingBox();
+  await pull(phone.x + phone.width / 2, phone.y + 300, wide ? -820 : -110, 0);
+  assert.equal(await push.getAttribute('aria-valuetext'), '家里');
   assert.match(
-    await carry.locator('.lk-draft-note').innerText(),
-    /草稿留在手机上/,
+    await two.locator('.co-carry .co-page-letter').innerText(),
+    /小时候你带我去看过/,
   );
-  await carry.locator('.lk-chat-bar').click();
-  await button(carry, '填入 Mac').click();
-  assert.equal(await chat.innerText(), '幕布带两块');
-  const sent = carry.locator('.lk-chat-log p:not([data-them])');
-  assert.equal(await sent.count(), 0);
-  await button(carry, '回车发送').click();
-  assert.equal(await sent.count(), 1);
+  await button(two, '工作室').click();
+  assert.equal(await push.getAttribute('aria-valuetext'), '工作室');
 
-  // 减少动态时直接给出成品。搜索在 Mac 的 PDF 里，手机上只有产品真有的按钮。
-  const scan = page.locator('.lk-scan');
-  const pdf = scan.locator('.lk-pdf');
-  const found = () => pdf.locator('output').innerText();
-  assert.match(await found(), /3 处/);
-  assert.equal(await scan.locator('.lk-scanner mark').count(), 0);
-  await pdf.getByLabel('在这份 PDF 里搜索').fill('北门');
-  assert.equal(await pdf.locator('mark').count(), 1);
-  // 取消「可搜索 PDF」，文字层没了，就搜不到。
-  await scan.getByLabel('可搜索 PDF').uncheck();
-  assert.match(await found(), /0 处/);
-  await scan.getByLabel('可搜索 PDF').check();
-  await button(scan, '拍照').click();
-  assert.equal(await pdf.getAttribute('aria-hidden'), 'true');
-  for (const corner of ['左上', '右上', '右下', '左下']) {
-    await button(scan, corner + '角').press('Enter');
-    assert.ok(await button(scan, corner + '角，已对准').isVisible());
-  }
-  await button(scan, '添加到 Mac 当前窗口').click();
-  assert.match(await found(), /3 处/);
-
-  // 手动换路：旧的用到新的接上为止。走出 Wi-Fi：先停在上一幅画面，再从远控接回来。
-  const walk = page.locator('.lk-walk');
-  const route = (value) =>
-    page.waitForFunction(
-      (v) => document.querySelector('.lk-walk').dataset.path === v,
-      value,
-    );
-  await button(walk, '远控').click();
-  await route('far');
-  await slide(walk, '手机离 Mac 多远', 90);
-  await button(walk, '近控').click();
-  await walk.getByText('近控没连上，继续用远控。').waitFor();
-  await slide(walk, '手机离 Mac 多远', 10);
-  await button(walk, '近控').click();
-  await route('near');
-  await slide(walk, '手机离 Mac 多远', 90);
-  await route('resume');
-  await route('far');
-
-  // 弄乱一扇窗，恢复后回到原位。
-  const scene = page.locator('.lk-homes');
-  const win = scene.locator('.lk-home[data-h=work] [data-id=list]');
-  const left = () => win.evaluate((e) => Math.round(e.offsetLeft));
-  const home = await left();
-  const bar = button(scene, '移动「放映前的清单」窗口');
-  await bar.press('ArrowRight');
-  await bar.press('ArrowRight');
-  assert.ok((await left()) > home);
-  await bar.evaluate((e) =>
-    e.scrollIntoView({ block: 'center', behavior: 'instant' }),
-  );
-  const grip = await bar.boundingBox();
-  await page.mouse.move(grip.x + 30, grip.y + grip.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(grip.x + 90, grip.y + 40, { steps: 4 });
-  await page.mouse.up();
-  assert.notEqual(await left(), home);
-  await scene.getByRole('button', { name: /恢复「夏日放映」/ }).click();
-  await page.waitForFunction(
-    ([was]) =>
-      Math.abs(
-        document.querySelector('.lk-home[data-h=work] [data-id=list]')
-          .offsetLeft - was,
-      ) <= 1,
-    [home],
-  );
-
-  // 推到另一扇窗，就是另一台 Mac。
-  await button(scene, '家里的 Mac').click();
-  assert.equal(await scene.getAttribute('data-side'), 'home');
-
-  // 五幕设想前先说明没有上线，每一幕都标着「概念」。
-  assert.match(
-    await page.locator('.lk-turn').innerText(),
-    /下面五幕是设想，还没有上线/,
-  );
-  assert.equal(await page.locator('.nx').count(), 5);
-  assert.equal(await page.locator('.nx > .mx-sample').count(), 5);
-
-  const pot = page.locator('.nx-pot');
-  const ok = () => pot.getAttribute('data-ok');
-  await slide(pot, '茶壶左右位置', 66);
-  assert.match(await pot.locator('[data-k=tall]').innerText(), /把手出画了/);
-  await slide(pot, '茶壶左右位置', 50);
-  assert.match(await pot.locator('[data-k=wide]').innerText(), /壶嘴压到标题/);
-  await button(pot, '把标题折成两行').click();
-  assert.equal(await ok(), '3');
-
-  const board = page.locator('.nx-board');
-  await slide(board, '笔走到哪儿', 100);
-  const margin = () => board.locator('.nx-num').innerText();
-  assert.equal(await margin(), '23%');
-  await button(board, '3 处').click();
-  assert.equal(await margin(), '19%');
-  await button(board, '照这条改').click();
-  assert.equal(await margin(), '23%');
-  await slide(board, '套数', 450);
-  assert.equal(await margin(), '19%');
-
-  const dock = page.locator('.nx-dock');
-  const say = () => dock.locator('.nx-say').innerText();
-  assert.match(await say(), /已经不收货了/);
-  await button(dock, '周五到底有哪几家店做活动？').click();
-  assert.match(await say(), /240 套赶得上/);
-  await slide(dock, '承运点截单时间', 15 * 12);
-  assert.match(await say(), /晚了 30 分钟/);
-
-  const pact = page.locator('.nx-pact');
-  await slide(pact, '译员最早能开讲的时间', 24);
-  assert.equal(await pact.locator('.nx-beam[data-on]').count(), 0);
-  await slide(pact, '译员最早能开讲的时间', 0);
-  assert.match(await pact.locator('.nx-beam').innerText(), /14:45\s+15:30/);
-
-  const rest = page.locator('.nx-rest');
-  await button(rest, '放下').click();
-  await button(rest, '拿起来看一眼').click();
-  await button(rest, '保留原价，算一次例外').click();
-  assert.match(await rest.locator('.nx-kept').innerText(), /只算这一单/);
-
-  // 两边的四位数一致。同意前看不见权限标签，结束后要重新创建。
-  const guest = page.locator('.lk-guest');
-  const codes = () =>
-    guest.locator('.sr-only').evaluateAll((all) => all.map((e) => e.innerText));
-  const [mine, theirs] = await codes();
-  assert.match(mine, /核对码 \d{4}/);
-  assert.equal(mine, theirs);
-  assert.equal(await guest.locator('.lk-badge').count(), 0);
-  // 没点头，门是关着的。点了头才打开。
-  const swung = () =>
-    guest
-      .locator('.lk-door')
-      .evaluate((el) => Number(el.style.getPropertyValue('--open')));
-  assert.equal(await swung(), 0);
-  await button(guest, '允许观看').click();
-  assert.match(await guest.locator('.lk-badge').innerText(), /仅观看/);
+  // 四位数两边一致。没点头看不见，点了头也只能看。
+  const friend = page.locator('.co-visit');
+  await center(friend.locator('.co-stage'));
+  const codes = await friend.locator('[data-code]').allInnerTexts();
+  assert.equal(codes.length, 2);
+  assert.match(codes[0], /^\d{4}$/);
+  assert.equal(codes[0], codes[1]);
+  const clear = () =>
+    friend
+      .locator('[data-guest]')
+      .evaluate((e) => Number(e.style.getPropertyValue('--clear')));
+  assert.equal(await clear(), 0);
+  await button(friend, '允许观看').click();
   await page.waitForFunction(
     () =>
-      Number(
-        document.querySelector('.lk-door').style.getPropertyValue('--open'),
-      ) > 100,
+      document
+        .querySelector('.co-visit [data-guest]')
+        .style.getPropertyValue('--clear') === '1.000',
   );
-  await button(guest, '结束访问').click();
-  assert.match(await guest.innerText(), /链接已失效/);
-  await button(guest, '允许操作').click();
-  await button(guest, '创建链接').click();
-  assert.match(await guest.innerText(), /能操作整台 Mac/);
-  await button(guest, '拒绝').click();
-  assert.match(await guest.innerText(), /已拒绝/);
+  // 这边把圈挪开，那边跟着挪；那边怎么点都没反应。
+  const circle = friend.getByRole('button', { name: /圈出要改的地方/ });
+  const echo = friend.locator('[data-echo]');
+  const spotOf = (e) => e.style.left + e.style.top;
+  const was = await echo.evaluate(spotOf);
+  await circle.press('ArrowRight');
+  assert.notEqual(await echo.evaluate(spotOf), was);
+  assert.equal(await echo.evaluate(spotOf), await circle.evaluate(spotOf));
+  const guest = await friend.locator('[data-guest]').boundingBox();
+  await page.mouse.click(guest.x + guest.width / 2, guest.y + 200);
+  await friend.getByText('只能看，点了没有反应').waitFor();
+  assert.equal(await echo.evaluate(spotOf), await circle.evaluate(spotOf));
+  // 真的另开一个窗口，看见的是同一张图。
+  const [popup] = await Promise.all([
+    page.waitForEvent('popup'),
+    friend.getByRole('button', { name: /另开一个窗口/ }).click(),
+  ]);
+  await circle.press('ArrowRight');
+  assert.equal(
+    await popup.locator('[data-echo]').evaluate(spotOf),
+    await circle.evaluate(spotOf),
+  );
+  await popup.close();
+  await page.bringToFront();
+  await button(friend, '结束访问').click();
+  await friend.getByText('链接已经失效').waitFor();
+  assert.equal(await clear(), 0);
+  await button(friend, '创建链接').click();
+  await button(friend, '拒绝').click();
+  await friend.getByText('对方没有同意').first().waitFor();
+
+  // 三张小卡：搜得到字，话停在回车前，圈画得上去也撤得掉。
+  const cards = page.locator('.co-cards');
+  const search = cards.getByLabel('在这份 PDF 里搜');
+  assert.equal(await cards.locator('mark').count(), 2);
+  await search.fill('坐高');
+  assert.equal(await cards.locator('mark').count(), 1);
+  const send = cards.getByRole('button', { name: '回车，发送' });
+  assert.equal(await send.isDisabled(), true);
+  await cards.getByLabel('草稿').fill('能到');
+  await button(cards, '填入 Mac').click();
+  assert.equal(await cards.locator('[data-log] li').count(), 0);
+  await send.click();
+  assert.equal(await cards.locator('[data-log] li').innerText(), '能到');
+  const pad = cards.getByRole('img', { name: '画在截图上的标注' });
+  await center(pad);
+  const sheet = await pad.boundingBox();
+  await pull(sheet.x + 40, sheet.y + 40, 60, 40);
+  assert.equal(await pad.locator('path').count(), 2);
+  await button(cards, '撤销上一笔').click();
+  assert.equal(await pad.locator('path').count(), 1);
+
+  // 两张桌子：标着「概念」，写明没有上线。
+  const desks = page.locator('.co-desks');
+  const joined = () => desks.evaluate((e) => 'joined' in e.dataset);
+  assert.match(await desks.innerText(), /下面是设想，还没有上线/);
+  assert.match(
+    await desks.locator('.mx-sample').innerText(),
+    /概念，还没有上线/,
+  );
+  assert.equal(await joined(), false);
+  const latch = button(desks, '把两张桌子推到一起');
+  await center(latch);
+  if (page.viewportSize().width > 780) {
+    const theirs = await desks.locator('[data-side=theirs]').boundingBox();
+    const [x, y] = [theirs.x + 480, theirs.y + 460];
+    await pull(x, y, -57, -37);
+    assert.equal(await joined(), true);
+    await pull(x - 57, y - 37, 110, 60);
+    assert.equal(await joined(), false);
+  }
+  await latch.click();
+  assert.equal(await joined(), true);
+
+  // 往下拖太阳：黑字看不清，有人换成白的，三边都成立才定得下来。
+  const sun = desks.getByRole('slider', { name: '太阳的高低' });
+  const pick = desks.locator('.co-pick');
+  const word = (value) =>
+    page.waitForFunction(
+      (v) => document.querySelector('.co-desks .co-stage').dataset.word === v,
+      value,
+    );
+  assert.equal(await pick.getAttribute('aria-disabled'), 'true');
+  await center(sun);
+  const spot = await sun.boundingBox();
+  const sky = await desks.locator('.co-pic').boundingBox();
+  await pull(
+    spot.x + spot.width / 2,
+    spot.y + spot.height / 2,
+    0,
+    sky.height * 0.46,
+  );
+  await word('cream');
+  await desks.getByText('三边都成立，就用这个天色').waitFor();
+  await pick.click();
+  await pick.getByText(/定了，19:\d\d 的天色/).waitFor();
+  await sun.press('End');
+  await desks.getByText('太深，会印糊').waitFor();
+  assert.equal(await pick.getAttribute('aria-disabled'), 'true');
+  await sun.press('Home');
+  await word('ink');
+
+  // 两家排期：错开时没有光，对上了才定得下来。
+  const light = page.locator('.co-light');
+  const agenda = light.locator('.co-agenda');
+  await center(light.locator('.co-stage'));
+  assert.match(await agenda.innerText(), /两边还没对上/);
+  const slot = light.getByRole('slider', { name: /同传公司/ });
+  for (let i = 0; i < 5; i++) await slot.press('ArrowUp');
+  await light.locator('.co-agenda[data-on]').waitFor();
+  assert.match(await agenda.innerText(), /14:45 开讲\s+讲 45 分钟，到 15:30/);
+  for (let i = 0; i < 5; i++) await slot.press('ArrowDown');
+  assert.equal(await light.locator('.co-agenda[data-on]').count(), 0);
+
+  // 请访客订一次。只选不提交，他就是没订上的那个人。
+  const trial = page.locator('.co-trial');
+  const step = (name) => trial.and(page.locator(`[data-step=${name}]`)).waitFor();
+  const pickTwo = async () => {
+    await button(trial, '周五 19:00').click();
+    await button(trial, '周五 20:00').click();
+  };
+  await center(trial.locator('.co-stage'));
+  await button(trial, '订好了').click();
+  assert.match(await trial.locator('[data-ask]').innerText(), /先在/);
+  await pickTwo();
+  await button(trial, '订好了').click();
+  await step('look');
+  await trial.getByText('你以为订好了').waitFor();
+  await button(trial, '改两处，请你再订一次').click();
+  await step('again');
+  await pickTwo();
+  await trial.getByText('已选 2 小时，尚未预约').waitFor();
+  await button(trial.locator('.co-bar-new'), '提交预约').click();
+  await step('done');
+  await trial.getByText('编号 0719，周五').waitFor();
+
+  // 扣下手机，越了线才来问一件事，答完接着安静。
+  const rest = page.locator('.co-rest');
+  const state = (name) => rest.and(page.locator(`[data-state=${name}]`)).waitFor();
+  await center(rest.locator('.co-stage'));
+  await button(rest, '把手机扣下').click();
+  await state('work');
+  await button(rest, '拿起来看一眼').click();
+  await button(rest, '保留原价，算一次例外').click();
+  assert.match(await rest.locator('[data-kept]').innerText(), /只算这一单/);
+  await state('done');
+
+  // 今天能用的六幕和三张小卡标「示意」，设想的四幕标「概念」。
+  const labels = await page.locator('.co-page .mx-sample').allInnerTexts();
+  assert.equal(labels.filter((t) => t === '示意').length, 9);
+  assert.equal(labels.filter((t) => t === '概念，还没有上线').length, 4);
 }
 
 async function drop(page) {
