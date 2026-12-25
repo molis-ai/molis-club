@@ -297,64 +297,78 @@ async function link(page) {
 
 async function drop(page) {
   await visit(page, 'drop-agent');
-  const desk = page.locator('.dp-desktop');
-  const paper = desk.locator('.dp-original button');
-  const ring = desk.locator('.dp-ring');
-  const settled = (phase) =>
-    page.waitForFunction(
-      (p) => document.querySelector('.dp-desktop').dataset.phase === p,
-      phase,
+  const desk = page.locator('.dp-desk');
+  const paper = desk.locator('.dp-paper-grip');
+  const petal = (name) => button(desk.locator('.dp-wheel'), name);
+  const file = desk.getByRole('link', { name: /^下载 / });
+  const made = (name) => desk.getByRole('link', { name: '下载 ' + name });
+  const open = () =>
+    page.waitForFunction(() =>
+      [...document.querySelectorAll('.dp-petal')].every(
+        (e) => e.style.visibility === 'visible' && e.style.opacity > 0.98,
+      ),
     );
-  // 减少动态时直接给出译稿。
-  await settled('done');
-  assert.match(await desk.innerText(), /translated\.md/);
+  const shut = () =>
+    page.waitForFunction(() =>
+      [...document.querySelectorAll('.dp-petal')].every(
+        (e) => e.style.visibility === 'hidden',
+      ),
+    );
+  // 减少动态时直接给出译稿。处理前后的校验值当场算出，一致才写一致。
+  await made('translated.md').waitFor();
+  await desk.getByText('处理前后，原件一致').waitFor();
+
   await paper.evaluate((e) =>
     e.scrollIntoView({ block: 'center', behavior: 'instant' }),
   );
-  /** 从放映单抓起，按 [x, y] 依次经过轮盘上的几处（256 的盘面），再松手。 */
+  /** 抓起放映单，等轮盘打开，从圆心依次经过几处，再松手。 */
   const carry = async (...stops) => {
     const { x, y, width, height } = await paper.boundingBox();
     await page.mouse.move(x + width / 2, y + height / 2);
     await page.mouse.down();
-    await page.mouse.move(x + width / 2 + 9, y + height / 2, { steps: 3 });
-    assert.equal(await ring.getAttribute('data-open'), 'true');
-    const r = await ring.boundingBox();
-    const at = (u, v) =>
-      page.mouse.move(r.x + r.width / 2 + u, r.y + r.height / 2 + v, {
-        steps: 5,
-      });
-    for (const [u, v] of stops) await at(u, v);
+    await page.mouse.move(x + width / 2 + 24, y + height / 2, { steps: 4 });
+    await open();
+    const a = await petal('加入材料').boundingBox();
+    const b = await petal('提取信息').boundingBox();
+    const cx = a.x + a.width / 2;
+    const cy = (a.y + a.height / 2 + b.y + b.height / 2) / 2;
+    for (const [u, v] of stops)
+      await page.mouse.move(cx + u, cy + v, { steps: 5 });
     await page.mouse.up();
+    await shut();
   };
-  const crumb = () => desk.locator('.dp-crumb').textContent();
-  // 回到圆心、停在瓣与瓣的缝里、移出外圈再折回，都不会误投。
+  // 回到圆心、停在瓣与瓣的缝里、离开以后再折回，都不会误投。
   await carry([0, -96], [0, 0]);
-  await settled('done');
-  assert.match(await crumb(), /translated/);
   await carry([48, -83]);
-  await settled('done');
-  assert.match(await crumb(), /translated/);
-  await carry([0, -160], [0, -96]);
-  await settled('done');
-  assert.match(await crumb(), /translated/);
+  await carry([0, -170], [0, -96]);
+  assert.equal(await file.innerText(), 'translated.md');
   await carry([83, 48]);
-  await page.waitForFunction(() =>
-    document.querySelector('.dp-crumb').textContent.includes('summary.md'),
+  await made('summary.md').waitFor();
+  // 原件一直在原处，手里和飞行中的东西都收干净了。
+  assert.equal(
+    await desk
+      .locator('.dp-hand, .dp-chip, .dp-cursor')
+      .evaluateAll((all) =>
+        all.every((e) => getComputedStyle(e).visibility === 'hidden'),
+      ),
+    true,
   );
-  // 两段校验值当场算出，前后一致。
-  const proof = await desk.locator('.dp-proof dd').allInnerTexts();
-  assert.equal(proof.length, 2);
-  assert.match(proof[0], /^[0-9a-f]{8}…[0-9a-f]{6}$/);
-  assert.equal(proof[0], proof[1].trim());
-  // 键盘：回车开轮盘，Esc 收起并回到原件，再选「提取信息」。
-  await paper.press('Enter');
-  await settled('pick');
+
+  // 键盘：回车开轮盘，Esc 收起并回到原件，再绕到「提取信息」。
+  await paper.focus();
+  await page.keyboard.press('Enter');
+  await open();
   await page.keyboard.press('Escape');
-  await settled('done');
-  await paper.press('Enter');
-  await settled('pick');
-  await button(ring, '提取信息').press('Enter');
-  const file = desk.getByRole('link', { name: '取走 extracted.json' });
+  await shut();
+  assert.ok(await paper.evaluate((e) => e === document.activeElement));
+  await page.keyboard.press('Enter');
+  await open();
+  for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight');
+  assert.ok(
+    await petal('提取信息').evaluate((e) => e === document.activeElement),
+  );
+  await page.keyboard.press('Enter');
+  await made('extracted.json').waitFor();
   const [saved] = await Promise.all([
     page.waitForEvent('download'),
     file.click(),
@@ -365,35 +379,147 @@ async function drop(page) {
     '19:00',
   );
 
-  // 换执行者，四行事实跟着变。
-  const scope = page.locator('.dp-scope');
-  const unsure = scope.locator('[data-sure=false]');
-  assert.equal(await unsure.count(), 3);
-  await button(scope, 'Codex').click();
-  assert.equal(await unsure.count(), 0);
-  assert.match(await scope.innerText(), /实际限制由执行器提供/);
-  await button(scope, '本机提取').click();
-  assert.match(await scope.innerText(), /本机提取，不发送/);
-
-  // 每句整合稿都指得回一处出处。
-  const brief = page.locator('.dp-brief');
-  const said = brief.locator('[data-claim]');
-  for (let i = 0; i < (await said.count()); i++) {
-    await said.nth(i).click();
-    assert.equal(await brief.locator('[data-line][data-on=true]').count(), 1);
+  // 挑一件麻烦，就换成对应的材料和结果。边可以拖回去看原来的样子。
+  const wish = page.locator('.dp-wish');
+  const covered = () =>
+    wish
+      .locator('.dp-lay')
+      .evaluate((e) => Number(e.style.getPropertyValue('--p')));
+  for (const [trouble, file, says] of [
+    ['太长了', 'summary.md', '还差三件事'],
+    ['姓名和电话', 'redacted.md', '[REDACTED]'],
+    ['说法对不上', 'brief.md', '灯塔二楼'],
+    ['只想要正文', 'converted.md', '石阶'],
+    ['看不懂', 'translated.md', '海边放映会'],
+  ]) {
+    await wish.getByRole('button', { name: new RegExp(trouble) }).click();
+    assert.equal(await wish.locator('.dp-turned > p strong').innerText(), file);
+    assert.ok((await wish.locator('.dp-new').innerText()).includes(says), file);
   }
-  assert.match(
-    await brief.locator('[data-stale=true]').innerText(),
-    /on the lawn/,
+  const slider = wish.getByRole('slider');
+  await slider.fill('0');
+  await page.waitForFunction(
+    () =>
+      document.querySelector('.dp-lay').style.getPropertyValue('--p') ===
+      '0.0000',
+  );
+  assert.equal(await covered(), 0);
+  // 点一下纸，新的那张再盖回来。
+  await wish.locator('.dp-lay').click({ position: { x: 90, y: 60 } });
+  await page.waitForFunction(
+    () =>
+      Number(document.querySelector('.dp-lay').style.getPropertyValue('--p')) >
+      0.99,
   );
 
-  const keys = page.locator('.dp-keys');
-  const landed = keys.locator('[data-on=true]');
-  assert.equal(await landed.count(), 3);
-  await keys.getByRole('button', { name: /当前网页/ }).click();
-  await page.waitForFunction(
-    () => document.querySelectorAll('.dp-slot[data-on=true]').length === 3,
+  // 副本怎么画，原件的校验值都不变。换一张，副本又和原件一样。
+  const scrawl = page.locator('.dp-scrawl');
+  const copy = scrawl.getByRole('button', { name: /^副本/ });
+  const codes = () => scrawl.locator('code').allInnerTexts();
+  const until = (test) =>
+    page.waitForFunction((want) => {
+      const [a, b] = [...document.querySelectorAll('.dp-scrawl code')].map(
+        (e) => e.textContent,
+      );
+      return a && b && (want === 'same' ? a === b : a !== b);
+    }, test);
+  await copy.scrollIntoViewIfNeeded();
+  await until('changed');
+  const [original, before] = await codes();
+  await copy.evaluate((e) =>
+    e.scrollIntoView({ block: 'center', behavior: 'instant' }),
   );
+  const { x, y, width, height } = await copy.boundingBox();
+  await page.mouse.move(x + width * 0.2, y + height * 0.2);
+  await page.mouse.down();
+  for (let i = 1; i <= 8; i++)
+    await page.mouse.move(
+      x + width * (0.2 + i * 0.07),
+      y + height * (i % 2 ? 0.4 : 0.2),
+    );
+  await page.mouse.up();
+  await page.waitForFunction(
+    (was) =>
+      document.querySelectorAll('.dp-scrawl code')[1].textContent !== was,
+    before,
+  );
+  assert.equal((await codes())[0], original);
+  await scrawl.getByText('新文件').waitFor();
+  await button(scrawl, '换一张').click();
+  await until('same');
+  // 键盘：回车替你画一笔。
+  await copy.focus();
+  await page.keyboard.press('Enter');
+  await until('changed');
+  assert.equal((await codes())[0], original);
+
+  // 邮件缺一份附件，发不出去。没人碰时先演一次；减少动态时直接摆好。
+  const away = page.locator('.dp-away');
+  const take = away.getByRole('button', { name: /^translated\.md/ });
+  const attached = away.getByRole('link', { name: '下载 translated.md' });
+  const post = away.getByRole('button', { name: '发送', exact: true });
+  await away.locator('.dp-slot').scrollIntoViewIfNeeded();
+  await attached.waitFor();
+  assert.equal(await post.isEnabled(), true);
+  // 访客一上手，演示放进去的那份先拿出来。放歪了，附件位还是空的。
+  await take.scrollIntoViewIfNeeded();
+  const from = await take.boundingBox();
+  await page.mouse.move(from.x + 40, from.y + 18);
+  await page.mouse.down();
+  await page.mouse.move(from.x + 50, from.y - 60, { steps: 5 });
+  await page.mouse.up();
+  await away.locator('.dp-stage[data-held="false"]').waitFor();
+  assert.equal(await attached.count(), 0, '没放进邮件，不算附件');
+  assert.equal(await post.isDisabled(), true);
+  // 键盘放进附件，附件是真文件，信能发了。
+  await take.focus();
+  await page.keyboard.press('Enter');
+  await attached.waitFor();
+  const [letter] = await Promise.all([
+    page.waitForEvent('download'),
+    attached.click(),
+  ]);
+  assert.equal(letter.suggestedFilename(), 'translated.md');
+  await post.click();
+  await away.getByText('已发送').waitFor();
+  await button(away, '再来一次').click();
+  assert.equal(await attached.count(), 0);
+  assert.equal(await post.isDisabled(), true);
+
+  if (page.viewportSize().width > 1080) {
+    // 真的拖一次：从面板拎起来，放进邮件。
+    await away.evaluate((e) =>
+      e.scrollIntoView({ block: 'center', behavior: 'instant' }),
+    );
+    const a = await take.boundingBox();
+    const b = await away.locator('.dp-mail').boundingBox();
+    await page.mouse.move(a.x + 40, a.y + 18);
+    await page.mouse.down();
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 6 });
+    await away.locator('.dp-stage[data-over="true"]').waitFor();
+    await page.mouse.up();
+    await attached.waitFor();
+
+    // 有动效时：演到一半访客上手，那只手马上让开，附件位空着等他。
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.reload();
+    await page.waitForFunction(
+      () => document.querySelector('.dp-trio')?.dataset.live,
+    );
+    await away.evaluate((e) =>
+      e.scrollIntoView({ block: 'center', behavior: 'instant' }),
+    );
+    await away.locator('.dp-stage[data-held="true"]').waitFor();
+    const at = await take.boundingBox();
+    await page.mouse.move(at.x + 40, at.y + 18);
+    await page.mouse.down();
+    await away.locator('.dp-guide[data-on="false"]').waitFor();
+    await page.mouse.move(at.x + 60, at.y - 40, { steps: 4 });
+    await page.mouse.up();
+    await page.waitForTimeout(2200);
+    assert.equal(await attached.count(), 0);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+  }
 }
 
 try {

@@ -82,8 +82,8 @@ export const matrix = {
   // 能力与系统要求以 DropAgent 发布版 v0.2.0 为准。
   drop: {
     name: 'Drop Agent',
-    line: '拖进去，拿走新的。原件不动。',
-    lead: 'Mac 菜单栏里的 Agent 置物架。拖进 PDF，拖走译稿，原件不动。',
+    line: '把文件拖给 Agent，拿回一份新的。',
+    lead: 'Mac 菜单栏里的小工具。用你电脑上已经装好的 Agent，比如 Claude Code、Codex。',
     primary: ['获取 Mac 版', DROPAGENT_RELEASE],
     secondary: ['查看源码', DROPAGENT_REPO],
     more: ['使用说明', `${DROPAGENT_REPO}#readme`],
@@ -95,8 +95,9 @@ export const matrix = {
       ['签名', '临时签名，尚未通过 Apple 公证'],
       ['没有装 Agent', '暂存、预览、提取文字照常可用'],
       ['用 Agent 时', '材料副本可能发送给它的模型服务，费用由你的账号承担'],
+      ['没交出内容', '标明失败，不给空文件'],
       ['扫描件 PDF', '提取不到文字，先存成图片再识别'],
     ],
-    close: ['装进菜单栏，', '然后忘掉它。'],
+    close: ['装进菜单栏，', '随手就用。'],
   },
 } satisfies Record<string, ProductGuide>;
