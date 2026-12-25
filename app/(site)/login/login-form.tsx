@@ -2,7 +2,17 @@
 import Link from 'next/link';
 import { internalReturnPath } from '../../../lib/account/return-path';
 import { formText } from '../../../lib/forms';
-import { useEffect, useRef, useState, type SubmitEvent } from 'react';
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+  type KeyboardEvent,
+  type SubmitEvent,
+} from 'react';
+import { RotateCw } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
   createBrowserAccount,
@@ -17,6 +27,18 @@ import type {
 } from '../../../lib/account/contracts/types';
 import { showLoginToastOnArrival } from '../../_site/login-toast';
 import { ACCOUNT, HOME, PRIVACY } from '../../_site/routes';
+import {
+  CodeField,
+  Field,
+  NeedsScript,
+  PasswordField,
+  ProviderMark,
+  QuietState,
+  Resend,
+  StageTitle,
+  Wrong,
+  useStretch,
+} from './auth-fields';
 
 type Mode = 'login' | 'phone' | 'email' | 'reset';
 type LoginMethod = LoginCapabilities['methods'][number];
@@ -39,6 +61,33 @@ const labels: Record<Mode, string> = {
   email: '邮箱验证',
   reset: '找回密码',
 };
+// 以下只管呈现：哪句报错说的是当前这一栏，哪句说的是第三方登录。其余的不指认任何一栏。
+const MISMATCH = '两次输入的密码不一致。';
+const fieldErrors = [
+  MISMATCH,
+  ...['INVALID_CREDENTIALS', 'CHALLENGE_EXPIRED'].map((code) =>
+    accountErrorText(new AccountRequestError(code)),
+  ),
+];
+const socialErrors = [
+  '请允许打开授权窗口，然后重试。',
+  '第三方登录未完成，请重新发起。',
+  '已取消第三方登录。',
+];
+const modeOrder = ['login', 'email', 'phone'] as const;
+const never = () => () => {};
+/** 左右方向键在几种登录方式之间走，走到哪一种就选哪一种 */
+function walkModes(event: KeyboardEvent<HTMLButtonElement>) {
+  const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+  if (!step) return;
+  const here = event.currentTarget;
+  const buttons = [...here.parentElement!.querySelectorAll('button')];
+  const at = buttons.indexOf(here);
+  event.preventDefault();
+  const next = buttons[(at + step + buttons.length) % buttons.length];
+  next.focus();
+  next.click();
+}
 export function LoginForm({ accountClient, onAuthenticated }: {
   accountClient?: ReturnType<typeof createBrowserAccount>;
   onAuthenticated?: (account: AccountView) => void;
@@ -356,6 +405,51 @@ export function LoginForm({ accountClient, onAuthenticated }: {
     else if (destination) router.replace(destination);
   }, [account, destination, onAuthenticated, router]);
 
+  // ---- 以下只管呈现：标题、报错贴在哪、收放与焦点 ----
+  const errorId = useId();
+  const ready = useSyncExternalStore(never, () => true, () => false);
+  const passwordStage = resetReady;
+  const title = challenge
+    ? '输入验证码'
+    : passwordStage
+      ? '设一个新密码'
+      : mode === 'reset'
+        ? '找回密码'
+        : '欢迎回来';
+  const Heading = onAuthenticated ? 'h2' : 'h1';
+  // 重试还没有结果时继续停在安静的状态里，不让表单闪一下
+  const retrying = setupAttempt > 0 && !methods && !setupError;
+  const quiet = !!setupError || retrying;
+  const shown =
+    error ||
+    (onAuthenticated || !search.has('auth')
+      ? ''
+      : search.get('auth') === 'cancelled'
+        ? '已取消第三方登录。'
+        : search.get('auth') === 'failed'
+          ? '第三方登录未完成，请重新发起。'
+          : '');
+  const socialError = socialErrors.includes(shown) ? shown : '';
+  const formError = socialError ? '' : shown;
+  const wrong = fieldErrors.includes(formError) ? errorId : undefined;
+  const modes = modeOrder.filter((value) => showsMethod(methodsByMode[value]));
+  const choosing = !challenge && !passwordStage && mode !== 'reset';
+  const google = showsMethod('GOOGLE');
+  const github = showsMethod('GITHUB');
+  const stage = useStretch<HTMLDivElement>(
+    [title, mode, modes.length, google || github, formError, socialError, message, terminal, wait > 0].join('|'),
+  );
+  // 换了阶段，原来那颗按钮往往已经不在了：把焦点送到新阶段的第一栏，或「重新开始」
+  const focused = useRef({ title, terminal });
+  useEffect(() => {
+    const was = focused.current;
+    focused.current = { title, terminal };
+    if (was.title === title && was.terminal === terminal) return;
+    formRef.current
+      ?.querySelector<HTMLElement>(terminal ? '.m-auth-again' : 'input')
+      ?.focus({ preventScroll: true });
+  }, [title, terminal]);
+
   if (account?.state === 'AUTHENTICATED') return <span hidden data-login-complete />;
 
   if (account?.state === 'OFFLINE_CACHED')
@@ -368,30 +462,67 @@ export function LoginForm({ accountClient, onAuthenticated }: {
         </Link>
       </div>
     );
-  const heading = (
-    <header className="m-auth-head">
-      {onAuthenticated ? <h2>欢迎回来</h2> : <h1>欢迎回来</h1>}
-    </header>
-  );
-  const passwordStage = resetReady;
   return (
     <>
-      {heading}
-      <div className="m-auth-modes" aria-label="登录与注册方式">
-        {(['login', 'email', 'phone'] as const).filter(value => showsMethod(methodsByMode[value])).map((value) => (
-          <button
-            key={value}
-            type="button"
-            className="m-link"
-            aria-pressed={mode === value}
-            disabled={busy}
-            onClick={() => switchMode(value)}
+      <header className="m-auth-head" data-quiet={quiet || undefined}>
+        <Heading>
+          <StageTitle text={title} />
+        </Heading>
+      </header>
+      {quiet ? (
+        <QuietState
+          busy={retrying}
+          icon={<RotateCw size={20} strokeWidth={1.5} />}
+          action={
+            <button
+              type="button"
+              className="m-btn m-auth-retry"
+              disabled={retrying}
+              onClick={() => {
+                setSetupError('');
+                setSetupAttempt((attempt) => attempt + 1);
+              }}
+            >
+              {retrying ? '请稍候…' : '重试'}
+            </button>
+          }
+        >
+          <p role="alert">{setupError || '账号服务暂不可用，当前状态无法确认。'}</p>
+        </QuietState>
+      ) : null}
+      {/* 读取失败时表单只是收起来，已经填的内容还在 */}
+      <div
+        className="m-auth-stage"
+        ref={stage}
+        hidden={quiet}
+        data-terminal={terminal ?? undefined}
+      >
+        {choosing && modes.length > 1 ? (
+          <fieldset
+            className="m-auth-modes"
+            aria-label="登录与注册方式"
+            style={
+              {
+                '--n': modes.length,
+                '--at': modes.findIndex((value) => value === mode),
+              } as CSSProperties
+            }
           >
-            {labels[value]}
-          </button>
-        ))}
-      </div>
-      <div className="m-auth-stage">
+            <i aria-hidden="true" />
+            {modes.map((value) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={mode === value}
+                disabled={busy}
+                onKeyDown={walkModes}
+                onClick={() => switchMode(value)}
+              >
+                {labels[value]}
+              </button>
+            ))}
+          </fieldset>
+        ) : null}
         <form
           className="m-auth-form"
           ref={formRef}
@@ -400,136 +531,130 @@ export function LoginForm({ accountClient, onAuthenticated }: {
         >
           {challenge ? (
             <>
-              <output
-                className="m-auth-note m-auth-recipient"
-                aria-live="polite"
-              >
-                {mode === 'phone'
-                  ? `验证码已发送至 ${address.replace(/^(\+86)(\d{3})\d{4}(\d{4})$/, '$1 $2****$3')}`
-                  : mode === 'reset'
-                    ? `若该邮箱已注册，验证邮件将发送至 ${address}`
-                    : `已将验证邮件发送至 ${address}`}
-              </output>
-              <label className="m-field">
-                <span>六位验证码</span>
-                <input
-                  name="code"
-                  autoComplete="one-time-code"
-                  inputMode="numeric"
-                  pattern="[0-9]{6}"
-                  minLength={6}
-                  maxLength={6}
-                  required
-                />
-              </label>
-              <button
-                type="button"
-                className="m-link"
-                disabled={busy || wait > 0}
-                onClick={() =>
-                  run(async () => {
-                    if (mode !== 'reset') {
-                      const result = await client.sendVerification(
-                        mode === 'phone' ? 'SMS' : 'EMAIL', address, flowFor(methodsByMode[mode]),
-                      );
-                      setChallenge(result.verificationId);
-                      setWait(result.retryAfterSeconds);
-                    } else if (transaction) {
-                      await client.resend(transaction.handle);
-                      setWait(60);
-                    }
-
-                    setMessage('');
-                  })
-                }
-              >
-                {wait ? `重新发送（${wait}s）` : '重新发送'}
-              </button>
+              <div className="m-auth-sent">
+                <output
+                  className="m-auth-note m-auth-recipient"
+                  aria-live="polite"
+                >
+                  {mode === 'phone'
+                    ? '验证码已发送至 '
+                    : mode === 'reset'
+                      ? '若该邮箱已注册，验证邮件将发送至 '
+                      : '已将验证邮件发送至 '}
+                  <b>
+                    {mode === 'phone'
+                      ? address.replace(/^(\+86)(\d{3})\d{4}(\d{4})$/, '$1 $2****$3')
+                      : address}
+                  </b>
+                </output>
+                <button
+                  type="button"
+                  className="m-auth-text"
+                  disabled={busy}
+                  onClick={() => switchMode(mode)}
+                >
+                  {mode === 'phone' ? '换一个手机号' : '换一个邮箱'}
+                </button>
+              </div>
+              <CodeField wrong={wrong} />
             </>
           ) : passwordStage ? (
             <>
-              <label className="m-field">
-                <span>{mode === 'reset' ? '输入新密码（至少 12 位）' : '输入密码（至少 12 位）'}</span>
-                <input
-                  name="password"
-                  type="password"
-                  autoComplete="new-password"
-                  minLength={12}
-                  maxLength={128}
-                  required
-                />
-              </label>
-              <label className="m-field">
-                <span>{mode === 'reset' ? '再次输入新密码' : '再次输入密码'}</span>
-                <input
-                  name="confirm"
-                  type="password"
-                  autoComplete="new-password"
-                  minLength={12}
-                  maxLength={128}
-                  required
-                />
-              </label>
+              <PasswordField
+                label={mode === 'reset' ? '输入新密码（至少 12 位）' : '输入密码（至少 12 位）'}
+                name="password"
+                autoComplete="new-password"
+                minLength={12}
+                maxLength={128}
+                required
+              />
+              <PasswordField
+                label={mode === 'reset' ? '再次输入新密码' : '再次输入密码'}
+                name="confirm"
+                autoComplete="new-password"
+                minLength={12}
+                maxLength={128}
+                required
+                wrong={wrong}
+              />
             </>
           ) : (
             <>
-              <label className="m-field">
-                <span>
-                  {mode === 'phone'
+              <Field
+                label={
+                  mode === 'phone'
                     ? '中国大陆手机号（+86）'
                     : mode === 'login'
                       ? '邮箱或手机号'
-                      : '邮箱'}
-                </span>
-                <input
-                  name="address"
-                  type={
-                    mode === 'phone'
-                      ? 'tel'
-                      : mode === 'login'
-                        ? 'text'
-                        : 'email'
-                  }
-                  autoComplete={
-                    mode === 'phone'
-                      ? 'tel-national'
-                      : mode === 'login'
-                        ? 'username'
-                        : 'email'
-                  }
-                  pattern={mode === 'phone' ? '1[3-9][0-9]{9}' : undefined}
-                  maxLength={mode === 'phone' ? 11 : 254}
-                  required
-                />
-              </label>
+                      : '邮箱'
+                }
+                name="address"
+                type={
+                  mode === 'phone' ? 'tel' : mode === 'login' ? 'text' : 'email'
+                }
+                autoComplete={
+                  mode === 'phone'
+                    ? 'tel-national'
+                    : mode === 'login'
+                      ? 'username'
+                      : 'email'
+                }
+                autoCapitalize="none"
+                spellCheck={false}
+                pattern={mode === 'phone' ? '1[3-9][0-9]{9}' : undefined}
+                maxLength={mode === 'phone' ? 11 : 254}
+                required
+                wrong={mode === 'login' ? undefined : wrong}
+              />
               {mode === 'login' ? (
-                <label className="m-field">
-                  <span>密码</span>
-                  <input
-                    name="password"
-                    type="password"
-                    autoComplete="current-password"
-                    maxLength={128}
-                    required
-                  />
-                </label>
+                <PasswordField
+                  label="密码"
+                  name="password"
+                  autoComplete="current-password"
+                  maxLength={128}
+                  required
+                  wrong={wrong}
+                  aside={
+                    showsMethod('EMAIL_CODE') ? (
+                      <button
+                        type="button"
+                        className="m-auth-text m-auth-forgot"
+                        disabled={busy}
+                        onClick={() => switchMode('reset')}
+                      >
+                        找回密码
+                      </button>
+                    ) : null
+                  }
+                />
               ) : null}
             </>
           )}
-          {mode === 'login' || mode === 'reset' ? (
-            <div className="m-auth-account-links">
-              {mode === 'reset' ? <button type="button" className="m-link" disabled={busy} onClick={() => switchMode('login')}>返回登录</button> : null}
-              {mode === 'login' && showsMethod('EMAIL_CODE') && !challenge && !passwordStage ? (
-                <button
-                  type="button"
-                  className="m-link m-auth-forgot"
-                  disabled={busy}
-                  onClick={() => switchMode('reset')}
-                >
-                  找回密码
-                </button>
-              ) : null}
-            </div>
+          <Wrong id={errorId}>{formError}</Wrong>
+          <output className="m-auth-ok" aria-live="polite">
+            {message}
+          </output>
+          {challenge ? (
+            <Resend
+              wait={wait}
+              disabled={busy}
+              onClick={() =>
+                run(async () => {
+                  if (mode !== 'reset') {
+                    const result = await client.sendVerification(
+                      mode === 'phone' ? 'SMS' : 'EMAIL', address, flowFor(methodsByMode[mode]),
+                    );
+                    setChallenge(result.verificationId);
+                    setWait(result.retryAfterSeconds);
+                  } else if (transaction) {
+                    await client.resend(transaction.handle);
+                    setWait(60);
+                  }
+
+                  setMessage('');
+                })
+              }
+            />
           ) : null}
           {(mode === 'phone' || mode === 'email') && !passwordStage && !challenge ? (
             <p className="m-auth-note">未注册账号验证后将自动注册并登录。</p>
@@ -546,7 +671,13 @@ export function LoginForm({ accountClient, onAuthenticated }: {
               </span>
             </label>
           ) : null}
-          <button className="m-btn m-auth-submit" disabled={busy || !!terminal || !!setupError}>
+          <NeedsScript>登录需要启用 JavaScript。</NeedsScript>
+          {/* 脚本接管之前先按不动：免得没有 JavaScript 时，密码随表单进了地址栏 */}
+          <button
+            className="m-btn m-auth-submit"
+            disabled={busy || !!terminal || !!setupError || !ready}
+          >
+            {busy ? <i className="m-auth-spin" aria-hidden="true" /> : null}
             {busy
               ? '请稍候…'
               : challenge
@@ -559,52 +690,59 @@ export function LoginForm({ accountClient, onAuthenticated }: {
                       ? '登录'
                       : '发送验证码'}
           </button>
+          {terminal ? (
+            <button
+              type="button"
+              className="m-btn m-auth-again"
+              disabled={busy}
+              onClick={() => switchMode(terminal === 'existing' ? 'login' : mode)}
+            >
+              {terminal === 'existing' ? '去登录' : '重新开始'}
+            </button>
+          ) : null}
+          {mode === 'reset' ? (
+            <div className="m-auth-account-links">
+              <button
+                type="button"
+                className="m-auth-text"
+                disabled={busy}
+                onClick={() => switchMode('login')}
+              >
+                返回登录
+              </button>
+            </div>
+          ) : null}
         </form>
-        <p className="m-auth-error" role="alert">
-          {setupError || error ||
-            (onAuthenticated || !search.has('auth')
-              ? ''
-              : search.get('auth') === 'cancelled'
-                ? '已取消第三方登录。'
-                : search.get('auth') === 'failed'
-                  ? '第三方登录未完成，请重新发起。'
-                  : '')}
-        </p>
-        {setupError && <button type="button" className="m-link" onClick={() => {
-          setSetupError('');
-          setSetupAttempt(attempt => attempt + 1);
-        }}>重试</button>}
-        <output className="m-auth-ok" aria-live="polite">
-          {message}
-        </output>
-        {terminal ? (
-          <button
-            type="button"
-            className="m-link"
-            disabled={busy}
-            onClick={() => switchMode(terminal === 'existing' ? 'login' : mode)}
-          >
-            {terminal === 'existing' ? '去登录' : '重新开始'}
-          </button>
-        ) : null}
-      </div>
-      <div className="m-auth-social">
-        {showsMethod('GOOGLE') && <button
-          type="button"
-          className="m-btn m-btn-line"
-          disabled={busy || !!setupError}
-          onClick={() => social('GOOGLE')}
-        >
-          使用 Google 登录
-        </button>}
-        {showsMethod('GITHUB') && <button
-          type="button"
-          className="m-btn m-btn-line"
-          disabled={busy || !!setupError}
-          onClick={() => social('GITHUB')}
-        >
-          使用 GitHub 登录
-        </button>}
+        {google || github ? <p className="m-auth-or">或者</p> : null}
+        <div className="m-auth-social">
+          {google && (
+            <button
+              type="button"
+              disabled={busy || !!setupError}
+              onClick={() => social('GOOGLE')}
+            >
+              <ProviderMark type="GOOGLE" />
+              <span>
+                <span className="sr-only">使用 </span>Google
+                <span className="sr-only"> 登录</span>
+              </span>
+            </button>
+          )}
+          {github && (
+            <button
+              type="button"
+              disabled={busy || !!setupError}
+              onClick={() => social('GITHUB')}
+            >
+              <ProviderMark type="GITHUB" />
+              <span>
+                <span className="sr-only">使用 </span>GitHub
+                <span className="sr-only"> 登录</span>
+              </span>
+            </button>
+          )}
+        </div>
+        <Wrong>{socialError}</Wrong>
       </div>
     </>
   );

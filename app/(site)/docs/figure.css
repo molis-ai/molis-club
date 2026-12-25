@@ -1,0 +1,362 @@
+/* 正文截图。取景框的四个数由 focus.ts 算好写在元素上：d 开头给电脑，m 开头给手机。 */
+.hb-figure {
+  margin-block: 22px;
+}
+.hb-mat {
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--paper-2);
+}
+[data-terminal] > .hb-mat {
+  padding: 6px;
+  background: var(--term);
+}
+.hb-frame {
+  --k: 1;
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: var(--r);
+  border-radius: 9px;
+  background: var(--white);
+  box-shadow:
+    0 0 0 1px var(--hair),
+    0 18px 34px -24px rgb(var(--shade) / 0.5);
+  cursor: zoom-in;
+}
+[data-terminal] .hb-frame {
+  background: none;
+  box-shadow: none;
+}
+.hb-frame[data-window] {
+  background: none;
+  box-shadow: none;
+}
+.hb-frame[data-view='close'] {
+  --k: var(--dz);
+  --tx: var(--dx);
+  --ty: var(--dy);
+  aspect-ratio: var(--dr);
+  cursor: zoom-out;
+}
+.hb-frame,
+.hb-frame .hb-mark {
+  transition:
+    aspect-ratio 0.42s var(--ease),
+    box-shadow 0.42s var(--ease);
+}
+.hb-plane {
+  position: relative;
+  display: block;
+  transform: scale(var(--k)) translate(var(--tx, 0%), var(--ty, 0%));
+  transform-origin: 0 0;
+}
+.hb-frame > .hb-plane {
+  transition: transform 0.42s var(--ease);
+}
+.hb-plane img {
+  width: 100%;
+  height: auto;
+}
+/* 橙框是网站叠上去的，不改截图。放大时框线除以倍数，粗细不变。 */
+.hb-mark {
+  position: absolute;
+  border-radius: calc(8px / var(--k, 1));
+  box-shadow:
+    0 0 0 calc(2px / var(--k, 1)) var(--accent),
+    0 0 0 calc(6px / var(--k, 1)) rgb(234 146 96 / 0.24);
+}
+.hb-frame:not([data-view='close']):hover > .hb-plane .hb-mark[data-current],
+.hb-frame > .hb-plane .hb-mark:not([data-current]):hover {
+  box-shadow:
+    0 0 0 calc(2px / var(--k, 1)) var(--accent-ink),
+    0 0 0 calc(8px / var(--k, 1)) rgb(234 146 96 / 0.3);
+}
+.hb-frame:focus-visible {
+  outline-offset: 5px;
+  border-radius: 9px;
+}
+/* 放大以后角上留一张全图，标出正在看哪里 */
+.hb-mini {
+  position: absolute;
+  width: 21%;
+  max-width: 132px;
+  border-radius: 7px;
+  overflow: hidden;
+  background: var(--white);
+  box-shadow:
+    0 0 0 1px var(--hair-2),
+    0 12px 26px -10px rgb(var(--shade) / 0.55);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s var(--ease);
+}
+.hb-mini[data-corner^='top'] {
+  top: 12px;
+}
+.hb-mini[data-corner^='bottom'] {
+  bottom: 12px;
+}
+.hb-mini[data-corner$='left'] {
+  left: 12px;
+}
+.hb-mini[data-corner$='right'] {
+  right: 12px;
+}
+[data-terminal] .hb-mini {
+  background: var(--term);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.22);
+}
+[data-window] > .hb-mini {
+  background: #e9e6df;
+}
+.hb-mini img {
+  width: 100%;
+  height: auto;
+}
+.hb-mini .hb-mark {
+  border-radius: 3px;
+  background: rgb(234 146 96 / 0.12);
+  box-shadow: 0 0 0 1px rgb(234 146 96 / 0.55);
+  cursor: pointer;
+}
+.hb-mini .hb-mark[data-current] {
+  background: rgb(234 146 96 / 0.24);
+  box-shadow: 0 0 0 1.5px var(--accent);
+}
+[data-view='close'] > .hb-mini {
+  opacity: 1;
+  visibility: visible;
+}
+
+.hb-figure figcaption {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-top: 12px;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.7;
+}
+.hb-figure figcaption > span:first-child {
+  padding-top: 3px;
+}
+.hb-tools {
+  display: flex;
+  gap: 6px;
+  flex: none;
+  margin-left: auto;
+}
+.hb .hb-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 32px;
+  height: 32px;
+  padding-inline: 8px;
+  border-radius: var(--r-pill);
+  box-shadow: inset 0 0 0 1px var(--hair-2);
+  color: var(--ink-2);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.hb .hb-tool:hover {
+  box-shadow: inset 0 0 0 1px var(--ink);
+  color: var(--ink);
+}
+.hb .hb-tool-aim,
+.hb .hb-tool-next {
+  padding-inline: 12px;
+}
+.hb-when-close,
+.hb-tool-next {
+  display: none;
+}
+.hb .hb-tool-next[data-view='close'] {
+  display: inline-flex;
+}
+.hb .hb-tool-aim[data-view='close'] {
+  background: var(--ink);
+  box-shadow: none;
+  color: var(--paper);
+}
+[data-view='close'] > .hb-when-whole {
+  display: none;
+}
+[data-view='close'] > .hb-when-close {
+  display: inline;
+}
+html:not(.js) .hb-tools {
+  display: none;
+}
+
+/* 手机截图放在文字右边，不再居中留两块空白 */
+@media (min-width: 811px) {
+  .hb-blocks[data-beside] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 292px;
+    grid-template-rows: repeat(var(--rows), auto) 1fr;
+    column-gap: 32px;
+  }
+  .hb-blocks[data-beside] > * {
+    grid-column: 1;
+  }
+  .hb-blocks[data-beside] > .hb-figure {
+    grid-column: 2;
+    grid-row: 1 / span calc(var(--rows) + 1);
+    margin-block: 4px 0;
+  }
+}
+
+/* ---------- 大图 ---------- */
+.hb-picture {
+  width: fit-content;
+  max-width: 95vw;
+  max-height: 94svh;
+  border-radius: 16px;
+}
+.hb-picture::backdrop {
+  background: rgb(18 17 16 / 0.76);
+}
+.hb-picture .hb-dialog-inner {
+  display: flex;
+  flex-direction: column;
+  max-height: 94svh;
+}
+.hb-picture-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 9px 12px 9px 20px;
+}
+.hb-picture-head p {
+  flex: 1;
+  margin-right: 14px;
+  font-size: var(--t-ui);
+  line-height: 1.6;
+}
+.hb-canvas {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--white);
+}
+.hb-canvas[data-terminal] {
+  background: var(--term);
+}
+.hb-canvas[data-window] {
+  background: #e9e6df;
+}
+.hb .hb-canvas button {
+  display: block;
+  margin: auto;
+  width: min(95vw, var(--w), calc((94svh - 70px) * var(--r)));
+  cursor: zoom-in;
+}
+.hb .hb-canvas[data-zoom] {
+  cursor: grab;
+}
+.hb .hb-canvas[data-zoom]:active,
+.hb .hb-canvas[data-zoom]:active button {
+  cursor: grabbing;
+}
+.hb .hb-canvas[data-zoom] button {
+  width: var(--w);
+  cursor: zoom-out;
+}
+
+@media (max-width: 810px) {
+  .hb-mat {
+    margin-inline: -4px;
+    padding: 9px;
+  }
+  .hb-frame:not([data-view='whole']) {
+    --k: var(--mz);
+    --tx: var(--mx);
+    --ty: var(--my);
+    aspect-ratio: var(--mr);
+  }
+  .hb-frame:not([data-view='whole']) > .hb-mini {
+    width: 25%;
+    opacity: 1;
+    visibility: visible;
+  }
+  .hb-mini[data-corner^='top'] {
+    top: 8px;
+  }
+  .hb-mini[data-corner^='bottom'] {
+    bottom: 8px;
+  }
+  .hb-mini[data-corner$='left'] {
+    left: 8px;
+  }
+  .hb-mini[data-corner$='right'] {
+    right: 8px;
+  }
+  [data-narrow] .hb-frame {
+    width: min(100%, 300px);
+    margin-inline: auto;
+  }
+  .hb-figure figcaption {
+    display: block;
+    font-size: 14.5px;
+  }
+  .hb-tools {
+    justify-content: flex-end;
+    margin-top: 10px;
+  }
+  .hb .hb-tool {
+    min-width: 42px;
+    height: 40px;
+    padding-inline: 12px;
+  }
+  .hb .hb-tool:not([data-view='whole']).hb-tool-next {
+    display: inline-flex;
+  }
+  .hb-tool-aim:not([data-view='whole']) > .hb-when-whole {
+    display: none;
+  }
+  .hb-tool-aim:not([data-view='whole']) > .hb-when-close {
+    display: inline;
+  }
+  .hb-picture {
+    width: 100vw;
+    max-width: 100vw;
+    border-radius: 16px;
+  }
+  .hb-picture-head {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    padding: 12px 8px 6px 16px;
+  }
+  .hb-picture-head p {
+    flex: 1 0 100%;
+    margin: 0;
+    font-size: var(--t-small);
+  }
+  .hb .hb-canvas button {
+    width: min(100vw, var(--w), calc((94svh - 130px) * var(--r)));
+  }
+  .hb .hb-canvas[data-zoom] button {
+    width: min(1260px, 350vw, var(--w));
+  }
+}
+/* 没有脚本：完整截图加静止的橙框，整张图链到原图 */
+html:not(.js) .hb-frame {
+  --k: 1;
+  --tx: 0%;
+  --ty: 0%;
+  aspect-ratio: var(--r);
+}
+html:not(.js) .hb-frame > .hb-mini {
+  display: none;
+}
+@media print {
+  .hb-tools {
+    display: none;
+  }
+  .hb-figure {
+    break-inside: avoid;
+  }
+}

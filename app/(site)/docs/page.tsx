@@ -2,6 +2,10 @@ import { pageMetadata } from '../../../lib/site';
 import { DOCS } from '../../_site/routes';
 import { Library } from './library';
 import './handbook.css';
+import './cover.css';
+import './figure.css';
+import './terminal.css';
+import './search.css';
 
 export const metadata = pageMetadata(
   '产品文档',

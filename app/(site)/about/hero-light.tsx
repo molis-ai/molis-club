@@ -1,9 +1,9 @@
 'use client';
 import { Pause, Play } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import media from '../../_site/media.json';
 import { pieces } from '../../../content/site/exhibit';
-import { aboutNext } from '../../../content/site/about';
+import { hero } from '../../../content/site/about';
 import { useVisible } from '../../_site/motion';
 import type { Vars } from '../../_site/ui';
 import plan from './light-plan.json';
@@ -16,7 +16,7 @@ import plan from './light-plan.json';
 // - 天窗里的树叶：跟着同一阵风轻轻挪一点，和地上的影子对得上；左边门外那棵树不动（负责人 2026-10-19）。
 // 风是两层：整棵树一起慢慢摆（十几秒一个来回，摆幅十几个像素），叠一层枝叶各自的小晃；影子的浓淡也跟着轻轻起伏。
 // 一进来是静止的照片，风在头 4 秒里慢慢起来（负责人 2026-10-19 看过第一版说看不出在动，加大了摆幅）。
-// 每秒画 30 帧就够。
+// 每秒画 30 帧就够。children（竖排那句和两根细线）压在照片上面，跟着照片一起慢慢推近，和门口那个人不会错开。
 // 离开视口、页面隐藏、按了暂停时停；减少动态时不启动。右下角有暂停键（同首页首屏）。
 
 const image = media['about-light'];
@@ -111,7 +111,7 @@ function load(src: string) {
   });
 }
 
-export function HeroLight() {
+export function HeroLight({ children }: { children?: ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   const photo = useRef<HTMLImageElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -283,13 +283,15 @@ export function HeroLight() {
           data-on={ready || undefined}
           aria-hidden="true"
         />
+        <i className="an-hero-shade" aria-hidden="true" />
+        {children}
       </div>
       {ready ? (
         <button
           type="button"
           className="m-pause an-hero-pause"
           aria-pressed={paused}
-          aria-label={paused ? aboutNext.hero.play : aboutNext.hero.pause}
+          aria-label={paused ? hero.play : hero.pause}
           onClick={() => setPaused(!paused)}
         >
           {paused ? (

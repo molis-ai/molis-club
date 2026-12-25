@@ -1,0 +1,59 @@
+/* 章节索引：一块浅底跟着读到的那一节走，前面一粒杏橙点。每项等高，所以只要知道是第几项 */
+.m-index {
+  --row: 40px;
+  position: relative;
+  display: grid;
+  grid-auto-rows: var(--row);
+}
+.m-index::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--row);
+  border-radius: 11px;
+  background: var(--paper-2);
+  transform: translateY(calc(var(--at, 0) * 100%));
+  transition: transform 0.34s var(--ease);
+}
+.m-index li {
+  position: relative;
+  display: grid;
+}
+.m-index a {
+  display: flex;
+  align-items: center;
+  padding: 0 14px 0 28px;
+  border-radius: 11px;
+  font: 400 14px/1.4 var(--sans);
+  letter-spacing: 0.02em;
+  color: var(--ink-2);
+  transition: color 0.2s;
+}
+.m-index a::before {
+  content: '';
+  position: absolute;
+  left: 13px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: scale(0);
+  transition: transform 0.3s var(--ease);
+}
+.m-index a:hover,
+.m-index a[aria-current] {
+  color: var(--ink);
+}
+.m-index a[aria-current]::before {
+  transform: none;
+}
+.m .m-index a:focus-visible {
+  outline-offset: -2px;
+  border-radius: 11px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .m-index::before,
+  .m-index a::before {
+    transition: none;
+  }
+}

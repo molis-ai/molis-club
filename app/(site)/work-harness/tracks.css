@@ -1,0 +1,732 @@
+/* =====================================================================
+   图 4 · 两张表，分开看
+   整幅画面只读一个数：--tk-t（0 合成一张，1 分开看）。由它算出
+   --tk-m：离两端多远（0…1，正中是 1），纸张以下方内角为轴多张开的那一点；
+   --tk-s：后半程 0…1，腰封撕断以后，两截残片挪到桌面上沿。
+   桌面里的尺寸按 --u 走：1u 是草图上的 1px（桌面宽 906、高 724），随桌面宽度和视口高度一起缩。
+   ===================================================================== */
+.m-wh-tracks {
+  --tk-t: 1;
+  --tk-m: calc(min(var(--tk-t), 1 - var(--tk-t)) * 2);
+  --tk-s: clamp(0, var(--tk-t) * 2 - 1, 1);
+  display: grid;
+  grid-template-columns: minmax(0, 372fr) minmax(0, 906fr);
+  column-gap: clamp(24px, 3.2vw, 42px);
+  align-items: start;
+}
+
+/* ---------- 左栏 ---------- */
+.m-wh-tk-col {
+  padding-top: 12px;
+}
+.m-wh-tk-say .m-wh-h2 span {
+  display: block;
+}
+.m-wh-tracks .m-wh-seg {
+  margin-top: 26px;
+}
+/* 滑块跟着进度走：拖到一半，它就停在正中 */
+.m-wh-tracks .m-wh-seg > i {
+  transform: translateX(calc(var(--tk-t) * 100%));
+  transition: none;
+}
+.m-wh-tk-list {
+  margin-top: 26px;
+}
+.m-wh-tk-list h3 {
+  font: 400 13px/1.6 var(--sans);
+  letter-spacing: 0.02em;
+  color: var(--mute);
+}
+.m-wh-tk-list h3 span {
+  display: inline-block;
+}
+.m-wh-tk-list ul {
+  display: grid;
+  gap: 7px;
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 1.7;
+}
+.m-wh-tk-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.m-wh-tk-list li::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  translate: 0 -1px;
+  transition:
+    background-color 0.4s,
+    box-shadow 0.4s;
+}
+.m-wh-tk-list li span {
+  background: linear-gradient(var(--accent-ink), var(--accent-ink)) 0 54% / 0
+    1px no-repeat;
+  transition:
+    background-size 0.45s var(--ease),
+    color 0.3s;
+}
+.m-wh-tracks[data-struck] .m-wh-tk-list li span {
+  background-size: 100% 1px;
+  color: var(--ink-2);
+}
+.m-wh-tracks[data-struck] .m-wh-tk-list li::before {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.m-wh-tracks[data-struck] .m-wh-tk-list li:nth-child(2) > * {
+  transition-delay: 0.09s;
+}
+.m-wh-tracks[data-struck] .m-wh-tk-list li:nth-child(3) > * {
+  transition-delay: 0.18s;
+}
+.m-wh-tracks[data-struck] .m-wh-tk-list li:nth-child(4) > * {
+  transition-delay: 0.27s;
+}
+.m-wh-tracks[data-struck] .m-wh-tk-list li:nth-child(5) > * {
+  transition-delay: 0.36s;
+}
+.m-wh-tk-after {
+  min-height: 3.6em;
+  margin-top: 14px;
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--ink);
+  opacity: 0;
+  transform: translateY(5px);
+  transition:
+    opacity 0.3s,
+    transform 0.3s;
+}
+.m-wh-tracks[data-struck] .m-wh-tk-after {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.45s 0.55s,
+    transform 0.5s 0.55s var(--ease);
+}
+
+/* ---------- 桌面与两张账页 ---------- */
+.m-wh-tk-fig {
+  min-width: 0;
+}
+.m-wh-tk-desk {
+  container-type: inline-size;
+  background: #ece8df;
+}
+.m-wh-tk-desk .m-wh-light {
+  object-position: 30% 60%;
+  opacity: 0.85;
+}
+.m-wh-tk-stage {
+  --u: min(calc(100cqw / 906), calc((100svh - 128px) / 724));
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, calc(var(--u) * 400));
+  justify-content: center;
+  padding: calc(var(--u) * 84) 0 calc(var(--u) * 50);
+}
+.m-wh-tk-sheet,
+.m-wh-tk-ghost {
+  position: relative;
+  grid-row: 1;
+  min-width: 0;
+  will-change: transform;
+}
+.m-wh-tk-sheet {
+  cursor: grab;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  filter: drop-shadow(
+      0 calc(var(--u) * 24) calc(var(--u) * 20) rgb(var(--cast) / 0.3)
+    )
+    drop-shadow(0 1px 1px rgb(41 34 24 / 0.16));
+}
+.m-wh-tracks[data-drag] .m-wh-tk-sheet {
+  cursor: grabbing;
+}
+html:not(.js) .m-wh-tk-sheet {
+  cursor: auto;
+  -webkit-user-select: auto;
+  user-select: auto;
+}
+.m-wh-tk-ghost {
+  z-index: 3;
+  pointer-events: none;
+}
+/* 分开看：A 左转 2.2°，B 右转 1.7°，中间让出一道；撕到一半时两张都张到 3.2°，上沿先分开 */
+.m-wh-tk-sheet[data-side='a'],
+.m-wh-tk-ghost[data-side='a'] {
+  grid-column: 1;
+  transform-origin: 100% 100%;
+  transform: translateX(
+      calc(var(--u) * (-23 * var(--tk-t) - 1.5 * var(--tk-m)))
+    )
+    rotate(calc(-2.2deg * var(--tk-t) - 2.1deg * var(--tk-m)));
+}
+.m-wh-tk-sheet[data-side='b'],
+.m-wh-tk-ghost[data-side='b'] {
+  grid-column: 2;
+  transform-origin: 0 100%;
+  transform: translateX(calc(var(--u) * (25 * var(--tk-t) + 0.5 * var(--tk-m))))
+    rotate(calc(1.7deg * var(--tk-t) + 2.35deg * var(--tk-m)));
+}
+
+.m-wh-tk-page {
+  position: relative;
+  height: 100%;
+  min-height: calc(var(--u) * 590);
+  padding: calc(var(--u) * 26) calc(var(--u) * 24) calc(var(--u) * 44 + 8px);
+  background: var(--sheet);
+  color: #273638;
+  font-size: max(11px, calc(var(--u) * 12));
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+}
+/* 两张纸相邻的那条边是一排齿孔 */
+.m-wh-tk-sheet[data-side='a'] .m-wh-tk-page {
+  -webkit-mask: radial-gradient(circle 3px at 100% 50%, transparent 94%, #000) 0
+    0 / 100% 13px;
+  mask: radial-gradient(circle 3px at 100% 50%, transparent 94%, #000) 0 0 /
+    100% 13px;
+}
+.m-wh-tk-sheet[data-side='b'] .m-wh-tk-page {
+  background: var(--sheet-cool);
+  -webkit-mask: radial-gradient(circle 3px at 0 50%, transparent 94%, #000) 0 0
+    / 100% 13px;
+  mask: radial-gradient(circle 3px at 0 50%, transparent 94%, #000) 0 0 / 100%
+    13px;
+}
+.m-wh-tk-page h3 {
+  font: 300 3.33em/1.15 var(--latin);
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.m-wh-tk-sub {
+  margin-top: 0.25em;
+  font-size: 1.17em;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+/* 右上角一枚空章位：结果获准披露以前，这里不盖章 */
+.m-wh-tk-slot {
+  position: absolute;
+  top: calc(var(--u) * 34);
+  right: calc(var(--u) * 26);
+  padding: 0.5em 0.95em 0.5em 1.07em;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px rgb(34 30 24 / 0.2);
+  font-size: 0.96em;
+  line-height: 1.3;
+  letter-spacing: 0.12em;
+  color: var(--mute);
+  white-space: nowrap;
+  rotate: 3deg;
+}
+.m-wh-tk-sheet[data-side='b'] .m-wh-tk-slot {
+  rotate: -2.5deg;
+}
+.m-wh-tk-decl {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5em;
+  margin-top: 1.25em;
+}
+.m-wh-tk-decl em {
+  margin-right: 0.15em;
+  font-style: normal;
+  font-size: 0.92em;
+  color: var(--mute);
+}
+.m-wh-tk-decl span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42em;
+  padding: 0.25em 0.85em;
+  border-radius: var(--r-pill);
+  background: var(--paper-2);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.m-wh-tk-sheet[data-side='b'] .m-wh-tk-decl span {
+  padding-left: 0.7em;
+  background: var(--teal-wash);
+  color: var(--teal);
+}
+.m-wh-tk-decl svg {
+  flex: none;
+  width: 0.92em;
+  height: 0.92em;
+}
+.m-wh-tk-table {
+  position: relative;
+  margin-top: 1.5em;
+}
+.m-wh-tk-table table {
+  width: 100%;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+.m-wh-tk-table th,
+.m-wh-tk-table td {
+  font-weight: 400;
+  text-align: center;
+}
+.m-wh-tk-table tr > :first-child {
+  width: 31%;
+  padding-left: 0;
+  text-align: left;
+}
+.m-wh-tk-table thead th {
+  padding: 0.33em 0;
+  font-size: 0.96em;
+  color: var(--mute);
+}
+.m-wh-tk-table tbody th,
+.m-wh-tk-table tbody td {
+  height: 4.17em;
+  padding: 0.5em 0.25em;
+  border-top: 1px solid rgb(34 30 24 / 0.1);
+  font-size: 1.04em;
+  line-height: 1.4;
+  vertical-align: top;
+}
+.m-wh-tk-table td i {
+  display: block;
+  height: 3.1em;
+  border-radius: 3px;
+}
+.m-wh-tk-table small {
+  display: block;
+  margin-top: 0.2em;
+  font-size: max(10px, 0.8em);
+  color: var(--mute);
+  white-space: nowrap;
+}
+.m-wh-tk-table u {
+  display: inline-block;
+  width: 2.3em;
+  border-bottom: 1px solid rgb(34 30 24 / 0.3);
+  text-decoration: none;
+}
+/* 同行复现：现在不是入口。虚线空格，没有悬停，不可点 */
+.m-wh-tk-open th,
+.m-wh-tk-open td {
+  border-top-style: dashed !important;
+}
+.m-wh-tk-open th {
+  color: var(--mute);
+}
+.m-wh-tk-open td i {
+  border: 1px dashed rgb(34 30 24 / 0.2);
+}
+.m-wh-tk-boxes {
+  position: relative;
+  display: grid;
+  gap: 1.33em;
+  margin-top: 1.33em;
+}
+.m-wh-tk-box {
+  padding: 0.9em 1.17em 1.05em;
+  border: 1px dashed rgb(34 30 24 / 0.22);
+  border-radius: 8px;
+}
+.m-wh-tk-box b {
+  display: block;
+  font: 400 1em/1.6 var(--sans);
+  color: var(--ink-2);
+}
+.m-wh-tk-box i {
+  display: block;
+  height: 1em;
+  margin-top: 0.58em;
+  border-radius: 3px;
+}
+.m-wh-tk-box i:last-child {
+  width: 70%;
+}
+.m-wh-tk-box + .m-wh-tk-box i:last-child {
+  width: 54%;
+}
+.m-wh-tk-foot {
+  position: absolute;
+  left: calc(var(--u) * 24);
+  right: calc(var(--u) * 24);
+  bottom: calc(var(--u) * 16);
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+  font-size: max(10px, 0.875em);
+  color: var(--mute);
+  white-space: nowrap;
+}
+
+/* 合成一张以后：「未知」那一栏和两只虚线框当场被划掉 */
+.m-wh-tk-strike {
+  position: absolute;
+  z-index: 2;
+  border-radius: 4px;
+  background: rgb(234 146 96 / 0.16);
+  box-shadow: inset 0 0 0 1.2px var(--accent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+.m-wh-tk-strike::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top right,
+    transparent calc(50% - 0.8px),
+    var(--accent-ink) 50%,
+    transparent calc(50% + 0.8px)
+  );
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.25s;
+}
+.m-wh-tk-table .m-wh-tk-strike {
+  top: -0.15em;
+  right: -0.3em;
+  bottom: -0.15em;
+  width: calc(69% / 5 + 0.3em);
+}
+.m-wh-tk-boxes .m-wh-tk-strike {
+  inset: -0.5em;
+}
+.m-wh-tk-gone {
+  position: absolute;
+  z-index: 3;
+  padding: 0.17em 0.75em;
+  border-radius: var(--r-label);
+  background: var(--accent-ink);
+  color: #fff;
+  font-size: max(10.5px, 0.92em);
+  line-height: 1.6;
+  white-space: nowrap;
+  opacity: 0;
+  translate: 0 4px;
+  transition:
+    opacity 0.2s,
+    translate 0.2s;
+}
+.m-wh-tk-table .m-wh-tk-gone {
+  right: -0.7em;
+  bottom: -1.2em;
+}
+.m-wh-tk-boxes .m-wh-tk-gone {
+  left: 0.5em;
+  bottom: -0.85em;
+}
+.m-wh-tracks[data-struck] .m-wh-tk-strike {
+  opacity: 1;
+  transition: opacity 0.35s;
+}
+.m-wh-tracks[data-struck] .m-wh-tk-strike::after {
+  clip-path: inset(0);
+  transition: clip-path 0.5s 0.12s var(--ease);
+}
+.m-wh-tracks[data-struck] .m-wh-tk-boxes .m-wh-tk-strike {
+  transition-delay: 0.16s;
+}
+.m-wh-tracks[data-struck] .m-wh-tk-boxes .m-wh-tk-strike::after {
+  transition-delay: 0.28s;
+}
+.m-wh-tracks[data-struck] .m-wh-tk-gone {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 0.35s 0.4s,
+    translate 0.45s 0.4s var(--ease);
+}
+.m-wh-tracks[data-struck] .m-wh-tk-boxes .m-wh-tk-gone {
+  transition-delay: 0.56s;
+}
+
+/* ---------- 腰封：墨色一条，「总」「分」各在一张纸上 ----------
+   前半程它跟着纸张开，沿锯齿裂成两半；后半程每一半缩成一截残片，挪到桌面上沿，各带一道杏橙划线。 */
+.m-wh-tk-band {
+  --cut: 217;
+  --keep: 202;
+  --shift: 55;
+  position: absolute;
+  top: calc(var(--u) * 18);
+  width: calc(var(--u) * 419);
+  height: calc(var(--u) * 132);
+  transform-origin: var(--ox) 50%;
+  transform: translate(
+      calc(var(--u) * var(--dx) * var(--tk-s)),
+      calc(var(--u) * var(--dy) * var(--tk-s))
+    )
+    rotate(calc(var(--dr) * var(--tk-s))) scale(calc(1 - 0.545 * var(--tk-s)));
+  filter: drop-shadow(
+    0 calc(var(--u) * 9) calc(var(--u) * 8) rgb(0 0 0 / 0.36)
+  );
+  will-change: transform;
+}
+.m-wh-tk-band[data-side='a'] {
+  left: calc(var(--u) * -14);
+  --ox: 75.9%;
+  --dx: 42;
+  --dy: -124;
+  --dr: -6.8deg;
+}
+.m-wh-tk-band[data-side='b'] {
+  left: calc(var(--u) * -5);
+  --ox: 24.1%;
+  --dx: -76;
+  --dy: -116;
+  --dr: 5.3deg;
+}
+.m-wh-tk-band-in {
+  position: absolute;
+  inset: 0;
+  color: var(--paper);
+}
+.m-wh-tk-band[data-side='a'] .m-wh-tk-band-in {
+  clip-path: polygon(
+    calc(var(--u) * var(--cut) * var(--tk-s)) 0,
+    100% 0,
+    100% 100%,
+    calc(var(--u) * (var(--cut) - 7) * var(--tk-s)) 100%,
+    calc(var(--u) * (var(--cut) + 9) * var(--tk-s)) 66%,
+    calc(var(--u) * (var(--cut) - 9) * var(--tk-s)) 31%
+  );
+}
+.m-wh-tk-band[data-side='b'] .m-wh-tk-band-in {
+  clip-path: polygon(
+    0 0,
+    calc(100% - var(--u) * var(--cut) * var(--tk-s)) 0,
+    calc(100% - var(--u) * (var(--cut) - 9) * var(--tk-s)) 35%,
+    calc(100% - var(--u) * (var(--cut) + 8) * var(--tk-s)) 69%,
+    calc(100% - var(--u) * (var(--cut) - 6) * var(--tk-s)) 100%,
+    0 100%
+  );
+}
+.m-wh-tk-band svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+.m-wh-tk-band b {
+  position: absolute;
+  top: 50%;
+  font: 300 calc(var(--u) * 58) / 1 var(--sans);
+}
+.m-wh-tk-band[data-side='a'] b {
+  right: calc(var(--u) * 17);
+  transform: translate(calc(var(--u) * -1 * var(--shift) * var(--tk-s)), -50%);
+}
+.m-wh-tk-band[data-side='b'] b {
+  left: calc(var(--u) * 17);
+  transform: translate(calc(var(--u) * var(--shift) * var(--tk-s)), -50%);
+}
+.m-wh-tk-band small {
+  position: absolute;
+  bottom: calc(var(--u) * 15);
+  font: 400 max(9px, calc(var(--u) * 11)) / 1 var(--latin);
+  letter-spacing: 0.16em;
+  white-space: nowrap;
+  opacity: calc(0.72 - var(--tk-s) * 3);
+}
+.m-wh-tk-band[data-side='a'] small {
+  left: calc(var(--u) * 26);
+}
+.m-wh-tk-band[data-side='b'] small {
+  right: calc(var(--u) * 26);
+}
+.m-wh-tk-band > i {
+  position: absolute;
+  top: 50%;
+  width: calc(var(--u) * (var(--keep) + 26));
+  border-top: calc(var(--u) * 3.3) solid var(--accent);
+  rotate: -6deg;
+  opacity: clamp(0, (var(--tk-s) - 0.8) * 5, 1);
+}
+.m-wh-tk-band[data-side='a'] > i {
+  right: calc(var(--u) * -13);
+}
+.m-wh-tk-band[data-side='b'] > i {
+  left: calc(var(--u) * -13);
+  rotate: -13deg;
+}
+
+/* ---------- 781–1100：左栏内容并成一行两栏，桌面通栏 ---------- */
+@media (max-width: 1100px) {
+  .m-wh-tracks {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 30px;
+  }
+  .m-wh-tk-col {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    column-gap: 40px;
+    padding-top: 0;
+  }
+  .m-wh-tk-say .m-wh-h2 span {
+    display: inline;
+  }
+  .m-wh-tk-list {
+    margin-top: 0;
+    padding-top: 10px;
+  }
+  .m-wh-tk-after {
+    min-height: 0;
+  }
+}
+
+/* 781–900：纸更窄，声明那一行的三枚签收紧一点，仍排在一行里，腰封才盖得住 */
+@media (min-width: 781px) and (max-width: 900px) {
+  .m-wh-tk-decl {
+    flex-wrap: nowrap;
+    gap: 0.35em;
+  }
+  .m-wh-tk-decl span {
+    gap: 0.3em;
+    padding: 0.25em 0.6em;
+    font-size: max(10.5px, 0.92em);
+  }
+  .m-wh-tk-sheet[data-side='b'] .m-wh-tk-decl span {
+    padding-left: 0.5em;
+  }
+}
+
+/* ---------- 手机：两张纸上下排。合成一张时，B 整张收到 A 底下，腰封横着捆住这一摞 ---------- */
+@media (max-width: 780px) {
+  .m-wh-tracks {
+    row-gap: 22px;
+  }
+  .m-wh-tk-col {
+    display: block;
+  }
+  .m-wh-tracks .m-wh-seg {
+    display: grid;
+    margin-top: 20px;
+  }
+  .m-wh-tk-list {
+    margin-top: 20px;
+  }
+  .m-wh-tk-after {
+    min-height: 3.6em;
+    margin-top: 8px;
+    margin-bottom: -6px;
+  }
+  /* 收成一摞以后桌面跟着变矮：下沿裁掉 B 让出来的那一截，后面的内容跟上来 */
+  .m-wh-tk-desk {
+    --fold: calc((1 - var(--tk-t)) * (var(--tk-h, 0px) + 6px));
+    margin-bottom: calc(-1 * var(--fold));
+    clip-path: inset(0 0 var(--fold) 0 round var(--r-panel));
+  }
+  .m-wh-tk-stage {
+    --u: calc(100cqw / 372);
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: 1fr;
+    row-gap: 18px;
+    padding: 76px 14px 22px;
+  }
+  .m-wh-tk-sheet {
+    cursor: auto;
+    touch-action: auto;
+    -webkit-user-select: auto;
+    user-select: auto;
+  }
+  .m-wh-tk-sheet[data-side='a'] {
+    z-index: 2;
+    grid-area: 1 / 1;
+    transform-origin: 50% 0;
+    transform: rotate(calc(-0.5deg * var(--tk-t)));
+  }
+  .m-wh-tk-sheet[data-side='b'] {
+    z-index: 1;
+    grid-area: 2 / 1;
+    transform-origin: 50% 0;
+    transform: translate(
+        calc((1 - var(--tk-t)) * 7px),
+        calc((1 - var(--tk-t)) * -1 * (var(--tk-h, 0px) + 6px))
+      )
+      rotate(calc(0.6deg * var(--tk-t)));
+  }
+  .m-wh-tk-ghost[data-side='a'],
+  .m-wh-tk-ghost[data-side='b'] {
+    grid-area: 1 / 1;
+    transform-origin: 50% 100%;
+  }
+  .m-wh-tk-ghost[data-side='a'] {
+    transform: rotate(calc(-1.6deg * var(--tk-m)));
+  }
+  .m-wh-tk-ghost[data-side='b'] {
+    transform: rotate(calc(1.6deg * var(--tk-m)));
+  }
+  .m-wh-tk-page {
+    min-height: 0;
+    padding: 22px 20px 44px;
+    font-size: 11.5px;
+  }
+  .m-wh-tk-sheet[data-side='a'] .m-wh-tk-page {
+    -webkit-mask: radial-gradient(circle 3px at 50% 100%, transparent 94%, #000)
+      0 0 / 13px 100%;
+    mask: radial-gradient(circle 3px at 50% 100%, transparent 94%, #000) 0 0 /
+      13px 100%;
+  }
+  .m-wh-tk-sheet[data-side='b'] .m-wh-tk-page {
+    -webkit-mask: radial-gradient(circle 3px at 50% 0, transparent 94%, #000) 0
+      0 / 13px 100%;
+    mask: radial-gradient(circle 3px at 50% 0, transparent 94%, #000) 0 0 / 13px
+      100%;
+  }
+  .m-wh-tk-foot {
+    left: 20px;
+    right: 20px;
+    bottom: 14px;
+  }
+  .m-wh-tk-slot {
+    top: 30px;
+    right: 20px;
+  }
+  .m-wh-tk-list {
+    padding-top: 0;
+  }
+  .m-wh-tk-band {
+    --cut: 30;
+    --keep: 155;
+    --shift: 33;
+    top: 12px;
+    width: calc(50% + 13px);
+    height: 126px;
+  }
+  .m-wh-tk-band[data-side='a'] {
+    left: -8px;
+    --ox: 58%;
+    --dx: 26;
+    --dy: -108;
+  }
+  .m-wh-tk-band[data-side='b'] {
+    left: auto;
+    right: -8px;
+    --ox: 42%;
+    --dx: -34;
+    --dy: -102;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m-wh-tk-list li::before,
+  .m-wh-tk-list li span,
+  .m-wh-tk-after,
+  .m-wh-tk-strike,
+  .m-wh-tk-strike::after,
+  .m-wh-tk-gone {
+    transition: none !important;
+  }
+}

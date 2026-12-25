@@ -1,5 +1,6 @@
 'use client';
 import { Fragment, useEffect, useRef, useState } from 'react';
+import './typewriter.css';
 
 // 「关于」首屏的打字机（负责人 2026-10-19：「字可以用打字机的动效来做」）。
 // 主线先一个字一个字打出来，逗号、句号后停一停，再打下面那两句；光标是一道杏色细线，跟在最后一个字后面，

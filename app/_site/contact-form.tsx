@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  type ComponentType,
   type SubmitEvent,
 } from 'react';
 import {
@@ -21,7 +22,6 @@ import { catalog } from '../../content/site/catalog';
 import { isSoon, products, stageOf } from '../../content/site/products';
 import { takeDraft } from './contact-draft';
 import {
-  COMMUNITY,
   CONTACT,
   ENTERPRISE,
   HOME,
@@ -37,6 +37,8 @@ import './contact-form.css';
 // - topic 只记从哪个入口来：地址栏 ?topic= 优先，没有时用来意的 slug；
 // - 成功以 response.ok 且 status === 'received' 为准，失败显示服务端的话或一句兜底。
 // 没有 JS 时表单发不出去：发送键保持不可用，并照实写一句（.js 下藏起来）。
+// 样子可以换：传 view 就由它来画（联系页的纸条，app/(site)/contact/letter.tsx），
+// 预选、草稿、提交内容和回到来处仍然走这里；不传就是企业合作页和定价页里的这张表。
 
 const TOPIC = /^[a-z0-9][a-z0-9-]{0,39}$/;
 
@@ -87,13 +89,11 @@ function slugOf(intent: Intent, product: ContactProduct | null) {
   return intent;
 }
 
-/** 提交成功后「回到来处」：按入口回企业合作 / 社区 / 对应产品页；不知道从哪来就只给首页 */
+/** 提交成功后「回到来处」：按入口回企业合作 / 对应产品页；不知道从哪来就只给首页 */
 function backTo(entry: string | null) {
   if (!entry) return null;
   if (entry === 'enterprise')
     return { href: ENTERPRISE, label: form.back.enterprise };
-  if (entry === 'feedback' || entry === 'creator' || entry.startsWith('share'))
-    return { href: COMMUNITY, label: form.back.community };
   const product = topics[entry]?.product;
   const info = product && productInfo(product);
   return info?.href
@@ -101,11 +101,36 @@ function backTo(entry: string | null) {
     : null;
 }
 
+/** 发一次的结果：收到了；服务端没收（可能带一句原因）；没连上 */
+export type Sent = { ok: true } | { ok: false; error?: string; lost?: true };
+
+/** 交给 view 的全部状态与动作 */
+export type ContactModel = {
+  id: (name: string) => string;
+  /** 水合之后才能发送 */
+  ready: boolean;
+  intent: Intent | null;
+  setIntent: (intent: Intent) => void;
+  product: ContactProduct | null;
+  setProduct: (product: ContactProduct) => void;
+  options: readonly { id: ContactProduct; name: string }[];
+  selected: ReturnType<typeof productInfo> | null;
+  idea: string;
+  setIdea: (idea: string) => void;
+  placeholder: string;
+  sharing: boolean;
+  /** 提交这张表：内容在调用的那一刻读走，失败后再调用沿用同一个提交 id */
+  send: (node: HTMLFormElement) => Promise<Sent>;
+  /** 收到之后回到来处；不知道从哪来就是 null */
+  back: { href: string; label: string } | null;
+};
+
 export function ContactForm({
   fixed,
   titleAs: Title = 'h2',
   idPrefix = 'cf',
   seed,
+  view: View,
 }: {
   /** 固定的来意（企业合作页用）：不给选，也不读地址栏 */
   fixed?: Intent;
@@ -114,6 +139,8 @@ export function ContactForm({
   idPrefix?: string;
   /** 页面上替访客写好的第一句（企业合作页：选过的问题）；访客改过就以访客为准 */
   seed?: string;
+  /** 换一种样子；不传就是这里的默认表单 */
+  view?: ComponentType<ContactModel>;
 }) {
   const path = usePathname() ?? CONTACT;
   const urlTopic = useSyncExternalStore(noSubscription, readTopic, serverTopic);
@@ -162,6 +189,37 @@ export function ContactForm({
   const [error, setError] = useState('');
   const submission = useRef<string | undefined>(undefined);
 
+  async function send(node: HTMLFormElement): Promise<Sent> {
+    if (!option) return { ok: false, error: form.pickIntent };
+    const data = new FormData(node);
+    submission.current ??= newSubmissionId();
+    try {
+      const response = await fetch('/api/join', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: submission.current,
+          name: data.get('name'),
+          email: data.get('email'),
+          role: option.role,
+          idea,
+          topic: entry ?? slugOf(option.id, product),
+          consent: data.get('consent') === 'on',
+          allowDisplay: sharing && data.get('allowDisplay') === 'on',
+        }),
+      });
+      const result = (await response.json().catch(() => null)) as {
+        error?: string;
+        status?: string;
+      } | null;
+      return response.ok && result?.status === 'received'
+        ? { ok: true }
+        : { ok: false, error: result?.error };
+    } catch {
+      return { ok: false, lost: true };
+    }
+  }
+
   async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
@@ -173,46 +231,40 @@ export function ContactForm({
       setError(form.pickProduct);
       return;
     }
-    const data = new FormData(event.currentTarget);
-    submission.current ??= newSubmissionId();
     setBusy(true);
     setError('');
-    try {
-      const response = await fetch('/api/join', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          id: submission.current,
-          name: data.get('name'),
-          email: data.get('email'),
-          role: option.role,
-          idea,
-          topic: entry ?? slugOf(intent, product),
-          consent: data.get('consent') === 'on',
-          allowDisplay: sharing && data.get('allowDisplay') === 'on',
-        }),
-      });
-      const result = (await response.json().catch(() => null)) as {
-        error?: string;
-        status?: string;
-      } | null;
-      if (!response.ok || result?.status !== 'received') {
-        setError(result?.error || form.errorFallback);
-        return;
-      }
-      setDone(true);
-    } catch {
-      setError(form.errorFallback);
-    } finally {
-      setBusy(false);
-    }
+    const sent = await send(event.currentTarget);
+    if (sent.ok) setDone(true);
+    else setError(sent.error || form.errorFallback);
+    setBusy(false);
   }
 
   const id = (name: string) => `${idPrefix}-${name}`;
 
+  const back = backTo(entry);
+  const twoWays = back && back.href !== path;
+
+  if (View)
+    return (
+      <View
+        id={id}
+        ready={ready}
+        intent={intent}
+        setIntent={setIntent}
+        product={product}
+        setProduct={setProduct}
+        options={options}
+        selected={selected}
+        idea={idea}
+        setIdea={setIdea}
+        placeholder={option?.placeholder ?? intents[4].placeholder}
+        sharing={sharing}
+        send={send}
+        back={twoWays ? back : null}
+      />
+    );
+
   if (done) {
-    const back = backTo(entry);
-    const twoWays = back && back.href !== path;
     return (
       <div className="m-form-done" aria-live="polite">
         <Title className="m-form-done-title" ref={focusOnMount} tabIndex={-1}>

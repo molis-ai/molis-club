@@ -1,0 +1,94 @@
+/* 第五屏「在想什么」：桌上的三本书（books.tsx）；桌面本身在 desk.css，书在 essays/book.css */
+.dk-books {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  align-content: center;
+  gap: clamp(36px, 6vh, 64px);
+  width: 100%;
+  max-width: calc(var(--wrap) + 2 * var(--gutter));
+  min-height: 100svh;
+  margin-inline: auto;
+  padding: calc(var(--header) + 20px) var(--gutter) clamp(72px, 11vh, 128px);
+}
+.dk-shelf {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(28px, 4vw, 72px);
+}
+.bk-unit {
+  display: grid;
+  gap: clamp(36px, 5.6vh, 58px);
+  outline: none;
+}
+.bk-unit .bk {
+  --bw: clamp(190px, (100svh - var(--header) - 400px) * 0.72, 300px);
+}
+.dk-shelf li:nth-child(1) .bk {
+  --lean: -1.8deg;
+}
+.dk-shelf li:nth-child(2) .bk {
+  --lean: 1.2deg;
+}
+.dk-shelf li:nth-child(3) .bk {
+  --lean: -0.7deg;
+}
+.bk-words {
+  display: grid;
+  gap: 16px;
+}
+.bk-hook {
+  max-width: 20em;
+  text-wrap: balance;
+  font: 300 clamp(16px, 1.3vw, 20px) / 1.75 var(--sans);
+  letter-spacing: 0.02em;
+}
+.bk-meta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font: 400 12.5px / 1.4 var(--sans);
+  color: #5f5747;
+}
+.bk-go {
+  display: inline-grid;
+  place-items: center;
+  height: 36px;
+  padding: 0 19px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+}
+.bk-unit:focus-visible .bk-go {
+  outline: 1.5px solid var(--ink);
+  outline-offset: 3px;
+}
+@media (max-width: 900px) {
+  .dk-books {
+    gap: 30px;
+    min-height: 0;
+    padding-block: 40px 84px;
+  }
+  .dk-shelf {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+  .bk-unit {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 26px;
+  }
+  .bk-unit .bk {
+    --bw: clamp(124px, 35vw, 220px);
+  }
+  .bk-hook {
+    font-size: 15.5px;
+    line-height: 1.7;
+  }
+  .bk-meta {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+}

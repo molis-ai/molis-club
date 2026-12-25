@@ -1,0 +1,910 @@
+/* 我的账号：左边一张吸顶的身份卡，右边按节排成「一行一项」的设置。
+   空间管理与平台管理用同一套：同样的左栏、同样的行。字段与按钮的底子在 app/_site/auth.css。 */
+
+.m-auth-card.m-account-card {
+  width: min(100%, 68.75rem);
+}
+.m-account-split {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 56px;
+  align-items: start;
+}
+.m-account-main {
+  display: grid;
+  gap: 48px;
+  min-width: 0;
+}
+.m-account-section {
+  gap: 14px;
+}
+.m-account-section > .m-account-section {
+  margin-top: 26px;
+}
+.m-account-section h2,
+.m-account-section h3,
+.m-account-section h4 {
+  font: 400 22px/1.4 var(--sans);
+  letter-spacing: 0.02em;
+}
+.m .m-account-section h2:focus {
+  outline: none;
+}
+.m-account-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  min-height: 40px;
+}
+.m-account-title > .m-link {
+  margin-left: auto;
+}
+
+/* ---------- 身份卡 ---------- */
+.m-account-id {
+  position: sticky;
+  top: calc(var(--header) + 32px);
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+  padding: 26px;
+  border-radius: 22px;
+  background: var(--white);
+  box-shadow:
+    0 0 0 1px var(--hair),
+    0 24px 48px -40px rgb(var(--shade) / 0.4);
+}
+.m-account-face {
+  position: relative;
+  display: block;
+  width: 76px;
+  height: 76px;
+}
+.m-account-face .m-account-avatar,
+.m-account-initial {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: var(--paper-2);
+  font: 300 30px/1 var(--sans);
+  color: var(--ink);
+}
+.m-account-camera {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--white);
+  box-shadow: 0 0 0 1px var(--hair-2);
+  color: var(--ink-2);
+  cursor: pointer;
+  transition:
+    background-color 0.25s var(--ease),
+    color 0.25s var(--ease);
+}
+.m-account-camera:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+.m-account-me .m-auth-head {
+  margin-top: 16px;
+  min-width: 0;
+}
+.m-account-me .m-auth-head h2 {
+  font: 400 26px/1.35 var(--sans);
+  letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
+}
+.m-account-me .m-auth-head p {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--mute);
+  overflow-wrap: anywhere;
+}
+.m-account-scope {
+  display: grid;
+  gap: 8px;
+  padding-top: 18px;
+  border-top: 1px solid var(--hair);
+}
+.m-account-scope header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 28px;
+}
+.m-account-scope header > span,
+.m-account-scope h3 {
+  font: 400 12px/1.5 var(--sans);
+  letter-spacing: 0.1em;
+  color: var(--mute);
+}
+.m-account-refresh {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-right: -6px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--mute);
+  transition:
+    color 0.2s,
+    background-color 0.2s;
+}
+.m-account-refresh::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+.m-account-refresh:hover:enabled {
+  color: var(--ink);
+  background: var(--paper-2);
+}
+.m-account-refresh:disabled {
+  cursor: default;
+}
+.m-account-refresh svg[data-turning] {
+  animation: m-auth-spin 0.9s linear infinite;
+}
+.m .m-account-refresh:focus-visible {
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+
+/* 下拉保留原生，只换外面的样子 */
+.m-account-card select {
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0 38px 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--paper)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%236d6961' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 5 3-3 3 3M4 9l3 3 3-3'/%3E%3C/svg%3E")
+    no-repeat right 14px center;
+  box-shadow: inset 0 0 0 1px var(--hair);
+  font: 400 14.5px/1.4 var(--sans);
+  color: var(--ink);
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition: box-shadow 0.24s var(--ease);
+}
+.m-account-card select:hover:enabled {
+  box-shadow: inset 0 0 0 1px rgb(30 29 27 / 0.32);
+}
+.m-account-card select:disabled {
+  cursor: default;
+}
+.m .m-account-card select:focus-visible {
+  outline: none;
+  border-radius: 12px;
+  box-shadow:
+    inset 0 0 0 1.5px var(--ink),
+    0 0 0 4px rgb(30 29 27 / 0.09);
+}
+
+.m-account-links {
+  display: grid;
+  gap: 2px;
+}
+.m-account-links > a,
+.m-account-links > button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 14px 0 28px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  font: 400 14px/1.4 var(--sans);
+  letter-spacing: 0.02em;
+  text-align: left;
+  color: var(--ink-2);
+  transition:
+    color 0.2s,
+    background-color 0.2s;
+}
+.m-account-links > a:hover,
+.m-account-links > button:hover:enabled {
+  color: var(--ink);
+  background: var(--paper);
+}
+.m-account-links:not(:has(.m-index)) > a,
+.m-account-links:not(:has(.m-index)) > button:not([aria-pressed]) {
+  padding-left: 14px;
+}
+.m-account-links > * > svg {
+  flex: none;
+  color: var(--mute);
+}
+.m-account-links > button {
+  position: relative;
+}
+.m-account-links > button[aria-pressed='true'] {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+.m-account-links > button[aria-pressed='true']::before {
+  content: '';
+  position: absolute;
+  left: 13px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.m-account-links > .m-account-back.m-account-back {
+  justify-content: flex-start;
+  padding-left: 10px;
+}
+.m .m-account-links > :focus-visible {
+  outline-offset: -2px;
+  border-radius: 11px;
+}
+
+/* ---------- 设置行 ---------- */
+.m-account-rows,
+.m-account-flow,
+.m-account-empty {
+  border-radius: 20px;
+  background: var(--white);
+  box-shadow: 0 0 0 1px var(--hair);
+}
+.m-account-card .m-account-rows,
+.m-account-rows ul {
+  display: grid;
+  gap: 0;
+}
+.m-account-row,
+.m-account-methods .m-account-row {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px 20px;
+  min-height: 72px;
+  padding: 12px 20px 12px 24px;
+}
+.m-account-row + .m-account-row,
+.m-account-rows > * + *,
+.m-account-rows ul > * + * {
+  border-top: 1px solid var(--hair);
+}
+.m-account-row > label:first-child,
+.m-account-row > span:first-child,
+.m-account-row > strong:first-child {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font: 400 14px/1.6 var(--sans);
+  color: var(--ink-2);
+}
+.m-account-row > strong:first-child {
+  color: var(--ink);
+}
+.m-account-row p {
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.m-account-row small,
+.m-account-dot {
+  display: block;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--mute);
+}
+.m-account-row code,
+.m-account-people strong:not([data-me]) {
+  font: 400 12.5px/1.6 var(--mono);
+  letter-spacing: 0;
+  color: var(--mute);
+  overflow-wrap: anywhere;
+}
+.m-account-dot {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.m-account-dot::before {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--faint);
+}
+.m-account-dot[data-on]::before {
+  background: #7fae84;
+}
+.m-account-dot[data-off]::before {
+  background: var(--wrong);
+}
+.m-account-actions {
+  align-items: center;
+  justify-content: flex-end;
+}
+.m-account-mark {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--paper-2);
+  color: var(--ink-2);
+}
+/* 行里的输入框平时像一段文字，指过去、点进去才显出框 */
+.m-account-row .m-auth-box {
+  height: 44px;
+  margin-left: -14px;
+  border-radius: 12px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--hair);
+}
+.m-account-row .m-auth-box:hover {
+  box-shadow: inset 0 0 0 1px rgb(30 29 27 / 0.3);
+}
+.m-account-row .m-auth-box:has(input:focus) {
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 1.5px var(--ink),
+    0 0 0 4px rgb(30 29 27 / 0.09);
+}
+.m-account-row .m-auth-box input {
+  padding: 0 14px;
+  font-size: 15px;
+}
+.m-account-row:has(> .m-auth-box):not(:has(> .m-account-actions))
+  > .m-auth-box {
+  grid-column: 2 / -1;
+}
+.m-account-card .m-link {
+  min-height: 36px;
+  padding: 0 15px;
+  font-size: 13.5px;
+}
+.m-account-section > .m-link {
+  justify-self: start;
+}
+.m-account-card .m-link:hover svg {
+  transform: none;
+}
+.m-account-rows .m-btn {
+  min-height: 40px;
+  padding: 0 20px;
+}
+.m-account-picked {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.m-account-row p.m-account-picked,
+.m-account-row p.m-auth-note {
+  font-size: 13.5px;
+  color: var(--mute);
+}
+.m-account-picked img {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+/* 原生文件框还在，铺在「选择图片」下面，键盘和读屏用的都是它 */
+.m-account-file {
+  position: relative;
+}
+.m-account-file input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 0;
+}
+.m-account-file:has(input:focus-visible) {
+  outline: 1.5px solid var(--ink);
+  outline-offset: 4px;
+}
+.m-account-actions .m-check {
+  align-items: center;
+  margin-right: 6px;
+  font-size: 13.5px;
+}
+.m-account-actions .m-check input {
+  margin-top: 0;
+}
+.m-account-save {
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-height: 64px;
+}
+.m-account-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.m-account-add .m-link {
+  border: 1px dashed rgb(30 29 27 / 0.28);
+  box-shadow: none;
+}
+.m-account-add .m-link::before {
+  content: '＋' / '';
+  margin-right: -2px;
+  color: var(--accent-ink);
+}
+.m-account-add .m-link:hover {
+  border-style: solid;
+  border-color: var(--mute);
+}
+.m-account-add .m-link[data-bound] {
+  color: var(--mute);
+}
+.m-account-card .m-account-yes {
+  background: var(--ink);
+  box-shadow: none;
+  color: var(--paper);
+}
+.m-account-card .m-account-yes:hover {
+  background: var(--ink-2);
+  box-shadow: none;
+}
+.m-account-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--paper-2);
+  color: var(--ink-2);
+}
+.m-account-tag,
+.m-account-row p.m-account-tag {
+  font-size: 12px;
+  line-height: 1;
+}
+
+/* 找不回登录方式时的说明 */
+.m-account-section > [data-account-help] {
+  justify-self: start;
+  max-width: 38em;
+}
+.m-account-card [data-account-help] summary {
+  width: max-content;
+  min-height: 0;
+  padding: 4px 0;
+  border-radius: 0;
+  box-shadow: none;
+  font-size: 13px;
+  color: var(--mute);
+  list-style: none;
+  text-decoration: underline;
+  text-decoration-color: rgb(30 29 27 / 0.22);
+  text-underline-offset: 5px;
+}
+.m-account-card [data-account-help] summary::-webkit-details-marker {
+  display: none;
+}
+.m-account-card [data-account-help] summary:hover {
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink);
+}
+.m-account-card [data-account-help] p {
+  margin-top: 10px;
+  color: var(--ink-2);
+}
+
+/* ---------- 换绑、改密码：在同一节里展开，走到第几步一眼看见 ---------- */
+.m-account-flow {
+  display: grid;
+  justify-items: start;
+  gap: 22px;
+  padding: 28px;
+}
+.m-account-flow > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  width: 100%;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--hair);
+}
+.m-account-flow h3,
+.m-account-flow h4 {
+  font-size: 19px;
+}
+.m-account-flow .m-auth-form {
+  width: min(100%, 23rem);
+}
+.m-account-flow.m-auth-form > .m-field {
+  width: min(100%, 23rem);
+}
+.m-account-flow .m-auth-form .m-btn,
+.m-account-flow .m-auth-form select {
+  min-height: 48px;
+}
+.m-account-flow .m-auth-form .m-btn {
+  justify-self: start;
+  min-width: 9rem;
+}
+.m-account-flow > .m-account-actions {
+  gap: 20px;
+}
+.m-account-flow > .m-auth-text,
+.m-account-flow .m-account-actions .m-auth-text,
+.m-account-foot .m-auth-text,
+.m-account-section > .m-auth-text {
+  justify-self: start;
+  font-size: 13.5px;
+}
+.m-account-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  counter-reset: step;
+}
+.m-account-steps li {
+  counter-increment: step;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--mute);
+}
+.m-account-steps li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--hair-2);
+  font: 400 11.5px/1 var(--latin);
+}
+.m-account-steps [aria-current] {
+  color: var(--ink);
+}
+.m-account-steps [aria-current]::before {
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: none;
+}
+.m-account-steps [data-done]::before {
+  background: var(--accent-wash);
+  color: var(--accent-ink);
+  box-shadow: none;
+}
+
+/* ---------- 空间：成员、邀请 ---------- */
+.m-account-people .m-account-row,
+.m-account-rows li.m-account-row:has(> div:first-child):not(
+    :has(> :nth-child(3))
+  ) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.m-account-people .m-account-row > div:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+.m-account-people strong {
+  font: 400 15px/1.6 var(--sans);
+}
+.m-account-people strong:not([data-me]) {
+  font-size: 13.5px;
+  color: var(--ink);
+}
+.m-account-rows li strong {
+  font-weight: 400;
+}
+.m-account-rows > .m-auth-form {
+  padding: 20px 20px 22px 24px;
+}
+.m-account-invite {
+  grid-template-columns: 148px minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 16px 12px;
+}
+.m-account-invite .m-auth-box {
+  height: 44px;
+  border-radius: 12px;
+}
+.m-account-invite .m-btn {
+  min-height: 44px;
+}
+
+/* ---------- 平台：租户与操作记录 ---------- */
+.m-account-tenants .m-account-row {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) auto;
+}
+.m-account-tenants strong {
+  display: block;
+  font-size: 15.5px;
+}
+.m-account-audit .m-account-row {
+  grid-template-columns: 148px minmax(0, 1fr) minmax(0, 9.5rem);
+  align-items: start;
+  padding-block: 18px;
+}
+.m-account-audit time {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--mute);
+}
+.m-account-audit strong {
+  display: block;
+  font: 400 14px/1.7 var(--mono);
+  letter-spacing: 0;
+}
+.m-account-row.m-account-row p:has(+ p),
+.m-account-audit .m-account-row p {
+  margin-top: 6px;
+  font: 400 12.5px/1.6 var(--mono);
+  letter-spacing: 0;
+  color: var(--ink-2);
+}
+
+/* ---------- 通知、退出 ---------- */
+.m-account-news {
+  position: sticky;
+  z-index: 3;
+  top: calc(var(--header) + 12px);
+  justify-self: start;
+  margin-bottom: -28px;
+}
+.m-account-news:not(:has(:not(:empty))) {
+  display: none;
+}
+.m-account-news > * {
+  padding: 9px 18px 9px 14px;
+  border-radius: 14px;
+  background: var(--white);
+  box-shadow:
+    0 0 0 1px var(--hair),
+    0 14px 30px -18px rgb(var(--shade) / 0.45);
+}
+.m-account-foot {
+  display: grid;
+  gap: 12px;
+  padding: 22px 4px 0;
+  border-top: 1px solid var(--hair);
+}
+.m-account-foot > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+}
+.m-account-card .m-account-danger {
+  color: var(--wrong);
+}
+.m-account-card .m-link.m-account-danger:hover {
+  background: rgb(161 58 42 / 0.06);
+  box-shadow: inset 0 0 0 1px var(--wrong);
+}
+
+/* ---------- 空、读取中、没登录 ---------- */
+.m-account-empty {
+  padding: 56px 28px;
+}
+.m-account-empty .m-auth-state p {
+  max-width: 34em;
+}
+.m-account-empty h2 {
+  font: 300 var(--t-h2) / 1.35 var(--sans);
+}
+.m-account-empty .m-btn {
+  min-width: 9rem;
+  margin-top: 4px;
+}
+.m-account-card > .m-account-empty {
+  padding-block: 88px;
+}
+.m-account-wait i {
+  display: block;
+  height: 14px;
+  border-radius: 7px;
+  background: linear-gradient(
+      100deg,
+      transparent 32%,
+      rgb(255 255 255 / 0.75) 50%,
+      transparent 68%
+    )
+    0 0 / 280% 100% var(--paper-2);
+  animation: m-account-wait 1.5s ease-in-out infinite;
+}
+.m-account-wait .m-account-row i:nth-child(1) {
+  width: 72px;
+}
+.m-account-wait .m-account-row i:nth-child(2) {
+  width: min(210px, 80%);
+}
+.m-account-wait .m-account-row i:nth-child(3) {
+  width: 76px;
+  height: 30px;
+  border-radius: 15px;
+}
+.m-account-id.m-account-wait i.m-account-initial {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+}
+.m-account-id.m-account-wait i:nth-child(2) {
+  width: 55%;
+  height: 22px;
+  border-radius: 11px;
+}
+/* 没有脚本就不会读完，骨架不必一直等着 */
+html:not(.js) .m-account-split:has(.m-account-wait) {
+  display: none;
+}
+@keyframes m-account-wait {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+.m-account-guest {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  overflow: hidden;
+  max-width: 56rem;
+  min-height: 25rem;
+  margin-inline: auto;
+  border-radius: 22px;
+  background: var(--white);
+  box-shadow:
+    0 0 0 1px var(--hair),
+    0 30px 60px -44px rgb(var(--shade) / 0.5);
+}
+.m-account-guest > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 60%;
+  filter: var(--grade);
+}
+.m-account-guest > div {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 18px;
+  padding: 40px clamp(28px, 4vw, 56px);
+}
+.m-account-guest .m-btn {
+  margin-top: 6px;
+}
+
+/* ---------- 窄屏：身份卡在上，操作换到值的下面 ---------- */
+@media (max-width: 1000px) {
+  .m-account-split {
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 32px;
+  }
+}
+@media (max-width: 860px) {
+  .m-account-split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+  .m-account-id {
+    position: static;
+    padding: 20px;
+  }
+  .m-account-me {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 18px;
+  }
+  .m-account-me .m-auth-head {
+    margin-top: 0;
+  }
+  .m-account-links .m-index {
+    display: none;
+  }
+  .m-account-links > a,
+  .m-account-links > button {
+    padding-left: 14px;
+    min-height: 44px;
+  }
+  .m-account-links > button[aria-pressed='true'] {
+    padding-left: 28px;
+  }
+}
+@media (max-width: 620px) {
+  .m-auth:has(.m-account-card) {
+    padding-top: calc(var(--header) + 20px);
+  }
+  .m-account-main {
+    gap: 40px;
+  }
+  .m-account-row,
+  .m-account-methods .m-account-row,
+  .m-account-tenants .m-account-row,
+  .m-account-audit .m-account-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 16px 18px 18px;
+  }
+  .m-account-row .m-auth-box {
+    margin-left: 0;
+  }
+  .m-account-row:has(> .m-auth-box):not(:has(> .m-account-actions))
+    > .m-auth-box {
+    grid-column: auto;
+  }
+  .m-account-card .m-link {
+    min-height: 40px;
+  }
+  .m-account-actions {
+    justify-content: flex-start;
+  }
+  /* 带图标的行：名字和操作同一行，值跟在名字下面 */
+  .m-account-methods .m-account-row,
+  .m-account-row:has(> strong > .m-account-mark) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 12px;
+  }
+  .m-account-row:has(> strong > .m-account-mark) > .m-account-actions {
+    grid-area: 1 / 2;
+  }
+  .m-account-row:has(> strong > .m-account-mark) > :nth-child(2) {
+    grid-column: 1 / -1;
+    padding-left: 50px;
+  }
+  .m-account-save .m-btn,
+  .m-account-row .m-account-actions > .m-btn {
+    width: 100%;
+    min-height: 46px;
+  }
+  .m-account-invite {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .m-account-rows > .m-auth-form {
+    padding: 18px;
+  }
+  .m-account-flow {
+    padding: 22px 18px 24px;
+  }
+  .m-account-flow .m-auth-form,
+  .m-account-flow .m-auth-form .m-btn {
+    width: 100%;
+  }
+  .m-account-empty {
+    padding: 44px 20px;
+  }
+  .m-account-guest {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 220px auto;
+  }
+  .m-account-guest > div {
+    padding: 30px 24px 34px;
+  }
+  .m-account-guest .m-btn {
+    width: 100%;
+    min-height: 50px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .m-account-wait i {
+    animation: none;
+  }
+}

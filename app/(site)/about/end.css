@@ -1,0 +1,372 @@
+/* =====================================================================
+   第六屏「怎么找到你们」（end.tsx）：回到首屏的光。墙上落着叶影，打字机打出一句招呼，
+   一张纸条等人写一句；下面三张半透明的卡，最后是落款。
+   ===================================================================== */
+.an-end {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    to bottom,
+    #e4d8c2,
+    #f3ebde min(16svh, 150px),
+    #f7f2e8 min(46svh, 420px)
+  );
+}
+.te {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: calc(100svh - var(--header));
+}
+/* 叶影：两层枝条，远的那层更虚；只动 transform，像风从右上角吹过来 */
+.te-light {
+  position: absolute;
+  inset: 0;
+  /* 上沿化开，接住上面那张桌子 */
+  mask: linear-gradient(transparent, #000 200px);
+  pointer-events: none;
+}
+.te-far,
+.te-near {
+  position: absolute;
+  inset: -6% -4% 0 auto;
+  width: min(118%, 1500px);
+  transform-origin: 100% 0;
+  will-change: transform;
+}
+.te-light svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.te-light path {
+  fill: rgb(74 62 44);
+}
+.te-light .bo-twig {
+  fill: none;
+  stroke: rgb(74 62 44);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.te-far {
+  opacity: 0.075;
+  filter: blur(9px);
+  animation: te-sway 13s ease-in-out infinite alternate;
+}
+.te-near {
+  opacity: 0.11;
+  filter: blur(3.5px);
+  animation: te-sway-near 8.5s ease-in-out -3s infinite alternate;
+}
+@keyframes te-sway {
+  from {
+    transform: rotate(-1.4deg) translate(0, 0);
+  }
+  to {
+    transform: rotate(1.2deg) translate(-14px, 6px);
+  }
+}
+@keyframes te-sway-near {
+  from {
+    transform: rotate(0.8deg) translate(4px, -2px);
+  }
+  to {
+    transform: rotate(-1.6deg) translate(-10px, 8px);
+  }
+}
+.te[data-still] :is(.te-far, .te-near, .te-fleck) {
+  animation-play-state: paused;
+}
+/* 叶缝里漏下的一块暖光，落在标题右上方，跟着风轻轻挪 */
+.te-fleck {
+  position: absolute;
+  top: calc(50% - 250px);
+  left: calc(50% + 40px);
+  width: 280px;
+  height: 210px;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(255 226 190 / 0.75),
+    rgb(255 226 190 / 0.3) 55%,
+    transparent
+  );
+  animation: te-fleck 8.5s ease-in-out -3s infinite alternate;
+}
+@keyframes te-fleck {
+  to {
+    translate: -16px 10px;
+    scale: 1.06;
+  }
+}
+
+.te-body {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: min(100%, calc(60rem + 2 * var(--gutter)));
+  padding-block: clamp(48px, 10vh, 120px);
+  text-align: center;
+}
+.te-body > .tw {
+  display: grid;
+}
+.te-title {
+  font: 300 clamp(24px, 3.2vw, 50px) / 1.55 var(--sans);
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.te-title[lang='en'] {
+  font: 300 clamp(34px, 5vw, 78px) / 1.25 var(--latin);
+  letter-spacing: 0.01em;
+}
+.js .tw[data-state='wait'] .tw-c {
+  opacity: 0;
+}
+/* 轮到你说：桌上递过来的一张纸条，光标停在开头闪；写下的话带去「聊一聊」 */
+.te-say {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: min(100%, 40rem);
+  min-height: clamp(72px, 10vh, 92px);
+  margin-top: clamp(26px, 4.6vh, 46px);
+  padding: 0 26px 0 30px;
+  background:
+    linear-gradient(100deg, rgb(255 255 255 / 0), rgb(120 92 50 / 0.05)),
+    linear-gradient(176deg, #fffefb, #fbf7ee);
+  box-shadow:
+    0 0 0 0.5px rgb(84 60 24 / 0.12),
+    0 1px 1px rgb(84 60 24 / 0.12),
+    0 26px 36px -26px rgb(70 48 16 / 0.6);
+  rotate: -0.6deg;
+}
+.te-field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.te-field input {
+  all: unset;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 14px 0;
+  font: 300 clamp(18px, 1.6vw, 23px) / 1.5 var(--sans);
+  letter-spacing: 0.03em;
+  text-align: left;
+  color: var(--ink);
+  caret-color: var(--accent);
+}
+.te-field input::placeholder {
+  color: rgb(27 26 24 / 0.34);
+}
+.te-say:focus-within {
+  rotate: 0deg;
+  box-shadow:
+    0 0 0 0.5px rgb(84 60 24 / 0.12),
+    inset 0 -2px 0 var(--accent),
+    0 34px 44px -26px rgb(70 48 16 / 0.6);
+}
+.te-field input:focus-visible {
+  outline: none;
+}
+/* 没聚焦、还没写字时，开头那道杏色光标自己闪（聚焦后换成真的光标） */
+.te-caret {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 2px;
+  height: 1.5em;
+  margin-top: -0.75em;
+  border-radius: 1px;
+  background: var(--accent);
+  opacity: 0;
+  pointer-events: none;
+}
+.te-say[data-on] .te-field input:placeholder-shown:not(:focus) {
+  text-indent: 12px;
+}
+.te-say[data-on] .te-field:has(input:placeholder-shown:not(:focus)) .te-caret {
+  animation: tw-blink 1.05s steps(1) infinite;
+  opacity: 1;
+}
+.te-go {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  font-size: 14.5px;
+  letter-spacing: 0.05em;
+  color: var(--ink);
+  text-decoration: none;
+}
+.te-go svg {
+  color: var(--accent-ink);
+  transition: translate 0.3s var(--ease);
+}
+.te-go:hover svg {
+  translate: 4px 0;
+}
+.js .te-say {
+  opacity: 0;
+  translate: 0 26px;
+  transition:
+    opacity 0.8s var(--ease),
+    translate 0.9s var(--ease),
+    rotate 0.7s var(--ease),
+    box-shadow 0.5s var(--ease);
+}
+.js .te-say[data-on] {
+  opacity: 1;
+  translate: 0 0;
+}
+/* 带走：往上一抽 */
+.js .te-say[data-sent] {
+  opacity: 0;
+  translate: 0 -90px;
+  rotate: 2.4deg;
+}
+/* 没有 JS：没有输入行，只留「聊一聊」 */
+html:not(.js) .te-field {
+  display: none;
+}
+html:not(.js) .te-say {
+  justify-content: center;
+}
+.te-others {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  width: min(100%, 54rem);
+  margin: clamp(34px, 6.4vh, 64px) 0 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+/* 半透明的卡：透出后面的叶影；整张是链接，右下一个圆形箭头 */
+.te-door {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  height: 100%;
+  min-height: 96px;
+  padding: 14px 18px 16px;
+  border-radius: var(--r-card);
+  background: rgb(255 255 255 / 0.62);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.7);
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    translate 0.5s var(--ease),
+    background 0.5s var(--ease),
+    box-shadow 0.5s var(--ease);
+}
+.te-door:hover {
+  translate: 0 -3px;
+  background: rgb(255 255 255 / 0.82);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.9),
+    0 16px 30px -24px rgb(var(--shade) / 0.5);
+}
+.te-door:focus-visible {
+  outline: 1.5px solid var(--ink);
+  outline-offset: 4px;
+}
+.te-door-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font: 400 15.5px / 1.4 var(--sans);
+  letter-spacing: 0.05em;
+}
+.te-door-line {
+  padding-right: 32px;
+  font-size: 13px;
+  line-height: 1.75;
+  letter-spacing: 0.03em;
+  color: var(--ink-2);
+}
+.te-door-go {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--hair-2);
+  transition:
+    background 0.4s var(--ease),
+    color 0.4s var(--ease);
+}
+.te-door:hover .te-door-go {
+  background: var(--ink);
+  color: var(--paper);
+}
+.te-pause {
+  position: absolute;
+  right: var(--gutter);
+  bottom: clamp(18px, 3vh, 28px);
+}
+
+/* 落款 */
+.te-sign {
+  margin-top: clamp(34px, 7vh, 72px);
+  font: 400 clamp(14.5px, 1.2vw, 17px) / 1.8 var(--sans);
+  letter-spacing: 0.16em;
+  color: var(--ink-2);
+}
+
+@media (max-width: 760px) {
+  .te-fleck {
+    top: calc(50% - 250px);
+    left: calc(50% - 60px);
+  }
+  .te-say {
+    flex-wrap: wrap;
+    gap: 0;
+    padding: 6px 18px 4px 20px;
+  }
+  .te-field {
+    flex: 1 1 100%;
+  }
+  .te-go {
+    margin-left: auto;
+  }
+  .te-others {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .te-door {
+    min-height: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .te-far,
+  .te-near,
+  .te-fleck {
+    animation: none;
+  }
+  .te-pause {
+    display: none;
+  }
+  .js .te-say {
+    transition: none;
+  }
+}
+@media print {
+  .an-end {
+    background: none;
+  }
+  .te-light,
+  .te-say,
+  .te-pause {
+    display: none;
+  }
+}

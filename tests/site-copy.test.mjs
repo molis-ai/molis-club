@@ -40,16 +40,15 @@ void test('「关于」四间展厅：每件照片都有署名和压缩图，展
   );
 });
 
-void test('沿途目录：每件有示意图、英文名和一句白话，每组挂着一件展品', () => {
-  const read = (path) =>
-    readFileSync(
-      new URL(`../app/(site)/along-the-way/${path}`, import.meta.url),
-      'utf8',
-    );
+void test('沿途 54 件：每件有示意图、英文名和一句白话', () => {
+  const glyphs = readFileSync(
+    new URL('../app/(site)/about/glyphs.tsx', import.meta.url),
+    'utf8',
+  );
   // glyphs.tsx 是 TSX，Node 读不了，按键名核对：每件尝试都画了一个
   const drawn = new Set(
     [
-      ...read('glyphs.tsx').matchAll(/^ {2}(?:'([^']+)'|([^\s:'(]+)): \(/gm),
+      ...glyphs.matchAll(/^ {2}(?:'([^']+)'|([^\s:'(]+)): \(/gm),
     ].map((match) => match[1] ?? match[2]),
   );
   for (const group of alongGroups)
@@ -59,16 +58,4 @@ void test('沿途目录：每件有示意图、英文名和一句白话，每组
       if (/[一-鿿]/.test(item.name))
         assert.ok(item.en, `${item.name} 只有中文名，缺英文名`);
     }
-  // 页面里按组号挂图：八组各一件，都有展签
-  const hung = Object.fromEntries(
-    [...read('page.tsx').matchAll(/'(A\.\d)': \{ name: '([\w-]+)'/g)].map(
-      (match) => [match[1], match[2]],
-    ),
-  );
-  assert.deepEqual(
-    Object.keys(hung),
-    alongGroups.map((group) => group.no),
-  );
-  for (const name of Object.values(hung))
-    assert.ok(name in pieces, `${name} 挂在目录里，却没有展签`);
 });

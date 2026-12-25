@@ -39,7 +39,7 @@ export const intents: IntentOption[] = [
   },
   {
     id: 'share',
-    label: '社区分享',
+    label: '分享作品',
     role: '创造者',
     placeholder: '贴上作品链接，说说用了什么、怎么做的。',
   },
@@ -78,12 +78,10 @@ export const topics: Record<
   life: { intent: 'follow', product: 'life' },
   story: { intent: 'follow', product: 'story' },
   world: { intent: 'follow', product: 'world' },
+  // 新写：评测页「聊聊评测」过来，归到「其他」
+  harness: { intent: 'other', idea: '我想聊聊 Work Harness Benchmark。' },
   feedback: { intent: 'feedback' },
   creator: { intent: 'share' },
-  // 沿用：社区「做了一个？分享给我们」预填用了什么，接着写做了什么、贴链接
-  'share-flower': { intent: 'share', idea: '我用「一朵好奇」小实验做了：' },
-  'share-artist': { intent: 'share', idea: '我用艺术家 Skill 做了：' },
-  'share-method': { intent: 'share', idea: '我用社区里的方法做了：' },
 };
 
 /** 新写：选了「关注某件产品」和是哪一件之后，预填的一句 */
@@ -102,9 +100,9 @@ export const form = {
   consent: '同意 Molis AI 用这些信息联系我。',
   /** 沿用：分享类才出现，和「同意联系」分开存（applications.allow_display） */
   allowDisplay:
-    '同意在社区「大家做的」里展示这次投稿和我的称呼（可选，不勾也会收到）。',
-  /** 新写：分享类的投稿可能被展示，处理方式要照实补一句 */
-  shareHandling: '勾了「同意展示」的投稿，可能被选进社区。',
+    '同意 Molis AI 公开展示这次投稿和我的称呼（可选，不勾也会收到）。',
+  /** 新写：分享类才补这一句，和隐私说明一致 */
+  shareHandling: '不勾「同意展示」，就不会公开展示。',
   /** 原句：docs/studio-intro.md 第 5 章末尾 */
   handling: '表单内容存入团队私密收件箱，不公开展示，目前不会自动回信。',
   submit: '发给我们',
@@ -123,17 +121,55 @@ export const form = {
   },
   back: {
     enterprise: '回到企业合作',
-    community: '回到社区',
     product: (name: string) => `回到 ${name}`,
     home: '回到首页',
   },
 };
 
-/** 联系页（新写）：左边门洞，右边表单 */
+/**
+ * 联系页的纸条（负责人 2026-12-25 看过草图后同意，新写）：同一张表换成写纸条的样子。
+ * 五枚章是上面五种来意的叫法，id、role 和 topic 都不变；发送键就叫「发送」。
+ */
+export const letter = {
+  to: '致 Molis AI：',
+  stamps: {
+    enterprise: '聊合作',
+    follow: '关注某件产品',
+    share: '分享作品',
+    feedback: '反馈',
+    other: '打个招呼',
+  } satisfies Record<Intent, string>,
+  reply: '回信寄到',
+  send: '发送',
+  /** 等得久了再补一句 */
+  slow: '网有点慢，还在发。写的都在，不会丢。',
+  /** 没写全：只差一样时说这一样，差几样就一起列出来 */
+  lack: {
+    intent: { name: '来意', text: form.pickIntent },
+    product: { name: '哪一件', text: form.pickProduct },
+    idea: { name: '想说的事', text: '还没写想说的事。' },
+    name: { name: '称呼', text: '还没写称呼。' },
+    email: { name: '邮箱', text: '还没留邮箱。' },
+    consent: { name: '同意联系', text: '还没勾选同意联系。' },
+  },
+  wrong: {
+    idea: '想说的事再多写几个字。',
+    email: '这个邮箱地址好像不对。',
+  },
+  lacks: (names: string[]) => `还差${names.join('、')}。`,
+  /** 发不出去：断网、没等到回音、服务端没说原因（说了就用它的原话） */
+  offline: '网断了，这次没发出去。写的都在，连上后再按一次。',
+  lost: '网不通，没等到回音。写的都在，再按一次就好，不会重复。',
+  failed: '这次没能发出去。写的都在，可以再按一次。',
+  receipt: '回执',
+  from: '落款',
+};
+
+/** 联系页（新写）：左边门洞，右边纸条 */
 export const contactPage = {
   title: '联系',
   description:
-    '企业合作、关注某件产品、社区分享、反馈或别的事，都可以在这里留几句话给 Molis AI 团队。表单内容存入团队私密收件箱，不公开展示，目前不会自动回信。',
+    '企业合作、关注某件产品、分享作品、反馈或别的事，都可以在这里留几句话给 Molis AI 团队。表单内容存入团队私密收件箱，不公开展示，目前不会自动回信。',
   heading: '门开着，进来说。',
   alt: '白色展厅的天光下，一个人正走过门洞。',
   caption: 'Through the doorway',

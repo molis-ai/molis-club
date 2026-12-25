@@ -1,47 +1,41 @@
 'use client';
 
 import {
-  memo,
+  useCallback,
   useEffect,
   useLayoutEffect,
+  useRef,
   useState,
-  useSyncExternalStore,
+  type MouseEvent,
 } from 'react';
 import {
-  ArrowDownToLine,
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   BookOpen,
   ChevronDown,
-  Link2,
   List,
   Search,
 } from 'lucide-react';
 import { guides, type Guide } from '../../../content/site/handbooks';
-import type {
-  Block,
-  Jump,
-  Lesson,
-} from '../../../content/site/handbooks/types';
-import { catalogHref, CHANGELOG } from '../../_site/routes';
-import { locate } from './outline';
-import { CopyBlock, Dismiss, Overlay, Picture, SearchBox } from './tools';
-
-function observeHash(notify: () => void) {
-  window.addEventListener('hashchange', notify);
-  window.addEventListener('popstate', notify);
-  return () => {
-    window.removeEventListener('hashchange', notify);
-    window.removeEventListener('popstate', notify);
-  };
-}
-const hash = () => window.location.hash.slice(1);
-const serverHash = () => null;
+import type { Lesson } from '../../../content/site/handbooks/types';
+import { catalogHref, CHANGELOG, DOCS } from '../../_site/routes';
+import { openCover, useAddress } from './address';
+import { Article, Steps } from './article';
+import { Cover } from './cover';
+import { useGlide } from './glide';
+import { ProductGlyph } from './glyphs';
+import { useMemory } from './memory';
+import { aliases, isStepped, locate } from './outline';
+import { useReading } from './reading';
+import { SearchBox } from './search';
+import { Dismiss, Overlay } from './tools';
 
 function Products({ guide, close }: { guide?: Guide; close?: () => void }) {
+  const list = useRef<HTMLElement>(null);
+  useGlide(list, '[aria-current]', guide);
   return (
-    <nav aria-label="选择产品" className="hb-products">
+    <nav aria-label="选择产品" className="hb-products" ref={list}>
       {guides.map((item) => (
         <a
           key={item.id}
@@ -49,9 +43,11 @@ function Products({ guide, close }: { guide?: Guide; close?: () => void }) {
           aria-current={item === guide ? 'page' : undefined}
           onClick={close}
         >
-          {item.name}
+          <ProductGlyph id={item.id} />
+          <span data-name={item.name}>{item.name}</span>
         </a>
       ))}
+      <i className="hb-glide" aria-hidden />
     </nav>
   );
 }
@@ -65,6 +61,7 @@ function Chapters({
   lesson?: Lesson;
   close?: () => void;
 }) {
+  const { done } = useMemory();
   return (
     <nav aria-label={guide.name + ' 章节'} className="hb-chapters">
       {guide.lessons.map((item, i) => (
@@ -73,9 +70,11 @@ function Chapters({
           <a
             href={'#' + item.id}
             aria-current={lesson === item ? 'page' : undefined}
+            data-done={done.includes(item.id) || undefined}
             onClick={close}
           >
-            {item.label}
+            <span data-name={item.label}>{item.label}</span>
+            {done.includes(item.id) && <span className="sr-only">，读过</span>}
           </a>
         </div>
       ))}
@@ -91,223 +90,163 @@ function Chapters({
   );
 }
 
-function Actions({ items }: { items: Jump[] }) {
+/** 手机底部：上一步、目录、下一步。到了一课的两头就接着翻到相邻的课。 */
+function Pager({
+  guide,
+  lesson,
+  step,
+  open,
+}: {
+  guide: Guide;
+  lesson: Lesson;
+  step: number;
+  open: () => void;
+}) {
+  const i = guide.lessons.indexOf(lesson);
+  const at = (n: number) =>
+    lesson.sections[n] && lesson.id + '-' + lesson.sections[n].key;
+  const before =
+    step > 0 ? at(step - 1) : step ? guide.lessons[i - 1]?.id : lesson.id;
+  const after = at(step + 1) ?? guide.lessons[i + 1]?.id;
   return (
-    <div className="hb-links">
-      {items.map(([text, href, filename]) => {
-        const Icon = filename
-          ? ArrowDownToLine
-          : href.startsWith('https:')
-            ? ArrowUpRight
-            : ArrowRight;
-        return (
-          <a href={href} key={text} download={filename}>
-            {text}
-            <Icon aria-hidden size={16} />
-          </a>
-        );
-      })}
-    </div>
-  );
-}
-
-function Content({ item }: { item: Block }) {
-  if (typeof item === 'string')
-    return (
-      <p>
-        {item
-          .split(/(「[^」]+」)/)
-          .map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part))}
-      </p>
-    );
-  if ('image' in item) return <Picture screen={item} />;
-  if ('copy' in item) return <CopyBlock example={item} />;
-  if ('note' in item) return <p className="hb-note">{item.note}</p>;
-  return <Actions items={item.links} />;
-}
-
-function Steps({ lesson }: { lesson: Lesson }) {
-  const [current, setCurrent] = useState('');
-  useEffect(() => {
-    const anchors = lesson.sections.map(({ key }) =>
-      document.getElementById(lesson.id + '-' + key)!,
-    );
-    const topBar = document.querySelector('.hb-bar')!;
-    const update = () => {
-      const top = topBar.getBoundingClientRect().bottom + 64;
-      let active = anchors[0];
-      for (const item of anchors) {
-        if (item.getBoundingClientRect().top > top) break;
-        active = item;
-      }
-      setCurrent(active.id);
-    };
-    update();
-    window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
-    return () => {
-      window.removeEventListener('scroll', update);
-      window.removeEventListener('resize', update);
-    };
-  }, [lesson]);
-  return (
-    <nav aria-label="本文目录" className="hb-steps">
-      <p>本文目录</p>
-      {lesson.sections.map(({ key, title }) => {
-        const id = lesson.id + '-' + key;
-        return (
-          <a
-            key={id}
-            href={'#' + id}
-            aria-current={current === id ? 'location' : undefined}
-          >
-            {title}
-          </a>
-        );
-      })}
+    <nav className="hb-pager" aria-label="翻到上一步或下一步">
+      <a
+        href={before && '#' + before}
+        aria-disabled={!before || undefined}
+        aria-label="上一步"
+      >
+        <ArrowLeft size={19} aria-hidden />
+      </a>
+      <button type="button" aria-haspopup="dialog" onClick={open}>
+        <List size={17} aria-hidden />
+        <span className="sr-only">目录，正在读</span>
+        <span>
+          {isStepped(lesson) && step >= 0 && <i>{step + 1}</i>}
+          {lesson.sections[step]?.title ?? lesson.label}
+        </span>
+      </button>
+      <a
+        href={after && '#' + after}
+        aria-disabled={!after || undefined}
+        aria-label="下一步"
+      >
+        <ArrowRight size={19} aria-hidden />
+      </a>
     </nav>
   );
 }
 
-const Article = memo(function Article({
-  guide,
-  lesson,
-}: {
-  guide: Guide;
-  lesson: Lesson;
-}) {
-  const i = guide.lessons.indexOf(lesson);
-  const prev = guide.lessons[i - 1];
-  const next = guide.lessons[i + 1];
-  return (
-    <article
-      className="hb-lesson"
-      id={lesson.id}
-      tabIndex={-1}
-      aria-labelledby={lesson.id + '-title'}
-    >
-      <header>
-        <p className="hb-edition">
-          {guide.name}
-          <span>{guide.edition}</span>
-        </p>
-        <h2 id={lesson.id + '-title'}>{lesson.title}</h2>
-        <p className="hb-lead">{lesson.lead}</p>
-        {lesson.actions && <Actions items={lesson.actions} />}
-      </header>
-      {lesson.sections.map(({ key, title, blocks }, index) => {
-        const id = lesson.id + '-' + key;
-        return (
-          <section
-            key={id}
-            id={id}
-            tabIndex={-1}
-            aria-labelledby={id + '-heading'}
-          >
-            <h3 id={id + '-heading'}>
-              {lesson.group !== '常见问题' && (
-                <span className="hb-no">{index + 1}</span>
-              )}
-              <a href={'#' + id}>
-                {title}
-                <Link2 size={17} aria-label="本节链接" />
-              </a>
-            </h3>
-            {blocks.map((item, j) => (
-              <Content item={item} key={j} />
-            ))}
-          </section>
-        );
-      })}
-      <footer>
-        {lesson.sections.some((s) =>
-          s.blocks.some((b) => typeof b !== 'string' && 'image' in b),
-        ) && <p className="hb-credit">{guide.credit}</p>}
-        <Actions
-          items={guide.sources.filter(
-            ([, href]) => !lesson.actions?.some(([, url]) => url === href),
-          )}
-        />
-        <nav aria-label="相邻章节" className="hb-page-links">
-          {prev && (
-            <a href={'#' + prev.id}>
-              <small>
-                <ArrowLeft size={15} aria-hidden />
-                上一章
-              </small>
-              {prev.label}
-            </a>
-          )}
-          {next ? (
-            <a href={'#' + next.id}>
-              <small>
-                下一章
-                <ArrowRight size={15} aria-hidden />
-              </small>
-              {next.label}
-            </a>
-          ) : (
-            <a href={'#' + guide.id}>
-              <small>
-                回到开头
-                <ArrowRight size={15} aria-hidden />
-              </small>
-              {guide.lessons[0].label}
-            </a>
-          )}
-        </nav>
-      </footer>
-    </article>
-  );
-});
+// 页面还在下载时就要知道显示封面还是正文：等解析到那一课再切换，封面会先闪一下，
+// 封面上的截图也白下载。这一小段排在封面之前，先记下地址是不是指向手册里的某一处。
+const books = [...guides.map(({ id }) => id), ...Object.values(aliases)];
+const early = `if(/^#(${books.join('|')})(-|$)/.test(location.hash))document.documentElement.dataset.docs='reading';`;
+
+const typing = (target: EventTarget | null) =>
+  target instanceof HTMLElement &&
+  !!target.closest('input, textarea, select, [contenteditable]');
 
 export function Library() {
-  const address = useSyncExternalStore(observeHash, hash, serverHash);
+  const address = useAddress();
+  const ready = address !== null;
+  const reading = !!address;
   const { guide, lesson } = locate(address || '');
-  const [panel, setPanel] = useState<'search' | 'contents' | null>(null);
+  const step = useReading(guide, reading ? lesson : null, address);
+  const [panel, setPanel] = useState<'search' | 'contents' | 'books' | null>(
+    null,
+  );
+  const root = useRef<HTMLDivElement>(null);
+  const seen = useRef<string | null>(null);
   const close = () => setPanel(null);
+  const search = useCallback(() => setPanel('search'), []);
+
+  const show = useCallback((id: string) => {
+    const target = document.getElementById(id);
+    const article = target?.closest<HTMLElement>('.hb-lesson');
+    if (!target || !article) return;
+    // 短地址是课前的一个空锚点，焦点交给整篇课文
+    (target.hasAttribute('tabindex') ? target : article).focus({
+      preventScroll: true,
+    });
+    target.scrollIntoView({ behavior: 'instant' });
+  }, []);
 
   // 直接打开带锚点的地址、从更新日志跳转和浏览器后退都要等相应章节可见再定位。
   useLayoutEffect(() => {
-    if (!address) return;
-    const target = document.getElementById(address);
-    if (!target?.closest('.hb-lesson')) return;
-    target.focus({ preventScroll: true });
-    target.scrollIntoView({ behavior: 'instant' });
-  }, [address]);
+    const before = seen.current;
+    seen.current = address;
+    if (address) show(address);
+    else if (before) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      root.current
+        ?.querySelector<HTMLElement>('.hb-cover h2')
+        ?.focus({ preventScroll: true });
+    }
+  }, [address, show]);
+
+  /** 从搜索过来：到了那一节，标题底色亮一下，告诉读者落在哪里。 */
+  function go(id: string) {
+    if (window.location.hash === '#' + id) show(id);
+    else window.location.hash = id;
+    const target = document.getElementById(id);
+    const heading = target?.querySelector('h3, h2');
+    heading?.classList.remove('hb-landed');
+    requestAnimationFrame(() => heading?.classList.add('hb-landed'));
+  }
 
   useEffect(() => {
     const shortcut = (event: KeyboardEvent) => {
-      if (
-        (event.metaKey || event.ctrlKey) &&
-        event.key.toLowerCase() === 'k' &&
-        !event.isComposing &&
-        !document.querySelector('dialog[open]')
-      ) {
-        event.preventDefault();
-        setPanel('search');
-      }
+      if (event.isComposing || document.querySelector('dialog[open]')) return;
+      const combo =
+        (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k';
+      const slash =
+        event.key === '/' &&
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !event.altKey &&
+        !typing(event.target);
+      if (!combo && !slash) return;
+      event.preventDefault();
+      setPanel('search');
     };
     window.addEventListener('keydown', shortcut);
     return () => window.removeEventListener('keydown', shortcut);
   }, []);
 
+  function home(e: MouseEvent) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    openCover();
+  }
+
   return (
-    <div className="hb" data-ready={address !== null || undefined}>
+    <div
+      ref={root}
+      className="hb"
+      data-ready={ready || undefined}
+      data-reading={reading || undefined}
+    >
+      <script
+        // 只在服务器返回的页面里执行一次；站内跳转过来时地址已经知道了
+        type={ready ? 'text/plain' : undefined}
+        // oxlint-disable-next-line react/no-danger -- 固定的一小段脚本，只含手册自己的编号
+        dangerouslySetInnerHTML={{ __html: early }}
+      />
       <header className="hb-bar">
         <div className="hb-size">
           <h1>
-            <BookOpen aria-hidden size={20} />
-            产品文档
+            <a href={DOCS} onClick={home}>
+              <BookOpen aria-hidden size={20} />
+              产品文档
+            </a>
           </h1>
-          <Products guide={address === null ? undefined : guide} />
+          <Products guide={reading ? guide : undefined} />
           <button
             className="hb-menu-button"
             type="button"
             aria-haspopup="dialog"
-            onClick={() => setPanel('contents')}
+            onClick={() => setPanel('books')}
           >
-            <List size={18} aria-hidden />
+            <ProductGlyph id={guide.id} />
             {guide.name}
             <ChevronDown size={15} aria-hidden />
           </button>
@@ -315,50 +254,77 @@ export function Library() {
             className="hb-search-button"
             aria-label="搜索产品文档"
             aria-haspopup="dialog"
-            onClick={() => setPanel('search')}
+            onClick={search}
             type="button"
           >
             <Search aria-hidden size={17} />
-            <span>搜索文档</span>
-            <kbd>⌘ K</kbd>
+            <span>搜索手册、步骤或命令</span>
+            <kbd aria-hidden>/</kbd>
           </button>
         </div>
       </header>
-      <div className="hb-size hb-books">
+      {!reading && <Cover search={search} />}
+      <div className="hb-size hb-books" hidden={ready && !reading}>
         {guides.map((book) => (
           <div
             key={book.id}
             className="hb-book"
-            hidden={address !== null && book !== guide}
+            hidden={reading && book !== guide}
           >
-            <Chapters
-              guide={book}
-              lesson={address === null ? undefined : lesson}
-            />
-            <div className="hb-text">
-              {book.lessons.map((chapter) => (
-                <div
-                  key={chapter.id}
-                  className="hb-sheet"
-                  hidden={address !== null && chapter !== lesson}
-                >
-                  <Article guide={book} lesson={chapter} />
-                </div>
-              ))}
-            </div>
-            {address !== null && book === guide && <Steps lesson={lesson} />}
+            <Chapters guide={book} lesson={reading ? lesson : undefined} />
+            {book.lessons.map((chapter) => (
+              <div
+                key={chapter.id}
+                className="hb-sheet"
+                hidden={reading && chapter !== lesson}
+              >
+                <Article guide={book} lesson={chapter} />
+                <Steps
+                  lesson={chapter}
+                  current={chapter === lesson ? Math.max(0, step) : 0}
+                />
+              </div>
+            ))}
           </div>
         ))}
       </div>
-      {panel === 'search' && <SearchBox close={close} />}
-      {panel === 'contents' && (
-        <Overlay variant="contents" label="产品和章节" onDismiss={close}>
+      {reading && (
+        <Pager
+          guide={guide}
+          lesson={lesson}
+          step={step}
+          open={() => setPanel('contents')}
+        />
+      )}
+      {panel === 'search' && <SearchBox close={close} go={go} />}
+      {panel === 'books' && (
+        <Overlay variant="contents" label="换一本手册" onDismiss={close}>
           <div className="hb-menu-heading">
-            产品文档
+            <a
+              href={DOCS}
+              onClick={(e) => {
+                close();
+                home(e);
+              }}
+            >
+              <BookOpen aria-hidden size={19} />
+              产品文档
+            </a>
             <Dismiss close={close} />
           </div>
           <Products guide={guide} close={close} />
           <Chapters guide={guide} lesson={lesson} close={close} />
+        </Overlay>
+      )}
+      {panel === 'contents' && (
+        <Overlay variant="contents" label="目录" onDismiss={close}>
+          <div className="hb-menu-heading">
+            {lesson.label}
+            <Dismiss close={close} />
+          </div>
+          <Steps lesson={lesson} current={Math.max(0, step)} close={close} />
+          <Chapters guide={guide} lesson={lesson} close={close} />
+          <Products guide={guide} close={close} />
         </Overlay>
       )}
     </div>
