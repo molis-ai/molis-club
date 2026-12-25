@@ -265,22 +265,33 @@ for (const text of [
 ])
   assert(pricing.includes(text), `pricing: ${text}`);
 const harness = mainOf(await html('/work-harness'));
-assert.equal(count(harness, /name="wh-approval"/g), 2);
-assert.equal(count(harness, /name="wh-evidence"/g), 4);
-assert.equal(count(harness, /name="wh-handover"/g), 3);
 assert.equal(count(harness, /先查送达记录/g), 2);
 for (const text of [
   'Work Harness Benchmark',
-  '多人协作',
+  '只看最后那份文件',
   '评测标准',
+  '评测体系建设中',
   '我们想推出',
-  '场景示意',
-  '交接示意',
-  '交互示意',
+  '成品检查',
+  '一票否决',
   '接待组共享名单',
   '晚班接手时',
+  'Track A',
+  'Track B',
+  '留题',
+  '合格件数',
+  '尚未开放',
+  '待获准披露',
+  '场景示意',
+  '交互示意',
+  '空表位',
+  '无数据',
+  '不代表实际工具接口',
+  'href="/contact?topic=harness"',
 ])
   assert(harness.includes(text), `work-harness: ${text}`);
+// 未加载脚本时，四处岔口各自的稳妥做法都写在页面上
+assert.equal(count(harness, /稳妥做法：/g), 4);
 assert.doesNotMatch(
   harness,
   /probe-v|core-v|双端校准|实测记录|正式参测|产品排名/,

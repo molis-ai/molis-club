@@ -1,0 +1,652 @@
+/* =====================================================================
+   屏 2 ·「行业缺的那把尺子」
+   满幅深色。整段比视口高出一截，里面那一屏钉住（sticky，原生滚动）：
+   --w 进场时照片从一道窄缝开到满幅；--f 取景框从成品拉开到整条；--e 刻度从右往左刻出来；--z 最后落下的几处标注。
+   没有 JS、减少动态、视口太矮时不钉，直接是刻好的样子。
+   ===================================================================== */
+.m-wh-gap {
+  position: relative;
+  height: calc(100svh + 72svh);
+}
+.m-wh-gap-stick {
+  --t: var(--pin, 0);
+  --w: clamp(0, calc((var(--p, 1) - 0.03) / 0.22), 1);
+  --f: clamp(0, calc((var(--t) - 0.06) / 0.4), 1);
+  --e: clamp(0, calc((var(--t) - 0.34) / 0.44), 1);
+  --z: clamp(0, calc((var(--t) - 0.76) / 0.16), 1);
+  --gap: 1 - var(--w);
+  position: sticky;
+  top: 0;
+  isolation: isolate;
+  height: 100svh;
+  overflow: clip;
+  background: #0f2228;
+  color: #fbfaf7;
+  clip-path: inset(
+    calc((1 - var(--w)) * 9%) calc((1 - var(--w)) * 38%) round
+      calc((1 - var(--w)) * 16px)
+  );
+}
+html:not(.js) .m-wh-gap {
+  height: auto;
+}
+html:not(.js) .m-wh-gap-stick {
+  --t: 1;
+  --w: 1;
+  position: relative;
+  min-height: max(100svh, 700px);
+}
+.m-wh-gap-photo {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  /* 镜筒口在照片的 79.9% × 38.4% 处：对位也取这一点，裁成什么比例它都落在同一处 */
+  object-position: 79.9% 38.4%;
+  filter: grayscale(1) contrast(1.08) brightness(0.66);
+  scale: calc(1.06 - 0.06 * var(--w));
+}
+.m-wh-gap-tint {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    linear-gradient(
+      to bottom,
+      rgb(21 50 60 / 0.35),
+      transparent 40%,
+      rgb(8 18 22 / 0.5)
+    ),
+    linear-gradient(
+      to bottom,
+      rgb(21 50 60 / 0.62),
+      rgb(21 50 60 / 0.38) 46%,
+      rgb(10 24 29 / 0.78) 78%,
+      rgb(8 18 22 / 0.92)
+    );
+  mix-blend-mode: multiply;
+}
+.m-wh-gap-in {
+  --gb: clamp(24px, 4.6svh, 48px);
+  --gu: 62px;
+  --cw: calc(100% - 2 * var(--gutter));
+  --cell: calc(var(--cw) / 14);
+  --eye: 38.4%;
+  position: relative;
+  height: 100%;
+}
+
+/* ---------- 上方的两句话 ---------- */
+.m-wh-gap-say {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  top: calc(var(--header) + clamp(18px, 3.6svh, 34px));
+  max-width: 1010px;
+}
+.m-wh-gap-say h2 {
+  font: 300 clamp(28px, 3.2vw, 46px)/1.36 var(--sans);
+  letter-spacing: -0.015em;
+}
+.m-wh-gap-say h2 span {
+  display: block;
+}
+.m-wh-gap-say p {
+  margin-top: clamp(10px, 1.8svh, 16px);
+  font-size: clamp(15px, 1.18vw, 17px);
+  line-height: 1.8;
+  color: rgb(251 250 247 / 0.78);
+}
+.m-wh-gap-say b {
+  font-weight: 400;
+  color: #fbfaf7;
+}
+.m-wh-gap .m-wh-gap-note {
+  position: absolute;
+  right: var(--gutter);
+  top: calc(var(--header) + clamp(22px, 4svh, 40px));
+  border-color: rgb(251 250 247 / 0.45);
+  color: rgb(251 250 247 / 0.8);
+}
+
+/* ---------- 镜筒里只有它 ---------- */
+.m-wh-gap-product {
+  position: absolute;
+  left: calc(var(--gutter) + var(--cw) - var(--cell) / 2 - 56px);
+  top: calc(var(--eye) - 48px);
+  width: 112px;
+  padding: 5px 5px 4px;
+  background: #fffef9;
+  color: #273638;
+  rotate: -3deg;
+  box-shadow: 0 14px 26px -10px rgb(0 0 0 / 0.6);
+}
+.m-wh-gap-product img {
+  width: 100%;
+  aspect-ratio: 1.6;
+  object-fit: cover;
+  object-position: 55% 60%;
+}
+.m-wh-gap-product span {
+  display: block;
+  padding-top: 3px;
+  font-size: 9px;
+  line-height: 1.5;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+.m-wh-gap-sight {
+  position: absolute;
+  left: calc(79.9vw - (100vw - 100%) / 2 + 4px);
+  right: calc(var(--gutter) + var(--cell) / 2 + 62px);
+  top: var(--eye);
+  border-top: 1px dashed rgb(251 250 247 / 0.7);
+  opacity: calc(1 - var(--f) * 3);
+}
+.m-wh-gap-drop {
+  position: absolute;
+  left: calc(var(--gutter) + var(--cw) - var(--cell) / 2);
+  top: calc(var(--eye) + 52px);
+  bottom: calc(var(--gb) + var(--gu) + 16px + 64px + 26px + 38px);
+  border-left: 1px dashed rgb(251 250 247 / 0.55);
+  opacity: calc(1 - var(--f) * 3);
+}
+
+/* ---------- 十四步、一把尺子、两只括号 ---------- */
+.m-wh-gap-band {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: var(--gb);
+}
+.m-wh-gap-steps {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  height: 60px;
+}
+.m-wh-gap-steps::before {
+  content: '';
+  position: absolute;
+  left: calc(100% / 28);
+  right: calc(100% / 28);
+  top: 30px;
+  border-top: 1px solid rgb(251 250 247 / 0.45);
+}
+.m-wh-gap-steps li {
+  position: relative;
+}
+.m-wh-gap-steps li > i {
+  position: absolute;
+  left: 50%;
+  top: 30px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #0f2228;
+  box-shadow: inset 0 0 0 1.3px rgb(251 250 247 / 0.7);
+  translate: -50% -50%;
+}
+.m-wh-gap-steps li[data-bad] > i {
+  width: 19px;
+  height: 19px;
+  background: var(--accent);
+  box-shadow: 0 0 0 5px rgb(234 146 96 / 0.22);
+}
+.m-wh-gap-steps li[data-end] > i {
+  background: #fbfaf7;
+  box-shadow: none;
+}
+.m-wh-gap-steps li > span:not(.sr-only) {
+  --stem: 26px;
+  position: absolute;
+  left: 50%;
+  bottom: calc(30px + 12px + var(--stem));
+  translate: -50% 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.m-wh-gap-steps li > span:not(.sr-only)::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  height: var(--stem);
+  border-left: 1px solid rgb(234 146 96 / 0.7);
+}
+.m-wh-gap-steps li[style*='--lv: 3'] > span,
+.m-wh-gap-steps li[style*='--lv:3'] > span {
+  --stem: 62px;
+}
+.m-wh-gap-ruler {
+  position: relative;
+  height: 64px;
+  margin-top: 26px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: linear-gradient(#fffef9, #f2efe7);
+  color: #1e1d1b;
+  box-shadow:
+    0 18px 30px -12px rgb(0 0 0 / 0.6),
+    inset 0 1px 0 #fff;
+}
+.m-wh-gap-ruler > p {
+  position: absolute;
+  inset: 0 var(--cell-in, calc(100% / 14)) 0 0;
+  display: grid;
+  place-items: center;
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent 0 7px,
+    rgb(30 29 27 / 0.045) 7px 8px
+  );
+  font-size: 13px;
+  letter-spacing: 0.5em;
+  text-indent: 0.5em;
+  color: rgb(30 29 27 / 0.5);
+  opacity: calc(1 - var(--e) * 1.8);
+}
+/* 四道刻度从右往左刻出来；一开始只有最右一格（成品）有刻度 */
+.m-wh-gap-rows {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: repeat(4, 1fr);
+  clip-path: inset(
+    0 0 0 calc((1 - var(--e)) * (100% - var(--cell-in, 100% / 14)))
+  );
+}
+.m-wh-gap-rows > div {
+  position: relative;
+  border-top: 1px solid rgb(30 29 27 / 0.1);
+  background:
+    repeating-linear-gradient(
+        to right,
+        rgb(30 29 27 / 0.75) 0 1px,
+        transparent 1px 0.7143%
+      )
+      0 0 / 100% 5px no-repeat,
+    repeating-linear-gradient(
+        to right,
+        rgb(30 29 27 / 0.9) 0 1px,
+        transparent 1px 7.143%
+      )
+      0 0 / 100% 9px no-repeat;
+}
+.m-wh-gap-rows > div:first-child {
+  border-top: 0;
+}
+.m-wh-gap-rows b {
+  position: absolute;
+  left: 0;
+  top: 1px;
+  bottom: 0;
+  padding: 0 10px 0 12px;
+  background: linear-gradient(to right, #f8f6f0 76%, transparent);
+  font: 400 10.5px/14px var(--sans);
+  opacity: var(--z);
+}
+.m-wh-gap-rows i {
+  position: absolute;
+  left: calc(var(--x) * 100%);
+  top: 0;
+  width: 2px;
+  height: 13px;
+  margin-left: -1px;
+  background: var(--accent-ink);
+  transform-origin: 50% 0;
+  scale: 1 var(--z);
+}
+.m-wh-gap-rows i::after {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: 9px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.35;
+}
+.m-wh-gap-only {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: var(--cell-in, calc(100% / 14));
+  padding: 1px 0 5px;
+  border-left: 1px solid rgb(30 29 27 / 0.25);
+  background: linear-gradient(to top, #f4f1ea 70%, transparent);
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: 0.1em;
+  text-align: center;
+}
+.m-wh-gap-under {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--cell-in, calc(100% / 14));
+  column-gap: 8px;
+  min-height: var(--gu);
+  margin-top: 16px;
+  font-size: 15px;
+  line-height: 1.7;
+}
+.m-wh-gap-under p {
+  position: relative;
+  padding-top: 14px;
+}
+.m-wh-gap-under p::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 7px;
+  border: 1px solid rgb(251 250 247 / 0.55);
+  border-top: 0;
+}
+.m-wh-gap-under p + p {
+  display: flex;
+  justify-content: flex-end;
+  white-space: nowrap;
+}
+.m-wh-gap-under small {
+  display: block;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: rgb(251 250 247 / 0.62);
+}
+.m-wh-gap-under em {
+  margin-left: 1em;
+  font-style: normal;
+  color: #fbfaf7;
+  opacity: var(--z);
+}
+
+/* ---------- 取景框：从成品拉开到整条 ---------- */
+.m-wh-gap-finder {
+  --l0: calc(var(--gutter) + var(--cw) - var(--cell) / 2 - 72px);
+  --r0: calc(var(--gutter) + var(--cell) / 2 - 72px);
+  --t0: calc(var(--eye) - 62px);
+  --b0: calc(100% - var(--eye) - 56px);
+  --l1: calc(var(--gutter) - 16px);
+  --r1: calc(var(--gutter) - 16px);
+  --t1: calc(100% - var(--gb) - var(--gu) - 256px);
+  --b1: calc(var(--gb) + var(--gu) + 8px);
+  position: absolute;
+  left: calc(var(--l0) + (var(--l1) - var(--l0)) * var(--f));
+  right: calc(var(--r0) + (var(--r1) - var(--r0)) * var(--f));
+  top: calc(var(--t0) + (var(--t1) - var(--t0)) * var(--f));
+  bottom: calc(var(--b0) + (var(--b1) - var(--b0)) * var(--f));
+  box-shadow: inset 0 0 0 1px rgb(251 250 247 / 0.75);
+  pointer-events: none;
+}
+.m-wh-gap-finder > i {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #fbfaf7;
+}
+.m-wh-gap-finder > i:nth-child(1) {
+  left: -1px;
+  top: -1px;
+  border-right: 0;
+  border-bottom: 0;
+}
+.m-wh-gap-finder > i:nth-child(2) {
+  right: -1px;
+  top: -1px;
+  border-left: 0;
+  border-bottom: 0;
+}
+.m-wh-gap-finder > i:nth-child(3) {
+  left: -1px;
+  bottom: -1px;
+  border-right: 0;
+  border-top: 0;
+}
+.m-wh-gap-finder > i:nth-child(4) {
+  right: -1px;
+  bottom: -1px;
+  border-left: 0;
+  border-top: 0;
+}
+.m-wh-gap-finder em {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 6px);
+  font: 400 12px/1.6 var(--sans);
+  font-style: normal;
+  color: rgb(251 250 247 / 0.85);
+  white-space: nowrap;
+}
+.m-wh-gap-finder em > span {
+  opacity: clamp(0, calc((var(--f) - 0.8) * 5), 1);
+}
+
+/* ---------- 窄一些：四句话排成一道阶梯 ---------- */
+@media (max-width: 1040px) {
+  .m-wh-gap-steps li > span:not(.sr-only) {
+    --stem: calc(var(--lv) * 24px - 8px);
+    translate: -8px 0;
+    padding-left: 8px;
+    font-size: 13px;
+  }
+  .m-wh-gap-steps li > span:not(.sr-only)::after {
+    left: 8px;
+  }
+  .m-wh-gap-steps li[style*='--lv: 3'] > span,
+  .m-wh-gap-steps li[style*='--lv:3'] > span {
+    --stem: calc(var(--lv) * 24px - 8px);
+  }
+  .m-wh-gap-steps li[style*='--lv: 1'] > span,
+  .m-wh-gap-steps li[style*='--lv:1'] > span {
+    left: auto;
+    right: 50%;
+    translate: 8px 0;
+    padding: 0 8px 0 0;
+  }
+  .m-wh-gap-steps li[style*='--lv: 1'] > span::after,
+  .m-wh-gap-steps li[style*='--lv:1'] > span::after {
+    left: auto;
+    right: 8px;
+  }
+  .m-wh-gap-finder {
+    --t1: calc(100% - var(--gb) - var(--gu) - 290px);
+  }
+}
+
+/* ---------- 手机：照片整幅放在文字下面，十四步压成七个点，两句对照上下排 ---------- */
+@media (max-width: 780px) {
+  .m-wh-gap {
+    height: calc(100svh + 60svh);
+  }
+  .m-wh-gap-in {
+    --gb: 20px;
+    --gu: 104px;
+    --cell: calc(var(--cw) / 7);
+    --eye: calc(232px + 66.67vw * 0.384);
+  }
+  .m-wh-gap-photo {
+    inset: 232px 0 auto;
+    height: 66.67vw;
+    object-position: 50% 50%;
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      #000 14%,
+      #000 70%,
+      transparent
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      #000 14%,
+      #000 70%,
+      transparent
+    );
+  }
+  .m-wh-gap-tint {
+    background: linear-gradient(
+      to bottom,
+      rgb(21 50 60 / 0.5),
+      rgb(21 50 60 / 0.35) 46%,
+      rgb(10 24 29 / 0.7)
+    );
+  }
+  .m-wh-gap-say {
+    top: calc(var(--header) + 12px);
+  }
+  .m-wh-gap-say h2 {
+    font-size: clamp(24px, 6.6vw, 28px);
+    line-height: 1.34;
+  }
+  .m-wh-gap-say h2 span {
+    display: inline;
+  }
+  .m-wh-gap-say p {
+    margin-top: 8px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .m-wh-gap .m-wh-gap-note {
+    left: var(--gutter);
+    right: auto;
+    top: calc(232px + 66.67vw - 34px);
+  }
+  .m-wh-gap-product {
+    left: auto;
+    right: 10px;
+    top: calc(var(--eye) - 28px);
+    width: 62px;
+    padding: 3px 3px 2px;
+  }
+  .m-wh-gap-product span {
+    font-size: 6px;
+    letter-spacing: 0.04em;
+  }
+  .m-wh-gap-sight {
+    display: none;
+  }
+  .m-wh-gap-drop {
+    left: auto;
+    right: calc(var(--gutter) + var(--cell) / 2);
+    top: calc(var(--eye) + 30px);
+    bottom: calc(var(--gb) + var(--gu) + 16px + 56px + 20px + 20px);
+  }
+  .m-wh-gap-steps {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    height: 36px;
+  }
+  .m-wh-gap-steps::before {
+    left: calc(100% / 14);
+    right: calc(100% / 14);
+    top: 18px;
+  }
+  .m-wh-gap-steps li:not([data-keep]) {
+    display: none;
+  }
+  .m-wh-gap-steps li > i {
+    top: 18px;
+  }
+  .m-wh-gap-steps li > span:not(.sr-only) {
+    --stem: calc(var(--lv) * 22px - 12px);
+    bottom: calc(18px + 12px + var(--stem));
+    font-size: 12.5px;
+  }
+  .m-wh-gap-ruler {
+    --cell-in: calc(100% / 7);
+    height: 56px;
+    margin-top: 20px;
+  }
+  .m-wh-gap-ruler > p {
+    font-size: 12px;
+    letter-spacing: 0.24em;
+  }
+  .m-wh-gap-rows i {
+    left: calc(var(--xm) * 100%);
+  }
+  .m-wh-gap-rows b {
+    padding: 0 6px 0 6px;
+    font-size: 9.5px;
+    line-height: 12px;
+  }
+  .m-wh-gap-only {
+    font-size: 9.5px;
+    letter-spacing: 0;
+    padding-bottom: 3px;
+  }
+  .m-wh-gap-under {
+    --cell-in: calc(100% / 7);
+    display: block;
+    margin-top: 12px;
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+  .m-wh-gap-under p {
+    padding-top: 0;
+  }
+  .m-wh-gap-under p::before {
+    display: none;
+  }
+  .m-wh-gap-under p + p {
+    display: block;
+    margin-top: 6px;
+    white-space: normal;
+    color: rgb(251 250 247 / 0.78);
+  }
+  .m-wh-gap-under small {
+    font-size: 12px;
+  }
+  .m-wh-gap-under em {
+    display: block;
+    margin: 0;
+  }
+  .m-wh-gap-finder {
+    --l0: calc(100% - 6px - 62px - 14px);
+    --r0: 0px;
+    --t0: calc(var(--eye) - 38px);
+    --b0: calc(100% - var(--eye) - 34px);
+    --l1: calc(var(--gutter) - 8px);
+    --r1: calc(var(--gutter) - 8px);
+    --t1: calc(
+      100% - var(--gb) - var(--gu) - 16px - 56px - 20px - 36px - 100px
+    );
+    --b1: calc(var(--gb) + var(--gu) + 8px);
+  }
+  .m-wh-gap-finder em {
+    font-size: 11px;
+    /* 拉开之前标签比框宽，向左伸出去 */
+    translate: calc((1 - var(--f)) * (82px - 100%)) 0;
+  }
+  .m-wh-gap-finder em > span {
+    display: none;
+  }
+}
+
+/* ---------- 减少动态、视口太矮：不钉，直接是刻好的样子 ---------- */
+@media (prefers-reduced-motion: reduce), (max-height: 639px) {
+  .m-wh-gap {
+    height: auto;
+  }
+  .m-wh-gap-stick {
+    --t: 1;
+    --w: 1;
+    position: relative;
+    min-height: max(100svh, 700px);
+  }
+}
+@media (max-width: 780px) and (max-height: 719px) {
+  .m-wh-gap {
+    height: auto;
+  }
+  .m-wh-gap-stick {
+    --t: 1;
+    --w: 1;
+    position: relative;
+    min-height: 760px;
+  }
+}

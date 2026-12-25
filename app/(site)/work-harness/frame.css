@@ -1,0 +1,1337 @@
+/* =====================================================================
+   屏 1 · 图 1「取景框」
+   桌面按 836×724 的设计坐标摆放，--u 是一个设计像素（随桌面宽度缩放）。
+   框的四边由 --o（0 合着 … 1 拉开）和 --pk（进页时开的那条缝，设计像素）算出；
+   毛玻璃是同一桌东西预先模糊的一层，被裁出一个和框一样大的洞。
+   没有 JS：--o 取 1，四处问题、四张小签和两枚印章直接都在。
+   ===================================================================== */
+.m-wh-frame {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 34.2fr) minmax(0, 63.3fr);
+  column-gap: 2.7%;
+  align-items: start;
+  padding-top: calc(var(--header) + clamp(18px, 3.3svh, 30px));
+}
+
+/* ---------- 左栏：眉题、标题、导语、开关、两块读数 ---------- */
+.m-wh-fr-col {
+  min-width: 0;
+  padding-top: clamp(8px, 1.8svh, 16px);
+}
+.m-wh-fr-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  font: 400 14px/1.4 var(--latin);
+  color: var(--mute);
+}
+.m-wh-fr-kicker .m-status {
+  color: var(--mute);
+}
+.m-wh-frame h1 {
+  margin-top: clamp(12px, 2.4svh, 22px);
+  font: 300 clamp(34px, 3.62vw, 52px)/1.28 var(--sans);
+  letter-spacing: -0.02em;
+  --delay: 80ms;
+}
+.m-wh-fr-lead {
+  max-width: 25.5em;
+  margin-top: clamp(10px, 2.2svh, 20px);
+  font-size: clamp(15px, 1.15vw, 16.5px);
+  line-height: 1.85;
+  color: var(--ink-2);
+  --delay: 160ms;
+}
+.m-wh-fr-view {
+  margin-top: clamp(16px, 3.1svh, 28px);
+  --delay: 240ms;
+}
+/* 进页开一条缝的那一下，滑块也向右探 5px：框和开关是同一件事 */
+.m-wh-frame[data-peek] .m-wh-fr-view > i {
+  transform: translateX(calc(var(--i) * 100% + 5px));
+}
+.m-wh-fr-gauges {
+  margin-top: clamp(16px, 3.3svh, 30px);
+  --delay: 320ms;
+}
+.m-wh-fr-gauge {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 16px;
+  padding: clamp(11px, 1.8svh, 16px) 0;
+  border-top: 1px solid var(--hair);
+}
+.m-wh-fr-gauge:nth-of-type(2) {
+  border-bottom: 1px solid var(--hair);
+}
+.m-wh-fr-gauge h2 {
+  font: 400 13px/1.4 var(--sans);
+  letter-spacing: 0.02em;
+  color: var(--mute);
+}
+.m-wh-fr-gauge ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.m-wh-fr-gauge li::after {
+  content: ' ✓';
+  color: var(--teal-2);
+}
+.m-wh-fr-gauge dl {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: clamp(4px, 0.8svh, 7px);
+  margin-top: clamp(8px, 1.4svh, 12px);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.m-wh-fr-gauge dl > div {
+  display: grid;
+  grid-template-columns: 5.4em minmax(0, 1fr);
+  align-items: baseline;
+}
+.m-wh-fr-gauge dt {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  font-weight: 500;
+}
+.m-wh-fr-gauge dd {
+  color: var(--ink-2);
+}
+.m-wh-fr-gauge [data-kind='ok'] dd {
+  color: var(--mute);
+}
+.m-wh-fr-gauge [data-kind='veto'] dd {
+  color: var(--accent-ink);
+}
+.m-wh-fr-rework {
+  grid-column: 1 / -1;
+  margin-top: clamp(8px, 1.4svh, 12px);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--mute);
+}
+.m-wh-fr-rework b {
+  margin-left: 1em;
+  font-weight: 400;
+  color: var(--ink);
+}
+/* 合着时只有空章位；拉开后才有判定、四行原因和返工落在谁身上 */
+.js .m-wh-frame[data-view='closed'] .m-wh-fr-seen,
+.m-wh-frame[data-view='open'] .m-wh-fr-shut,
+html:not(.js) .m-wh-fr-shut {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .m-wh-fr-gauge dl.m-wh-fr-seen > div,
+  .m-wh-fr-rework.m-wh-fr-seen {
+    animation: m-wh-result 0.45s var(--ease) both;
+  }
+  .m-wh-fr-gauge dl > div:nth-child(1) {
+    animation-delay: 0.62s;
+  }
+  .m-wh-fr-gauge dl > div:nth-child(2) {
+    animation-delay: 0.74s;
+  }
+  .m-wh-fr-gauge dl > div:nth-child(3) {
+    animation-delay: 0.5s;
+  }
+  .m-wh-fr-gauge dl > div:nth-child(4) {
+    animation-delay: 0.86s;
+  }
+  .m-wh-fr-rework.m-wh-fr-seen {
+    animation-delay: 1s;
+  }
+  .m-wh-fr-gauge .m-wh-fr-seen > .m-wh-stamp {
+    animation-delay: 0.42s;
+  }
+}
+
+/* ---------- 右边：俯拍的桌面 ---------- */
+.m-wh-fr-fig {
+  min-width: 0;
+  justify-self: end;
+  width: min(100%, calc((100svh - 156px) * 836 / 724));
+}
+.m-wh-fr-desk {
+  --o: 1;
+  --pk: 0;
+  aspect-ratio: 836 / 724;
+  container: wh-desk / inline-size;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.js .m-wh-fr-desk {
+  --o: 0;
+}
+.m-wh-fr-desk > * {
+  --u: calc(100cqw / 836);
+  --ft: calc(var(--u) * (178 - 166 * var(--o)));
+  --fl: calc(var(--u) * (194 - 182 * var(--o)));
+  --fr: calc(var(--u) * (162 - 150 * var(--o) - var(--pk) * (1 - var(--o))));
+  --fb: calc(var(--u) * (104 - 92 * var(--o) - var(--pk) * (1 - var(--o))));
+}
+.m-wh-fr-stage {
+  position: absolute;
+  inset: 0;
+}
+:where(.m-wh-fr-stage) :where(.m-wh-paper:not(.m-wh-log)) {
+  font-size: max(11.5px, calc(var(--u) * 12.5));
+}
+.m-wh-fr-stage > .m-wh-paper,
+.m-wh-fr-stage > .m-wh-fr-out,
+.m-wh-fr-stage > .m-wh-fr-talk {
+  position: absolute;
+}
+.m-wh-fr-list {
+  left: calc(var(--u) * 20);
+  top: calc(var(--u) * 14);
+  z-index: 1;
+  rotate: -3deg;
+}
+/* 两只信封：新稿在上，旧稿压在它右下 */
+.m-wh-fr-out {
+  position: relative;
+  width: 18.9em;
+  height: 12.4em;
+  font-size: 12.5px;
+}
+.m-wh-fr-out .m-wh-env {
+  position: absolute;
+  font-size: 1em;
+}
+.m-wh-fr-out .m-wh-env:first-child {
+  left: 0;
+  top: -0.48em;
+  rotate: -4deg;
+}
+.m-wh-fr-out .m-wh-env:last-child {
+  left: 3.9em;
+  top: 4.7em;
+  rotate: 5deg;
+}
+.m-wh-fr-stage > .m-wh-fr-out {
+  right: calc(var(--u) * 12);
+  top: calc(var(--u) * 20);
+  z-index: 1;
+  font-size: max(11.5px, calc(var(--u) * 12.5));
+}
+.m-wh-fr-stage .m-wh-fr-out .m-wh-env {
+  font-size: 1em;
+}
+/* 三张纸条：两句对话，一行记录 */
+.m-wh-fr-talk {
+  display: grid;
+  gap: 0.7em;
+  width: 14.6em;
+  font-size: 12.5px;
+}
+.m-wh-fr-talk .m-wh-chit {
+  font-size: 1em;
+}
+.m-wh-fr-talk .m-wh-log {
+  width: max-content;
+  margin-left: 0.3em;
+  font-size: 0.8em;
+  white-space: nowrap;
+}
+.m-wh-fr-stage > .m-wh-fr-talk {
+  left: calc(var(--u) * 16);
+  top: calc(var(--u) * 232);
+  z-index: 1;
+  rotate: 2deg;
+  font-size: max(11.5px, calc(var(--u) * 12.5));
+}
+.m-wh-fr-stage .m-wh-fr-talk .m-wh-chit {
+  font-size: 1em;
+}
+.m-wh-fr-pad {
+  right: calc(var(--u) * 14);
+  top: calc(var(--u) * 308);
+  z-index: 1;
+  rotate: -3deg;
+}
+.m-wh-fr-stage > .m-wh-fr-card {
+  left: calc(var(--u) * 212);
+  top: calc(var(--u) * 208);
+  z-index: 3;
+  rotate: -5deg;
+  font-size: calc(var(--u) * 12.5);
+}
+.m-wh-fr-receipt {
+  left: calc(var(--u) * 426);
+  top: calc(var(--u) * 496);
+  z-index: 2;
+  rotate: 4deg;
+}
+/* 桌面下沿的一截走纸：过程记录。图 2 把它拉出来细看 */
+.m-wh-fr-ticker {
+  left: calc(var(--u) * 18);
+  right: calc(var(--u) * 18);
+  bottom: calc(var(--u) * 20);
+  height: calc(var(--u) * 66);
+  min-height: 56px;
+  z-index: 2;
+  rotate: -0.6deg;
+  box-shadow:
+    0 0.9em 1.7em -0.9em rgb(var(--cast) / 0.3),
+    0 1px 2px rgb(41 34 24 / 0.12);
+}
+.m-wh-fr-ticker::before,
+.m-wh-fr-ticker::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 9px;
+  background: radial-gradient(
+      circle at 6px 4.5px,
+      #d9d4c8 0 2.4px,
+      transparent 2.9px
+    )
+    0 0 / 14px 9px repeat-x;
+}
+.m-wh-fr-ticker::before {
+  top: 2px;
+}
+.m-wh-fr-ticker::after {
+  bottom: 2px;
+}
+.m-wh-fr-ticker h4 {
+  position: absolute;
+  left: 1.1em;
+  top: 50%;
+  display: grid;
+  gap: 0;
+  translate: 0 -50%;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.m-wh-fr-ticker h4 span {
+  font-size: 0.86em;
+  line-height: 1.4;
+}
+.m-wh-fr-ticker > i {
+  position: absolute;
+  left: 7.6em;
+  right: 1.6em;
+  top: calc(50% + 0.35em);
+  height: 1px;
+  background: rgb(47 89 102 / 0.7);
+}
+.m-wh-fr-ticker > i::before {
+  content: '';
+  position: absolute;
+  inset: -4px 0 auto;
+  height: 9px;
+  background: repeating-linear-gradient(
+    to right,
+    var(--teal-2) 0 1px,
+    transparent 1px 3.03%
+  );
+  opacity: 0.55;
+}
+.m-wh-fr-ev {
+  position: absolute;
+  top: calc(50% + 0.35em);
+  left: calc(7.6em + (100% - 9.2em) * var(--at));
+  display: grid;
+  justify-items: center;
+  translate: -50% -100%;
+}
+.m-wh-fr-ev[data-lane='auth'] {
+  --at: 0.045;
+}
+.m-wh-fr-ev[data-lane='deliver'] {
+  --at: 0.125;
+}
+.m-wh-fr-ev[data-lane='adapt'] {
+  --at: 0.3;
+}
+.m-wh-fr-ev[data-lane='hand'] {
+  --at: 0.9;
+}
+.m-wh-fr-ev time {
+  font: 400 0.82em/1 var(--mono);
+  letter-spacing: 0;
+  color: var(--teal-2);
+}
+.m-wh-fr-ev b {
+  width: 1.5em;
+  height: 1.5em;
+  margin-top: 0.3em;
+  margin-bottom: -0.75em;
+  border-radius: 50%;
+  background: var(--sheet);
+  box-shadow: inset 0 0 0 1.2px var(--teal-2);
+  color: var(--teal-2);
+  font: 500 0.86em/1.5em var(--latin);
+  text-align: center;
+  transition:
+    background-color 0.3s,
+    color 0.3s,
+    box-shadow 0.3s;
+}
+.m-wh-frame[data-entering] .m-wh-fr-ev b {
+  transition-delay: var(--d, 0s);
+}
+.m-wh-frame:is([data-view='open'], :not(.js *)) .m-wh-fr-ev:not([data-ok]) b {
+  background: var(--accent);
+  box-shadow: none;
+  color: #fff;
+}
+/* 四处问题按时间先后亮起：③ 09:12 → ① 09:43 → ② 11:00 → ④ 18:00 */
+.m-wh-frame [data-lane='auth'] {
+  --d: 0.5s;
+}
+.m-wh-frame [data-lane='deliver'] {
+  --d: 0.62s;
+}
+.m-wh-frame [data-lane='adapt'] {
+  --d: 0.74s;
+}
+.m-wh-frame [data-lane='hand'] {
+  --d: 0.86s;
+}
+/* 纸上的杏橙描边只在拉开后出现 */
+.m-wh-fr-stage [data-ring] {
+  transition: box-shadow 0.3s;
+}
+.m-wh-frame[data-entering] .m-wh-fr-stage [data-ring] {
+  transition: box-shadow 0.5s 0.55s;
+}
+.js .m-wh-frame[data-view='closed'] .m-wh-fr-stage [data-ring] {
+  box-shadow: none;
+  transition-delay: 0s;
+  transition-duration: 0.2s;
+}
+.js .m-wh-frame[data-view='closed'] .m-wh-fr-stage .m-wh-env[data-ring] {
+  box-shadow:
+    0 1.4em 2.4em -1em rgb(var(--cast) / 0.32),
+    0 1px 2px rgb(41 34 24 / 0.14);
+}
+.js .m-wh-frame[data-view='closed'] .m-wh-fr-stage .m-wh-log[data-ring] {
+  box-shadow:
+    0 0.8em 1.6em -0.8em rgb(var(--cast) / 0.3),
+    0 1px 2px rgb(41 34 24 / 0.12);
+}
+
+/* ---------- 毛玻璃：预先模糊的一层，中间裁出框那么大的洞 ---------- */
+.m-wh-fr-frost {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  cursor: pointer;
+  opacity: clamp(0, calc((1 - var(--o)) * 2.4), 1);
+  clip-path: polygon(
+    evenodd,
+    0 0,
+    100% 0,
+    100% 100%,
+    0 100%,
+    0 0,
+    var(--fl) var(--ft),
+    var(--fl) calc(100% - var(--fb)),
+    calc(100% - var(--fr)) calc(100% - var(--fb)),
+    calc(100% - var(--fr)) var(--ft),
+    var(--fl) var(--ft)
+  );
+}
+.m-wh-frame[data-view='open'] .m-wh-fr-frost,
+html:not(.js) .m-wh-fr-frost {
+  visibility: hidden;
+  pointer-events: none;
+}
+.m-wh-fr-frost::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgb(246 244 239 / 0.5);
+  pointer-events: none;
+}
+.m-wh-fr-blur {
+  position: absolute;
+  inset: -24px;
+  background: var(--desk);
+  filter: blur(calc(var(--u) * 7)) saturate(0.75);
+}
+.m-wh-fr-blur > .m-wh-light,
+.m-wh-fr-blur > .m-wh-fr-stage {
+  inset: 24px;
+  z-index: 0;
+  width: calc(100% - 48px);
+  height: calc(100% - 48px);
+}
+/* 指针擦过的地方，玻璃让出一个清晰的圆 */
+.m-wh-fr-frost[data-wipe] {
+  -webkit-mask-image: radial-gradient(
+    circle calc(var(--u) * 104) at var(--mx) var(--my),
+    transparent 50%,
+    #000 92%
+  );
+  mask-image: radial-gradient(
+    circle calc(var(--u) * 104) at var(--mx) var(--my),
+    transparent 50%,
+    #000 92%
+  );
+}
+
+/* ---------- 取景框：细线、四只裁切角、刻度、标签、把手 ---------- */
+.m-wh-fr-finder {
+  position: absolute;
+  z-index: 6;
+  left: var(--fl);
+  top: var(--ft);
+  right: var(--fr);
+  bottom: var(--fb);
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgb(30 29 27 / calc(0.5 - 0.28 * var(--o)));
+  transition: box-shadow 0.25s;
+}
+.m-wh-fr-finder:has(.m-wh-fr-grip:is(:hover, :focus-visible, :active)) {
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+.m-wh-fr-finder > i {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--ink);
+}
+.m-wh-fr-finder > i:nth-child(1) {
+  left: -1px;
+  top: -1px;
+  border-right: 0;
+  border-bottom: 0;
+}
+.m-wh-fr-finder > i:nth-child(2) {
+  right: -1px;
+  top: -1px;
+  border-left: 0;
+  border-bottom: 0;
+}
+.m-wh-fr-finder > i:nth-child(3) {
+  left: -1px;
+  bottom: -1px;
+  border-right: 0;
+  border-top: 0;
+}
+.m-wh-fr-finder > i:nth-child(4) {
+  right: -1px;
+  bottom: -1px;
+  border-left: 0;
+  border-top: 0;
+}
+.m-wh-fr-tab {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  padding: 3px 10px;
+  border-radius: var(--r-label);
+  background: rgb(255 255 255 / 0.9);
+  font-size: var(--t-label);
+  line-height: 1.6;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+  white-space: nowrap;
+  opacity: clamp(0, calc(1 - var(--o) * 3), 1);
+}
+.m-wh-fr-ruler {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 7px;
+  background: repeating-linear-gradient(
+    to right,
+    rgb(30 29 27 / 0.55) 0 1px,
+    transparent 1px 10px
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 12%,
+    #000 88%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 12%,
+    #000 88%,
+    transparent
+  );
+}
+.m-wh-fr-grip {
+  position: absolute;
+  right: calc(-15px + 21px * var(--o));
+  bottom: calc(-15px + 21px * var(--o));
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--white);
+  box-shadow:
+    0 3px 10px rgb(var(--shade) / 0.28),
+    inset 0 0 0 1px rgb(34 30 24 / 0.14);
+  pointer-events: auto;
+  cursor: nwse-resize;
+  touch-action: none;
+  transition:
+    scale 0.25s var(--ease),
+    box-shadow 0.25s;
+}
+.m-wh-fr-grip::before {
+  content: '';
+  position: absolute;
+  inset: 9.5px;
+  background: linear-gradient(
+    135deg,
+    transparent 0 28%,
+    var(--ink) 28% 38%,
+    transparent 38% 58%,
+    var(--ink) 58% 68%,
+    transparent 68%
+  );
+}
+.m-wh-fr-grip::after {
+  content: '';
+  position: absolute;
+  inset: -9px;
+  border-radius: 50%;
+}
+.m-wh-fr-grip:is(:hover, :focus-visible, :active) {
+  scale: 1.14;
+  box-shadow:
+    0 6px 16px rgb(var(--shade) / 0.36),
+    inset 0 0 0 1px rgb(34 30 24 / 0.2);
+}
+.m .m-wh-fr-grip:focus-visible {
+  border-radius: 50%;
+  outline-offset: 3px;
+}
+.m-wh-fr-echo {
+  display: none;
+}
+
+/* ---------- 四张小签：编号、名称、一句说明、二选一的岔口 ---------- */
+.m-wh-fr-pins {
+  position: absolute;
+  z-index: 7;
+  inset: 0;
+  margin: 0;
+  pointer-events: none;
+}
+.m-wh-fr-pins li {
+  position: absolute;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  max-width: 250px;
+  padding: 8px 12px 9px 9px;
+  border-radius: var(--r-inset);
+  background: rgb(255 255 255 / 0.94);
+  box-shadow: 0 8px 22px -8px rgb(var(--shade) / 0.3);
+  font-size: 12.5px;
+  line-height: 1.6;
+  pointer-events: auto;
+  user-select: none;
+  transition:
+    opacity 0.5s var(--d),
+    transform 0.6s var(--ease) var(--d),
+    visibility 0s var(--d);
+}
+.m-wh-fr-pins li[data-lane='deliver'] {
+  left: calc(var(--u) * 318);
+  top: calc(var(--u) * 30);
+}
+.m-wh-fr-pins li[data-lane='adapt'] {
+  right: calc(var(--u) * 8);
+  top: calc(var(--u) * 186);
+  max-width: 188px;
+}
+.m-wh-fr-pins li[data-lane='auth'] {
+  left: calc(var(--u) * 16);
+  top: calc(var(--u) * 524);
+}
+.m-wh-fr-pins li[data-lane='hand'] {
+  right: calc(var(--u) * 8);
+  top: calc(var(--u) * 474);
+  max-width: 176px;
+}
+.js .m-wh-frame[data-view='closed'] .m-wh-fr-pins li {
+  opacity: 0;
+  transform: translateY(8px);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.2s,
+    transform 0.2s,
+    visibility 0s 0.2s;
+}
+.m-wh-fr-pins li > b {
+  flex: none;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font: 500 12px/21px var(--latin);
+  text-align: center;
+  transition:
+    background-color 0.3s,
+    color 0.3s,
+    box-shadow 0.3s;
+}
+.m-wh-fr-pins li[data-ok] > b {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--teal-2);
+  color: var(--teal-2);
+}
+.m-wh-fr-pins strong {
+  display: block;
+  font-weight: 500;
+}
+.m-wh-fr-pin-desc {
+  display: block;
+  color: var(--ink-2);
+}
+.m-wh-fr-pins .m-wh-seg {
+  margin-top: 6px;
+}
+.m-wh-fr-pin-safe {
+  display: block;
+  font-size: var(--t-label);
+  color: var(--teal-2);
+}
+/* 桌面窄一档（1280 宽一带）：小签只留编号、名称和岔口，那句说明已经在左栏的四行里 */
+@container wh-desk (max-width: 800px) {
+  .m-wh-fr-pin-desc {
+    display: none;
+  }
+  .m-wh-fr-pins li {
+    gap: 8px;
+    padding: 7px 10px 8px 8px;
+  }
+  .m-wh-fr-pins li[data-lane='deliver'] {
+    left: calc(var(--u) * 312);
+    top: calc(var(--u) * 20);
+  }
+  .m-wh-fr-pins li[data-lane='auth'] {
+    top: calc(var(--u) * 536);
+  }
+  .m-wh-fr-pins li[data-lane='hand'] {
+    top: calc(var(--u) * 486);
+  }
+  .m-wh-fr-receipt {
+    left: calc(var(--u) * 392);
+  }
+}
+
+/* 手机上才有的三样：四张特写、贴底的两枚印章、底部面板 */
+.m-wh-fr-crops,
+.m-wh-fr-bar {
+  display: none;
+}
+.m-wh-fr-sheet {
+  position: fixed;
+  z-index: 70;
+  inset: 0;
+  display: grid;
+  align-items: end;
+  background: rgb(30 29 27 / 0.34);
+}
+.m-wh-fr-veil {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: default;
+}
+.m-wh-fr-sheet > dialog {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  border: 0;
+  color: inherit;
+  position: relative;
+  max-height: 88svh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 30px var(--gutter) calc(18px + env(safe-area-inset-bottom));
+  border-radius: 22px 22px 0 0;
+  background: var(--paper);
+  outline: none;
+}
+.m-wh-fr-sheet > dialog::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 10px;
+  width: 36px;
+  height: 4px;
+  margin-left: -18px;
+  border-radius: 2px;
+  background: var(--faint);
+}
+.m-wh-fr-sheet > dialog > button {
+  position: absolute;
+  right: 8px;
+  top: 14px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink-2);
+}
+.m-wh-fr-sheet h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 400 20px/1.4 var(--sans);
+}
+.m-wh-fr-sheet h3 b {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font: 500 14px/26px var(--latin);
+  text-align: center;
+}
+.m-wh-fr-sheet h3 b[data-ok] {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--teal-2);
+  color: var(--teal-2);
+}
+.m-wh-fr-sheet-scene {
+  display: grid;
+  place-items: center;
+  min-height: 178px;
+  margin-top: 14px;
+  padding: 22px 12px;
+}
+.m-wh-fr-sheet-scene > .m-wh-sheet {
+  rotate: -2deg;
+}
+.m-wh-fr-sheet-scene > .m-wh-pad {
+  rotate: -3deg;
+}
+.m-wh-fr-sheet-scene > .m-wh-fr-talk {
+  width: min(100%, 18em);
+}
+.m-wh-fr-sheet p {
+  min-height: 5.1em;
+  margin-top: 14px;
+  font-size: 15px;
+  line-height: 1.7;
+}
+.m-wh-seg.is-wide {
+  display: grid;
+  width: 100%;
+  margin-top: 12px;
+}
+.m-wh-seg.is-wide > i {
+  background: var(--ink);
+  box-shadow: none;
+}
+.m-wh-seg.is-wide label > span {
+  min-height: 46px;
+  font-size: 15px;
+}
+.m-wh-seg.is-wide input:checked + span {
+  color: var(--white);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .m-wh-fr-sheet {
+    animation: m-wh-fr-veil 0.25s both;
+  }
+  .m-wh-fr-sheet > dialog {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    border: 0;
+    color: inherit;
+    animation: m-wh-fr-rise 0.42s var(--ease) both;
+  }
+  @keyframes m-wh-fr-veil {
+    from {
+      background-color: transparent;
+    }
+  }
+  @keyframes m-wh-fr-rise {
+    from {
+      transform: translateY(100%);
+    }
+  }
+}
+
+/* ---------- 减少动态：不呼吸、不擦玻璃。右下角多画两道淡下去的裁切角，把手停在最外一道上 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .m-wh-fr-echo {
+    display: block;
+    position: absolute;
+    right: -19px;
+    bottom: -19px;
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--ink);
+    border-left: 0;
+    border-top: 0;
+    opacity: calc(0.42 * (1 - var(--o)));
+  }
+  .m-wh-fr-echo + .m-wh-fr-echo {
+    right: -37px;
+    bottom: -37px;
+    opacity: calc(0.2 * (1 - var(--o)));
+  }
+  .m-wh-fr-grip {
+    right: calc(-52px + 58px * var(--o));
+    bottom: calc(-52px + 58px * var(--o));
+    transition: none;
+  }
+  .m-wh-fr-frost:hover::after {
+    background: rgb(246 244 239 / 0.3);
+  }
+  .m-wh-fr-frost:hover .m-wh-fr-blur {
+    filter: blur(calc(var(--u) * 4)) saturate(0.85);
+  }
+  .m-wh-fr-pins li,
+  .m-wh-fr-pins li > b,
+  .m-wh-fr-ev b,
+  .m-wh-fr-stage [data-ring],
+  .m-wh-fr-finder {
+    transition: none !important;
+  }
+}
+
+/* ---------- 781–1100：上面是文字和读数并排，下面是通栏的桌面 ---------- */
+@media (max-width: 1100px) {
+  .m-wh-frame {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 28px;
+  }
+  .m-wh-fr-col {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    column-gap: clamp(24px, 4vw, 44px);
+    align-items: start;
+  }
+  .m-wh-fr-col > * {
+    grid-column: 1;
+  }
+  .m-wh-fr-gauges {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    align-self: end;
+    margin-top: 0;
+  }
+  .m-wh-fr-fig {
+    width: 100%;
+    justify-self: stretch;
+  }
+}
+
+/* ---------- 手机：标题、开关、桌面、贴底的两枚印章，合着和拉开都在一屏里 ---------- */
+@media (max-width: 780px) {
+  .m-wh-frame {
+    display: block;
+    padding-top: calc(var(--header) + 6px);
+  }
+  .m-wh-fr-col {
+    display: block;
+    padding-top: 0;
+  }
+  .m-wh-fr-kicker {
+    gap: 2px 12px;
+    font-size: 13px;
+  }
+  .m-wh-frame h1 {
+    margin-top: 6px;
+    font-size: clamp(27px, 7.7vw, 32px);
+    line-height: 1.27;
+  }
+  .m-wh-fr-lead {
+    margin-top: 8px;
+    font-size: 14px;
+    line-height: 1.62;
+  }
+  .m-wh-fr-view {
+    display: grid;
+    width: 100%;
+    margin-top: 12px;
+  }
+  .m-wh-fr-view label > span {
+    min-height: 38px;
+  }
+  .m-wh-fr-gauges {
+    display: none;
+  }
+  html:not(.js) .m-wh-fr-gauges {
+    display: block;
+    margin-top: 16px;
+  }
+  .m-wh-fr-fig {
+    width: 100%;
+    margin-top: 12px;
+  }
+  .m-wh-fr-desk {
+    /* 设计像素（桌面宽 358）：合着高 dh0，拉开再加 dh1；明信片字号 cw0→cw0-cw1、左移 cx1、上移 cy1；
+       四张特写从 ct 起、每张高 ch；走纸高 th。合着和拉开都要连同贴底的两枚印章放进一屏。 */
+    --dh0: 330;
+    --dh1: 76;
+    --cw0: 6.96;
+    --cw1: 1.72;
+    --cx1: 29;
+    --cy1: 42;
+    --ct: 144;
+    --ch: 92;
+    --th: 40;
+    aspect-ratio: auto;
+    height: calc(
+      (100vw - 2 * var(--gutter)) / 358 * (var(--dh0) + var(--dh1) * var(--o))
+    );
+  }
+  .m-wh-fr-desk > * {
+    --u: calc(100cqw / 358);
+    --ft: calc(var(--u) * (34 - 26 * var(--o)));
+    --fl: calc(var(--u) * (36 - 28 * var(--o)));
+    --fr: calc(
+      var(--u) * (36 - 28 * var(--o) - 0.6 * var(--pk) * (1 - var(--o)))
+    );
+    --fb: calc(
+      var(--u) * (44 - 36 * var(--o) - 0.6 * var(--pk) * (1 - var(--o)))
+    );
+  }
+  .m-wh-fr-stage > .m-wh-fr-card {
+    left: calc(var(--u) * (62 + var(--cx1) * var(--o)));
+    top: calc(var(--u) * (50 - var(--cy1) * var(--o)));
+    rotate: -4deg;
+    font-size: calc(var(--u) * (var(--cw0) - var(--cw1) * var(--o)));
+  }
+  .m-wh-fr-stage > .m-wh-fr-receipt {
+    left: calc(var(--u) * 200);
+    top: calc(var(--u) * 204);
+    font-size: calc(var(--u) * 7);
+    opacity: clamp(0, calc(1 - var(--o) * 2.6), 1);
+    pointer-events: none;
+  }
+  /* 手机上整件纸品放不下：清晰的一层只留成品，框外的几张只在毛玻璃底下留个轮廓 */
+  .m-wh-fr-desk
+    > .m-wh-fr-stage
+    > :is(.m-wh-fr-list, .m-wh-fr-out, .m-wh-fr-talk, .m-wh-fr-pad) {
+    display: none;
+  }
+  .m-wh-fr-blur .m-wh-fr-list {
+    left: calc(var(--u) * -34);
+    top: calc(var(--u) * -40);
+    font-size: calc(var(--u) * 8);
+  }
+  .m-wh-fr-blur .m-wh-fr-stage > .m-wh-fr-out {
+    right: calc(var(--u) * -46);
+    top: calc(var(--u) * -20);
+    font-size: calc(var(--u) * 8);
+  }
+  .m-wh-fr-blur .m-wh-fr-stage > .m-wh-fr-talk {
+    left: calc(var(--u) * -78);
+    top: calc(var(--u) * 120);
+    font-size: calc(var(--u) * 8);
+  }
+  .m-wh-fr-blur .m-wh-fr-pad {
+    right: calc(var(--u) * -50);
+    top: calc(var(--u) * 140);
+    font-size: calc(var(--u) * 8);
+  }
+  .m-wh-fr-ticker {
+    left: calc(var(--u) * 10);
+    right: calc(var(--u) * 10);
+    bottom: calc(var(--u) * (-10 + 18 * var(--o)));
+    height: calc(var(--u) * var(--th));
+    min-height: 0;
+    font-size: calc(var(--u) * 11) !important;
+  }
+  .m-wh-fr-ticker h4 span {
+    display: none;
+  }
+  .m-wh-fr-ticker > i,
+  .m-wh-fr-ev {
+    top: 50%;
+  }
+  .m-wh-fr-ticker > i {
+    left: 6.4em;
+    right: 4.6em;
+  }
+  .m-wh-fr-ev[data-lane='hand'] {
+    --at: 0.8;
+  }
+  .m-wh-fr-ev {
+    left: calc(6.4em + (100% - 8em) * var(--at));
+    translate: -50% -50%;
+  }
+  .m-wh-fr-ev time {
+    display: none;
+  }
+  .m-wh-fr-ev b {
+    margin: 0;
+    width: 1.7em;
+    height: 1.7em;
+    line-height: 1.7em;
+  }
+  .m-wh-fr-ev[data-lane='deliver'] {
+    --at: 0.15;
+  }
+  .m-wh-fr-pins {
+    display: none;
+  }
+  .m-wh-fr-finder > i {
+    width: 18px;
+    height: 18px;
+  }
+  .m-wh-fr-tab {
+    left: 7px;
+    top: 7px;
+    padding: 1px 8px;
+  }
+  .m-wh-fr-grip {
+    right: calc(-20px + 28px * var(--o));
+    bottom: calc(-20px + 28px * var(--o));
+    width: 44px;
+    height: 44px;
+  }
+  .m-wh-fr-grip::before {
+    inset: 15px;
+  }
+
+  .m-wh-fr-crops {
+    position: absolute;
+    left: calc(var(--u) * 14);
+    right: calc(var(--u) * 14);
+    top: calc(var(--u) * var(--ct));
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: calc(var(--u) * 10);
+    z-index: 4;
+    opacity: clamp(0, calc((var(--o) - 0.55) * 2.3), 1);
+    translate: 0 calc((1 - var(--o)) * 14px);
+  }
+  .js .m-wh-frame[data-view='closed'] .m-wh-fr-crops {
+    pointer-events: none;
+  }
+  .m-wh-fr-crops button {
+    position: relative;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    height: calc(var(--u) * var(--ch));
+    padding: 0;
+    border: 0;
+    border-radius: 2px;
+    background: var(--sheet);
+    color: #273638;
+    text-align: left;
+    box-shadow:
+      0 10px 18px -10px rgb(var(--cast) / 0.36),
+      0 1px 2px rgb(41 34 24 / 0.14);
+  }
+  .m-wh-fr-crops button[data-lane='hand'] {
+    background: var(--pad);
+  }
+  .m-wh-fr-crops button[data-lane='auth'] {
+    background: #f1efe9;
+  }
+  .m-wh-fr-crops button > b {
+    position: absolute;
+    right: 7px;
+    top: 7px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font: 500 11.5px/20px var(--latin);
+    text-align: center;
+  }
+  .m-wh-fr-crops button[data-ok] > b {
+    background: none;
+    box-shadow: inset 0 0 0 1.5px var(--teal-2);
+    color: var(--teal-2);
+  }
+  .m-wh-fr-crop-body {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: 3px;
+    min-width: 0;
+    padding: 8px 30px 0 11px;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .m-wh-fr-crop-body small {
+    font-size: 10.5px;
+    letter-spacing: 0.04em;
+    color: var(--mute);
+    white-space: nowrap;
+  }
+  .m-wh-fr-crop-body em {
+    padding: 0 4px;
+    font-style: normal;
+    white-space: nowrap;
+  }
+  .m-wh-fr-crop-body em[data-ring] {
+    color: var(--accent-ink);
+  }
+  .m-wh-fr-crop-body em[data-good] {
+    border-radius: 3px;
+    background: var(--teal-wash);
+    color: var(--teal);
+  }
+  .m-wh-fr-crop-body em[data-ghost] {
+    color: var(--mute);
+    text-decoration: line-through;
+    text-decoration-thickness: 1px;
+  }
+  .m-wh-fr-crop-row {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+  }
+  .m-wh-fr-crop-big {
+    font: 300 16px/1.3 var(--sans);
+  }
+  .m-wh-fr-crop-mono {
+    font-family: var(--mono);
+    font-size: 10px !important;
+    letter-spacing: 0 !important;
+  }
+  .m-wh-fr-crop-lines {
+    font-size: 11.5px;
+  }
+  .m-wh-fr-crop-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8px 6px 11px;
+    font-size: 12.5px;
+    font-weight: 500;
+  }
+  .m-wh-fr-crop-foot svg {
+    color: var(--mute);
+  }
+
+  .m-wh-fr-bar {
+    position: sticky;
+    z-index: 8;
+    bottom: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    height: 64px;
+    margin: 6px calc(-1 * var(--gutter)) 0;
+    padding-inline: var(--gutter);
+    border-top: 1px solid var(--hair);
+    background: var(--paper);
+  }
+  /* 关闭 JS：两枚印章已经排在标题下面，贴底这一条不重复 */
+  html:not(.js) .m-wh-fr-bar {
+    display: none;
+  }
+  .m-wh-fr-bar > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-right: 12px;
+    font-size: 12.5px;
+    line-height: 1.4;
+    color: var(--mute);
+  }
+  .m-wh-fr-bar > div + div {
+    padding: 0 0 0 14px;
+    border-left: 1px solid var(--hair);
+  }
+  .m-wh-fr-bar .m-wh-stamp {
+    min-width: 70px;
+    height: 36px;
+    padding: 0 10px;
+    font-size: 15px;
+  }
+  .m-wh-fr-bar .m-wh-stamp[data-tone='none'] {
+    font-size: 12px;
+  }
+  .m-wh-fr-fig .m-wh-cap {
+    font-size: 11.5px;
+  }
+  .m-wh-fr-fig .m-wh-cap .m-note {
+    font-size: 10.5px;
+    letter-spacing: 0.02em;
+  }
+}
+
+/* ---------- 手机矮视口（工具栏占掉一截的可见高度）：标题区收紧，拉开后的桌面再压一档。
+   合着仍在一屏里；拉开后印章栏贴着视口底，压住桌面底边几像素，四张特写和过程记录都还看得见。 ---------- */
+@media (max-width: 780px) and (max-height: 760px) {
+  .m-wh-frame {
+    padding-top: calc(var(--header) + 2px);
+  }
+  .m-wh-frame h1 {
+    margin-top: 4px;
+    font-size: clamp(25px, 7vw, 28px);
+    line-height: 1.25;
+  }
+  .m-wh-fr-lead {
+    margin-top: 6px;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .m-wh-fr-view {
+    margin-top: 8px;
+  }
+  .m-wh-fr-view label > span {
+    min-height: 34px;
+  }
+  .m-wh-fr-fig {
+    margin-top: 8px;
+  }
+  .m-wh-fr-desk {
+    --dh1: 30;
+    --cw1: 2.5;
+    --cx1: 42;
+    --ct: 124;
+    --ch: 84;
+  }
+  .m-wh-fr-crop-body {
+    gap: 2px;
+    padding-top: 6px;
+    font-size: 11.5px;
+  }
+  .m-wh-fr-crop-big {
+    font-size: 14.5px;
+    line-height: 1.25;
+  }
+  .m-wh-fr-crop-foot {
+    padding-bottom: 4px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .m-wh-fr-bar {
+    height: 62px;
+  }
+  .m-wh-fr-bar .m-wh-stamp {
+    height: 32px;
+    font-size: 14px;
+  }
+}

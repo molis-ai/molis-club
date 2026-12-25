@@ -69,7 +69,13 @@ const pages = {
     ...workWindow,
   ],
   '/pricing': [`${site}/pricing`, 'content/site/pricing.ts'],
-  '/work-harness': [`${site}/work-harness`, 'content/site/work-harness.ts'],
+  '/work-harness': [
+    `${site}/work-harness`,
+    'content/site/work-harness.ts',
+    'content/site/work-harness-run.ts',
+    'content/site/work-harness-tracks.ts',
+    'content/site/work-harness-pack.ts',
+  ],
   '/docs': [
     `${site}/docs`,
     'content/site/handbooks',

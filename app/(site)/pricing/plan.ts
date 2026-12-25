@@ -92,3 +92,25 @@ export function inquiry(
   }
   return lines.join('\n');
 }
+
+// 路径签上的「先约定」：选了什么，就列出动手前要先谈定的事。只摘录建议和问答里已有的说法。
+export function agreements(choice: Choice): string[] {
+  const { agree } = pricing;
+  const { source, custom } = choice;
+  const items: string[] = [];
+  if (source === 'files' && !custom) {
+    const { plan } = recommend(choice);
+    items.push(
+      plan === 'enterprise'
+        ? agree.product
+        : plan === 'team'
+          ? agree.team
+          : agree.solo,
+    );
+  }
+  if (source !== 'files') items.push(agree.readable);
+  if (source === 'write') items.push(agree.writable, agree.undo);
+  if (custom) items.push(agree.approver, agree.exception);
+  if (source !== 'files' || custom) items.push(agree.trail);
+  return items;
+}

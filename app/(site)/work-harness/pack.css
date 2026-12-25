@@ -1,0 +1,759 @@
+/* =====================================================================
+   图 5 · 考场中立，欢迎复算（屏 6）
+   左：图题与一扇盖火漆的窗。右：两只隔开放的信封与上锁的规格卡；
+   同一份冻结记录分到两边，两张小票相等；最下是公开题包的预留位。
+   ===================================================================== */
+.m-wh-pack {
+  --wax: #b7372b;
+  display: grid;
+  grid-template-columns: minmax(0, 30%) minmax(0, 1fr);
+  gap: clamp(28px, 3.8vw, 50px);
+  align-items: stretch;
+}
+.m-wh-pk-side {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: clamp(22px, 3.6svh, 40px);
+}
+/* 窗把左栏剩下的高度占满，底边和右栏对齐 */
+.m-wh-pk-win {
+  min-height: 0;
+}
+.m-wh-pk-win .m-window-frame {
+  aspect-ratio: auto;
+  height: 100%;
+  min-height: clamp(300px, 34svh, 444px);
+  border-radius: 12px;
+}
+.m-wh-pk-win .m-wh-desk-note {
+  left: 12px;
+  bottom: 12px;
+  background: rgb(255 255 255 / 0.9);
+}
+.m-wh-pk-main {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  gap: 18px;
+  min-width: 0;
+}
+.m-wh-pk-main .m-wh-cap {
+  margin-top: -9px;
+}
+
+/* ---------- 上：两只信封隔开放 ---------- */
+.m-wh-pk-shelf {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr) auto minmax(0, 1fr)
+    minmax(200px, 248px);
+  column-gap: clamp(14px, 2vw, 30px);
+  padding: clamp(18px, 2.2svh, 24px) clamp(18px, 2vw, 26px)
+    clamp(20px, 2.6svh, 26px);
+  border-radius: var(--r-panel);
+  background: var(--white);
+}
+.m-wh-pk-set {
+  display: grid;
+  align-content: end;
+  justify-items: start;
+  padding-inline: clamp(0px, 0.8vw, 10px);
+}
+.m-wh-pk-set h3 {
+  margin-top: clamp(14px, 2svh, 20px);
+  font: 400 19px/1.5 var(--sans);
+}
+.m-wh-pk-set p {
+  font-size: var(--t-small);
+  line-height: 1.65;
+  color: var(--mute);
+}
+.m-wh-pk-env {
+  position: relative;
+  width: 12.75em;
+  height: 8em;
+  margin-top: 3em;
+  font-size: clamp(11px, 1.11vw, 16px);
+  background: var(--sheet);
+  box-shadow:
+    0 1.1em 1.75em -0.9em rgb(var(--cast) / 0.36),
+    0 0 0 1px rgb(34 30 24 / 0.07);
+}
+/* 拆开的那只：后盖掀起，露出三张被反复翻过的题纸 */
+.m-wh-pk-env[data-kind='open'] {
+  rotate: -3deg;
+  background: #efebe1;
+}
+.m-wh-pk-env[data-kind='open']::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 calc(100% - 1px);
+  height: 3.9em;
+  background: linear-gradient(#f3efe5, #e7e2d6);
+  clip-path: polygon(0 100%, 50% 0, 100% 100%);
+}
+.m-wh-pk-env i {
+  position: absolute;
+  inset: auto 1.1em;
+  height: 6.3em;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgb(34 30 24 / 0.1),
+    0 2px 5px rgb(var(--cast) / 0.12);
+}
+.m-wh-pk-env i:nth-child(1) {
+  top: -2.15em;
+  rotate: 4deg;
+}
+.m-wh-pk-env i:nth-child(2) {
+  top: -1.6em;
+  rotate: -3deg;
+}
+.m-wh-pk-env i:nth-child(3) {
+  top: -1.1em;
+}
+/* 题纸上的几行字 */
+.m-wh-pk-env i::before {
+  content: '';
+  position: absolute;
+  inset: 0.9em 1em auto;
+  height: 1.5em;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgb(34 30 24 / 0.22) 0 1px,
+    transparent 1px 0.45em
+  );
+}
+/* 铅笔勾过的痕迹：这些题用了很多遍 */
+.m-wh-pk-env i::after {
+  content: '';
+  position: absolute;
+  right: 0.9em;
+  top: 0.62em;
+  width: 0.62em;
+  height: 0.34em;
+  border: solid var(--accent);
+  border-width: 0 0 1.5px 1.5px;
+  rotate: -48deg;
+}
+.m-wh-pk-env i:nth-child(2)::after {
+  right: 2.3em;
+}
+.m-wh-pk-env b {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+        to top right,
+        transparent calc(50% - 0.6px),
+        rgb(34 30 24 / 0.14) 50%,
+        transparent calc(50% + 0.6px)
+      )
+      bottom left / 50% 62% no-repeat,
+    linear-gradient(
+        to top left,
+        transparent calc(50% - 0.6px),
+        rgb(34 30 24 / 0.14) 50%,
+        transparent calc(50% + 0.6px)
+      )
+      bottom right / 50% 62% no-repeat,
+    var(--sheet);
+  clip-path: polygon(0 0, 50% 46%, 100% 0, 100% 100%, 0 100%);
+  filter: drop-shadow(0 -1px 0 rgb(34 30 24 / 0.12));
+}
+/* 封好的那只：月白色，封口一枚红火漆 */
+.m-wh-pk-env[data-kind='sealed'] {
+  rotate: 2deg;
+  background:
+    linear-gradient(
+        to bottom right,
+        transparent calc(50% - 0.6px),
+        rgb(34 30 24 / 0.15) 50%,
+        transparent calc(50% + 0.6px)
+      )
+      top left / 50% 62% no-repeat,
+    linear-gradient(
+        to bottom left,
+        transparent calc(50% - 0.6px),
+        rgb(34 30 24 / 0.15) 50%,
+        transparent calc(50% + 0.6px)
+      )
+      top right / 50% 62% no-repeat,
+    var(--sheet-cool);
+}
+.m-wh-pk-env u {
+  position: absolute;
+  left: 50%;
+  top: 62%;
+  width: 2.6em;
+  height: 2.6em;
+  margin: -1.3em 0 0 -1.3em;
+  border-radius: 46% 54% 50% 50% / 52% 48% 52% 48%;
+  background: radial-gradient(
+    circle at 36% 30%,
+    #d9533f,
+    var(--wax) 55%,
+    #8f2219
+  );
+  box-shadow:
+    0 0.2em 0.4em rgb(80 20 10 / 0.38),
+    inset 0 0 0 0.3em rgb(255 255 255 / 0.07),
+    inset 0 0 0 0.52em rgb(120 20 14 / 0.4);
+}
+/* 火漆上压出的一枚菱形印 */
+.m-wh-pk-env u::after {
+  content: '';
+  position: absolute;
+  inset: 34%;
+  border: 1.5px solid rgb(92 16 10 / 0.6);
+  border-radius: 2px;
+  rotate: 45deg;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2);
+}
+.m-wh-pk-wall {
+  position: relative;
+  z-index: 1;
+  align-self: stretch;
+  width: 0;
+  border-left: 1.5px dashed var(--hair-2);
+}
+.m-wh-pk-wall span {
+  position: absolute;
+  left: 0;
+  top: 40%;
+  translate: -50% -50%;
+  padding: 2px 8px;
+  border-radius: var(--r-label);
+  background: var(--white);
+  box-shadow: 0 0 0 1px var(--hair-2);
+  font-size: var(--t-label);
+  line-height: 1.6;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.m-wh-pk-specs {
+  display: grid;
+  align-content: space-between;
+  gap: 10px;
+}
+.m-wh-pk-specs li {
+  position: relative;
+  padding: 13px 40px 14px 18px;
+  border-radius: var(--r-inset);
+  background: var(--paper);
+  font-size: var(--t-small);
+  line-height: 1.65;
+  color: var(--mute);
+}
+.m-wh-pk-specs b {
+  display: block;
+  font: 400 15.5px/1.6 var(--sans);
+  color: var(--ink);
+}
+.m-wh-pk-specs svg {
+  position: absolute;
+  right: 14px;
+  top: 16px;
+  color: var(--teal-2);
+}
+.m-wh-pk-specs .m-wh-pk-later {
+  padding: 7px 14px 8px 18px;
+  border: 1px dashed var(--hair-2);
+  background: none;
+  font-size: 12px;
+}
+
+/* ---------- 中：同一份记录，两边各判一遍 ---------- */
+.m-wh-pk-same {
+  display: grid;
+  /* 左右留白 2.4%、中栏 12%：两张票的中线落在 23.2% 与 76.8%，和分流虚线的终点对齐 */
+  grid-template-columns: minmax(0, 1fr) 12% minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  justify-items: center;
+  align-items: start;
+  row-gap: 40px;
+  min-height: clamp(296px, 38svh, 336px);
+  padding: clamp(16px, 2.4svh, 22px) 2.4% clamp(26px, 3.6svh, 34px);
+}
+.m-wh-pk-same > .m-wh-light {
+  object-position: 20% 85%;
+  filter: sepia(0.26) saturate(0.5) brightness(1.06);
+}
+.m-wh-pk-record {
+  grid-column: 1 / -1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  width: min(100%, 440px);
+  height: 50px;
+  padding: 0 20px 0 16px;
+  background: var(--sheet);
+  box-shadow:
+    0 12px 20px -12px rgb(var(--cast) / 0.36),
+    0 1px 2px rgb(41 34 24 / 0.12);
+  font-size: var(--t-label);
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+/* 走纸上下两排齿孔 */
+.m-wh-pk-record::before,
+.m-wh-pk-record::after {
+  content: '';
+  position: absolute;
+  inset: 2px 0 auto;
+  height: 8px;
+  background: radial-gradient(
+      circle at 5px 4px,
+      #dcd7cb 0 2.2px,
+      transparent 2.7px
+    )
+    0 0 / 13px 8px repeat-x;
+}
+.m-wh-pk-record::after {
+  inset: auto 0 2px;
+}
+.m-wh-pk-record ol {
+  display: flex;
+  align-items: center;
+  gap: clamp(5px, 0.72vw, 10px);
+}
+.m-wh-pk-record li {
+  display: grid;
+  place-items: center;
+  width: 9px;
+  height: 9px;
+}
+.m-wh-pk-idle {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgb(47 89 102 / 0.5);
+}
+.m-wh-pk-fork {
+  position: absolute;
+  left: 0;
+  top: calc(clamp(16px, 2.4svh, 22px) + 50px);
+  width: 100%;
+  height: 36px;
+  overflow: visible;
+}
+.m-wh-pk-fork path {
+  fill: none;
+  stroke: var(--teal-2);
+  stroke-width: 1.3;
+  stroke-dasharray: 4 4;
+  vector-effect: non-scaling-stroke;
+}
+.m-wh-pk-tip {
+  position: absolute;
+  top: calc(clamp(16px, 2.4svh, 22px) + 77px);
+  left: 23.2%;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  border: solid var(--teal-2);
+  border-width: 0 1.3px 1.3px 0;
+  rotate: 45deg;
+}
+.m-wh-pk-tip[data-side='r'] {
+  left: 76.8%;
+}
+
+/* 小票：下沿是撕口 */
+.m-wh-pk-slip {
+  width: min(262px, 100%);
+  padding: 15px 20px 20px;
+  font-size: 13px;
+  line-height: 1.6;
+  rotate: -1.6deg;
+  box-shadow:
+    0 20px 30px -16px rgb(var(--cast) / 0.38),
+    0 1px 2px rgb(41 34 24 / 0.12);
+}
+.m-wh-pk-slip[data-side='r'] {
+  rotate: 1.4deg;
+}
+.m-wh-pk-slip::after {
+  content: '';
+  position: absolute;
+  inset: calc(100% - 1px) 0 auto;
+  height: 7px;
+  background:
+    linear-gradient(135deg, var(--sheet) 50%, transparent 50%) 0 0 / 9px 7px
+      repeat-x,
+    linear-gradient(-135deg, var(--sheet) 50%, transparent 50%) 0 0 / 9px 7px
+      repeat-x;
+}
+.m-wh-pk-slip-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed var(--hair-2);
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--mute);
+  white-space: nowrap;
+}
+.m-wh-pk-slip-head b {
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.m-wh-pk-slip dl {
+  position: relative;
+  display: grid;
+  gap: 3px;
+  margin-top: 8px;
+}
+.m-wh-pk-slip dl > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.m-wh-pk-slip dd[data-tone='ok'] {
+  color: var(--teal-2);
+}
+.m-wh-pk-slip dd[data-tone='bad'] {
+  color: var(--accent-ink);
+}
+.m-wh-pk-slip dd[data-tone='unk'] {
+  color: var(--ink-2);
+  text-decoration: underline dashed rgb(34 30 24 / 0.4);
+  text-underline-offset: 4px;
+}
+.m-wh-pk-slip dd[data-veto] {
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  margin-right: -0.2em;
+}
+.m-wh-pk-slip .m-wh-pk-total {
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--hair-2);
+  font-size: 12px;
+  color: var(--mute);
+}
+.m-wh-pk-slip .m-wh-pk-total dd {
+  font: 500 15px/1.4 var(--sans);
+  letter-spacing: 0.26em;
+  margin-right: -0.26em;
+}
+.m-wh-pk-eq {
+  display: grid;
+  justify-items: center;
+  align-self: center;
+  gap: 12px;
+}
+.m-wh-pk-eq b {
+  font: 300 64px/0.8 var(--latin);
+}
+.m-wh-pk-eq .m-wh-stamp {
+  --gap: rgb(255 255 255 / 0.62);
+  min-width: 0;
+  height: 38px;
+  font-size: 15px;
+  letter-spacing: 0.26em;
+  text-indent: 0.26em;
+  background: rgb(255 255 255 / 0.55);
+}
+
+/* ---------- 下：公开题包的预留位。虚线，没有悬停态，不是入口 ---------- */
+.m-wh-pk-slot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  min-height: 62px;
+  padding: 12px 22px;
+  border: 1px dashed var(--hair-2);
+  border-radius: var(--r-panel);
+  font-size: var(--t-ui);
+  color: var(--mute);
+}
+.m-wh-pk-slot b {
+  font-size: 15.5px;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.m-wh-pk-slot span:last-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.m-wh-pk-slot span:last-child::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.2px var(--mute);
+}
+
+/* ---------- 入场与重打：只在有 JavaScript、且不减少动态时 ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .js .m-wh-pk-same[data-phase='wait'] > :not(.m-wh-light, .sr-only) {
+    opacity: 0;
+  }
+  .m-wh-pk-same[data-phase='enter'] {
+    --base: 1.05s;
+    --lag: 0.3s;
+    --seal: 2.45s;
+  }
+  .m-wh-pk-same[data-phase='live'] {
+    --base: 0s;
+    --lag: 0s;
+    --seal: 0.74s;
+  }
+  .m-wh-pk-same[data-phase='enter'] .m-wh-pk-record {
+    animation: m-wh-pk-drop 0.5s var(--ease) both;
+  }
+  .m-wh-pk-same[data-phase='enter'] .m-wh-pk-record li {
+    animation: m-wh-pk-pop 0.3s var(--ease) both;
+    animation-delay: calc(0.22s + var(--step) * 0.035s);
+  }
+  .m-wh-pk-same[data-phase='enter'] .m-wh-pk-fork {
+    animation: m-wh-pk-draw 0.5s ease-out 0.6s both;
+  }
+  .m-wh-pk-same[data-phase='enter'] .m-wh-pk-tip {
+    animation: m-wh-pk-fade 0.2s linear 1.02s both;
+  }
+  .m-wh-pk-same[data-phase='enter'] .m-wh-pk-slip {
+    animation: m-wh-pk-feed 0.42s var(--ease) 0.9s both;
+  }
+  .m-wh-pk-same[data-phase='enter'] .m-wh-pk-slip[data-side='r'] {
+    animation-delay: 1.2s;
+  }
+  .m-wh-pk-same:not([data-phase='wait']) .m-wh-pk-slip dl > div {
+    animation: m-wh-pk-print 0.3s var(--ease) both;
+    animation-delay: calc(var(--base) + var(--row) * 0.13s);
+  }
+  .m-wh-pk-same:not([data-phase='wait']) .m-wh-pk-slip[data-side='r'] dl > div {
+    animation-delay: calc(var(--base) + var(--lag) + var(--row) * 0.13s);
+  }
+  /* 打印头：一道淡青的光从第一行扫到最后一行 */
+  .m-wh-pk-same:not([data-phase='wait']) .m-wh-pk-slip dl::before {
+    content: '';
+    position: absolute;
+    inset: 0 -8px auto;
+    height: 1.6em;
+    border-radius: 3px;
+    background: var(--teal-wash);
+    opacity: 0;
+    animation: m-wh-pk-head 0.95s linear var(--base) both;
+  }
+  .m-wh-pk-same:not([data-phase='wait'])
+    .m-wh-pk-slip[data-side='r']
+    dl::before {
+    animation-delay: calc(var(--base) + var(--lag));
+  }
+  .m-wh-pk-same[data-phase='enter'] .m-wh-pk-eq b {
+    animation: m-wh-pk-fade 0.35s linear 2.15s both;
+  }
+  .m-wh-pk-same:not([data-phase='wait']) .m-wh-pk-eq .m-wh-stamp {
+    animation-delay: var(--seal);
+  }
+  @keyframes m-wh-pk-drop {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+  }
+  @keyframes m-wh-pk-pop {
+    from {
+      opacity: 0;
+      scale: 0.3;
+    }
+  }
+  @keyframes m-wh-pk-draw {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      clip-path: inset(0 0 -12% 0);
+    }
+  }
+  @keyframes m-wh-pk-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes m-wh-pk-feed {
+    from {
+      opacity: 0;
+      transform: translateY(-14px);
+    }
+  }
+  @keyframes m-wh-pk-print {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+  @keyframes m-wh-pk-head {
+    0% {
+      top: 0;
+      opacity: 0;
+    }
+    12%,
+    82% {
+      opacity: 1;
+    }
+    100% {
+      top: calc(100% - 1.6em);
+      opacity: 0;
+    }
+  }
+}
+
+/* ---------- 1280 一档：规格卡收窄一些 ---------- */
+@media (max-width: 1340px) {
+  .m-wh-pk-shelf {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) minmax(
+        190px,
+        226px
+      );
+  }
+  .m-wh-pk-specs b {
+    font-size: 15px;
+  }
+}
+
+/* ---------- 中等宽度：规格卡落到信封下面一排 ---------- */
+@media (max-width: 1100px) {
+  .m-wh-pk-shelf {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    row-gap: 18px;
+  }
+  .m-wh-pk-specs {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .m-wh-pk-specs .m-wh-pk-later {
+    grid-column: 1 / -1;
+  }
+  .m-wh-pk-eq b {
+    font-size: 48px;
+  }
+}
+
+/* ---------- 窄屏：窗在最上，信封并排缩小，两张票上下排，等号夹在中间 ---------- */
+@media (max-width: 900px) {
+  .m-wh-pack {
+    display: block;
+  }
+  .m-wh-pk-side {
+    display: block;
+  }
+  .m-wh-pk-win {
+    margin-top: 20px;
+  }
+  .m-wh-pk-win .m-window-frame {
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 16 / 10;
+  }
+  .m-wh-pk-main {
+    display: grid;
+    margin-top: 14px;
+    gap: 14px;
+  }
+}
+@media (max-width: 780px) {
+  .m-wh-pk-shelf {
+    column-gap: 12px;
+    padding: 16px 16px 18px;
+  }
+  .m-wh-pk-set {
+    padding: 0;
+  }
+  .m-wh-pk-wall span {
+    top: 9%;
+  }
+  .m-wh-pk-env {
+    font-size: clamp(8.4px, 2.5vw, 11px);
+  }
+  .m-wh-pk-set h3 {
+    font-size: 17px;
+  }
+  .m-wh-pk-set p {
+    font-size: 12.5px;
+  }
+  .m-wh-pk-specs {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .m-wh-pk-same {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
+    padding: 18px 16px 30px;
+  }
+  .m-wh-pk-record {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 5px;
+    width: 100%;
+    height: 66px;
+    margin-bottom: 44px;
+  }
+  .m-wh-pk-record ol {
+    gap: 0;
+    width: 100%;
+    justify-content: space-between;
+  }
+  /* 分流的虚线换成一道竖线，从走纸直落到第一张票 */
+  .m-wh-pk-fork,
+  .m-wh-pk-tip {
+    display: none;
+  }
+  .m-wh-pk-record > span::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    height: 44px;
+    border-left: 1.3px dashed var(--teal-2);
+  }
+  .m-wh-pk-slip {
+    width: min(100%, 286px);
+    rotate: -1deg;
+  }
+  .m-wh-pk-slip[data-side='r'] {
+    rotate: 1deg;
+  }
+  .m-wh-pk-eq {
+    grid-auto-flow: column;
+    align-items: center;
+    gap: 16px;
+    margin-block: 20px 14px;
+  }
+  .m-wh-pk-eq b {
+    font-size: 46px;
+    line-height: 0.7;
+  }
+  .m-wh-pk-slot {
+    padding: 12px 16px;
+  }
+  .m-wh-pk-slot span:last-child {
+    margin-left: 0;
+    flex-basis: 100%;
+  }
+}
+
+/* ---------- 矮视口（如 1280×800）：再收一点，整屏放进一屏 ---------- */
+@media (min-width: 901px) and (max-height: 820px) {
+  .m-wh-pk-main {
+    gap: 14px;
+  }
+  .m-wh-pk-same {
+    row-gap: 34px;
+  }
+  .m-wh-pk-slot {
+    min-height: 50px;
+    padding-block: 8px;
+  }
+}

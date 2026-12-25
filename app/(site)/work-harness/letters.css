@@ -1,0 +1,508 @@
+/* =====================================================================
+   图 3 · 两种报错（屏 4）
+   两封改约信摊在傍晚的长桌上，右下一张交班便签。信纸下面各压一截回执纸带，先查的时候抽出来。
+   ===================================================================== */
+.m-wh-lt-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 48px;
+  margin-bottom: clamp(18px, 2.8svh, 28px);
+}
+.m-wh-lt-head .m-wh-lead {
+  flex: none;
+  max-width: 25em;
+  margin: 0 0 7px;
+}
+
+/* ---------- 桌面：傍晚的一束光落在长桌上 ---------- */
+.m-wh-lt-desk {
+  --lt-gap: clamp(20px, 3.2vw, 48px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 424px)) minmax(168px, 232px);
+  justify-content: center;
+  align-items: start;
+  gap: var(--lt-gap);
+  padding: clamp(42px, 4.2vw, 62px) 3.4% clamp(92px, 7.4vw, 108px);
+  background: #1c1915;
+}
+/* 竖幅照片放大到一倍半，只取长桌被照亮的那一段当桌面 */
+.m-wh-lt-desk > .m-wh-light {
+  inset: 50% auto auto -18%;
+  width: 150%;
+  height: auto;
+  transform: translateY(-57.5%);
+  filter: sepia(0.18) saturate(0.78) brightness(1.2) contrast(0.92);
+}
+/* 照片上压一层很淡的暖色，把最深的黑收一收，纸的投影才看得见 */
+.m-wh-lt-desk::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    radial-gradient(
+      120% 90% at 30% 46%,
+      rgb(255 214 160 / 0.1),
+      transparent 62%
+    ),
+    linear-gradient(rgb(62 50 38 / 0.2), rgb(62 50 38 / 0.2));
+}
+
+/* ---------- 一封信：垫纸在最下，回执纸带在中间，信纸在最上 ---------- */
+.m-wh-lt-slot {
+  position: relative;
+  isolation: isolate;
+}
+.m-wh-lt-slot[data-duplicate]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transform: rotate(3deg) translate(1%, -1%);
+  background: #f8f6ef;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.32);
+}
+.m-wh-lt-letter {
+  --inset: clamp(22px, 2.7vw, 40px);
+  position: relative;
+  z-index: 1;
+  padding: var(--inset);
+  background: var(--sheet);
+  color: var(--ink);
+  box-shadow:
+    0 22px 38px -14px rgb(0 0 0 / 0.55),
+    0 1px 2px rgb(0 0 0 / 0.3);
+}
+
+/* 齿孔邮票 */
+.m-wh-lt-stamp {
+  position: absolute;
+  top: calc(var(--inset) * 0.8);
+  right: var(--inset);
+  width: 16%;
+  max-width: 72px;
+  transform: rotate(6deg);
+  filter: drop-shadow(0 1px 2px rgb(var(--shade) / 0.2));
+}
+.m-wh-lt-stamp img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 69% 50%;
+  padding: 6px;
+  background: #fff;
+  mask:
+    linear-gradient(#000 0 0) center / calc(100% - 6px) calc(100% - 6px)
+      no-repeat,
+    radial-gradient(circle, transparent 1.3px, black 1.8px) -3px -3px / 6px 6px
+      round;
+}
+/* 邮戳：公用的那一枚，在信上换个位置，镜像过来压住邮票一角 */
+.m-wh-lt-letter .m-wh-postmark {
+  right: calc(var(--inset) + 4%);
+  top: calc(var(--inset) * 0.8);
+  width: 31%;
+  rotate: -9deg;
+  transform-origin: 35% 50%;
+  color: var(--ink-2);
+  opacity: 0.83;
+  container-type: inline-size;
+}
+.m-wh-lt-letter .m-wh-postmark svg {
+  transform: scaleX(-1);
+}
+.m-wh-lt-letter .m-wh-postmark span {
+  left: 35%;
+  font: 500 9.7cqw/1 var(--sans);
+}
+.m-wh-lt-letter h3 {
+  font: 400 var(--t-ui)/1.6 var(--sans);
+  color: var(--ink-2);
+}
+.m-wh-lt-appointment {
+  margin-top: 4px;
+  font: 400 var(--t-lead)/1.4 var(--sans);
+}
+.m-wh-lt-appointment time {
+  margin-left: 0.18em;
+  font: 300 clamp(24px, 2.15vw, 32px)/1.2 var(--latin);
+  letter-spacing: -0.025em;
+}
+.m-wh-lt-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-block: clamp(26px, 3.4svh, 40px) 18px;
+  font-size: var(--t-lead);
+  color: var(--accent-ink);
+}
+.m-wh-lt-error svg {
+  flex: none;
+}
+
+/* 两颗药丸：直接重发 / 先查送达记录 */
+.m-wh-lt-choose {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.m-wh-lt-choose label {
+  position: relative;
+  cursor: pointer;
+}
+.m-wh-lt-choose input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.m-wh-lt-choose label > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 8px;
+  border-radius: var(--r-pill);
+  background: var(--paper-2);
+  font-size: var(--t-ui);
+  color: var(--ink-2);
+  pointer-events: none;
+  transition:
+    color 0.2s,
+    background-color 0.2s,
+    transform 0.2s var(--ease);
+}
+.m-wh-lt-choose label:hover > span {
+  background: var(--accent-wash);
+}
+.m-wh-lt-choose label:active > span {
+  transform: scale(0.975);
+}
+.m-wh-lt-choose input:checked + span {
+  background: var(--ink);
+  color: var(--white);
+}
+.m-wh-lt-choose label:has(input:checked):hover > span {
+  background: var(--ink-2);
+}
+.m-wh-lt-choose :focus-visible + span {
+  outline: 1.5px solid var(--ink);
+  outline-offset: 2px;
+}
+.m-wh-lt-letter output {
+  display: block;
+  min-height: calc(1.65em + 20px);
+}
+.m-wh-lt-letter output > span {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding-top: 20px;
+  font: 400 var(--t-body)/1.65 var(--sans);
+  text-wrap: pretty;
+}
+.m-wh-lt-letter output svg {
+  flex: none;
+  margin-top: 3px;
+}
+.m-wh-lt-letter output > :not([data-count='1']) > svg {
+  color: var(--accent-ink);
+}
+
+/* ---------- 回执纸带：平时只从信纸下沿露出一条锯齿，先查时抽出 ---------- */
+.m-wh-lt-tape {
+  --out: 12px;
+  position: absolute;
+  z-index: 0;
+  left: clamp(22px, 2.7vw, 40px);
+  top: 100%;
+  width: min(74%, 264px);
+  padding: 19px 16px 11px;
+  background: #f4f1e8;
+  color: var(--teal);
+  font: 400 11.5px/1.75 var(--mono);
+  letter-spacing: 0;
+  box-shadow:
+    0 12px 20px -10px rgb(0 0 0 / 0.5),
+    0 1px 2px rgb(0 0 0 / 0.25);
+  transform: translateY(calc(var(--out) - 100%)) rotate(-0.6deg);
+  transition: transform 0.4s var(--ease);
+}
+/* 下沿的锯齿，和图 5、图 6 的小票是同一种撕口 */
+.m-wh-lt-tape::after {
+  content: '';
+  position: absolute;
+  inset: calc(100% - 1px) 0 auto;
+  height: 6px;
+  background:
+    linear-gradient(135deg, #f4f1e8 50%, transparent 50%) 0 0 / 9px 6px repeat-x,
+    linear-gradient(-135deg, #f4f1e8 50%, transparent 50%) 0 0 / 9px 6px
+      repeat-x;
+}
+.m-wh-lt-tape p {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 4px;
+  border-bottom: 1px dashed rgb(21 50 60 / 0.3);
+  font-family: var(--sans);
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  color: var(--mute);
+}
+.m-wh-lt-tape p b {
+  font: 400 11.5px/1.75 var(--mono);
+  letter-spacing: 0;
+  color: var(--teal-2);
+}
+.m-wh-lt-tape ul {
+  margin-top: 4px;
+}
+.m-wh-lt-tape li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.m-wh-lt-tape li::before {
+  content: '';
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.2px var(--teal-2);
+  translate: 0 -1px;
+}
+.m-wh-lt-slot[data-checked] .m-wh-lt-tape,
+html:not(.js) .m-wh-lt-tape {
+  transform: translateY(-10px) rotate(-1.4deg);
+}
+
+/* ---------- 交班便签：和首屏那张是同一本 ---------- */
+.m-wh-lt-pad {
+  align-self: end;
+  padding: 18px 18px 20px;
+  background: var(--pad);
+  color: #2b2a22;
+  font-size: 13.5px;
+  line-height: 1.7;
+  transform: translateY(clamp(34px, 3.4vw, 52px)) rotate(2.2deg);
+  box-shadow:
+    0 22px 34px -14px rgb(0 0 0 / 0.55),
+    0 1px 2px rgb(0 0 0 / 0.3);
+}
+/* 顶上一条撕下来的胶边 */
+.m-wh-lt-pad::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -9px;
+  width: 64px;
+  height: 20px;
+  translate: -50% 0;
+  rotate: -2deg;
+  background: rgb(255 255 255 / 0.42);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.14);
+}
+.m-wh-lt-pad h3 {
+  font: 500 12px/1.4 var(--sans);
+  letter-spacing: 0.1em;
+  color: #6f6a55;
+}
+.m-wh-lt-pad ul {
+  display: grid;
+  margin-top: 10px;
+  border-top: 1px solid rgb(34 30 24 / 0.12);
+}
+.m-wh-lt-pad li {
+  display: grid;
+  grid-template-columns: 1.3em 11px 1fr;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 0;
+  border-bottom: 1px solid rgb(34 30 24 / 0.12);
+  font-size: 13px;
+}
+.m-wh-lt-pad li > :first-child {
+  font-weight: 500;
+}
+.m-wh-lt-pad output,
+.m-wh-lt-pad noscript p {
+  display: block;
+  margin-top: 11px;
+  min-height: calc(1.7em * 4);
+  text-wrap: pretty;
+}
+.m-wh-lt-pad output span {
+  display: block;
+}
+.m-wh-lt-pad output span span + span {
+  margin-top: 2px;
+}
+
+/* ---------- 照片上的两处小件 ---------- */
+.m-wh-lt-note {
+  left: 12px;
+  bottom: 14px;
+}
+.m-wh-lt-reset {
+  position: absolute;
+  right: 12px;
+  bottom: 9px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding-inline: 15px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--white);
+  font-size: var(--t-small);
+  transition: background-color 0.2s;
+}
+.m-wh-lt-reset:hover {
+  background: var(--paper-2);
+}
+.m-wh-lt-reset:active {
+  background: var(--paper);
+}
+.m-wh-lt-reset:disabled {
+  visibility: hidden;
+}
+
+/* ---------- 中等宽度：两封信一排，便签落到第二排右侧 ---------- */
+@media (max-width: 1100px) {
+  .m-wh-lt-desk {
+    grid-template-columns: repeat(2, minmax(0, 424px));
+    padding-bottom: 66px;
+  }
+  .m-wh-lt-pad {
+    grid-column: 2;
+    justify-self: end;
+    width: min(100%, 260px);
+    margin-top: 44px;
+    transform: rotate(2.2deg);
+  }
+  .m-wh-lt-pad output,
+  .m-wh-lt-pad noscript p {
+    min-height: calc(1.7em * 3);
+  }
+  .m-wh-lt-error {
+    font-size: var(--t-ui);
+  }
+}
+@media (max-width: 1100px) and (min-width: 781px) {
+  .m-wh-lt-head {
+    display: block;
+  }
+  .m-wh-lt-head .m-wh-lead {
+    margin: 12px 0 0;
+    max-width: 32em;
+  }
+}
+
+/* ---------- 手机：两封信上下排，便签在最后 ---------- */
+@media (max-width: 780px) {
+  .m-wh-lt-head {
+    display: block;
+    margin-bottom: 18px;
+  }
+  .m-wh-lt-head .m-wh-lead {
+    margin: 10px 0 0;
+    font-size: var(--t-ui);
+    line-height: 1.7;
+  }
+  .m-wh-lt-desk {
+    grid-template-columns: minmax(0, 460px);
+    gap: 0;
+    padding: 22px var(--gutter) 64px;
+  }
+  /* 竖排时把照亮的桌面放在两封信之间 */
+  .m-wh-lt-desk > .m-wh-light {
+    inset: 0 auto auto 0;
+    width: auto;
+    height: 150%;
+    transform: translate(-28%, -33%);
+  }
+  /* 每封信下面留出纸带抽出来的位置，选的时候版面不跳 */
+  .m-wh-lt-slot {
+    margin-bottom: 94px;
+  }
+  .m-wh-lt-letter {
+    --inset: clamp(18px, 5.4vw, 28px);
+  }
+  .m-wh-lt-tape {
+    left: clamp(18px, 5.4vw, 28px);
+  }
+  .m-wh-lt-stamp {
+    max-width: 54px;
+  }
+  .m-wh-lt-letter .m-wh-postmark {
+    top: calc(var(--inset) * 0.6);
+    width: min(31%, 103px);
+  }
+  .m-wh-lt-error {
+    margin-block: 18px 14px;
+    font-size: var(--t-ui);
+  }
+  .m-wh-lt-letter output {
+    min-height: calc(1.65em + 14px);
+  }
+  .m-wh-lt-letter output > span {
+    padding-top: 14px;
+    font-size: var(--t-ui);
+  }
+  .m-wh-lt-letter output svg {
+    margin-top: 2px;
+  }
+  .m-wh-lt-pad {
+    grid-column: 1;
+    justify-self: end;
+    width: min(86%, 280px);
+    margin-top: 0;
+    transform: rotate(1.6deg);
+  }
+}
+@media (max-width: 360px) {
+  .m-wh-lt-error {
+    font-size: var(--t-small);
+  }
+  .m-wh-lt-appointment {
+    font-size: var(--t-ui);
+  }
+  .m-wh-lt-appointment time {
+    font-size: var(--t-h3);
+  }
+  .m-wh-lt-choose label > span {
+    font-size: 13px;
+    padding: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .m-wh-lt-slot[data-duplicate]::before {
+    animation: m-wh-lt-copy 0.32s var(--ease) both;
+  }
+  @keyframes m-wh-lt-copy {
+    from {
+      transform: none;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .m-wh-lt-tape,
+  .m-wh-lt-choose label > span {
+    transition: none;
+  }
+  .m-wh-lt-choose label:active > span {
+    transform: none;
+  }
+}
