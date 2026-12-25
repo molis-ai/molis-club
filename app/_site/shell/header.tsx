@@ -59,7 +59,7 @@ function Shot({
   );
 }
 
-/** 左边四件产品，右边真机截图：指到哪件换哪件 */
+/** 左边五件产品，右边真机截图：指到哪件换哪件 */
 function Products({ path }: { path: string }) {
   const here = productLinks.find(({ href }) => isUnder(path, href))?.id;
   const [pointed, setPointed] = useState<{ path: string; id: CatalogId }>();
@@ -142,15 +142,17 @@ function Resources({ path, latest }: { path: string; latest: Latest }) {
           {nav.docs}
         </Link>
         <span className="m-nav-chips" data-chips>
-          {productLinks.map(({ id, label }) => (
-            <Jump
-              key={id}
-              href={`${DOCS}#${id}`}
-              aria-label={`${label} ${nav.docs}`}
-            >
-              {showcase[id].chip}
-            </Jump>
-          ))}
+          {productLinks
+            .filter(({ id }) => showcase[id].chip)
+            .map(({ id, label }) => (
+              <Jump
+                key={id}
+                href={`${DOCS}#${id}`}
+                aria-label={`${label} ${nav.docs}`}
+              >
+                {showcase[id].chip}
+              </Jump>
+            ))}
         </span>
       </div>
       <Link

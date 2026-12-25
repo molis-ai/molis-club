@@ -335,7 +335,7 @@
   transition: none !important;
 }
 
-/* ---------- 产品：左边四件，右边真机截图 ---------- */
+/* ---------- 产品：左边五件，右边真机截图 ---------- */
 .m-nav-products {
   display: grid;
   grid-template-columns: 258px 432px;
@@ -347,7 +347,7 @@
   grid-template-columns: 40px 1fr;
   align-items: center;
   gap: 14px;
-  height: 64px;
+  height: 51px;
   padding: 0 12px;
   border-radius: 13px;
   transition: background-color 0.2s linear;
@@ -712,7 +712,7 @@
     letter-spacing: 0.16em;
     color: var(--mute);
   }
-  /* 这一格只负责排四张卡，浮现交给卡片自己 */
+  /* 这一格只负责排五张卡，浮现交给卡片自己 */
   .m-menu-scroll > .m-menu-tiles {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -727,6 +727,10 @@
     box-shadow: 0 0 0 1px var(--hair);
     -webkit-tap-highlight-color: transparent;
   }
+  /* 单出来的那一张占满一行 */
+  .m-menu-tile:nth-child(odd):last-child {
+    grid-column: 1 / -1;
+  }
   .m-menu-tile[aria-current='page'] {
     box-shadow: 0 0 0 1.5px var(--accent);
   }
@@ -737,7 +741,7 @@
   .m-menu-shot {
     display: block;
     overflow: hidden;
-    height: 85px;
+    height: 60px;
     padding: 10px 0 0 10px;
     background: var(--paper-2);
   }
@@ -819,10 +823,23 @@
     font-size: 15px;
   }
 }
-/* 平板宽度：四张卡排成一排 */
+/* 手机上第五件只占一行，不放图：390×844 要一屏放得下 */
+@media (max-width: 639.98px) {
+  .m-menu-tile:nth-child(odd):last-child .m-menu-shot {
+    display: none;
+  }
+}
+/* 平板宽度：上面三张，下面两张 */
 @media (min-width: 640px) and (max-width: 960px) {
   .m-menu-scroll > .m-menu-tiles {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .m-menu-tile {
+    grid-column: span 2;
+  }
+  .m-menu-tile:nth-child(n + 4),
+  .m-menu-tile:nth-child(odd):last-child {
+    grid-column: span 3;
   }
   .m-menu-shot {
     height: 104px;

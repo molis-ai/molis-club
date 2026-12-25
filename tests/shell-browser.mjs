@@ -26,7 +26,7 @@ async function visit(path, { setup, ...options } = {}) {
   page.on('pageerror', (error) => page.problems.push(error.message));
   page.shots = [];
   page.on('request', (request) => {
-    if (/\/site\/(handbooks|about-window)/.test(request.url()))
+    if (/\/site\/(handbooks|about-window|tool\/menu)/.test(request.url()))
       page.shots.push(request.url());
   });
   await setup?.(page);
@@ -127,7 +127,7 @@ const parts = {
     await settled(page);
     assert(await glideOn(page, '产品'));
     assert((await fitted(page)) < 1.5, '底面贴合产品面板');
-    assert.equal(new Set(page.shots).size, 4, '打开后才请求四张截图');
+    assert.equal(new Set(page.shots).size, 5, '打开后才请求五张截图');
 
     for (const [name, say] of [
       ['Molis Link', '用手机、平板或另一台电脑远程操作自己的 Mac。'],
@@ -251,7 +251,7 @@ const parts = {
       /link-/,
     );
     await page.keyboard.press('End');
-    assert.equal(await focused(page), 'Drop Agent');
+    assert.equal(await focused(page), 'Molis Tool');
     await page.keyboard.press('ArrowRight');
     await until(page, '资源');
     assert.match(await focused(page), /^更新日志/);

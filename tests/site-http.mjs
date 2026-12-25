@@ -35,6 +35,7 @@ const resources = {
 const destinations = [
   '/',
   ...Object.keys(productPages),
+  '/tool',
   '/enterprise',
   '/pricing',
   '/work-harness',
@@ -49,7 +50,6 @@ const handbooks = [
 ];
 const pages = [
   ...destinations,
-  '/tool',
   '/essays/hidden-work',
   '/essays/human-scale',
   '/essays/idealism',
@@ -121,7 +121,7 @@ for (const path of pages) {
         `${path}: ${name} ${label}`,
       );
     }
-    for (const href of ['/tool', '/life', '/story', '/world'])
+    for (const href of ['/life', '/story', '/world'])
       assert(!hrefs.includes(href), `${path}: ${name} old product ${href}`);
   }
   // 手机菜单底部固定「登录」和「聊一聊」
