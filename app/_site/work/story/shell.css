@@ -1,0 +1,679 @@
+/* 工作台窗口外壳：照真实产品（molis-ai/molis-work main a59944258a）第七版外壳的尺寸与层次，
+   按本页 1280×760 的逻辑画布等比换算。整个窗口一片底，只有右侧打开的块、面板和对话是浮卡。
+   外壳自己的墨色与线用真实产品的冷黑；窗里各章的内容沿用官网的暖色。 */
+.m-ws-win {
+  --sh-ink: #121316;
+  --sh-soft: #414245;
+  --sh-mute: #6e6f71;
+  --sh-mist: #f3f3f4;
+  --sh-line: rgb(18 19 22 / 0.14);
+  --sh-wait: #97550b;
+  --sh-ring: 0 0 0 1px rgb(9 16 31 / 0.1);
+  --sh-float: 0 0 0 1px rgb(9 16 31 / 0.1), 0 12px 28px -18px rgb(9 16 31 / 0.32);
+  --sh-card: 0 0 0 1px rgb(9 16 31 / 0.1), 0 2px 4px rgb(9 16 31 / 0.03), 0 18px 36px -18px rgb(9 16 31 / 0.2);
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  display: grid;
+  grid-template-rows: 40px minmax(0, 1fr) 52px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / var(--hw-win-a, 1));
+  box-shadow:
+    0 0 0 1px rgb(9 16 31 / calc(0.1 * var(--hw-win-a, 1))),
+    0 2px 6px rgb(9 16 31 / calc(0.05 * var(--hw-win-a, 1))),
+    0 24px 64px -20px rgb(9 16 31 / calc(0.24 * var(--hw-win-a, 1)));
+  color: var(--sh-ink);
+  font-size: 13px;
+  line-height: 1.6;
+  letter-spacing: 0.01em;
+}
+
+/* ---------- 顶栏：目录、前后、页签、＋、布局 ---------- */
+.m-ws-win-top {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 0 10px 0 12px;
+  color: var(--sh-mute);
+  opacity: var(--hw-chrome, 1);
+}
+.m-ws .m-ws-key {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  border-radius: 8px;
+  color: var(--sh-mute);
+  transition:
+    background 0.18s,
+    color 0.18s;
+}
+.m-ws .m-ws-key:hover:not(:disabled),
+.m-ws .m-ws-key[aria-expanded='true'] {
+  background: var(--sh-mist);
+  color: var(--sh-ink);
+}
+.m-ws .m-ws-key:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.m-ws-win-tabs {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  margin-left: 10px;
+  overflow: hidden;
+}
+.m-ws-win-tab {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  border-radius: 8px;
+  color: var(--sh-mute);
+  transition:
+    background 0.2s,
+    color 0.2s,
+    box-shadow 0.2s;
+}
+.m-ws .m-ws-win-tab > button:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  padding: 0 10px;
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: inherit;
+}
+.m-ws-win-tab:hover {
+  color: var(--sh-ink);
+}
+.m-ws-win-tab[data-on] {
+  background: #fff;
+  color: var(--sh-ink);
+  box-shadow: var(--sh-ring);
+}
+.m-ws .m-ws-tab-x {
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  margin: 0 6px 0 -4px;
+  border-radius: 5px;
+  color: var(--sh-mute);
+}
+.m-ws .m-ws-tab-x:hover {
+  background: var(--sh-mist);
+  color: var(--sh-ink);
+}
+
+/* ---------- 正文：和窗口同一片底 ---------- */
+.m-ws-win-body {
+  position: relative;
+  min-width: 0;
+  margin: 0 8px;
+  border-radius: 10px;
+  background: rgb(255 255 255 / var(--hw-body-a, 1));
+  overflow: hidden;
+}
+.m-ws-pane[data-main] {
+  position: absolute;
+  inset: 0;
+}
+/* 并排看：这一章的画面整体缩到左边，右边是另一页；中间一截短线 */
+.m-ws-win-body[data-split] .m-ws-pane[data-main] {
+  transform: translateY(19%) scale(0.62);
+  transform-origin: 0 0;
+}
+.m-ws-pane[data-beside] {
+  position: absolute;
+  inset: 0 0 0 calc(62% + 20px);
+  animation: m-ws-in 0.3s both;
+}
+.m-ws-pane[data-beside]::before {
+  content: '';
+  position: absolute;
+  left: -10px;
+  top: calc(50% - 28px);
+  width: 1px;
+  height: 56px;
+  background: var(--sh-line);
+}
+.m-ws-page {
+  height: 100%;
+  padding: 28px 34px;
+  overflow: auto;
+  background: #fff;
+  color: var(--sh-ink);
+}
+.m-ws-page header small {
+  display: block;
+  font-size: 12px;
+  color: var(--sh-mute);
+}
+.m-ws-page h4 {
+  margin: 0 0 18px;
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.m-ws-page h5,
+.m-ws-menu h5,
+.m-ws-block h5 {
+  margin: 14px 0 6px;
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--sh-mute);
+}
+.m-ws-page :is(ul, dl, table) {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-collapse: collapse;
+}
+.m-ws-page :is(li, dl > div, tr) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 40px;
+  border-bottom: 1px solid var(--sh-mist);
+  font-size: 13px;
+}
+.m-ws-page li b {
+  margin-right: 10px;
+  font-weight: 500;
+}
+.m-ws-page :is(dd, td) {
+  margin: 0;
+  color: var(--sh-mute);
+}
+.m-ws-page th {
+  flex: 1;
+  font-weight: 400;
+  text-align: left;
+}
+.m-ws-page > p {
+  color: var(--sh-mute);
+}
+.m-ws-market span {
+  flex: 1;
+  display: grid;
+  color: var(--sh-mute);
+  font-size: 12px;
+}
+.m-ws-market span b {
+  color: var(--sh-ink);
+  font-size: 13px;
+}
+.m-ws .m-ws-market button,
+.m-ws .m-ws-menu > button,
+.m-ws .m-ws-menu section > button,
+.m-ws .m-ws-tile > button:first-child {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  text-align: left;
+}
+.m-ws .m-ws-market button {
+  box-shadow: var(--sh-ring);
+}
+.m-ws .m-ws-win :is(.m-ws-market, .m-ws-menu, .m-ws-dir, .m-ws-block header) button:hover:not(:disabled) {
+  background: var(--sh-mist);
+}
+
+/* ---------- 左侧目录：文字直接浮在一层模糊上 ---------- */
+.m-ws-dir {
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 208px;
+  padding: 12px 10px;
+  background: rgb(255 255 255 / 0.72);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  animation: m-ws-in 0.25s both;
+}
+.m-ws .m-ws-dir button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--sh-mute);
+  text-align: left;
+}
+.m-ws .m-ws-dir button[aria-current] {
+  color: var(--sh-ink);
+  font-weight: 500;
+}
+
+/* ---------- 右侧的块：唯一浮起来的部分，一块叠一块 ---------- */
+.m-ws-blocks {
+  position: absolute;
+  inset: 6px 4px 6px auto;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 286px;
+}
+.m-ws-block {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: var(--sh-card);
+  animation: m-ws-in 0.28s both;
+}
+.m-ws-block[data-fold] {
+  flex: none;
+}
+.m-ws-block header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 42px;
+  padding: 0 8px 0 8px;
+}
+.m-ws .m-ws-block header > button:first-child {
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.m-ws-block-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 2px 18px 16px;
+  font-size: 12.5px;
+  color: var(--sh-soft);
+}
+.m-ws-block-body ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.m-ws-block-body li {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--sh-mist);
+}
+.m-ws-block-body li b {
+  margin-right: 8px;
+  font-weight: 500;
+  color: var(--sh-ink);
+}
+.m-ws-block-body p {
+  margin: 10px 0 0;
+  color: var(--sh-mute);
+}
+.m-ws-field {
+  width: 100%;
+  height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--sh-mist);
+  font: inherit;
+  font-size: 12.5px;
+  color: var(--sh-ink);
+}
+.m-ws-field::placeholder,
+.m-ws-win-composer input::placeholder {
+  color: var(--sh-mute);
+}
+
+/* ---------- 助理的对话：从输入条上方展开 ---------- */
+.m-ws-talk {
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  width: 560px;
+  max-height: 46%;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: var(--sh-card);
+  transform: translateX(-50%);
+  animation: m-ws-in 0.28s both;
+}
+.m-ws-talk[data-big] {
+  max-height: none;
+  top: 6px;
+}
+.m-ws-talk header {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 40px;
+  padding: 0 8px 0 16px;
+}
+.m-ws-talk header b {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 500;
+}
+.m-ws-talk ol {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 4px 16px 16px;
+  overflow: auto;
+  list-style: none;
+}
+.m-ws-talk li {
+  align-self: flex-start;
+  max-width: 86%;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--sh-ink);
+}
+.m-ws-talk li[data-me] {
+  align-self: flex-end;
+  padding: 7px 12px;
+  border-radius: 13px;
+  background: var(--sh-mist);
+}
+
+/* ---------- 底栏：三个圆、一条输入、右侧工具 ---------- */
+.m-ws-win-dock {
+  position: relative;
+  z-index: 6;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 560px minmax(0, 1fr);
+  align-items: center;
+  padding: 0 12px;
+  opacity: var(--hw-chrome, 1);
+}
+.m-ws-rings {
+  justify-self: end;
+  display: flex;
+  gap: 8px;
+  margin-right: 10px;
+}
+.m-ws .m-ws-rings .m-ws-key {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--sh-soft);
+  box-shadow: var(--sh-float);
+}
+.m-ws-win-composer {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 7px;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: var(--sh-float);
+  color: var(--sh-ink);
+}
+.m-ws .m-ws-state {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--sh-mist);
+  color: var(--sh-mute);
+}
+.m-ws .m-ws-state[data-state='wait'] {
+  background: rgb(151 85 11 / 0.11);
+  color: var(--sh-wait);
+}
+.m-ws-win-composer > input:not([type='file']) {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  color: var(--sh-ink);
+  outline: none;
+}
+.m-ws-win-composer > small {
+  flex: none;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11.5px;
+  color: var(--sh-mute);
+}
+.m-ws .m-ws-send {
+  flex: none;
+  height: 30px;
+  padding: 0 14px;
+  border-radius: 15px;
+  background: var(--sh-ink);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+  transition: opacity 0.18s;
+}
+.m-ws .m-ws-send:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+.m-ws-tools {
+  justify-self: end;
+  display: flex;
+  gap: 1px;
+}
+.m-ws .m-ws-tools button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  color: var(--sh-mute);
+}
+.m-ws .m-ws-tools button:is(:hover, [aria-pressed='true']) {
+  background: var(--sh-mist);
+  color: var(--sh-ink);
+}
+
+/* ---------- 面板与菜单：从各自的入口上方或下方打开 ---------- */
+.m-ws-menu {
+  position: absolute;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 268px;
+  max-height: 420px;
+  padding: 8px;
+  overflow: auto;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: var(--sh-card);
+  color: var(--sh-ink);
+  animation: m-ws-in 0.2s both;
+}
+.m-ws-menu h5 {
+  margin: 6px 10px 2px;
+}
+.m-ws-menu p {
+  margin: 4px 10px 6px;
+  font-size: 12px;
+  color: var(--sh-mute);
+}
+.m-ws-menu .m-ws-field {
+  margin-bottom: 4px;
+}
+.m-ws .m-ws-menu button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.m-ws-menu[data-at='plus'] {
+  top: 38px;
+  left: 150px;
+}
+.m-ws-menu[data-at='layout'] {
+  top: 38px;
+  right: 10px;
+  width: 190px;
+}
+.m-ws-menu[data-at='you'] {
+  bottom: 50px;
+  left: calc(50% - 418px);
+  width: 170px;
+}
+.m-ws-menu[data-at='projects'] {
+  bottom: 50px;
+  left: calc(50% - 376px);
+}
+.m-ws-menu[data-at='plugins'] {
+  bottom: 50px;
+  left: calc(50% - 334px);
+  width: 300px;
+}
+.m-ws-menu[data-at='state'] {
+  bottom: 50px;
+  left: calc(50% - 280px);
+  width: 330px;
+}
+.m-ws-menu[data-at='composer'] {
+  bottom: 50px;
+  left: 44px;
+  width: 220px;
+}
+.m-ws-tile {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.m-ws .m-ws-tile > button:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.m-ws-tile[data-off] > button:first-child {
+  color: var(--sh-mute);
+}
+.m-ws .m-ws-menu [aria-current] {
+  font-weight: 500;
+}
+.m-ws .m-ws-menu [aria-current] svg:last-child {
+  margin-left: auto;
+}
+.m-ws .m-ws-win :is(button, input):focus-visible {
+  outline: 1.5px solid #3358d4;
+  outline-offset: 1px;
+  border-radius: 8px;
+}
+@keyframes m-ws-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.m-ws-talk {
+  animation-name: m-ws-rise;
+}
+@keyframes m-ws-rise {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 6px);
+  }
+}
+
+/* 手机：窗口不缩放，改成普通文档流；底栏的三个圆和工具排在输入条上下 */
+@media (max-width: 860px) {
+  .m-ws-win {
+    position: relative;
+    grid-template-rows: 44px auto auto;
+  }
+  .m-ws-win-tabs {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .m-ws-pane[data-main] {
+    position: relative;
+    inset: auto;
+  }
+  .m-ws-win-body[data-split] .m-ws-pane[data-main] {
+    transform: none;
+  }
+  .m-ws-pane[data-beside] {
+    position: relative;
+    inset: auto;
+    border-top: 1px solid var(--sh-mist);
+  }
+  .m-ws-blocks {
+    position: relative;
+    inset: auto;
+    width: auto;
+    margin: 8px;
+  }
+  .m-ws-block {
+    flex: none;
+  }
+  .m-ws-talk {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    width: auto;
+    max-height: none;
+    margin: 8px;
+    transform: none;
+    animation-name: m-ws-in;
+  }
+  .m-ws-win-dock {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 10px 8px;
+  }
+  .m-ws-rings,
+  .m-ws-tools {
+    justify-self: center;
+    margin: 0;
+  }
+  .m-ws-menu {
+    position: fixed;
+    inset: auto 12px 12px 12px;
+    width: auto;
+    max-height: 60vh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .m-ws-menu,
+  .m-ws-block,
+  .m-ws-dir,
+  .m-ws-talk,
+  .m-ws-pane[data-beside] {
+    animation: none;
+  }
+}

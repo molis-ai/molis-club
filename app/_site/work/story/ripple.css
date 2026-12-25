@@ -1,0 +1,666 @@
+/* 「从 IM 到工作」：左边群聊，右边一张牵连图。类名一律 m-wsr- 前缀。 */
+
+.m-wsr {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 348px minmax(0, 1fr);
+  color: var(--ink);
+}
+.m-wsr p {
+  margin: 0;
+}
+.m-wsr ol,
+.m-wsr ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 逐拍出现：只有脚本接管之后才会先藏起来；显现时过渡，藏起时不过渡 */
+.m-wsr[data-live] [data-step]:not([data-in]) {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.m-wsr[data-live] [data-step][data-in] {
+  transition:
+    opacity 0.5s var(--ease),
+    transform 0.5s var(--ease);
+}
+
+/* ---------- 栏头 ---------- */
+.m-wsr-h {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  height: 52px;
+  padding: 17px 20px 0;
+  font-size: 12px;
+  color: var(--mute);
+}
+.m-wsr-h b {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.m-wsr-count {
+  margin-left: auto;
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+.m-wsr-count em,
+.m-wsr-sum em {
+  font-style: normal;
+  color: var(--accent-ink);
+}
+
+/* ---------- 左：群聊 ---------- */
+.m-wsr-chat {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--paper);
+  border-right: 1px solid var(--hair);
+}
+.m-wsr .m-wsr-msgs {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 10px 18px 0;
+}
+.m-wsr-msg {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.m-wsr-msg > div {
+  min-width: 0;
+}
+.m-wsr-who {
+  color: var(--mute);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+.m-wsr-who time {
+  margin-left: 4px;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+.m-wsr .m-wsr-bub {
+  margin-top: 5px;
+  padding: 8px 12px;
+  width: fit-content;
+  max-width: 100%;
+  border-radius: 4px 14px 14px 14px;
+  background: var(--paper-2);
+  font-size: 13px;
+  line-height: 1.72;
+}
+.m-wsr-bub[data-mine] {
+  background: var(--white);
+  box-shadow: inset 0 0 0 1px var(--hair-2);
+}
+.m-wsr-bub[data-ai] {
+  background: var(--white);
+  box-shadow:
+    inset 0 0 0 1px var(--hair),
+    var(--shadow-1);
+  color: var(--ink-2);
+}
+.m-wsr-at {
+  margin-right: 6px;
+  padding: 2px 7px;
+  border-radius: 7px;
+  background: var(--accent-wash);
+  color: var(--accent-ink);
+  white-space: nowrap;
+}
+.m-wsr .m-wsr-sum {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 1px solid var(--hair);
+  color: var(--ink);
+  font-size: 12.5px;
+}
+/* 计数那一行没到时不占位，免得气泡里空一截 */
+.m-wsr[data-live] .m-wsr-sum:not([data-in]) {
+  display: none;
+}
+.m-wsr[data-live] .m-wsr-sum[data-in] {
+  animation: m-wsr-rise 0.45s var(--ease);
+}
+.m-wsr .m-wsr-replay {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  height: 30px;
+  margin: auto 0 16px 18px;
+  padding: 0 12px;
+  border-radius: 999px;
+  color: var(--mute);
+  font-size: 12px;
+  box-shadow: inset 0 0 0 1px var(--hair);
+  transition:
+    color 0.2s,
+    box-shadow 0.2s;
+}
+.m-wsr .m-wsr-replay:hover {
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--hair-2);
+}
+
+.m-wsr-msg-late {
+  animation: m-wsr-rise 0.45s var(--ease);
+}
+.m-wsr .m-wsr-msg-late .m-wsr-bub {
+  margin-top: 0;
+}
+
+/* ---------- 状态小记号 ---------- */
+.m-wsr-spin {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--blue) 24%, transparent);
+  border-top-color: var(--blue);
+  animation: m-wsr-spin 1s linear infinite;
+}
+@keyframes m-wsr-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.m-wsr-tick {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--sage-wash)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 15'%3E%3Cpath d='M4.2 7.8l2.2 2.2 4.4-4.8' fill='none' stroke='%235f8a6b' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / 15px no-repeat;
+}
+.m-wsr-handed {
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--soft);
+}
+
+/* ---------- 右：牵连图 ---------- */
+.m-wsr-side {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background:
+    radial-gradient(46% 54% at 7% 37%, rgb(234 146 96 / 0.1), rgb(234 146 96 / 0) 70%), var(--paper);
+}
+.m-wsr-map {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.m-wsr-links {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+}
+.m-wsr-link {
+  stroke: rgb(34 30 24 / 0.2);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.m-wsr[data-live] .m-wsr-link:not([data-in]) {
+  stroke-dashoffset: 1;
+}
+.m-wsr[data-live] .m-wsr-link[data-in] {
+  transition: stroke-dashoffset 0.7s var(--ease);
+}
+[data-held] > .m-wsr-link {
+  stroke: var(--accent);
+  stroke-width: 1.6;
+}
+/* 在办的那几条线上有一小段光往外走 */
+.m-wsr-beam {
+  stroke: var(--blue);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 0.05 0.95;
+  stroke-dashoffset: 1;
+  opacity: 0.55;
+  animation: m-wsr-flow 2.6s linear infinite;
+}
+.m-wsr[data-live] .m-wsr-beam:not([data-in]) {
+  opacity: 0;
+}
+@keyframes m-wsr-flow {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* 源点 */
+.m-wsr-src {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.m-wsr-src b {
+  position: absolute;
+  left: -6px;
+  top: -6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow:
+    0 0 0 3px var(--white),
+    0 0 0 4px rgb(234 146 96 / 0.35),
+    0 4px 14px rgb(234 146 96 / 0.5);
+}
+.m-wsr-src i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 50%;
+  border: 1px solid rgb(234 146 96 / 0.34);
+  transform: translate(-50%, -50%);
+}
+.m-wsr-src i:nth-child(1) {
+  width: 44px;
+  height: 44px;
+}
+.m-wsr-src i:nth-child(2) {
+  width: 84px;
+  height: 84px;
+  border-color: rgb(234 146 96 / 0.2);
+}
+.m-wsr-src i:nth-child(3) {
+  width: 124px;
+  height: 124px;
+  border-color: rgb(234 146 96 / 0.1);
+}
+.m-wsr[data-live] .m-wsr-src[data-in] i {
+  animation: m-wsr-ring 1.1s var(--ease) backwards;
+}
+.m-wsr[data-live] .m-wsr-src[data-in] i:nth-child(2) {
+  animation-delay: 0.12s;
+}
+.m-wsr[data-live] .m-wsr-src[data-in] i:nth-child(3) {
+  animation-delay: 0.24s;
+}
+@keyframes m-wsr-ring {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.3);
+  }
+}
+.m-wsr-src-tag {
+  position: absolute;
+  translate: -50% 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--white);
+  box-shadow: inset 0 0 0 1px var(--hair);
+  color: var(--accent-ink);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+/* 七张在办的卡 */
+.m-wsr-node {
+  position: absolute;
+  left: calc(var(--x) * 1px);
+  top: calc(var(--y) * 1px);
+  width: calc(var(--w) * 1px);
+  height: 62px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0 14px 0 11px;
+  border-radius: 14px;
+  background: var(--white);
+  box-shadow:
+    inset 0 0 0 1px var(--hair),
+    var(--shadow-1);
+}
+.m-wsr-ic {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--paper-2);
+  color: var(--ink-2);
+}
+.m-wsr-tx {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.5;
+}
+.m-wsr-tx b {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+}
+.m-wsr-tx > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--mute);
+  font-size: 12px;
+}
+
+/* 停下等我的那一张 */
+.m-wsr-gate {
+  height: 182px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  padding: 15px 16px 16px;
+  background: color-mix(in srgb, var(--accent) 7%, var(--white));
+  box-shadow:
+    inset 0 0 0 1.5px var(--accent),
+    0 14px 36px rgb(234 146 96 / 0.18);
+  transition:
+    background 0.5s var(--ease),
+    box-shadow 0.5s var(--ease);
+}
+.m-wsr-gate[data-decided] {
+  background: var(--white);
+  box-shadow:
+    inset 0 0 0 1px var(--hair),
+    var(--shadow-1);
+}
+.m-wsr-gate-h {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.m-wsr-gate .m-wsr-ic {
+  background: var(--accent-wash);
+  color: var(--accent-ink);
+}
+.m-wsr-gate[data-decided] .m-wsr-ic {
+  background: var(--paper-2);
+  color: var(--ink-2);
+}
+.m-wsr-gate .m-wsr-tx > span {
+  color: var(--ink-2);
+}
+.m-wsr-wait {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 26px;
+  padding: 0 11px 0 9px;
+  border-radius: 999px;
+  background: var(--white);
+  box-shadow: inset 0 0 0 1px rgb(234 146 96 / 0.5);
+  color: var(--accent-ink);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.m-wsr-wait i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: m-wsr-pulse 1.8s ease-in-out infinite;
+}
+@keyframes m-wsr-pulse {
+  50% {
+    box-shadow: 0 0 0 5px rgb(234 146 96 / 0);
+    opacity: 0.55;
+  }
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(234 146 96 / 0.4);
+  }
+}
+.m-wsr-opts {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.m-wsr .m-wsr-opt {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  min-height: 48px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--white);
+  box-shadow: inset 0 0 0 1px var(--hair-2);
+  text-align: left;
+  line-height: 1.5;
+  transition:
+    transform 0.25s var(--ease),
+    box-shadow 0.25s var(--ease);
+}
+.m-wsr .m-wsr-opt:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 0 0 1.5px var(--ink),
+    0 8px 20px rgb(var(--shade) / 0.1);
+}
+.m-wsr-opt b {
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.m-wsr-opt span {
+  color: var(--mute);
+  font-size: 12px;
+}
+.m-wsr .m-wsr-redo {
+  flex: none;
+  height: 26px;
+  padding: 0 4px;
+  color: var(--soft);
+  font-size: 12px;
+  text-decoration: underline;
+  text-decoration-color: var(--hair-2);
+  text-underline-offset: 3px;
+}
+.m-wsr .m-wsr-redo:hover {
+  color: var(--ink);
+}
+
+/* 定下之后 */
+.m-wsr-after {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 16px 12px;
+  border-radius: 12px;
+  background: var(--paper);
+  animation: m-wsr-rise 0.45s var(--ease);
+}
+@keyframes m-wsr-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.m-wsr-decided {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13.5px;
+}
+.m-wsr-decided b {
+  font-weight: 500;
+}
+.m-wsr-decided > span:last-child {
+  color: var(--mute);
+  font-size: 12px;
+}
+.m-wsr-follow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 0.8fr);
+  gap: 10px;
+}
+.m-wsr-follow li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding-top: 9px;
+  border-top: 1px solid var(--hair);
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.55;
+  transition: color 0.4s;
+}
+.m-wsr-follow .m-wsr-tick {
+  margin-top: 2px;
+}
+.m-wsr-follow li:not([data-done]) {
+  color: var(--soft);
+}
+.m-wsr-follow li:not([data-done]) .m-wsr-tick {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--faint);
+}
+
+/* ---------- 手机：群聊在上；等我的那张紧跟计数，其余七处顺着一根线往下排 ---------- */
+@media (max-width: 860px) {
+  .m-wsr {
+    position: static;
+    display: block;
+  }
+  .m-wsr-h {
+    height: auto;
+    padding: 14px 14px 0;
+    flex-wrap: wrap;
+  }
+  .m-wsr-chat {
+    border-right: 0;
+    border-bottom: 1px solid var(--hair);
+  }
+  .m-wsr .m-wsr-msgs {
+    padding: 12px 14px 16px;
+  }
+  .m-wsr .m-wsr-bub {
+    font-size: 14px;
+  }
+  .m-wsr .m-wsr-replay {
+    height: 40px;
+    margin: 0 0 16px 14px;
+    padding: 0 16px;
+  }
+  .m-wsr-side {
+    background: var(--paper);
+  }
+  .m-wsr .m-wsr-map {
+    padding: 14px 14px 18px;
+  }
+  .m-wsr-links,
+  .m-wsr-src,
+  .m-wsr-src-tag {
+    display: none;
+  }
+  /* 源点缩成栏头里的一个圆点，下面垂一根线，八处都挂在线上 */
+  .m-wsr-side .m-wsr-h b::before {
+    content: '';
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    margin-right: 9px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px rgb(234 146 96 / 0.2);
+  }
+  .m-wsr .m-wsr-nodes {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-left: 20px;
+  }
+  .m-wsr-nodes::before {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: -12px;
+    bottom: 29px;
+    border-left: 1.2px solid var(--hair-2);
+  }
+  .m-wsr-node {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: auto;
+    height: auto;
+    min-height: 58px;
+    padding: 10px 12px 10px 10px;
+  }
+  .m-wsr-node::before {
+    content: '';
+    position: absolute;
+    left: -16px;
+    top: 28px;
+    width: 12px;
+    border-top: 1.2px solid var(--hair-2);
+  }
+  .m-wsr-gate::before {
+    top: 31px;
+    border-top: 1.6px solid var(--accent);
+  }
+  .m-wsr-gate[data-decided]::before {
+    border-top: 1.2px solid var(--hair-2);
+  }
+  .m-wsr-tx > span {
+    align-items: flex-start;
+    line-height: 1.55;
+  }
+  .m-wsr-tx > span > :first-child {
+    margin-top: 2px;
+  }
+  .m-wsr-gate {
+    order: -1;
+    padding: 14px;
+  }
+  .m-wsr-gate-h {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  .m-wsr-gate .m-wsr-tx {
+    flex-basis: calc(100% - 46px);
+  }
+  .m-wsr-wait,
+  .m-wsr .m-wsr-redo {
+    margin-left: 45px;
+  }
+  .m-wsr .m-wsr-redo {
+    height: 40px;
+  }
+  .m-wsr-opts,
+  .m-wsr-follow {
+    grid-template-columns: 1fr;
+  }
+  .m-wsr .m-wsr-opt {
+    min-height: 56px;
+    padding: 10px 14px;
+  }
+  .m-wsr-follow li {
+    padding-top: 9px;
+  }
+  .m-wsr-decided {
+    flex-wrap: wrap;
+  }
+}

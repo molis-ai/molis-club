@@ -1,0 +1,413 @@
+/* 画廊 · 日落海报 */
+
+.m-wsg-sunset-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.m-wsg-sunset-art text {
+  font-family: inherit;
+}
+
+/* ---------- 缩略 ---------- */
+.m-wsg-sunset-thumb {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, #f6f0e4, #eadfcd);
+}
+.m-wsg-sunset-thumb-a,
+.m-wsg-sunset-thumb-b {
+  position: absolute;
+  top: 9%;
+  height: 86%;
+  aspect-ratio: 2 / 3;
+  border-radius: 5px;
+  overflow: hidden;
+  box-shadow:
+    0 1px 2px rgb(var(--shade) / 0.12),
+    0 14px 30px rgb(var(--shade) / 0.2);
+}
+.m-wsg-sunset-thumb-a {
+  left: 21%;
+  transform: rotate(-4deg);
+}
+.m-wsg-sunset-thumb-b {
+  left: 45%;
+  top: 12%;
+  transform: rotate(6deg);
+}
+.m-wsg-sunset-thumb-a span {
+  position: absolute;
+  left: 9%;
+  top: 9%;
+  width: 3em;
+  color: #2a2420;
+  font-size: clamp(13px, 6cqw, 19px);
+  font-weight: 300;
+  line-height: 1.25;
+  letter-spacing: 0.06em;
+}
+.m-wsg-sunset-thumb > i {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: 5.5%;
+  height: 5px;
+  border-radius: 3px;
+  box-shadow: 0 0 0 3px rgb(255 255 255 / 0.7);
+}
+
+/* ---------- 展开 ---------- */
+.m-wsg-sunset {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr) 356px;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* 左：四个时刻的小样 */
+.m-wsg-sunset-strip {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 0 0 26px;
+}
+.m-ws .m-wsg-sunset-strip button {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  color: var(--soft);
+  font-size: 11.5px;
+  transition: color 0.2s;
+}
+.m-wsg-sunset-strip svg {
+  width: 72px;
+  height: 108px;
+  border-radius: 4px;
+  box-shadow: 0 1px 2px rgb(var(--shade) / 0.12);
+  transition:
+    transform 0.3s var(--ease),
+    box-shadow 0.3s;
+}
+.m-wsg-sunset-strip button:hover svg {
+  transform: translateY(-2px);
+}
+.m-wsg-sunset-strip button[data-on] {
+  color: var(--ink);
+}
+.m-wsg-sunset-strip button[data-on] svg {
+  box-shadow:
+    0 0 0 2px var(--white),
+    0 0 0 3.5px var(--accent);
+}
+
+/* 中：海报和时间 */
+.m-wsg-sunset-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  min-width: 0;
+  background:
+    radial-gradient(80% 70% at 50% 40%, #fbf8f1 0%, rgb(251 248 241 / 0) 70%),
+    linear-gradient(#f4efe5, #ece5d8);
+  margin: 14px 0 14px 22px;
+  border-radius: 14px;
+}
+.m-wsg-sunset-poster {
+  width: 322px;
+  height: 483px;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow:
+    0 1px 2px rgb(var(--shade) / 0.12),
+    0 26px 50px rgb(var(--shade) / 0.22);
+}
+.m-wsg-sunset-time {
+  width: min(540px, 86%);
+}
+.m-wsg-sunset-track {
+  position: relative;
+  height: 12px;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px rgb(var(--shade) / 0.1);
+}
+.m-wsg-sunset-track i {
+  position: absolute;
+  top: -5px;
+  width: 1px;
+  height: 22px;
+  background: rgb(var(--shade) / 0.42);
+}
+.m-wsg-sunset-track i[data-best] {
+  background: var(--accent-ink);
+}
+.m-wsg-sunset-track input {
+  position: absolute;
+  inset: -14px -12px;
+  width: calc(100% + 24px);
+  height: 40px;
+  margin: 0;
+  background: none;
+  cursor: grab;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.m-wsg-sunset-track input:active {
+  cursor: grabbing;
+}
+.m-wsg-sunset-track input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+  border-radius: 20px;
+}
+.m-wsg-sunset-track input::-webkit-slider-runnable-track {
+  height: 40px;
+  background: none;
+}
+.m-wsg-sunset-track input::-moz-range-track {
+  height: 40px;
+  background: none;
+}
+.m-wsg-sunset-track input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 24px;
+  height: 24px;
+  margin-top: 8px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--white);
+  box-shadow:
+    0 0 0 1px rgb(var(--shade) / 0.16),
+    0 3px 10px rgb(var(--shade) / 0.28);
+}
+.m-wsg-sunset-track input::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--white);
+  box-shadow:
+    0 0 0 1px rgb(var(--shade) / 0.16),
+    0 3px 10px rgb(var(--shade) / 0.28);
+}
+.m-wsg-sunset-ticks {
+  position: relative;
+  height: 20px;
+  margin-top: 12px;
+  color: var(--soft);
+  font-size: 11.5px;
+}
+.m-wsg-sunset-ticks span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.m-wsg-sunset-ticks span:first-child {
+  transform: none;
+}
+.m-wsg-sunset-ticks span:last-child {
+  transform: translateX(-100%);
+}
+.m-wsg-sunset-ticks span[data-mark] {
+  color: var(--ink-2);
+  transform: translateX(-100%);
+  padding-right: 6px;
+}
+.m-wsg-sunset-ticks span[data-mark='best'] {
+  color: var(--accent-ink);
+  transform: none;
+  padding: 0 0 0 6px;
+}
+
+/* 右：这一刻 */
+.m-wsg-sunset-side {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 30px 30px 24px 34px;
+  min-width: 0;
+}
+.m-wsg-sunset-now {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0;
+  color: var(--mute);
+}
+.m-wsg-sunset-now b {
+  color: var(--ink);
+  font-size: 58px;
+  font-weight: 300;
+  line-height: 1.05;
+  letter-spacing: 0;
+}
+.m-wsg-sunset-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 22px;
+  margin: 0;
+}
+.m-wsg-sunset-facts div {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 0;
+  border-top: 1px solid var(--hair);
+}
+.m-wsg-sunset-facts dt {
+  color: var(--mute);
+}
+.m-wsg-sunset-facts dd {
+  margin: 0;
+}
+.m-wsg-sunset-facts div[data-warn] dd {
+  color: var(--rose);
+}
+.m-wsg-sunset-screen p {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 6px;
+  color: var(--mute);
+}
+.m-wsg-sunset-screen b {
+  color: var(--ink);
+  font-weight: 400;
+}
+.m-wsg-sunset-screen div {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--paper-3);
+  overflow: hidden;
+}
+.m-wsg-sunset-screen i {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--gold);
+  transition: width 0.25s var(--ease);
+}
+.m-wsg-sunset-say {
+  display: flex;
+  gap: 10px;
+  min-height: 86px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--hair);
+}
+.m-wsg-sunset-say p {
+  margin: 1px 0 0;
+}
+.m-wsg-sunset-say[data-tone='late'] p {
+  color: var(--rose);
+}
+.m-ws .m-wsg-sunset-say .m-ws-btn {
+  height: 30px;
+  margin-top: 8px;
+  padding: 0 13px;
+  font-size: 12.5px;
+}
+.m-wsg-sunset-palette {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.m-wsg-sunset-palette i {
+  display: block;
+  height: 38px;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px rgb(var(--shade) / 0.08);
+  transition: background 0.2s;
+}
+.m-wsg-sunset-palette span {
+  display: block;
+  margin-top: 4px;
+  color: var(--soft);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+}
+.m-wsg-sunset-layouts {
+  display: flex;
+  gap: 6px;
+  margin-top: auto;
+}
+.m-ws .m-wsg-sunset-layouts button {
+  flex: 1;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding: 8px 4px 7px;
+  border-radius: 10px;
+  color: var(--mute);
+  font-size: 11.5px;
+  white-space: nowrap;
+  box-shadow: inset 0 0 0 1px var(--hair);
+  transition:
+    color 0.2s,
+    background 0.2s;
+}
+.m-ws .m-wsg-sunset-layouts button[data-on] {
+  background: var(--paper-2);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--hair-2);
+}
+
+@media (max-width: 860px) {
+  .m-wsg-sunset {
+    position: relative;
+    inset: auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .m-wsg-sunset-stage {
+    order: 1;
+    margin: 10px;
+    padding: 22px 0 18px;
+  }
+  .m-wsg-sunset-poster {
+    width: min(264px, 74vw);
+    height: auto;
+    aspect-ratio: 2 / 3;
+  }
+  .m-wsg-sunset-time {
+    width: calc(100% - 56px);
+  }
+  .m-wsg-sunset-ticks span[data-mark] {
+    display: none;
+  }
+  .m-wsg-sunset-strip {
+    order: 2;
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 4px 16px 0;
+  }
+  .m-wsg-sunset-strip svg {
+    width: 62px;
+    height: 93px;
+  }
+  .m-ws .m-wsg-sunset-strip button {
+    min-height: 44px;
+  }
+  .m-wsg-sunset-side {
+    order: 3;
+    padding: 18px 16px 20px;
+  }
+  .m-wsg-sunset-now b {
+    font-size: 46px;
+  }
+  .m-ws .m-wsg-sunset-say .m-ws-btn {
+    height: 40px;
+  }
+  .m-ws .m-wsg-sunset-layouts button {
+    min-height: 56px;
+  }
+}

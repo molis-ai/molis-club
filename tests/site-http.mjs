@@ -198,25 +198,40 @@ assert.match(home, new RegExp(`rel="canonical" href="${canonicalOrigin}/?"`));
 // 产品页：阶段、诚实标注；没有伪装可用的下载入口
 const work = await html('/work');
 assert.match(work, /界面示意/);
-assert.equal(
-  count(work, /class="m-work-window/g),
-  1,
-  'Desktop: a single fixed window',
+assert(
+  count(work, /<figure class="m-ws-win/g) >= 4,
+  'Desktop: hero and each act draw the same workbench shell',
 );
 for (const text of [
+  '工作，不止于 AI 对话',
   '人和 AI 共用的沉浸式工作空间',
-  '工作简报',
-  '286 条反馈',
-  '反馈地图',
-  '专注',
-  '积累',
-  '托付',
+  '有了这么多能干的 AI，为什么还是这么忙',
+  'Molis Work 不是换一个更好看的聊天框',
+  '看全局',
+  '接得上',
+  '留得住',
+  '敢交托',
+  '团队协作 · 开发中',
+  '插件创作 · 预览',
+  '在群里说一句，牵连到的每件事都开始往前走',
+  '每个人都可以拥有为自己量身定制的软件',
+  '项目主页',
+  '发消息，@ 引用，/ 命令',
+  '交出去，就不用老回头看',
+  '外发先问你',
+  '同一个安装包，半年后是四张不同的桌子',
+  '一本品牌季刊',
+  '你只顾得上一件事',
+  '只有这一件等你',
+  '你想先拿哪件事来试',
 ])
   assert(work.includes(text), `Desktop scenario: ${text}`);
-const forecast = await html('/work?demo=forecast');
-assert.match(mainOf(forecast), /月底能收回 100 万吗/);
-assert.match(mainOf(forecast), /回款推演器/);
-assert.equal(count(forecast, /class="m-work-window/g), 1);
+for (const id of ['hw-arrival', 'hw-ripple', 'hw-builder', 'wk-trust'])
+  assert(work.includes(`id="${id}"`) && work.includes(`href="#${id}"`), `work: pain links to #${id}`);
+assert(
+  work.includes('<input type="hidden" name="topic" value="work"/>'),
+  'work: the try-it form only carries the topic',
+);
 for (const [path, name] of Object.entries(productPages)) {
   const main = mainOf(await html(path));
   assert(
