@@ -12,7 +12,6 @@ const bundle = await build({
     contents: `
       export { nav, footer, showcase, aboutPhoto } from './content/site/nav';
       export { catalog } from './content/site/catalog';
-      export { products } from './content/site/products';
       export { studio } from './content/site/studio';
       export { guides } from './content/site/handbooks';
       export * from './app/_site/shell/links';
@@ -29,7 +28,6 @@ const {
   showcase,
   aboutPhoto,
   catalog,
-  products,
   studio,
   guides,
   productLinks,
@@ -43,11 +41,6 @@ const {
 void test('产品面板的介绍逐字取自底稿，每件产品一句', () => {
   const intro = read('docs/studio-intro.md');
   for (const { id, name } of catalog) {
-    // 底稿还没写 Molis Tool，先对 products.ts 里那句
-    if (id === 'tool') {
-      assert.equal(showcase.tool.say, products.tool.what);
-      continue;
-    }
     // 底稿里这件产品那一段的第一句
     const section = intro.split(`### ${name}\n\n`)[1];
     assert.ok(section?.startsWith(showcase[id].say), `${name} 的介绍不是原句`);

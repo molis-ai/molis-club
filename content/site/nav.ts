@@ -37,7 +37,7 @@ type Showcase = {
   short: string;
   /** 「产品文档」一行里的直达小胶囊。还没有手册的不填 */
   chip?: string;
-  /** 截图下的那一句，逐字取自 docs/studio-intro.md 第 3 节；底稿还没写 Molis Tool，它取自 products.ts（tests/shell.test.mjs 会核对） */
+  /** 截图下的那一句，逐字取自 docs/studio-intro.md 第 3 节（tests/shell.test.mjs 会核对） */
   say: string;
   src: string;
   width: number;
@@ -97,7 +97,7 @@ export const showcase: Record<CatalogId, Showcase> = {
   },
   tool: {
     short: 'Molis Tool',
-    say: '围绕眼前的文字、文件和网页，随手完成下一步的 Mac 工具。',
+    say: '跟着光标走的 Mac 小工具。',
     src: '/site/tool/menu.webp',
     width: 1440,
     height: 860,
