@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Molis AI · 方案 G 活字</title>
+<link rel="stylesheet" href="shared/base.css">
+<script src="shared/review.js"></script>
+<style>
+:root {
+  --ground: #F2F0E9; --sheet: #FBFAF6; --ink: #232527; --ink2: rgba(35, 37, 39, 0.64); --ink3: rgba(35, 37, 39, 0.42);
+  --hair: rgba(35, 37, 39, 0.13); --zhu: #D4522A;
+}
+html { background: var(--ground); }
+body { color: var(--ink); overflow-x: hidden; }
+
+.top { position: absolute; left: 0; right: 0; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: baseline; padding: 26px clamp(22px, 4vw, 56px); font-size: 15px; }
+.top b { font-weight: 500; font-size: 17px; letter-spacing: 0.02em; }
+.top nav { display: flex; gap: 26px; color: var(--ink2); }
+.top nav a:hover { color: var(--ink); }
+
+/* 一封信：正文是排出来的，其中一些字是活的 */
+.letter { width: min(920px, 84vw); margin-left: clamp(22px, 13.5vw, 250px); padding: 13.5vh 0 16vh; }
+.date { font-size: 13.5px; color: var(--ink3); letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+h1 { margin-top: 16px; font-weight: 500; font-size: clamp(44px, 5.7vw, 84px); line-height: 1.16; letter-spacing: 0.01em; white-space: nowrap; }
+h1 .s { display: inline-block; opacity: 0; transform: translateY(0.16em); border-radius: 0.08em; animation: set 0.9s var(--ease-out) forwards; }
+@keyframes set {
+  0% { opacity: 0; transform: translateY(0.16em); box-shadow: 0 0 0 1px var(--hair); }
+  55% { opacity: 1; transform: none; box-shadow: 0 0 0 1px var(--hair); }
+  100% { opacity: 1; transform: none; box-shadow: 0 0 0 1px transparent; }
+}
+.para { margin-top: 2.2em; font-size: clamp(20px, 1.9vw, 27px); font-weight: 300; line-height: 1.95; }
+h1 + .para { margin-top: 1.3em; }
+.para > p { max-width: 27em; }
+.para.say > p { font-weight: 400; }
+.para.wide > p { max-width: none; }
+
+/* 活字：一块字模。墨色＝开着；朱点＝你亲手打开的 */
+.hz {
+  display: inline-block; white-space: nowrap; font: inherit; font-weight: 400; line-height: 1.5; padding: 0 0.3em; margin: 0 0.12em; border-radius: 0.24em;
+  background: var(--sheet); box-shadow: 0 0 0 1px var(--hair), 0 0.1em 0 rgba(35, 37, 39, 0.15); position: relative; cursor: pointer;
+  transition: background 0.4s, color 0.4s, box-shadow 0.4s, transform 0.4s var(--ease-out); font-variant-numeric: tabular-nums;
+}
+.hz:hover { box-shadow: 0 0 0 1px rgba(35, 37, 39, 0.38), 0 0.1em 0 rgba(35, 37, 39, 0.2); }
+.hz:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.hz.open { background: var(--ink); color: var(--sheet); box-shadow: 0 0 0 1px var(--ink), 0 0 0 rgba(35, 37, 39, 0); transform: translateY(0.06em); }
+.hz.mine::after { content: ""; position: absolute; right: -0.15em; top: -0.15em; width: 0.3em; height: 0.3em; border-radius: 50%; background: var(--zhu); box-shadow: 0 0 0 2.5px var(--ground); }
+
+/* 字打开以后，正文让出一段位置 */
+.slot { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.95s var(--ease-out); }
+.slot.open { grid-template-rows: 1fr; }
+.slot-in { min-height: 0; overflow: hidden; margin: 0 -44px; padding: 0 44px; }
+.obj { display: none; padding: 30px 0 56px; font-size: 15px; font-weight: 400; line-height: 1.6; }
+.obj.on { display: block; }
+.card { position: relative; background: var(--sheet); border-radius: 14px; box-shadow: 0 0 0 1px rgba(35, 37, 39, 0.05), 0 26px 60px -38px rgba(35, 37, 39, 0.36); padding: 24px 26px; opacity: 0; transform: translateY(10px); transition: opacity 0.7s 0.1s, transform 0.9s 0.1s var(--ease-out); }
+.slot.open .obj.on .card, .slot.open .obj.on .bare { opacity: 1; transform: none; }
+.bare { opacity: 0; transform: translateY(10px); transition: opacity 0.7s 0.1s, transform 0.9s 0.1s var(--ease-out); }
+.eg { position: absolute; right: 18px; bottom: 11px; font-size: 11.5px; color: var(--ink3); letter-spacing: 0.1em; }
+.stat { margin-top: 16px; font-size: 13.5px; color: var(--ink2); font-variant-numeric: tabular-nums; min-height: 1.6em; }
+.stat b { font-weight: 500; color: var(--ink); } .z { color: var(--zhu) !important; }
+.pick { display: inline-flex; gap: 6px; margin-left: 10px; vertical-align: 1px; }
+.pick button { font-size: 13px; padding: 2px 12px 3px; border-radius: 99px; box-shadow: 0 0 0 1px var(--zhu); color: var(--zhu); transition: background 0.25s, color 0.25s; }
+.pick button:hover { background: var(--zhu); color: var(--sheet); }
+
+/* 很多件重要的事情：机器的尺度；只有一件读得清 */
+.wall .rows { zoom: 0.34; font-size: 13px; line-height: 3.7; white-space: nowrap; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); cursor: default; }
+.wall .wr { overflow: hidden; }
+.wall i { font-style: normal; margin-right: 2.6em; opacity: 0.36; transition: opacity 0.8s, color 0.6s; }
+.wall i.g { opacity: 0.95; } .wall i.w { opacity: 1; color: var(--zhu); font-weight: 500; }
+.chip { position: absolute; left: 0; top: 0; z-index: 2; display: flex; align-items: center; white-space: nowrap; font-size: 14.5px; line-height: 1; padding: 9px 13px 10px; border-radius: 9px; background: var(--sheet); box-shadow: 0 0 0 1px rgba(35, 37, 39, 0.16), 0 10px 26px -12px rgba(35, 37, 39, 0.4); transition: transform 0.22s var(--ease-out); will-change: transform; }
+.chip small { margin-left: 10px; font-size: 12px; color: var(--ink3); font-variant-numeric: tabular-nums; }
+
+/* 一个下午：打扰一根根收回去 */
+.noon .lane { position: relative; height: 96px; }
+.noon .lane::before { content: ""; position: absolute; left: 0; right: 0; top: 26px; height: 1px; background: var(--hair); }
+.noon .tk { position: absolute; top: 13px; width: 1.5px; height: 13px; background: var(--ink); opacity: 0.6; animation: tk 0.8s var(--ease-out) backwards; }
+@keyframes tk { from { opacity: 0; transform: translateY(-6px); } }
+.noon .blk { position: absolute; top: 40px; left: 10%; width: 80%; height: 56px; border-radius: 10px; background: var(--ground); box-shadow: inset 0 0 0 1px var(--hair); }
+.noon .cut { position: absolute; top: 27px; width: 1px; height: 69px; background: var(--ink); opacity: 0.42; transform-origin: top; transition: transform 0.75s var(--ease-in-out); }
+.noon.whole .cut { transform: scaleY(0); }
+.noon .hrs { position: relative; height: 20px; margin-top: 8px; font-size: 11.5px; color: var(--ink3); font-variant-numeric: tabular-nums; }
+.noon .hrs span { position: absolute; transform: translateX(-50%); }
+
+/* 昨天发出的消息：点开是此刻 */
+.msg .bub { display: inline-flex; align-items: baseline; gap: 12px; padding: 10px 16px 11px; border-radius: 16px 16px 16px 4px; background: var(--ground); font-size: 16px; }
+.msg time { font-size: 12px; color: var(--ink3); font-variant-numeric: tabular-nums; transition: color 0.6s; }
+.msg .scene { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 1s var(--ease-out); }
+.msg.live .scene { grid-template-rows: 1fr; }
+.msg .scene > div { min-height: 0; overflow: hidden; }
+.msg dl { margin: 20px 0 0; display: grid; grid-template-columns: 5.2em 1fr; gap: 12px 0; font-size: 14.5px; opacity: 0; transition: opacity 0.8s 0.3s; }
+.msg.live dl { opacity: 1; }
+.msg dt { color: var(--ink3); } .msg dd { margin: 0; }
+.msg .row { display: grid; grid-template-columns: 3.4em 1fr 150px 3.4em; align-items: center; gap: 10px; padding: 3px 0; }
+.msg .row em { font-style: normal; font-size: 12px; color: var(--ink3); }
+.msg .bar { height: 3px; border-radius: 2px; background: var(--hair); overflow: hidden; }
+.msg .bar i { display: block; height: 100%; background: var(--ink); width: 0; transition: width 1.2s linear; }
+.msg .row span:last-child { font-size: 12px; color: var(--ink2); text-align: right; font-variant-numeric: tabular-nums; }
+.msg .row.new { animation: tk 0.8s var(--ease-out) backwards; }
+
+/* 动手：拖一处，其余跟着改；你定下的不动 */
+.tl { position: relative; height: 196px; margin: 6px 0 0; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.tl .bar { position: absolute; height: 22px; border-radius: 6px; background: rgba(35, 37, 39, 0.1); font-size: 12.5px; line-height: 22px; padding-left: 9px; white-space: nowrap; cursor: grab; transition: left 0.6s var(--ease-out), width 0.6s var(--ease-out), background 0.3s, box-shadow 0.3s; }
+.tl .bar.drag { transition: none; cursor: grabbing; }
+.tl .bar.pin { background: rgba(212, 82, 42, 0.1); box-shadow: inset 0 0 0 1px var(--zhu); color: var(--zhu); }
+.tl .ms { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--ink); cursor: ew-resize; }
+.tl .ms::before { content: ""; position: absolute; left: -12px; right: -12px; top: 0; bottom: 0; }
+.tl .ms span { position: absolute; left: 8px; top: -3px; font-size: 12.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tl .ms.glide { transition: left 1.2s var(--ease-in-out); }
+.tl .ms.pin { background: var(--zhu); } .tl .ms.pin span { color: var(--zhu); }
+
+/* 一个这样的工具：说出来，它长出来，AI 拿去用 */
+.tool .wish { font-size: 16px; }
+.tool .tl { height: 150px; margin-top: 16px; }
+.ruler { position: absolute; top: 106px; height: 9px; border: solid var(--ink); border-width: 0 1px; background: linear-gradient(var(--ink), var(--ink)) 0 4px / 100% 1px no-repeat; clip-path: inset(-30px 100% -30px 0); transition: clip-path 1s var(--ease-out), left 0.6s var(--ease-out), width 0.6s var(--ease-out); }
+.ruler.on { clip-path: inset(-30px -40px -30px -40px); }
+.ruler.live { transition: clip-path 1s var(--ease-out); }
+.ruler b { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); font-weight: 500; font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cur { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; opacity: 0; transition: transform 0.9s var(--ease-in-out), opacity 0.5s; }
+.cur.on { opacity: 1; }
+.cur svg { width: 15px; height: 15px; }
+.cur span { position: absolute; left: 13px; top: 13px; font-size: 11px; line-height: 1; padding: 3px 7px 4px; border-radius: 99px; background: var(--ink); color: var(--sheet); white-space: nowrap; }
+.tool .use { margin-top: 4px; font-size: 13.5px; color: var(--ink2); opacity: 0; transition: opacity 1s; }
+.tool .use.on { opacity: 1; }
+
+/* 一棵树 */
+.tree { display: flex; align-items: flex-end; gap: 44px; padding: 6px 0 0 6px; }
+.tree svg { width: 300px; height: 300px; flex: none; }
+.tree .br path { fill: none; stroke: var(--ink); stroke-linecap: round; opacity: 0.82; }
+.tree .lv { opacity: 0; transition: opacity 3.2s ease-in-out; } .tree .lv.on { opacity: 1; }
+.tree blockquote { padding-bottom: 30px; font-size: 22px; font-weight: 300; opacity: 0; transition: opacity 2.4s; }
+.tree blockquote.on { opacity: 1; }
+.tree small { display: block; margin-top: 8px; font-size: 13px; color: var(--ink3); font-variant-numeric: tabular-nums; }
+
+/* 上一版：这一页自己的前几稿 */
+.prev { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.prev figure { margin: 0; }
+.prev .sh { position: relative; aspect-ratio: 1.5; border-radius: 9px; background: var(--sheet); box-shadow: 0 0 0 1px rgba(35, 37, 39, 0.05), 0 18px 40px -28px rgba(35, 37, 39, 0.4); overflow: hidden; }
+.prev figcaption { margin-top: 10px; font-size: 13px; color: var(--ink3); }
+.prev i { position: absolute; display: block; border-radius: 3px; background: rgba(35, 37, 39, 0.16); }
+.prev .gr { background: linear-gradient(92deg, #5b5bd6, #b05be0 55%, #ec6a8c); }
+.prev .dk { background: var(--ink); }
+.prev .bx { background: none; box-shadow: inset 0 0 0 1px rgba(35, 37, 39, 0.16); }
+.prev .ty { background: var(--ground); box-shadow: inset 0 0 0 1px rgba(35, 37, 39, 0.2); }
+.prev svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.prev svg path { fill: none; stroke: var(--zhu); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.prev em { position: absolute; font-style: normal; font-size: 12.5px; color: var(--zhu); white-space: nowrap; }
+
+/* 产品 */
+.prod h3 { font-weight: 500; font-size: 19px; }
+.prod p { margin-top: 8px; max-width: 34em; color: var(--ink2); font-size: 15.5px; line-height: 1.8; }
+.prod a { display: inline-block; margin-top: 14px; font-size: 14px; border-bottom: 1px solid var(--ink3); }
+
+.end { margin-top: 5.4em; }
+.end .wish { font-size: clamp(30px, 3.6vw, 52px); font-weight: 500; line-height: 1.3; }
+.end .tally { margin-top: 3.2em; font-size: 14px; color: var(--ink2); font-variant-numeric: tabular-nums; }
+.end .tally b { font-weight: 500; color: var(--ink); }
+footer { margin-top: 12vh; display: flex; justify-content: space-between; font-size: 13px; color: var(--ink3); }
+
+@media (max-width: 760px) {
+  .top nav { display: none; }
+  h1 { white-space: normal; }
+  .letter { width: auto; margin: 0 20px; }
+  .slot-in { margin: 0 -20px; padding: 0 20px; }
+  .card { padding: 18px 16px; }
+  .msg .row { grid-template-columns: 3em 1fr 3.2em; } .msg .bar { display: none; }
+  .tree { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .prev { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  h1 .s { animation: none; opacity: 1; transform: none; }
+  .slot, .card, .bare, .chip, .tl .bar, .noon .cut { transition-duration: 0.01s !important; }
+}
+</style>
+</head>
+<body>
+<header class="top"><b>Molis AI</b><nav><a href="#">Work</a><a href="#">Link</a><a href="#">Drop Agent</a><a href="#">关于</a></nav></header>
+
+<main class="letter">
+  <p class="date" id="date"></p>
+  <h1 id="h1">技术，回到人的尺度。</h1>
+
+  <section class="para"><p>Molis AI 是一间围绕工作、生活与体验研发 AI 产品的工作室。我们做自己用着舒服的产品，也想遇见和我们口味相投的你。</p></section>
+
+  <section class="para">
+    <p>我们希望一个人可以同时推进<button class="hz" data-o="wall" data-auto>很多件重要的事情</button>，依然能够安安静静地花<button class="hz" data-o="noon">一个下午</button>，把眼前这一件事情做到自己满意。</p>
+    <div class="slot"><div class="slot-in">
+      <div class="obj" id="o-wall"><div class="card wall"><div class="rows"></div><div class="chip"></div><p class="stat"></p><span class="eg">示意</span></div></div>
+      <div class="obj" id="o-noon"><div class="card noon"><div class="lane"><div class="blk"></div></div><div class="hrs"></div><p class="stat"></p><span class="eg">示意</span></div></div>
+    </div></div>
+  </section>
+
+  <section class="para">
+    <p>一条<button class="hz" data-o="msg" data-auto>昨天发出的消息</button>，今天点开，你看到的是这件事情<button class="hz" data-f="now" data-w="此刻">此刻</button>的样子。</p>
+    <div class="slot"><div class="slot-in">
+      <div class="obj" id="o-msg"><div class="card msg">
+        <div class="bub"><span>就按照我们刚才讨论的方向，先做一版出来吧。</span><time>昨天 16:40</time></div>
+        <div class="scene"><div><dl>
+          <dt>目标</dt><dd>三月上新，三款面包，先出一版</dd>
+          <dt>进展</dt><dd class="rows-p"></dd>
+          <dt class="z">等你定</dt><dd class="ask">海报用哪一版？<span class="pick"><button>第 1 版</button><button>第 2 版</button></span></dd>
+        </dl></div></div>
+        <span class="eg">示意</span>
+      </div></div>
+    </div></div>
+  </section>
+
+  <section class="para">
+    <p>有时候，<button class="hz" data-o="plan" data-auto>动手</button>本身就是最准确的表达。该变化的地方发生变化。你亲手确定的部分，始终纹丝不动。</p>
+    <div class="slot"><div class="slot-in">
+      <div class="obj" id="o-plan"><div class="card plan"><div class="tl"></div><p class="stat"></p><span class="eg">示意</span></div></div>
+    </div></div>
+  </section>
+
+  <section class="para">
+    <p>我们每个人在工作的过程中，应该都产生过这样的念头。要是有<button class="hz" data-o="tool" data-auto>一个这样的工具</button>就好了。</p>
+    <div class="slot"><div class="slot-in">
+      <div class="obj" id="o-tool"><div class="card tool">
+        <p class="wish">「要是能一眼看出还剩多少余地就好了。」</p>
+        <div class="tl"></div>
+        <p class="use">你可以使用它。AI 可以使用它。你的搭档可以使用它。</p>
+        <span class="eg">示意</span>
+      </div></div>
+    </div></div>
+  </section>
+
+  <section class="para">
+    <p>有时候，我们费尽心思想替一个人省下几分钟。有时候，我们想让他愿意在<button class="hz" data-o="tree" data-auto>一棵树</button>旁多站几分钟。这两件事，我们都觉得值得做。</p>
+    <div class="slot"><div class="slot-in">
+      <div class="obj" id="o-tree"><div class="bare tree"><svg viewBox="0 0 200 200" aria-hidden="true"></svg><blockquote>「我也见过这棵树。」<small></small></blockquote></div></div>
+    </div></div>
+  </section>
+
+  <section class="para">
+    <p>看到一件喜欢的作品，我们有时会好奇，它的<button class="hz" data-o="prev" data-auto>上一版</button>长什么样？</p>
+    <div class="slot"><div class="slot-in">
+      <div class="obj" id="o-prev"><div class="bare prev">
+        <figure><div class="sh">
+          <i class="gr" style="left:20%;top:22%;width:60%;height:9%"></i><i class="gr" style="left:30%;top:35%;width:40%;height:9%"></i>
+          <i style="left:34%;top:52%;width:32%;height:3%"></i>
+          <i class="bx" style="left:12%;top:66%;width:22%;height:22%"></i><i class="bx" style="left:39%;top:66%;width:22%;height:22%"></i><i class="bx" style="left:66%;top:66%;width:22%;height:22%"></i>
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M16 30 C34 26, 58 33, 85 27"/><path d="M26 41 C40 38, 58 43, 74 38"/></svg>
+          <em style="left:8%;top:5%">放在哪家都成立。</em>
+        </div><figcaption>第 1 稿</figcaption></figure>
+        <figure><div class="sh">
+          <i class="dk" style="left:10%;top:18%;width:66%;height:8%"></i><i class="dk" style="left:10%;top:30%;width:40%;height:8%"></i>
+          <i style="left:10%;top:48%;width:56%;height:3%"></i><i style="left:10%;top:55%;width:48%;height:3%"></i>
+          <i class="bx" style="left:10%;top:68%;width:24%;height:20%"></i><i class="bx" style="left:38%;top:68%;width:24%;height:20%"></i><i class="bx" style="left:66%;top:68%;width:24%;height:20%"></i>
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M7 51 C6 42, 70 42, 70 50 C70 60, 8 62, 7 52 C7 49, 12 46, 18 45"/><path d="M8 79 C30 75, 62 82, 92 77"/></svg>
+          <em style="left:72%;top:44%">这句留着。</em><em style="left:36%;top:90%;font-size:11.5px">合成一句话。</em>
+        </div><figcaption>第 3 稿</figcaption></figure>
+        <figure><div class="sh">
+          <i class="dk" style="left:12%;top:16%;width:58%;height:9%"></i>
+          <i style="left:12%;top:36%;width:20%;height:3%"></i><i class="ty" style="left:34%;top:34.5%;width:22%;height:6%"></i><i style="left:58%;top:36%;width:14%;height:3%"></i>
+          <i style="left:12%;top:46%;width:44%;height:3%"></i>
+          <i style="left:12%;top:60%;width:10%;height:3%"></i><i class="ty" style="left:24%;top:58.5%;width:16%;height:6%"></i><i style="left:42%;top:60%;width:28%;height:3%"></i>
+          <i style="left:12%;top:70%;width:36%;height:3%"></i>
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M76 20 L81 27 L92 10"/></svg>
+          <em style="left:74%;top:30%">就这样。</em>
+        </div><figcaption>这一稿</figcaption></figure>
+      </div></div>
+    </div></div>
+  </section>
+
+  <section class="para wide">
+    <p>我们正在做的产品：<button class="hz" data-o="pw">Molis Work Desktop</button><button class="hz" data-o="pc">Molis Work CLI</button><button class="hz" data-o="pl">Molis Link</button><button class="hz" data-o="pd">Drop Agent</button></p>
+    <div class="slot"><div class="slot-in" id="prods"></div></div>
+  </section>
+
+  <section class="para">
+    <p>我们很期待有一天，一个用户兴冲冲地把我们拉到他的电脑前。</p>
+  </section>
+  <section class="para say"><p>「来来来，我给你看个东西。」</p></section>
+  <section class="para"><p>然后，轮到他教我们，原来 Molis Work 还可以这么用。</p></section>
+
+  <div class="end">
+    <p class="wish">愿每个人，都有余地。</p>
+    <p class="tally" id="tally"></p>
+  </div>
+  <footer><span>Molis AI · 始终好奇，持续创造。</span><span>© 2026</span></footer>
+</main>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const Q = new URLSearchParams(location.search);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const pad = (n) => String(n).padStart(2, '0');
+function rng(seed) { return () => (seed = seed * 16807 % 2147483647) / 2147483647; }
+
+/* ───────── 页头：此刻的日期，标题一字一字排上去 ───────── */
+(function () {
+  const d = new Date(), h = d.getHours();
+  const part = h < 6 ? '凌晨' : h < 12 ? '上午' : h < 13 ? '中午' : h < 18 ? '下午' : '晚上';
+  $('#date').textContent = `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日 · 周${'日一二三四五六'[d.getDay()]} · ${part} ${h % 12 || 12}:${pad(d.getMinutes())}`;
+  const h1 = $('#h1'), calm = Q.has('calm');
+  h1.innerHTML = [...h1.textContent].map((c, i) => `<span class="s" style="animation-delay:${calm ? -2 : 0.15 + i * 0.07}s">${c}</span>`).join('');
+})();
+
+/* ───────── 产品：四个字模共用一段位置 ───────── */
+const PROD = {
+  pw: ['Molis Work Desktop', '人和 AI 共用的沉浸式工作空间。你可以按项目选配工具，和 AI 一起查阅资料、修改文档、推进任务。项目里保留着工作进展和已经做出的决定，下次打开就能接着做。'],
+  pc: ['Molis Work CLI', 'Molis Work 的命令行工具。开发者可以在终端里创建、试跑、打包和安装工作台插件，也可以查看本机服务状态，备份或恢复工作台数据。'],
+  pl: ['Molis Link', '用手机、平板或另一台电脑远程操作自己的 Mac。连接后，你可以直接在浏览器里使用 Mac 上的应用，在两台设备之间传输文件。'],
+  pd: ['Drop Agent', 'Mac 菜单栏里的文件处理工具。你可以把文件拖进来暂存，从图片或 PDF 里提取文字，也可以让自己配置的 AI 助手在副本上做翻译、摘要或脱敏。处理完，拖走结果，原件留在原处。'],
+};
+$('#prods').innerHTML = Object.entries(PROD).map(([k, [n, t]]) => `<div class="obj" id="o-${k}"><div class="card prod"><h3>${n}</h3><p>${t}</p><a href="#">了解 ${n} →</a></div></div>`).join('');
+
+/* ───────── 活字：开、合、此刻 ───────── */
+const OBJ = {};
+const HZ = $$('.hz'); let mine = 0;
+function tally() { $('#tally').innerHTML = `这一页有 <b>${HZ.length}</b> 个活字。你亲手打开了 <b class="${mine ? 'z' : ''}">${mine}</b> 个。`; }
+tally();
+function markMine(hz) { if (!hz.classList.contains('mine')) { hz.classList.add('mine'); mine++; tally(); } }
+function activate(hz, byHand) {
+  const para = hz.closest('.para');
+  if (byHand) $$('.hz', para).forEach((h) => { h.dataset.seen = 1; });
+  hz.dataset.seen = 1;
+  if (hz.dataset.f) {                                   // 字本身就是活的：「此刻」换成此刻
+    const on = hz.classList.toggle('open');
+    if (on) { if (byHand) markMine(hz); tickNow(); } else hz.textContent = hz.dataset.w;
+    return;
+  }
+  const slot = $('.slot', para), key = hz.dataset.o, obj = $('#o-' + key), was = hz.classList.contains('open');
+  $$('.hz.open[data-o]', para).forEach((h) => { h.classList.remove('open'); h.setAttribute('aria-expanded', 'false'); });
+  clearTimeout(slot._t);
+  if (was) { slot.classList.remove('open'); slot._t = setTimeout(() => $$('.obj', slot).forEach((o) => o.classList.remove('on')), 950); OBJ[key] && OBJ[key].close && OBJ[key].close(); return; }
+  $$('.obj', slot).forEach((o) => o.classList.toggle('on', o === obj));
+  hz.classList.add('open'); hz.setAttribute('aria-expanded', 'true');
+  if (byHand) markMine(hz);
+  void slot.offsetHeight; slot.classList.add('open');
+  if (OBJ[key]) OBJ[key].open(obj);
+}
+HZ.forEach((hz) => { hz.setAttribute('aria-expanded', 'false'); hz.addEventListener('click', () => activate(hz, true)); });
+function tickNow() { const d = new Date(), t = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; $$('.hz.open[data-f="now"]').forEach((h) => { h.textContent = t; }); $$('.msg.live time').forEach((el) => { el.textContent = '此刻 ' + t.slice(0, 5); }); }
+setInterval(tickNow, 1000);
+
+/* 停在哪一句，哪一句的字自己打开；滚得快就只是路过 */
+let lastScroll = performance.now();
+addEventListener('scroll', () => { lastScroll = performance.now(); }, { passive: true });
+if (!Q.has('noauto')) setInterval(() => {
+  if (performance.now() - lastScroll < 460 || document.hidden) return;
+  const vh = innerHeight;
+  for (const hz of $$('.hz[data-auto], .hz[data-f]')) {
+    if (hz.dataset.seen) continue;
+    const r = hz.getBoundingClientRect();
+    if (r.top > vh * 0.12 && r.bottom < vh * 0.7) { activate(hz, false); break; }
+  }
+}, 170);
+const visible = (el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && !document.hidden; };
+
+/* ───────── 很多件重要的事情 ───────── */
+OBJ.wall = (() => {
+  let card, rowsEl, chip, stat, items = [], cur = null, hold = false, decided = false, wait, inited = false, timer;
+  const R = rng(7);
+  const T = ['核对 32 笔款项', '比较三家面粉报价', '整理试吃名单', '起草上新海报', '预订周四的场地', '回复供应商的邮件', '更新成本账', '排好三月排期', '换算配方用量', '修订门店菜单', '确认烤箱保养', '跟进包装打样', '起草会员通知', '核对原料到货单', '挑选样品照片', '更新定价表', '排好值班表', '查询物流时效', '梳理开业流程', '修订退换货说明', '汇总上周销量', '翻译进口面粉标签', '备份上月账目', '检查过敏原标注', '联系印刷店', '算出每炉成本', '对比两款黄油', '整理顾客留言', '预约摄影师', '测算保质期', '草拟店名备选', '核对发票抬头', '更新库存表', '整理试吃反馈', '安排送货路线', '起草招聘启事', '比较三种包装盒', '确认场地押金', '检查海报错字', '统计预订数量'];
+  const mk = () => T[R() * T.length | 0];
+  function init(obj) {
+    inited = true; card = $('.card', obj); rowsEl = $('.rows', obj); chip = $('.chip', obj); stat = $('.stat', obj);
+    for (let r = 0; r < 8; r++) {
+      const row = document.createElement('div'); row.className = 'wr'; row.style.textIndent = -(R() * 8).toFixed(1) + 'em';
+      for (let k = 0; k < 38; k++) {
+        const it = { el: document.createElement('i'), t: mk(), s: R() < 0.13 ? 'g' : 'd', p: R() * 0.9, row: r };
+        if (r === 4 && k === 7) { it.s = 'w'; it.t = '试吃会放周四还是周五？'; wait = it; }
+        it.el.textContent = it.t; it.el.className = it.s; row.appendChild(it.el); items.push(it);
+      }
+      rowsEl.appendChild(row);
+    }
+    rowsEl.addEventListener('pointermove', (e) => {
+      if (hold) return;
+      const rr = rowsEl.getBoundingClientRect(), r = clamp(Math.floor((e.clientY - rr.top) / (rr.height / 8)), 0, 7);
+      let best = null, bd = 1e9;
+      for (const it of items) { if (it.row !== r) continue; const b = it.el.getBoundingClientRect(); if (b.left > rr.right - 30) break; const d = Math.abs((b.left + b.right) / 2 - e.clientX); if (d < bd) { bd = d; best = it; } }
+      if (best) show(best);
+    });
+    chip.addEventListener('pointerenter', () => { hold = true; });
+    chip.addEventListener('pointerleave', () => { hold = false; });
+    card.addEventListener('pointerleave', () => { hold = false; show(wait); });
+    chip.addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b || decided) return;
+      decided = true; wait.s = 'p'; wait.t = '试吃会 · ' + b.textContent; wait.el.textContent = wait.t;
+      const i = items.indexOf(wait), day = b.textContent;
+      [[1, '预订' + day + '的场地'], [2, '通知试吃名单上的 12 位']].forEach(([o, t]) => { const n = items[i + o]; n.t = t; n.s = 'g'; n.p = 0.05; n.el.textContent = t; n.el.className = 'g'; });
+      render(); requestAnimationFrame(place); count();
+    });
+    addEventListener('resize', () => cur && place());
+    count();
+  }
+  function show(it) { if (cur === it) return; cur = it; render(); place(); }
+  function render() {
+    const it = cur; if (!it) return;
+    chip.innerHTML = it.s === 'w' ? `<span class="z">${it.t}</span><span class="pick"><button>周四</button><button>周五</button></span>`
+      : `<span class="${it.s === 'p' ? 'z' : ''}">${it.t}</span><small>${it.s === 'd' ? '做成' : it.s === 'g' ? '在做 ' + Math.round(it.p * 100) + '%' : '你定的'}</small>`;
+  }
+  function place() {
+    const c = card.getBoundingClientRect(), r = cur.el.getBoundingClientRect(), w = chip.offsetWidth, h = chip.offsetHeight;
+    const x = clamp(r.left + r.width / 2 - c.left - w / 2, 10, c.width - w - 10), y = r.top + r.height / 2 - c.top - h / 2;
+    chip.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+  }
+  function count() {
+    const d = items.filter((i) => i.s === 'd').length, g = items.filter((i) => i.s === 'g').length;
+    stat.innerHTML = `此刻 <b>${items.length}</b> 件 · 做成 <b>${d}</b> · 在做 <b>${g}</b> · <b class="z">${decided ? '你定下 1 处' : '等你 1'}</b>`;
+  }
+  function step() {
+    if (!visible(card)) return;
+    for (const it of items) if (it.s === 'g') { it.p += 0.04 + R() * 0.12; if (it.p >= 1) { it.s = 'd'; it.el.className = 'd'; const n = items[R() * items.length | 0]; if (n.s === 'd' && n !== cur) { n.s = 'g'; n.p = 0.04; n.t = mk(); n.el.textContent = n.t; n.el.className = 'g'; } } }
+    if (cur && !hold) render(); count();
+  }
+  return {
+    open(obj) { if (!inited) init(obj); clearInterval(timer); timer = setInterval(step, 1300); document.fonts.ready.then(() => setTimeout(() => { cur = null; show(wait); }, 60)); },
+    close() { clearInterval(timer); },
+  };
+})();
+
+/* ───────── 一个下午 ───────── */
+OBJ.noon = (() => {
+  let card, lane, stat, inited = false, done = 0, cuts = [], timer, ts = [];
+  const R = rng(23);
+  function tick(x, quiet) { const t = document.createElement('div'); t.className = 'tk'; t.style.left = x + '%'; if (quiet) t.style.animation = 'none'; lane.appendChild(t); done++; }
+  function init(obj) {
+    inited = true; card = $('.card', obj); lane = $('.lane', obj); stat = $('.stat', obj);
+    for (let i = 0; i < 24; i++) {
+      const x = 2 + R() * 96; tick(x, true);
+      if (x > 13 && x < 87 && cuts.length < 9 && cuts.every((c) => Math.abs(c.x - x) > 4)) { const c = document.createElement('div'); c.className = 'cut'; c.style.left = x + '%'; lane.appendChild(c); cuts.push({ el: c, x }); }
+    }
+    cuts.sort((a, b) => a.x - b.x).forEach((c, i) => { c.el.style.transitionDelay = (i * 0.16) + 's'; });
+    $('.hrs', obj).innerHTML = [13, 14, 15, 16, 17, 18].map((h) => `<span style="left:${(h - 13) / 5 * 100}%">${h}:00</span>`).join('');
+  }
+  const say = (n) => { stat.innerHTML = `做成 <b>${done}</b> 件 · 打扰你 <b class="${n ? '' : 'z'}">${n}</b> 次`; };
+  return {
+    open(obj) {
+      if (!inited) init(obj);
+      ts.forEach(clearTimeout); ts = []; clearInterval(timer);
+      card.classList.remove('whole'); say(cuts.length);
+      ts.push(setTimeout(() => { card.classList.add('whole'); cuts.forEach((c, i) => ts.push(setTimeout(() => say(cuts.length - 1 - i), i * 160 + 500))); }, 1100));
+      timer = setInterval(() => { if (!visible(card) || done > 70) return; tick(2 + R() * 96); say(card.classList.contains('whole') ? 0 : cuts.length); }, 2600);
+    },
+    close() { clearInterval(timer); ts.forEach(clearTimeout); },
+  };
+})();
+
+/* ───────── 昨天发出的消息 ───────── */
+OBJ.msg = (() => {
+  let card, box, inited = false, rows = [], timer, t0;
+  const mins = new Date().getHours() * 60 + new Date().getMinutes();       // 进展跟着访客此刻的时间走
+  const base = [['研究', '比较三家面粉报价', 0.55 + (mins % 37) / 100], ['起草', '上新海报', 0.3 + (mins % 53) / 100], ['核对', '成本账 32 笔', 1]];
+  function row(tag, t, p, fresh) {
+    const el = document.createElement('div'); el.className = 'row' + (fresh ? ' new' : '');
+    el.innerHTML = `<em>${tag}</em><span>${t}</span><div class="bar"><i></i></div><span></span>`;
+    box.appendChild(el); const o = { el, p: Math.min(p, 1), t }; rows.push(o); paint(o); return o;
+  }
+  function paint(o) { $('i', o.el).style.width = (o.p * 100) + '%'; o.el.lastElementChild.textContent = o.p >= 1 ? '做成' : Math.round(o.p * 100) + '%'; }
+  function init(obj) {
+    inited = true; card = $('.card', obj); box = $('.rows-p', obj);
+    base.forEach((b) => row(b[0], b[1], b[2]));
+    $('.pick', obj).addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      $('.ask', obj).innerHTML = `海报用${b.textContent} · <span class="z">你定的</span>`;
+      rows[1].p = Math.max(rows[1].p, 0.9); paint(rows[1]);
+      row('排版', '把' + b.textContent + '排进门店菜单', 0.06, true); row('联系', '把' + b.textContent + '发给印刷店报价', 0.03, true);
+    });
+  }
+  return {
+    open(obj) {
+      if (!inited) init(obj);
+      clearTimeout(t0); clearInterval(timer);
+      t0 = setTimeout(() => { card.classList.add('live'); tickNow(); }, 1300);
+      timer = setInterval(() => { if (!visible(card)) return; rows.forEach((o) => { if (o.p < 1) { o.p = Math.min(1, o.p + 0.012); paint(o); } }); }, 1200);
+    },
+    close() { clearTimeout(t0); clearInterval(timer); },
+  };
+})();
+
+/* 拖动的小工具：横向拖，返回按天计的位移 */
+function dragX(el, tl, days, on) {
+  el.addEventListener('pointerdown', (e) => {
+    if (e.button) return; e.preventDefault(); el.setPointerCapture(e.pointerId);
+    const x0 = e.clientX, w = tl.getBoundingClientRect().width; on.start && on.start();
+    const mv = (ev) => on.move((ev.clientX - x0) / w * days);
+    const up = () => { el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); on.end && on.end(); };
+    el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  });
+}
+
+/* ───────── 动手 ───────── */
+OBJ.plan = (() => {
+  const D = 31, M0 = 24; let M = M0, tl, stat, ms, inited = false, touched = false, msPin = false, t0;
+  const B = [['选品', 1, 7], ['配方', 5, 12], ['样品', 9, 17], ['试吃会', 14, 20], ['海报', 17, 22], ['备货', 20, 24]].map(([t, a, b]) => ({ t, a, b, pin: false }));
+  const X = (d) => (d / D * 100) + '%';
+  const at = (b) => b.pin ? [b.a, b.b] : [b.a * M / M0, b.b * M / M0];
+  function draw() {
+    B.forEach((b) => { const [a, e] = at(b); b.el.style.left = X(a); b.el.style.width = X(e - a); b.el.classList.toggle('pin', b.pin); });
+    ms.style.left = X(M); ms.classList.toggle('pin', msPin); $('span', ms).textContent = `上新日 · 3 月 ${Math.round(M)} 日`;
+    const pins = B.filter((b) => b.pin).length + (msPin ? 1 : 0), moved = Math.abs(M - M0) > 0.2 ? B.filter((b) => !b.pin).length : 0;
+    const dd = Math.round(M0 - M);
+    stat.innerHTML = touched ? `你定下 <b class="z">${pins}</b> 处` + (moved ? ` · 其余 <b>${moved}</b> 处跟着改了` : '') : (moved ? `上新日${dd > 0 ? '提前' : '推后'} ${Math.abs(dd)} 天 · 其余 <b>${moved}</b> 处跟着改了` : '');
+  }
+  function init(obj) {
+    inited = true; tl = $('.tl', obj); stat = $('.stat', obj);
+    B.forEach((b, i) => {
+      b.el = document.createElement('div'); b.el.className = 'bar'; b.el.textContent = b.t; b.el.style.top = (30 + i * 27) + 'px'; tl.appendChild(b.el);
+      let a0, b0;
+      dragX(b.el, tl, D, {
+        start() { stop(); [a0, b0] = at(b); b.pin = true; b.a = a0; b.b = b0; b.el.classList.add('drag'); touched = true; draw(); },
+        move(dd) { const d = clamp(dd, -a0, D - b0); b.a = a0 + d; b.b = b0 + d; draw(); },
+        end() { b.el.classList.remove('drag'); },
+      });
+    });
+    ms = document.createElement('div'); ms.className = 'ms'; ms.innerHTML = '<span></span>'; tl.appendChild(ms);
+    let m0;
+    dragX(ms, tl, D, { start() { stop(); m0 = M; msPin = true; touched = true; ms.classList.remove('glide'); }, move(dd) { M = clamp(m0 + dd, 15, 30); draw(); } });
+    draw();
+  }
+  function stop() { clearTimeout(t0); }
+  return {
+    open(obj) { if (!inited) init(obj); if (touched) return; stop(); M = M0; ms.classList.remove('glide'); draw(); t0 = setTimeout(() => { ms.classList.add('glide'); M = 21; draw(); }, 1500); },
+    close: stop,
+  };
+})();
+
+/* ───────── 一个这样的工具 ───────── */
+OBJ.tool = (() => {
+  const D = 14, M = 12; let tl, ruler, cur, use, inited = false, ts = [], touched = false;
+  const B = [['样品', 1, 5], ['试吃会', 4.5, 8], ['备货', 7.5, 10]].map(([t, a, b]) => ({ t, a, b, a0: a, b0: b }));
+  const X = (d) => (d / D * 100) + '%';
+  function draw() {
+    B.forEach((b) => { b.el.style.left = X(b.a); b.el.style.width = X(b.b - b.a); });
+    const e = Math.max(...B.map((b) => b.b)), gap = Math.max(0, M - e);
+    ruler.style.left = X(e); ruler.style.width = X(gap); $('b', ruler).textContent = `余地 ${+gap.toFixed(1)} 天`;
+  }
+  function init(obj) {
+    inited = true; tl = $('.tl', obj); use = $('.use', obj);
+    B.forEach((b, i) => {
+      b.el = document.createElement('div'); b.el.className = 'bar'; b.el.textContent = b.t; b.el.style.top = (22 + i * 27) + 'px'; tl.appendChild(b.el);
+      let a0, b0;
+      dragX(b.el, tl, D, {
+        start() { stop(); touched = true; a0 = b.a; b0 = b.b; b.el.classList.add('drag', 'pin'); ruler.classList.add('live', 'on'); cur.classList.remove('on'); use.classList.add('on'); },
+        move(dd) { const d = clamp(dd, -a0, M - b0); b.a = a0 + d; b.b = b0 + d; draw(); },
+        end() { b.el.classList.remove('drag'); },
+      });
+    });
+    const ms = document.createElement('div'); ms.className = 'ms'; ms.style.left = X(M); ms.style.cursor = 'default'; ms.innerHTML = '<span>上新日</span>'; tl.appendChild(ms);
+    ruler = document.createElement('div'); ruler.className = 'ruler'; ruler.innerHTML = '<b></b>'; tl.appendChild(ruler);
+    cur = document.createElement('div'); cur.className = 'cur';
+    cur.innerHTML = '<svg viewBox="0 0 16 16"><path d="M2 1.5l11 5.2-4.6 1.5L6.6 13z" fill="#232527" stroke="#FBFAF6" stroke-width="1"/></svg><span>排期</span>'; tl.appendChild(cur);
+    draw();
+  }
+  function stop() { ts.forEach(clearTimeout); ts = []; }
+  const go = (x, y) => { const w = tl.getBoundingClientRect().width; cur.style.transform = `translate(${(x / D * w).toFixed(1)}px,${y}px)`; };
+  return {
+    open(obj) {
+      if (!inited) init(obj); if (touched) return;
+      stop(); B.forEach((b) => { b.a = b.a0; b.b = b.b0; }); ruler.classList.remove('on', 'live'); cur.classList.remove('on'); use.classList.remove('on'); draw(); go(13, 150);
+      const at = (ms, f) => ts.push(setTimeout(f, ms));
+      at(1300, () => ruler.classList.add('on'));                                   // 工具长出来
+      at(2700, () => { cur.classList.add('on'); go(11, 112); });                    // AI 过来看了一眼尺
+      at(3900, () => go(6.4, 54));
+      at(4900, () => { B[1].a = 4; B[1].b = 7.5; draw(); go(5.9, 54); });           // 再拿它去让出余地
+      at(5800, () => go(8.6, 81));
+      at(6700, () => { B[2].a = 6.5; B[2].b = 9; draw(); go(7.6, 81); });
+      at(7700, () => { go(12.5, 128); use.classList.add('on'); });
+    },
+    close: stop,
+  };
+})();
+
+/* ───────── 一棵树 ───────── */
+OBJ.tree = (() => {
+  let inited = false, svg, season, timer, changed = 0, since;
+  const NAME = ['春', '夏', '秋', '冬'];
+  function init(obj) {
+    inited = true; svg = $('svg', obj);
+    const m = new Date().getMonth(); season = m >= 2 && m <= 4 ? 0 : m >= 5 && m <= 7 ? 1 : m >= 8 && m <= 10 ? 2 : 3;
+    const R = rng(11); let br = ''; const tips = [];
+    (function grow(x, y, a, len, w, d) {
+      const bend = (R() - 0.5) * 0.5, x2 = x + Math.cos(a) * len, y2 = y + Math.sin(a) * len;
+      const mx = x + Math.cos(a + bend) * len * 0.5, my = y + Math.sin(a + bend) * len * 0.5;
+      br += `<path d="M${x.toFixed(1)} ${y.toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}" stroke-width="${w.toFixed(2)}"/>`;
+      if (d < 3) tips.push([x2, y2]);
+      if (d <= 0 || len < 6) return;
+      const n = R() < 0.3 ? 3 : 2;
+      for (let i = 0; i < n; i++) grow(x2, y2, a + (i - (n - 1) / 2) * (0.62 + R() * 0.28) + (R() - 0.5) * 0.22, len * (0.66 + R() * 0.14), Math.max(0.6, w * 0.66), d - 1);
+    })(100, 194, -Math.PI / 2, 43, 3.4, 6);
+    const SE = [[0.62, 1, ['#A9C08A', '#C5D29D', '#E6B9AB'], 1.5, 1.1], [1, 2, ['#5E8A5B', '#78A06C', '#4F7A55'], 2.1, 1.5], [0.8, 1, ['#C9703C', '#E08A3C', '#D9A441', '#B8683A'], 1.9, 1.5], [0.07, 1, ['#C39A6E'], 1.7, 0.4]];
+    let lv = '';
+    SE.forEach((se, si) => {
+      lv += `<g class="lv${si === season ? ' on' : ''}" data-s="${si}">`;
+      for (const t of tips) for (let k = 0; k < se[1]; k++) if (R() < se[0]) lv += `<circle cx="${(t[0] + (R() - 0.5) * 9).toFixed(1)}" cy="${(t[1] + (R() - 0.5) * 9).toFixed(1)}" r="${(se[3] + R() * se[4]).toFixed(1)}" fill="${se[2][R() * se[2].length | 0]}" opacity="${(0.72 + R() * 0.28).toFixed(2)}"/>`;
+      lv += '</g>';
+    });
+    svg.innerHTML = `<line x1="72" y1="194.5" x2="128" y2="194.5" stroke="rgba(35,37,39,.35)" stroke-width="1"/><g class="br">${br}</g>${lv}`;
+  }
+  return {
+    open(obj) {
+      if (!inited) init(obj);
+      clearInterval(timer); since = 0;
+      timer = setInterval(() => {
+        if (!visible(svg)) return; since++;
+        $('small', obj).textContent = `你在这棵树旁站了 ${since} 秒 · ${NAME[season]}`;
+        if (since % 7 === 0) { season = (season + 1) % 4; $$('.lv', svg).forEach((el) => el.classList.toggle('on', +el.dataset.s === season)); if (!changed++) $('blockquote', obj).classList.add('on'); }
+      }, 1000);
+      setTimeout(() => $('blockquote', obj).classList.add('on'), 2200);
+    },
+    close() { clearInterval(timer); },
+  };
+})();
+
+/* ───────── 评审参数：?open=wall,plan 直接打开；?noauto 不自动打开；?calm 跳过标题排字 ───────── */
+if (Q.get('open')) addEventListener('load', () => Q.get('open').split(',').forEach((k) => { const hz = $(`.hz[data-o="${k}"], .hz[data-f="${k}"]`); if (hz) activate(hz, false); }));
+</script>
+</body>
+</html>

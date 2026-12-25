@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Molis AI · 方案 E 朱批</title>
+<link rel="stylesheet" href="shared/base.css">
+<script src="shared/review.js"></script>
+<style>
+:root {
+  --ground: #F2F0E9; --sheet: #FBFAF6; --ink: #232527; --ink2: rgba(35, 37, 39, 0.64); --ink3: rgba(35, 37, 39, 0.42);
+  --hair: rgba(35, 37, 39, 0.13); --zhu: #D4522A;
+  --sw: min(1040px, 66vw, 115vh);
+  --pencil: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'><path d='M3 25l2.2-7.2L19.6 3.4a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L10.2 22.8z' fill='%23D4522A' stroke='%23FBFAF6' stroke-width='1.2' stroke-linejoin='round'/><path d='M3 25l2.2-7.2 5 5z' fill='%23232527'/></svg>") 3 25, crosshair;
+}
+html { background: var(--ground); }
+body { color: var(--ink); overflow-x: hidden; }
+
+/* 一稿一稿改过来 */
+.drafts { position: relative; height: calc(5 * 115vh + 100vh); }
+.stage { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+.sheet-wrap { position: absolute; left: 50%; top: 50%; width: var(--sw); transform: translate(-50%, -52%); }
+.label { display: flex; align-items: baseline; gap: 12px; margin: 0 0 12px 2px; font-size: 13px; color: var(--ink3); }
+.label b { font-weight: 500; color: var(--ink); font-size: 15px; font-variant-numeric: tabular-nums; }
+.sheet { position: relative; width: 100%; aspect-ratio: 1.6; container-type: size; background: var(--sheet); border-radius: 12px; box-shadow: 0 0 0 1px rgba(35, 37, 39, 0.05), 0 30px 70px -36px rgba(35, 37, 39, 0.34); transition: box-shadow 0.8s, background 0.8s; }
+.sheet [data-k] { position: absolute; margin: 0; transition: left 0.95s var(--ease-out), top 0.95s var(--ease-out), width 0.95s var(--ease-out), font-size 0.95s var(--ease-out), opacity 0.5s, color 0.6s, background-color 0.6s, border-color 0.6s; }
+.sheet .off { opacity: 0 !important; pointer-events: none; }
+.caption { margin: 16px 0 0 2px; font-size: 14px; color: var(--ink2); opacity: 0; transition: opacity 0.8s; }
+.stage[data-v="1"] .caption { opacity: 0; } .stage:not([data-v="1"]) .caption { opacity: 1; }
+.rail { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); display: flex; gap: 6px; z-index: 6; }
+.rail button { width: 34px; height: 22px; font-size: 11.5px; color: var(--ink3); border-radius: 99px; transition: color 0.3s, background 0.3s; font-variant-numeric: tabular-nums; }
+.rail button[aria-current="true"] { color: var(--sheet); background: var(--ink); }
+
+/* 第一稿：放在哪家都成立的那种首页 */
+[data-k="logo"] { left: 5%; top: 5.2%; font-weight: 500; font-size: 1.75cqw; letter-spacing: 0.02em; }
+[data-k="links"] { left: 36%; top: 5.7%; font-size: 1.25cqw; color: #6b7280; word-spacing: 1.6cqw; white-space: nowrap; }
+[data-k="navbtn"] { left: 84%; top: 4.3%; font-size: 1.2cqw; padding: 0.6cqw 1.5cqw; border-radius: 99px; background: #5b5bd6; color: #fff; white-space: nowrap; }
+[data-k="h1"] { left: 8%; top: 17%; width: 84%; text-align: center; font-family: -apple-system, "PingFang SC", system-ui, sans-serif; font-weight: 700; font-size: 5.6cqw; line-height: 1.16; }
+.v1 [data-k="h1"] .tx { background: linear-gradient(92deg, #5b5bd6, #b05be0 55%, #ec6a8c); -webkit-background-clip: text; background-clip: text; color: transparent; }
+[data-k="sub"] { left: 20%; top: 34%; width: 60%; text-align: center; font-size: 1.75cqw; line-height: 1.6; color: #6b7280; }
+[data-k="cta1"], [data-k="cta2"] { top: 44.5%; font-size: 1.35cqw; padding: 0.8cqw 2cqw; border-radius: 99px; white-space: nowrap; border: 1px solid transparent; }
+[data-k="cta1"] { left: 37%; background-color: #5b5bd6; color: #fff; }
+[data-k="cta2"] { left: 51%; border-color: #c9c9d6; color: #4b5563; }
+[data-k="cards"] { left: 8%; top: 57%; width: 84%; height: 24%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2cqw; }
+.card { border: 1px solid #e3e3ea; border-radius: 1.4cqw; padding: 1.7cqw 1.8cqw; background: #fff; box-shadow: 0 0.6cqw 1.6cqw -1cqw rgba(60, 60, 110, 0.35); transition: box-shadow 0.6s, border-color 0.6s, background 0.6s; }
+.card i { display: block; width: 2.4cqw; height: 2.4cqw; border-radius: 0.7cqw; background: linear-gradient(135deg, #5b5bd6, #ec6a8c); transition: background 0.6s; }
+.card b { display: block; margin-top: 1.1cqw; font-size: 1.6cqw; font-weight: 600; }
+.card span { display: block; margin-top: 0.4cqw; font-size: 1.15cqw; color: #6b7280; }
+[data-k="logos"] { left: 8%; top: 86.5%; width: 84%; display: flex; align-items: center; justify-content: center; gap: 2.2cqw; font-size: 1.1cqw; color: #9ca3af; white-space: nowrap; }
+[data-k="logos"] i { width: 7cqw; height: 1.5cqw; border-radius: 99px; background: #e2e2e6; }
+[data-k="say"] { left: 8%; top: 64%; width: 62%; font-weight: 300; font-size: 1.85cqw; line-height: 1.8; }
+[data-k="tree"] { left: 71%; top: 45%; width: 17%; }
+[data-k="tree"] svg { width: 100%; height: auto; overflow: visible; }
+.br path { fill: none; stroke: var(--ink); stroke-linecap: round; opacity: 0.82; }
+
+/* 第二稿起：说自己的话 */
+.sheet:not(.v1) [data-k="h1"] { left: 8%; top: 18%; width: 86%; text-align: left; font-family: var(--font); font-weight: 500; font-size: 4.3cqw; line-height: 1.25; letter-spacing: 0.01em; }
+.sheet:not(.v1) [data-k="sub"] { left: 8%; top: 46%; width: 70%; text-align: left; font-size: 1.7cqw; color: var(--ink2); }
+.sheet:not(.v1) [data-k="cta1"] { left: 8%; top: 57%; background-color: var(--ink); }
+.sheet:not(.v1) [data-k="cta2"] { left: 23%; top: 57%; border-color: var(--hair); color: var(--ink2); }
+.sheet:not(.v1) [data-k="cards"] { top: 69%; height: 22%; }
+.sheet:not(.v1) .card { box-shadow: none; border-color: var(--hair); background: transparent; }
+.sheet:not(.v1) .card i { background: var(--ink3); }
+.sheet:not(.v1) [data-k="navbtn"] { background-color: var(--ink); }
+.sheet:not(.v1) [data-k="links"] { color: var(--ink3); }
+/* 第三稿：三张卡合成一句话 */
+.sheet.v3 [data-k="say"], .sheet.v4 [data-k="say"] { top: 59%; }
+.sheet.v3 [data-k="cta1"], .sheet.v4 [data-k="cta1"] { top: 84%; background-color: transparent !important; color: var(--ink); border-color: var(--ink3); }
+/* 第四稿：标题只说相信什么 */
+.sheet.v4 [data-k="h1"] { top: 20% !important; width: 86% !important; font-size: 6.2cqw !important; line-height: 1.2 !important; }
+/* 第五稿：此刻 */
+.sheet.v5 [data-k="h1"] { top: 23% !important; width: 86% !important; font-size: 7.2cqw !important; line-height: 1.18 !important; }
+.sheet.v5 [data-k="say"] { top: 58%; width: 52%; font-size: 1.7cqw; line-height: 1.85; }
+.sheet.v5 [data-k="tree"] { left: 66%; top: 40%; width: 25%; }
+.sheet.v5 [data-k="cta1"] { left: 82% !important; top: 4.9% !important; padding: 0.4cqw 0; border-radius: 0; background-color: transparent !important; color: var(--ink); border-color: transparent; font-size: 1.35cqw; }
+/* 圈过的那一句：从第三稿起一直在原处 */
+.kw { position: relative; display: inline-block; }
+.keep { position: absolute; left: -1.8cqw; top: -0.9cqw; width: calc(100% + 3.6cqw); height: calc(100% + 1.8cqw); overflow: visible; pointer-events: none; opacity: 0; transition: opacity 0.6s 0.3s; }
+.keep path, .mine path { fill: none; stroke: var(--zhu); stroke-width: 1.8; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.v3 .keep, .v4 .keep, .v5 .keep { opacity: 0.8; }
+.mine { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.sheet:not(.v5) .mine, .sheet:not(.v5) .ai { display: none; }
+
+/* 朱批 */
+#marks { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
+#marks path { fill: none; stroke: var(--zhu); stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+#marks .lead { stroke-width: 1; opacity: 0.5; }
+.note { position: absolute; z-index: 5; max-width: 11.5em; font-size: 14.5px; line-height: 1.55; color: var(--zhu); opacity: 0; pointer-events: none; }
+.note.l { text-align: right; }
+.note:nth-child(odd) { rotate: -1.4deg; } .note:nth-child(even) { rotate: 1deg; }
+
+/* 下一稿，交给你 */
+body.free .sheet, body.free .live { cursor: var(--pencil); -webkit-user-select: none; user-select: none; }
+body.free .live a, body.free .sheet a { cursor: var(--pencil); }
+#ink { position: absolute; left: 0; top: 0; width: 100%; pointer-events: none; z-index: 20; overflow: visible; }
+#ink path { fill: none; stroke: var(--zhu); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: opacity 0.6s; }
+.ai { position: absolute; left: calc(100% + 26px); white-space: nowrap; font-size: 13px; line-height: 1.6; color: var(--ink2); opacity: 0; transition: opacity 0.5s; }
+.ai.on { opacity: 1; }
+.ai::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--ink3); margin-right: 8px; vertical-align: 1px; }
+.ai button { margin-left: 10px; color: var(--ink); border-bottom: 1px solid var(--ink3); cursor: pointer; }
+
+.live { position: relative; width: var(--sw); margin: 0 auto; padding: 4vh 0 18vh; }
+.live > * { margin-left: 8%; }
+.blk { position: relative; max-width: 34em; }
+.blk.big { font-size: clamp(22px, 2.3vw, 34px); line-height: 1.6; max-width: 26em; }
+.blk.lead { font-weight: 300; font-size: clamp(18px, 1.65vw, 24px); line-height: 1.85; }
+.live .gap { height: 13vh; }
+.rows { position: relative; max-width: 44em; }
+.rowp { position: relative; display: grid; grid-template-columns: 15em 1fr; align-items: baseline; padding: 15px 0; border-top: 1px solid var(--hair); font-size: 15.5px; overflow: visible; }
+.rowp b { font-weight: 500; font-size: 18px; }
+.rowp span { color: var(--ink2); }
+.rows .rowp:last-of-type { border-bottom: 1px solid var(--hair); }
+.slot { position: relative; height: 0; overflow: visible; }
+.slot.on { height: 30px; }
+.slot s { position: absolute; left: 0; top: 6px; font-size: 12px; color: var(--ink3); text-decoration-color: var(--zhu); white-space: nowrap; max-width: 30em; overflow: hidden; text-overflow: ellipsis; }
+.slot .ai { top: 5px; }
+.sign { display: flex; gap: 20px; font-size: 13px; color: var(--ink3); }
+.tally { position: fixed; left: 22px; bottom: 18px; z-index: 30; font-size: 12px; color: var(--ink3); opacity: 0; transition: opacity 0.6s; font-variant-numeric: tabular-nums; }
+.tally.on { opacity: 1; }
+.tally b { font-weight: 500; color: var(--zhu); }
+.tally .tag { display: inline-block; font-size: 10.5px; border: 1px solid var(--hair); border-radius: 99px; padding: 0 7px; margin-left: 8px; }
+
+@media (max-width: 860px) {
+  :root { --sw: 92vw; }
+  .note { font-size: 12px; max-width: 9em; background: rgba(242, 240, 233, 0.9); padding: 2px 6px; border-radius: 6px; }
+  .ai { position: static; display: block; margin-top: 4px; }
+  .rowp { grid-template-columns: 1fr; gap: 4px; }
+}
+@media (prefers-reduced-motion: reduce) { .sheet [data-k] { transition: none; } }
+</style>
+</head>
+<body>
+<section class="drafts" id="drafts">
+  <div class="stage" id="stage" data-v="1">
+    <div class="sheet-wrap">
+      <p class="label"><b id="vn">第 1 稿</b><span id="vw">AI 起的</span></p>
+      <div class="sheet v1" id="sheet">
+        <span data-k="logo">Molis AI</span>
+        <span data-k="links">产品 方案 定价 文档</span>
+        <span data-k="navbtn">立即体验</span>
+        <h1 data-k="h1" data-mk="redraft" data-pool="h1"><span class="tx"></span></h1>
+        <p data-k="sub" data-mk="keep"><span class="kw"><span class="tx"></span><svg class="keep" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M9 62C2 34 22 9 52 7c28-2 46 12 46 42 0 31-24 46-52 45C22 93 6 80 5 58c-1-16 9-35 30-44"/></svg></span></p>
+        <a data-k="cta1" href="#"><span class="tx"></span></a>
+        <span data-k="cta2">预约演示</span>
+        <div data-k="cards">
+          <div class="card"><i></i><b>10× 效率</b><span>让团队产出翻十倍</span></div>
+          <div class="card"><i></i><b>全自动智能体</b><span>7×24 小时替你执行</span></div>
+          <div class="card"><i></i><b>企业级安全</b><span>私有化部署，权限可控</span></div>
+        </div>
+        <p data-k="say" data-mk="redraft" data-pool="say"><span class="tx"></span></p>
+        <div data-k="logos"><span>受到 2,000+ 团队信赖</span><i></i><i></i><i></i><i></i><i></i></div>
+        <div data-k="tree" data-mk="tree"><svg id="tree" viewBox="0 0 200 200" aria-hidden="true"></svg></div>
+      </div>
+      <p class="caption">判断归人，执行可以托付。</p>
+    </div>
+    <svg id="marks" aria-hidden="true"></svg>
+    <div id="notes"></div>
+    <div class="rail" id="rail"></div>
+  </div>
+</section>
+
+<main class="live" id="live">
+  <p class="blk lead" data-mk="row">像《黑客与画家》里那样，写代码、做设计、讲故事，都是同一种创造。先起稿，再一遍遍修改，直到经得起真实使用。</p>
+  <div class="gap"></div>
+  <div class="rows">
+    <a class="rowp" data-mk="row" href="#"><b>Molis Work Desktop</b><span>人和 AI 共用的沉浸式工作空间。</span></a>
+    <a class="rowp" data-mk="row" href="#"><b>Molis Work CLI</b><span>Molis Work 的命令行工具。</span></a>
+    <a class="rowp" data-mk="row" href="#"><b>Molis Link</b><span>用手机、平板或另一台电脑远程操作自己的 Mac。</span></a>
+    <a class="rowp" data-mk="row" href="#"><b>Drop Agent</b><span>Mac 菜单栏里的文件处理工具。</span></a>
+  </div>
+  <div class="gap"></div>
+  <p class="blk big" data-mk="row">有时候，我们费尽心思想替一个人省下几分钟。有时候，我们想让他愿意在一棵树旁多站几分钟。</p>
+  <div class="gap"></div>
+  <p class="blk big" data-mk="row">愿每个人，都有余地。</p>
+  <div class="gap"></div>
+  <p class="blk big" data-mk="row">「来来来，我给你看个东西。」</p>
+  <div class="gap"></div>
+  <p class="sign"><span>始终好奇，持续创造。</span><span>Molis AI</span></p>
+</main>
+<svg id="ink" aria-hidden="true"></svg>
+<p class="tally" id="tally"></p>
+
+<script>
+(() => {
+'use strict';
+const Q = new URLSearchParams(location.search);
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const rng = (seed) => { let s = seed % 2147483647; if (s <= 0) s += 2147483646; return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; };
+const INK = '35,37,39';
+
+const drafts = $('#drafts'), stage = $('#stage'), sheet = $('#sheet'), marks = $('#marks'), notesEl = $('#notes');
+const K = {}; $$('[data-k]', sheet).forEach((el) => { K[el.dataset.k] = el; });
+const tx = (k) => $('.tx', K[k]) || K[k];
+
+/* ───────── 五稿 ───────── */
+const WHO = ['AI 起的', '照批注重起', '照批注重起', '照批注重起', '此刻'];
+const V = {
+  1: { h1: '用 AI 重塑你的工作流', sub: '下一代智能体平台，让效率提升 10 倍。', cta1: '免费试用', off: ['say', 'tree'] },
+  2: { h1: '我们想重新设计人和 AI 一起工作的方式', sub: 'Molis AI 是一间围绕工作、生活与体验研发 AI 产品的工作室。', cta1: '免费试用', off: ['say', 'tree', 'logos'] },
+  3: { h1: '我们想重新设计人和 AI 一起工作的方式', sub: 'Molis AI 是一间围绕工作、生活与体验研发 AI 产品的工作室。', cta1: '看看 Molis Work', say: '我们希望一个人可以同时推进很多件重要的事情，依然能够安安静静地花一个下午，把眼前这一件事情做到自己满意。', off: ['tree', 'logos', 'cards', 'cta2'] },
+  4: { h1: '技术，回到人的尺度。', sub: 'Molis AI 是一间围绕工作、生活与体验研发 AI 产品的工作室。', cta1: '看看 Molis Work', say: '我们希望一个人可以同时推进很多件重要的事情，依然能够安安静静地花一个下午，把眼前这一件事情做到自己满意。', off: ['logos', 'cards', 'cta2'] },
+  5: { h1: '技术，回到人的尺度。', sub: 'Molis AI 是一间围绕工作、生活与体验研发 AI 产品的工作室。', cta1: 'Molis Work →', say: '我们希望一个人可以同时推进很多件重要的事情，依然能够安安静静地花一个下午，把眼前这一件事情做到自己满意。', off: ['logos', 'cards', 'cta2', 'links', 'navbtn'] },
+};
+// 每一稿上落下的朱批：先批，再由 AI 照着重起下一稿
+const MARKS = {
+  1: [{ t: 'strike', k: 'h1', note: '放在哪家都成立。说我们自己想做的事。', side: 'r' },
+      { t: 'strike', k: 'sub', note: '不想让谁更焦虑。', side: 'l' },
+      { t: 'strike', k: 'logos', note: '还没有的，不写。', side: 'r' }],
+  2: [{ t: 'circle', k: 'sub', note: '这句留着，往后不动。', side: 'l' },
+      { t: 'strike', k: 'cards', note: '三张都对，一张也记不住。合成一句话。', side: 'r' },
+      { t: 'strike', k: 'cta2', note: '先让人看，再让人填表。', side: 'l' }],
+  3: [{ t: 'strike', k: 'h1', note: '再短。说我们相信什么。', side: 'r' },
+      { t: 'caret', at: [0.79, 0.6], note: '这里加一棵树。', side: 'r' }],
+  4: [{ t: 'strike', k: 'links', note: '入口留一个就够。', side: 'l' },
+      { t: 'strike', k: 'navbtn' },
+      { t: 'arrow', k: 'h1', note: '四周留白。把事情做好之后，要有余地。', side: 'r' }],
+  5: [{ t: 'check', k: 'h1', note: '就这样。', side: 'r' },
+      { t: 'hand', at: [0.08, 0.93], note: '下一稿，交给你。', side: 'b' }],
+};
+let ver = 0;
+function typeInto(el, text, dur) {
+  cancelAnimationFrame(el._ty || 0);
+  if (el.textContent === text) return;
+  if (REDUCE || !ver) { el.textContent = text; return; }
+  const chars = [...text], t0 = performance.now(); dur = dur || Math.min(900, 260 + chars.length * 16);
+  (function f(now) {
+    const n = Math.ceil(chars.length * Math.min(1, (now - t0) / dur));
+    el.textContent = chars.slice(0, n).join('');
+    if (n < chars.length) el._ty = requestAnimationFrame(f);
+  })(t0);
+}
+function setVersion(n) {
+  if (n === ver) return;
+  const d = V[n];
+  for (const k in K) K[k].classList.toggle('off', d.off.includes(k));
+  typeInto(tx('h1'), d.h1); typeInto(tx('sub'), d.sub); typeInto(tx('cta1'), d.cta1);
+  if (d.say) typeInto(tx('say'), d.say, 1100);
+  ver = n;
+  sheet.className = 'sheet v' + n; stage.dataset.v = n;
+  $('#vn').textContent = `第 ${n} 稿`; $('#vw').textContent = WHO[n - 1];
+  $$('button', rail).forEach((b, i) => b.setAttribute('aria-current', i === n - 1));
+  redraft.h1 = 0; redraft.say = 0;
+}
+const rail = $('#rail');
+for (let i = 0; i < 5; i++) {
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = i + 1; b.setAttribute('aria-label', `第 ${i + 1} 稿`);
+  b.addEventListener('click', () => scrollTo({ top: drafts.offsetTop + SEG() * (i + (i === 4 ? 0.8 : 0.04)), behavior: REDUCE ? 'auto' : 'smooth' }));
+  rail.appendChild(b);
+}
+const SEG = () => innerHeight * 1.15;
+
+/* ───────── 朱笔的线 ───────── */
+function textLines(el) {
+  const t = $('.tx', el) || (el.children.length ? null : el); if (!t) return [];
+  const range = document.createRange(); range.selectNodeContents(t);
+  const out = [];
+  for (const r of range.getClientRects()) {
+    if (r.width < 2) continue;
+    const last = out[out.length - 1];
+    if (last && Math.abs(last.top - r.top) < r.height * 0.5) { last.left = Math.min(last.left, r.left); last.right = Math.max(last.right, r.right); }
+    else out.push({ left: r.left, right: r.right, top: r.top, height: r.height });
+  }
+  return out;
+}
+const bow = (x1, y1, x2, y2, R, a) => `M${x1.toFixed(1)} ${y1.toFixed(1)}Q${((x1 + x2) / 2 + (R() - 0.5) * 8).toFixed(1)} ${((y1 + y2) / 2 + (R() - 0.5) * (a || 9)).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+function strikePaths(el, R, ox, oy) {
+  const ls = textLines(el);
+  if (ls.length) return ls.map((r) => bow(r.left - ox - 7, r.top - oy + r.height * (0.54 + (R() - 0.5) * 0.1), r.right - ox + 9, r.top - oy + r.height * (0.5 + (R() - 0.5) * 0.14), R));
+  const r = el.getBoundingClientRect();
+  return [bow(r.left - ox + 6, r.bottom - oy - 8, r.right - ox - 6, r.top - oy + 8, R, 26)];
+}
+function loopPath(r, R, ox, oy, padX, padY) {
+  const cx = (r.left + r.right) / 2 - ox, cy = (r.top + r.bottom) / 2 - oy, a = r.width / 2 + padX, b = r.height / 2 + padY;
+  const n = 44, st = -2.5 + R() * 0.3; let d = '';
+  for (let i = 0; i <= n + 3; i++) {
+    const t = st + (i / n) * Math.PI * 2, k = 1 + (R() - 0.5) * 0.035 + i * 0.0016;
+    d += (i ? 'L' : 'M') + (cx + Math.cos(t) * a * k).toFixed(1) + ' ' + (cy + Math.sin(t) * b * k).toFixed(1);
+  }
+  return d;
+}
+const noteEls = {};
+function getNote(id, m) {
+  let el = noteEls[id];
+  if (!el) { el = noteEls[id] = document.createElement('p'); el.className = 'note ' + (m.side || 'r'); el.textContent = m.note; notesEl.appendChild(el); }
+  return el;
+}
+let shownKey = '';
+function renderMarks(v, p, alpha) {
+  const list = MARKS[v] || [], sr = stage.getBoundingClientRect(), hr = sheet.getBoundingClientRect();
+  const ox = sr.left, oy = sr.top, n = list.length; let svg = '';
+  const key = v + ''; if (key !== shownKey) { for (const id in noteEls) noteEls[id].style.opacity = 0; shownKey = key; }
+  list.forEach((m, i) => {
+    const lp = clamp(p * n - i, 0, 1), sp = clamp(lp / 0.6, 0, 1), np = clamp((lp - 0.45) / 0.5, 0, 1), R = rng(v * 131 + i * 17 + 5);
+    let paths = [], ax, ay;
+    const el = m.k && K[m.k], r = el && el.getBoundingClientRect();
+    if (m.t === 'strike') { paths = strikePaths(el, R, ox, oy); ax = m.side === 'l' ? r.left - ox - 10 : r.right - ox + 12; ay = r.top - oy + Math.min(r.height / 2, 26); }
+    else if (m.t === 'circle') { paths = [loopPath(r, R, ox, oy, 16, 10)]; ax = m.side === 'l' ? r.left - ox - 20 : r.right - ox + 20; ay = r.top - oy + r.height / 2; }
+    else if (m.t === 'caret') { const x = hr.left - ox + hr.width * m.at[0], y = hr.top - oy + hr.height * m.at[1]; paths = [`M${x - 11} ${y + 12}L${x} ${y - 10}L${x + 11} ${y + 12}`]; ax = x + 16; ay = y - 6; }
+    else if (m.t === 'arrow') { const x = r.left - ox + r.width * 0.34, y = r.bottom - oy + 8, y2 = y + hr.height * 0.07; paths = [bow(x, y, x + 2, y2, R, 3), `M${x - 7} ${y2 - 9}L${x + 2} ${y2}L${x + 10} ${y2 - 8}`]; ax = r.right - ox + 12; ay = y; }
+    else if (m.t === 'check') { const ls = textLines(el), l = ls[ls.length - 1] || r, x = l.right - ox + 22, y = l.top - oy + l.height * 0.55, s = l.height * 0.42; paths = [`M${x} ${y}L${x + s * 0.42} ${y + s * 0.5}L${x + s * 1.3} ${y - s * 0.75}`]; ax = x + s * 1.5; ay = y - s * 0.2; }
+    else if (m.t === 'hand') { ax = hr.left - ox + hr.width * m.at[0]; ay = hr.top - oy + hr.height * m.at[1]; const y0 = ay + 30; paths = [bow(ax + 4, y0, ax + 5, y0 + 30, R, 3), `M${ax - 3} ${y0 + 21}L${ax + 5} ${y0 + 30}L${ax + 13} ${y0 + 22}`]; }
+    paths.forEach((d, j) => { const pp = clamp(sp * paths.length - j, 0, 1); if (pp > 0) svg += `<path d="${d}" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${(1 - pp).toFixed(3)}"/>`; });
+    if (m.note) {
+      const ne = getNote(v + '-' + i, m), wide = hr.left - ox > 190;
+      let nx, ny = ay - 12;
+      if (m.side === 'b') { nx = ax; ne.style.left = nx + 'px'; ne.style.right = ''; }
+      else if (m.side === 'l') { ne.style.left = ''; ne.style.right = (sr.width - (wide ? hr.left - ox - 26 : ax)) + 'px'; }
+      else { ne.style.right = ''; ne.style.left = (wide ? hr.right - ox + 26 : Math.min(ax, sr.width - 150)) + 'px'; }
+      ne.style.top = ny + 'px'; ne.style.opacity = (np * alpha).toFixed(3);
+      if (wide && m.side !== 'b' && np > 0) {
+        const tx2 = m.side === 'l' ? hr.left - ox - 30 : hr.right - ox + 20;
+        svg += `<path class="lead" d="M${ax.toFixed(1)} ${ay.toFixed(1)}Q${((ax + tx2) / 2).toFixed(1)} ${(ay - 8).toFixed(1)} ${tx2.toFixed(1)} ${ay.toFixed(1)}" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${(1 - np).toFixed(3)}"/>`;
+      }
+    }
+  });
+  marks.innerHTML = svg; marks.style.opacity = alpha;
+}
+
+/* ───────── 一棵树 ───────── */
+function drawTree(seed) {
+  const R = rng(seed); let br = ''; const tips = [];
+  (function grow(x, y, a, len, w, d) {
+    const bend = (R() - 0.5) * 0.5, x2 = x + Math.cos(a) * len, y2 = y + Math.sin(a) * len;
+    br += `<path d="M${x.toFixed(1)} ${y.toFixed(1)}Q${(x + Math.cos(a + bend) * len * 0.5).toFixed(1)} ${(y + Math.sin(a + bend) * len * 0.5).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}" stroke-width="${w.toFixed(2)}"/>`;
+    if (d < 3) tips.push([x2, y2]);
+    if (d <= 0 || len < 6) return;
+    const n = R() < 0.3 ? 3 : 2;
+    for (let i = 0; i < n; i++) grow(x2, y2, a + (i - (n - 1) / 2) * (0.62 + R() * 0.28) + (R() - 0.5) * 0.22, len * (0.66 + R() * 0.14), Math.max(0.6, w * 0.66), d - 1);
+  })(100, 194, -Math.PI / 2, 43, 3.4, 6);
+  const cols = [['#5E8A5B', '#78A06C', '#4F7A55'], ['#A9C08A', '#C5D29D', '#E6B9AB'], ['#D4522A', '#E08A3C', '#D9A441']][seed % 3];
+  let lv = '';
+  for (const t of tips) if (R() < 0.86) lv += `<circle cx="${(t[0] + (R() - 0.5) * 9).toFixed(1)}" cy="${(t[1] + (R() - 0.5) * 9).toFixed(1)}" r="${(1.8 + R() * 1.6).toFixed(1)}" fill="${cols[Math.floor(R() * cols.length)]}" opacity="${(0.7 + R() * 0.3).toFixed(2)}"/>`;
+  $('#tree').innerHTML = `<line x1="70" y1="194.5" x2="130" y2="194.5" stroke="rgba(${INK},.35)" stroke-width="1"/><g class="br">${br}</g>${lv}`;
+}
+let treeSeed = 12; drawTree(treeSeed);
+
+/* ───────── 下一稿，交给你：划掉、圈住 ───────── */
+const inkSvg = $('#ink'), tally = $('#tally');
+const POOL = {
+  h1: ['技术，回到人的尺度。', '愿每个人，都有余地。', '始终好奇，持续创造。', '判断归人，执行可以托付。'],
+  say: ['我们希望一个人可以同时推进很多件重要的事情，依然能够安安静静地花一个下午，把眼前这一件事情做到自己满意。', '有时候，我们费尽心思想替一个人省下几分钟。有时候，我们想让他愿意在一棵树旁多站几分钟。', '把事情做好之后，还能去生活、去体验、去创造。'],
+};
+const redraft = { h1: 0, say: 0 };
+const count = { mine: 0, done: 0, kept: 0 };
+function showTally() {
+  tally.innerHTML = `你批了 <b>${count.mine}</b> 处 · 照办 ${count.done} 处` + (count.kept ? ` · 圈住的没动 ${count.kept} 次` : '') + '<span class="tag">示意</span>';
+  tally.classList.add('on');
+}
+function aiSay(host, text, opt) {
+  opt = opt || {};
+  let el = host.querySelector(':scope > .ai'); if (!el) { el = document.createElement('span'); el.className = 'ai'; host.appendChild(el); }
+  el.textContent = text;
+  if (opt.undo) { const b = document.createElement('button'); b.type = 'button'; b.textContent = '恢复'; b.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); opt.undo(); }); el.appendChild(b); }
+  if (opt.top != null) el.style.top = opt.top;
+  requestAnimationFrame(() => el.classList.add('on'));
+  if (opt.fade) setTimeout(() => el.classList.remove('on'), opt.fade);
+  return el;
+}
+function sheetSay(el, text) {
+  const top = ((el.offsetTop + el.offsetHeight) / sheet.clientHeight * 100 - 3).toFixed(1) + '%';
+  let n = sheet.querySelector(`.ai[data-for="${el.dataset.k}"]`);
+  if (!n) { n = document.createElement('span'); n.className = 'ai'; n.dataset.for = el.dataset.k; sheet.appendChild(n); }
+  n.style.top = top; n.textContent = text; n.classList.remove('on');
+  requestAnimationFrame(() => n.classList.add('on'));
+  clearTimeout(n._t); n._t = setTimeout(() => n.classList.remove('on'), 4200);
+}
+function pathFrom(pts, dx, dy) {
+  let d = `M${(pts[0][0] - dx).toFixed(1)} ${(pts[0][1] - dy).toFixed(1)}`;
+  for (let i = 1; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1]; d += `Q${(a[0] - dx).toFixed(1)} ${(a[1] - dy).toFixed(1)} ${((a[0] + b[0]) / 2 - dx).toFixed(1)} ${((a[1] + b[1]) / 2 - dy).toFixed(1)}`; }
+  const l = pts[pts.length - 1]; return d + `L${(l[0] - dx).toFixed(1)} ${(l[1] - dy).toFixed(1)}`;
+}
+function pageRect(el) { const r = el.getBoundingClientRect(); return { left: r.left + scrollX, right: r.right + scrollX, top: r.top + scrollY, bottom: r.bottom + scrollY, width: r.width, height: r.height }; }
+function targetOf(pts, closed) {
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+  const bx0 = Math.min(...xs), bx1 = Math.max(...xs), by0 = Math.min(...ys), by1 = Math.max(...ys);
+  let best = null, score = 0;
+  for (const el of $$('[data-mk]')) {
+    if (el.classList.contains('off') || el.hidden || el.dataset.gone) continue;
+    if (el.closest('.sheet') && ver !== 5) continue;
+    const tl = textLines(el), r0 = pageRect(el);
+    const r = tl.length && !el.classList.contains('rowp') ? { left: Math.min(...tl.map((l) => l.left)) + scrollX, right: Math.max(...tl.map((l) => l.right)) + scrollX, top: r0.top, bottom: r0.bottom } : r0;
+    let s;
+    if (closed) {
+      const ix = Math.max(0, Math.min(bx1, r.right) - Math.max(bx0, r.left)), iy = Math.max(0, Math.min(by1, r.bottom) - Math.max(by0, r.top));
+      s = (ix * iy) / Math.max(1, (r.right - r.left) * (r.bottom - r.top));
+      if (s < 0.4) s = 0;
+    } else {
+      let inside = 0; for (const p of pts) if (p[0] > r.left - 6 && p[0] < r.right + 6 && p[1] > r.top - 4 && p[1] < r.bottom + 4) inside++;
+      s = inside / pts.length; if (s < 0.3) s = 0;
+    }
+    if (s > score) { score = s; best = el; }
+  }
+  return best;
+}
+function fadeStroke(path, ms) { setTimeout(() => { path.style.opacity = 0; setTimeout(() => path.remove(), 650); }, ms || 0); }
+function applyMark(pts, path) {
+  let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+  if (L < 30) { path.remove(); return; }
+  const a = pts[0], z = pts[pts.length - 1], D = Math.hypot(a[0] - z[0], a[1] - z[1]);
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]), w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys);
+  const closed = D < Math.max(30, L * 0.24) && w > 22 && h > 14;
+  const el = targetOf(pts, closed);
+  if (!el) { fadeStroke(path, 500); return; }
+  count.mine++;
+  const inSheet = !!el.closest('.sheet');
+  const say = (t, o) => (inSheet ? sheetSay(el, t) : aiSay(el, t, Object.assign({ top: '0.3em' }, o)));
+  if (closed) { // 圈住：留着
+    const r = pageRect(el); let svg = el.querySelector(':scope > .mine');
+    if (!svg) { svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'mine'); el.appendChild(svg); }
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', pathFrom(pts, r.left, r.top)); svg.appendChild(p);
+    path.remove(); el.dataset.pinned = '1'; count.done++;
+    say('留着。往后改稿也不动它。'); showTally(); return;
+  }
+  // 划掉
+  if (el.dataset.pinned || el.dataset.mk === 'keep') { count.kept++; say(el.dataset.pinned ? '你圈过了，我不动。' : '这句圈过了，不动。', { fade: 4200 }); fadeStroke(path, 700); showTally(); return; }
+  count.done++;
+  if (el.dataset.mk === 'redraft') {
+    const k = el.dataset.pool, t = $('.tx', el); redraft[k] = (redraft[k] + 1) % POOL[k].length;
+    setTimeout(() => { t.style.opacity = 0.25; }, 150);
+    setTimeout(() => { t.textContent = ''; t.style.opacity = 1; typeInto(t, POOL[k][redraft[k]]); say('照办，重起了一稿。'); }, 620);
+    fadeStroke(path, 620);
+  } else if (el.dataset.mk === 'tree') {
+    setTimeout(() => { el.style.opacity = 0; }, 150);
+    setTimeout(() => { drawTree(++treeSeed); el.style.opacity = ''; say('照办，重画了一棵。'); }, 700);
+    fadeStroke(path, 650);
+  } else { // 一行内容：删去，留一道缝
+    const slot = document.createElement('div'); slot.className = 'slot';
+    const s = document.createElement('s'); s.textContent = ((el.querySelector('b') || el).textContent || '').trim().replace(/\s+/g, ' ').slice(0, 26); slot.appendChild(s);
+    el.parentNode.insertBefore(slot, el);
+    const hgt = el.offsetHeight, cs = getComputedStyle(el);
+    fadeStroke(path, 420);
+    setTimeout(() => {
+      el.dataset.gone = '1';
+      const an = el.animate([{ height: hgt + 'px', opacity: 1, paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom }, { height: '0px', opacity: 0, paddingTop: '0px', paddingBottom: '0px' }], { duration: REDUCE ? 0 : 520, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' });
+      el.style.overflow = 'hidden'; slot.classList.add('on');
+      aiSay(slot, '照办，删了。', { undo: () => { an.reverse(); slot.classList.remove('on'); setTimeout(() => { an.cancel(); el.style.overflow = ''; delete el.dataset.gone; slot.remove(); }, REDUCE ? 0 : 540); } });
+    }, 380);
+  }
+  showTally();
+}
+let stroke = null, free = false;
+document.addEventListener('pointerdown', (e) => {
+  if (!free || e.button !== 0 || e.pointerType === 'touch') return;
+  if (e.target.closest('button, .rv, .rail, .ai')) return;
+  if (!e.target.closest('.live, .sheet')) return;
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path'); inkSvg.appendChild(path);
+  stroke = { pts: [[e.clientX + scrollX, e.clientY + scrollY]], path }; e.preventDefault();
+});
+document.addEventListener('pointermove', (e) => {
+  if (!stroke) return; const l = stroke.pts[stroke.pts.length - 1], px = e.clientX + scrollX, py = e.clientY + scrollY;
+  if (Math.hypot(px - l[0], py - l[1]) < 2.5) return;
+  stroke.pts.push([px, py]); stroke.path.setAttribute('d', pathFrom(stroke.pts, 0, 0));
+});
+const endStroke = () => { if (!stroke) return; const s = stroke; stroke = null; s.drew = s.pts.length > 3; if (s.drew) lastDraw = performance.now(); applyMark(s.pts, s.path); };
+let lastDraw = 0;
+document.addEventListener('pointerup', endStroke); document.addEventListener('pointercancel', endStroke);
+document.addEventListener('click', (e) => { if (free && (performance.now() - lastDraw < 250 || e.target.closest('.live a, .sheet a'))) e.preventDefault(); }, true);
+document.addEventListener('dragstart', (e) => { if (free) e.preventDefault(); });
+
+/* ───────── 滚动 = 一稿一稿往后翻 ───────── */
+function tick() {
+  const y = scrollY - drafts.offsetTop, seg = SEG();
+  const s = clamp(Math.floor(y / seg), 0, 4), t = clamp((y - s * seg) / seg, 0, 1);
+  setVersion(s + 1);
+  const p = clamp((t - 0.1) / 0.62, 0, 1), alpha = s < 4 ? clamp((1 - t) / 0.07, 0, 1) : 1;
+  if (y < seg * 5 + innerHeight) renderMarks(s + 1, REDUCE ? 1 : p, alpha);
+  const nowFree = (s === 4 && t > 0.72) || y >= seg * 5;
+  if (nowFree !== free) { free = nowFree; document.body.classList.toggle('free', free); }
+  inkSvg.setAttribute('height', document.documentElement.scrollHeight);
+  requestAnimationFrame(tick);
+}
+if (Q.has('v')) scrollTo(0, drafts.offsetTop + SEG() * (clamp(+Q.get('v'), 1, 5) - 1 + 0.8));
+if (Q.has('free')) scrollTo(0, drafts.offsetTop + SEG() * 4.85);
+setVersion(1); ver = 1;
+requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

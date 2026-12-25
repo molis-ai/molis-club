@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Molis AI · 方案 K 背面</title>
+<link rel="stylesheet" href="shared/base.css">
+<script src="shared/review.js"></script>
+<!--
+  方案 K「背面」· 评审原型
+  一条规则：这个首页是一叠双面的纸。正面只给人看，一句大字；背面是蓝晒图，是撑起那句话的全部运转。任何一张都可以翻过来。
+
+  正面大字全部是底稿 / 演讲稿原句。以下是我自己写的示意内容，不是底稿原句：
+  · 贯穿六张背面的那件事「三月上新」，以及它的 40 件活儿、五条道（研究 / 文案 / 账目 / 海报 / 排期）的全部条目
+  · 「试吃会放周四，还是周五？」这一问，和选完之后 14 件跟着改的写法
+  · 背面的图名（一句话之后 / 很多件事 / 从昨天到此刻 / 一件工具 / 四件东西接在哪）
+  · 第 1 张背面：「5 条道 · 40 件」「谁在做什么、哪件还没做完，都记在这一面」「只有这一件，会翻到正面去问你」「拦下 1 次，没有来问你」
+  · 第 3 张背面：时间线上所有条目的说法、「没有叫过你」「停在这里等你」「夜里」
+  · 第 3 张正面气泡下的「昨天 16:40」（气泡里那句是演讲稿原句）
+  · 第 4 张：需求一句「我想一眼看出，上新前还剩几天余地。」、零件、试跑记录、工具名「余地尺」、「备料齐 / 上新日」、各人用了几次；
+    「装进工作台 · 和原有的工具拥有同样的地位」是把演讲稿两句并成的一行
+  · 第 5 张背面：「这一面没有东西。」
+  · 第 6 张背面：线路图的画法（接法只按底稿第 3 节写到的写，没有写产品之间底稿没提的打通）、「待测」
+  所有进度、计数都是按访客打开页面后的真实秒数推算的示意，不是真实运行数据。
+
+  评审参数：?calm 关掉首张自动掀角　?card=1..6 直接到某一张　?back 直接看背面　?pick=4|5 第二张已选　?ff=秒 快进计时
+-->
+<style>
+@property --earF { syntax: '<length>'; inherits: true; initial-value: 54px; }
+@property --earB { syntax: '<length>'; inherits: true; initial-value: 54px; }
+:root {
+  --desk: #D8D4CB; --paper: #FCFBF8; --ink: #232527; --ink2: rgba(35, 37, 39, 0.62); --ink3: rgba(35, 37, 39, 0.4); --hair: rgba(35, 37, 39, 0.14);
+  --zhu: #D4522A; --zhuB: #EC6A40;
+  --ln: rgba(226, 238, 255, 0.66); --ln2: rgba(226, 238, 255, 0.34); --ln3: rgba(226, 238, 255, 0.15);
+  --tx: rgba(240, 246, 255, 0.94); --tx2: rgba(226, 238, 255, 0.66); --tx3: rgba(226, 238, 255, 0.4);
+  --cw: min(86vw, 1480px); --ch: min(80vh, 100vh - 124px);
+}
+html { background: var(--desk); scroll-snap-type: y mandatory; }
+i, em { font-style: normal; }
+body {
+  color: var(--ink); overflow-x: hidden;
+  background:
+    repeating-linear-gradient(0deg, rgba(60, 50, 40, 0.035) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(60, 50, 40, 0.03) 0 1px, transparent 1px 3px),
+    radial-gradient(120% 80% at 50% 0%, #DEDAD2, #D2CEC4);
+  background-attachment: fixed;
+}
+.top { position: fixed; left: 0; right: 0; top: 0; z-index: 6; display: flex; justify-content: space-between; align-items: baseline; padding: 20px clamp(22px, 7vw, 100px) 0; font-size: 14px; pointer-events: none; }
+.top b { font-weight: 500; font-size: 16px; letter-spacing: 0.02em; }
+.top nav { display: flex; gap: 24px; color: var(--ink2); pointer-events: auto; }
+
+/* ───────── 一叠纸 ───────── */
+.slot { position: relative; height: 100vh; height: 100svh; display: grid; place-items: center; padding-top: 30px; scroll-snap-align: start; scroll-snap-stop: always; perspective: 3800px; }
+.under, .shadow, .card { grid-area: 1 / 1; width: var(--cw); height: var(--ch); }
+.shadow { background: rgba(58, 48, 38, 0.36); filter: blur(22px); transform: translateY(18px); border-radius: 10px; }
+.under { background: #F5F3ED; box-shadow: 0 1px 2px rgba(60, 50, 40, 0.2); }
+.under.u1 { transform: translate(5px, 7px) rotate(0.45deg); }
+.under.u2 { transform: translate(-7px, 12px) rotate(-0.6deg); background: #EFECE5; }
+.card { position: relative; transform-style: preserve-3d; will-change: transform; touch-action: pan-y; -webkit-user-select: none; user-select: none; transition: --earF 0.4s var(--ease-out), --earB 0.4s var(--ease-out); }
+.card.liftF, .card.nudge { --earF: 78px; }
+.card.liftB { --earB: 78px; }
+.card.nudge { --earF: 92px; }
+.face { position: absolute; inset: 0; -webkit-backface-visibility: hidden; backface-visibility: hidden;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--e)), calc(100% - var(--e)) 100%, var(--c) 100%, 0 calc(100% - var(--c))); }
+.front { --e: var(--earF); --c: var(--earB); background: linear-gradient(180deg, #FEFDFB, #FAF8F3); }
+.back { --e: var(--earB); --c: var(--earF); transform: rotateY(180deg); color: var(--tx);
+  background: radial-gradient(110% 90% at 28% 16%, rgba(70, 130, 200, 0.3), transparent 62%), linear-gradient(160deg, #1B4A7A 0%, #17406D 42%, #0F2F55 100%); }
+.card:not(.is-back) .back, .card.is-back .front { pointer-events: none; }
+.edge { position: absolute; top: 0; width: 3px; background: #E2DED4; transform: rotateY(90deg); }
+.edge.r { left: calc(100% - 1.5px); bottom: var(--earF); } .edge.l { left: -1.5px; bottom: var(--earB); }
+.shade { position: absolute; inset: 0; z-index: 50; background: #06080c; opacity: var(--sh, 0); pointer-events: none; }
+
+/* 折角：正面右下角折起来，露出背面的蓝；背面右下角折起来，露出正面的白 */
+.ear { position: absolute; right: 0; bottom: 0; z-index: 40; width: calc(var(--e) + 30px); height: calc(var(--e) + 30px); cursor: pointer; }
+.ear i { position: absolute; right: 0; bottom: 0; width: var(--e); height: var(--e); filter: drop-shadow(-3px -3px 5px rgba(20, 22, 34, 0.24)); }
+.back .ear i { filter: drop-shadow(-4px -4px 7px rgba(3, 12, 28, 0.55)); }
+.ear i::before { content: ""; position: absolute; inset: 0; clip-path: polygon(0 0, 100% 0, 0 100%); }
+.front .ear i::before { background: linear-gradient(135deg, #2A5F96 0%, #17406D 46%, #123966 100%); }
+.back .ear i::before { background: linear-gradient(135deg, #FDFCF9 0%, #F1EEE6 30%, #D6D1C5 49%, #CFCABD 50%); }
+.ear:focus-visible { outline: none; } .ear:focus-visible i { filter: drop-shadow(0 0 0 var(--zhu)) drop-shadow(-3px -3px 5px rgba(20, 22, 34, 0.24)); }
+
+/* ───────── 正面 ───────── */
+.lay { position: absolute; inset: 0; --px: clamp(26px, 7.6%, 104px); padding: 64px var(--px) 76px; display: flex; flex-direction: column; justify-content: center; }
+.no { position: absolute; left: var(--px); top: 30px; font-size: 12px; letter-spacing: 0.1em; color: var(--ink3); font-variant-numeric: tabular-nums; }
+.say { font-weight: 500; font-size: var(--fs); line-height: 1.26; letter-spacing: 0.012em; }
+.s1 { --fs: clamp(36px, min(6.3vw, 11vh), 98px); }
+.s2 { --fs: clamp(24px, min(4.25vw, 7.3vh), 66px); }
+.s3 { --fs: clamp(25px, min(4.5vw, 7.8vh), 70px); }
+.s4 { --fs: clamp(24px, min(5vw, 9vh), 78px); }
+.say br.m { display: none; }
+
+.ask { margin-top: clamp(22px, 5vh, 52px); display: flex; align-items: center; flex-wrap: wrap; gap: 12px 16px; font-size: clamp(15px, 1.45vw, 21px); }
+.ask .dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--zhu); flex: none; transition: background 0.3s; }
+.ask.picked .dot { background: var(--zhu); }
+.ask .opts { display: flex; gap: 8px; margin-left: 6px; }
+.ask button { padding: 0.36em 1.05em; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--hair); transition: box-shadow 0.25s, color 0.25s, background 0.25s; }
+.ask button:hover { box-shadow: inset 0 0 0 1px var(--ink2); }
+.ask.picked button { color: var(--ink3); }
+.ask.picked button.on { color: #fff; background: var(--zhu); box-shadow: none; }
+
+.msg { margin-top: clamp(22px, 5vh, 52px); align-self: flex-start; max-width: 100%; }
+.msg p { display: inline-block; padding: 0.7em 1.1em; border-radius: 1.2em 1.2em 1.2em 0.3em; background: #F0EDE5; font-size: clamp(14px, 1.4vw, 20px); }
+.msg time { display: block; margin-top: 8px; font-size: 12.5px; color: var(--ink3); letter-spacing: 0.04em; }
+
+.tool { margin-top: clamp(30px, 7vh, 76px); width: min(100%, 940px); opacity: 0; transform: translateY(8px); transition: opacity 0.9s var(--ease-out), transform 0.9s var(--ease-out); }
+.tool.on { opacity: 1; transform: none; }
+.tool[hidden] { display: block; visibility: hidden; }
+.trk { position: relative; height: 112px; margin-top: 30px; }
+.trk .axis { position: absolute; left: 0; right: 0; top: 76px; height: 1px; background: var(--ink2); }
+.trk .tick { position: absolute; top: 76px; width: 1px; height: 7px; background: var(--ink2); }
+.trk .tick span { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); font-size: 12.5px; color: var(--ink3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.trk .tick:first-of-type span { left: 0; transform: none; }
+.trk .mk { position: absolute; top: 0; height: 76px; width: 1px; background: var(--ink); }
+.trk .mk b { position: absolute; left: 0; top: -2px; transform: translate(-50%, -100%); font-weight: 400; font-size: clamp(13px, 1.2vw, 16px); white-space: nowrap; padding: 2px 8px; }
+.trk .mk.b { cursor: ew-resize; touch-action: none; }
+.trk .mk.b::after { content: ""; position: absolute; left: -18px; right: -18px; top: -30px; bottom: -10px; }
+.trk .mk.b::before { content: ""; position: absolute; left: -5.5px; bottom: -6px; width: 12px; height: 12px; border-radius: 50%; background: var(--ink); }
+.trk .mk.b.mine { background: var(--zhu); } .trk .mk.b.mine::before { background: var(--zhu); } .trk .mk.b.mine b { color: var(--zhu); }
+.trk .rule { position: absolute; top: 42px; height: 22px; border: 1px solid var(--ink); border-top-width: 1px; background: repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px var(--day, 40px)) left bottom / 100% 8px no-repeat, #F2EFE7; }
+.trk .rule u { position: absolute; left: 50%; top: -5px; transform: translate(-50%, -100%); text-decoration: none; font-size: clamp(15px, 1.5vw, 21px); font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tool small { display: block; margin-top: 10px; font-size: 12.5px; color: var(--ink3); letter-spacing: 0.06em; }
+
+.treew { display: flex; align-items: flex-end; gap: clamp(20px, 5vw, 76px); }
+.treew svg { width: clamp(180px, 27vw, 380px); height: clamp(180px, 27vw, 380px); max-height: 52vh; flex: none; }
+.br path { fill: none; stroke: var(--ink); stroke-linecap: round; opacity: 0.84; }
+.lv { opacity: 0; transition: opacity 3.2s ease-in-out; } .lv.on { opacity: 1; }
+.treew p { font-weight: 400; font-size: clamp(20px, min(2.9vw, 5vh), 44px); line-height: 1.42; padding-bottom: 1.1em; }
+.treew p + p { margin-top: 0.7em; }
+
+.plist { display: grid; gap: clamp(10px, 2.4vh, 22px); }
+.plist li { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr); align-items: baseline; column-gap: 28px; padding-bottom: clamp(10px, 2.4vh, 22px); border-bottom: 1px solid var(--hair); }
+.plist b { font-weight: 500; font-size: clamp(20px, min(2.7vw, 4.6vh), 40px); letter-spacing: 0.005em; }
+.plist span { font-size: clamp(13px, 1.25vw, 18px); color: var(--ink2); line-height: 1.6; }
+.wish { margin-top: clamp(18px, 5vh, 50px); font-weight: 500; font-size: clamp(22px, min(3.3vw, 5.6vh), 50px); letter-spacing: 0.012em; }
+
+/* ───────── 背面：蓝晒图 ───────── */
+.grid { position: absolute; inset: 0; pointer-events: none;
+  background-image: linear-gradient(var(--ln3) 1px, transparent 1px), linear-gradient(90deg, var(--ln3) 1px, transparent 1px), linear-gradient(rgba(226, 238, 255, 0.055) 1px, transparent 1px), linear-gradient(90deg, rgba(226, 238, 255, 0.055) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px; background-position: 14px 14px; }
+.grain { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light; opacity: 0.5;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/></filter><rect width='260' height='260' filter='url(%23n)'/></svg>"); }
+.frame { position: absolute; inset: 14px; border: 1px solid var(--ln2); pointer-events: none; }
+.ghost { position: absolute; inset: 0; transform: scaleX(-1); color: #fff; opacity: 0.08; pointer-events: none; }
+.ghost .lay * { visibility: hidden; }
+.ghost [data-ghost], .ghost [data-ghost] * { visibility: visible; }
+.ghost svg { filter: brightness(0) invert(1); }
+.ghost .lv { transition: none; }
+.bk { position: absolute; inset: 30px clamp(22px, 3.4vw, 48px) 62px; display: flex; flex-direction: column; font-size: 11px; line-height: 1.6; letter-spacing: 0.03em; color: var(--tx2); }
+.tb { display: flex; flex-wrap: wrap; align-items: center; gap: 0; font-size: 11px; letter-spacing: 0.1em; color: var(--tx2); flex: none; }
+.tb > * { padding: 3px 12px; border: 1px solid var(--ln2); margin-right: -1px; font-style: normal; font-weight: 400; white-space: nowrap; }
+.tb b { color: var(--tx); font-weight: 500; }
+.tb time { font-variant-numeric: tabular-nums; letter-spacing: 0.06em; }
+.bk .mid { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
+.bk .ft { flex: none; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 24px; padding: 0 64px 0 44px; font-size: 13px; color: var(--tx2); font-variant-numeric: tabular-nums; }
+.bk .ft b { color: var(--tx); font-weight: 500; }
+.bk .ft .z { color: var(--zhuB); }
+.motto { font-size: clamp(18px, 2.3vw, 33px); font-weight: 400; color: var(--tx); letter-spacing: 0.04em; margin-bottom: clamp(14px, 3.4vh, 34px); }
+
+/* 图 01 · 一句话之后 */
+.flow { display: grid; grid-template-columns: 1.2fr 1fr 0.85fr 1.5fr 1.15fr 1.1fr; gap: 26px; align-items: stretch; }
+.stn { position: relative; border: 1px solid var(--ln2); padding: clamp(10px, 1.2vw, 18px) clamp(10px, 1.1vw, 16px) clamp(12px, 1.4vw, 20px); min-width: 0; min-height: clamp(120px, 27vh, 250px); }
+.stn + .stn::before { content: ""; position: absolute; left: -27px; top: 26px; width: 27px; height: 1px; background: var(--ln); }
+.stn + .stn::after { content: ""; position: absolute; left: -7px; top: 22.5px; border: 4px solid transparent; border-left: 6px solid var(--ln); border-right: 0; }
+.stn h3 { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; letter-spacing: 0.14em; color: var(--tx); }
+.stn h3 i { width: 17px; height: 17px; border-radius: 50%; border: 1px solid var(--ln); font-style: normal; font-size: 10px; letter-spacing: 0; display: grid; place-items: center; flex: none; }
+.stn p { margin-top: clamp(8px, 1.6vh, 16px); font-size: clamp(13px, 1.2vw, 17px); line-height: 1.55; color: var(--tx); letter-spacing: 0.02em; }
+.stn small { display: block; margin-top: clamp(6px, 1.4vh, 14px); font-size: 11.5px; line-height: 1.65; color: var(--tx2); }
+.stn.you { border-color: var(--zhuB); } .stn.you h3, .stn.you h3 i { color: var(--zhuB); border-color: var(--zhuB); }
+.ml { display: grid; grid-template-columns: 2.4em 1fr 3.2em; align-items: center; gap: 8px; margin-top: clamp(5px, 1.3vh, 12px); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.ml:first-of-type { margin-top: clamp(8px, 1.8vh, 18px); }
+.ml b { height: 3px; border: 1px solid var(--ln2); box-sizing: content-box; } .ml b em { display: block; height: 3px; background: var(--ln); width: 0; transition: width 0.6s linear; }
+.ml u { text-decoration: none; text-align: right; }
+.lock { display: inline-block; width: 8px; height: 7px; border: 1px solid currentColor; position: relative; margin: 0 5px 0 1px; vertical-align: -1px; }
+.lock::before { content: ""; position: absolute; left: 0.5px; right: 0.5px; top: -5px; height: 4px; border: 1px solid currentColor; border-bottom: 0; border-radius: 3px 3px 0 0; }
+
+/* 图 02 · 很多件事 */
+.board { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: 14px; padding-top: 14px; --row: clamp(24px, 5.9vh, 56px); }
+.lane { padding-left: 18px; min-width: 0; }
+.lane h4 { display: flex; justify-content: space-between; align-items: baseline; font-size: 11.5px; font-weight: 500; letter-spacing: 0.16em; color: var(--tx); border-bottom: 1px solid var(--ln2); padding-bottom: 5px; margin-bottom: 3px; }
+.lane h4 span { font-weight: 400; letter-spacing: 0.04em; color: var(--tx2); font-variant-numeric: tabular-nums; }
+.t { height: var(--row); display: grid; grid-template-columns: 11px minmax(0, 1fr) auto; grid-template-rows: 1fr 4px; align-content: center; align-items: center; column-gap: 7px; font-size: 12px; }
+.t .st { width: 7px; height: 7px; border: 1px solid var(--ln); border-radius: 50%; justify-self: center; }
+.t .tx { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--tx); }
+.t .pc { font-size: 10.5px; color: var(--tx2); font-variant-numeric: tabular-nums; }
+.t .bar { grid-column: 2 / 4; height: 1px; background: var(--ln3); align-self: start; } .t .bar em { display: block; height: 1px; width: 0; background: var(--ln); transition: width 0.6s linear; }
+.t.done .st { border-radius: 0; background: var(--ln2); border-color: var(--ln2); } .t.done .tx { color: var(--tx2); }
+.t.run .st { background: linear-gradient(90deg, var(--tx) 50%, transparent 50%); }
+.t.que .st { border-color: var(--ln2); } .t.que .tx { color: var(--tx3); } .t.que .pc { color: var(--tx3); }
+.t.wait .st { border-style: dashed; border-color: var(--ln2); } .t.wait .tx { color: var(--tx3); } .t.wait .pc { color: var(--tx3); } .t.wait .bar { background: none; border-top: 1px dashed var(--ln3); }
+.t.need .st, .t.mine .st { border-color: var(--zhuB); width: 9px; height: 9px; } .t.mine .st { background: var(--zhuB); }
+.t.need .tx, .t.need .pc, .t.mine .tx, .t.mine .pc { color: var(--zhuB); } .t.need .bar, .t.mine .bar { background: var(--zhuB); opacity: 0.55; }
+.t.chg .tx { color: #fff; }
+.t.need .pc { display: none; } .t.need .tx { grid-column: 2 / 4; }
+.wires { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
+.wires path { fill: none; stroke: var(--ln2); stroke-width: 1; stroke-dasharray: 2 3; transition: stroke 0.6s; }
+.wires circle { fill: var(--ln2); transition: fill 0.6s; }
+.wires .stub { stroke: var(--zhuB); stroke-dasharray: none; }
+.wires.live path { stroke: rgba(255, 255, 255, 0.82); stroke-dasharray: none; } .wires.live circle { fill: #fff; } .wires.live .stub { stroke: var(--zhuB); }
+
+/* 图 03 · 从昨天到此刻 */
+.tl { position: relative; flex: 1; min-height: 0; margin: 10px 0 4px; }
+.plot { position: absolute; left: 46px; right: 6px; top: 16px; bottom: 30px; }
+.plot .night { position: absolute; top: -14px; bottom: 0; background: rgba(8, 22, 44, 0.34); border-left: 1px dashed var(--ln3); border-right: 1px dashed var(--ln3); }
+.plot .night span { position: absolute; left: 6px; top: 0; font-size: 10px; color: var(--tx3); letter-spacing: 0.2em; }
+.plot .row { position: absolute; left: 0; right: 0; height: calc(100% / 6); border-top: 1px solid var(--ln3); }
+.plot .row > .rl { position: absolute; left: -46px; top: 5px; font-size: 11px; letter-spacing: 0.14em; color: var(--tx); }
+.plot .seg { position: absolute; top: 8px; height: 8px; border: 1px solid var(--ln); background: rgba(226, 238, 255, 0.16); }
+.plot .seg.open { border-right: 0; background: linear-gradient(90deg, rgba(226, 238, 255, 0.16), rgba(226, 238, 255, 0.5)); }
+.plot .ev { position: absolute; top: 23px; font-size: 11.5px; white-space: nowrap; color: var(--tx2); }
+.plot .ev.r { transform: translateX(-100%); }
+.plot .pt { position: absolute; top: 7px; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; border: 1px solid var(--ln); background: #17406D; }
+.plot .pt.z { border-color: var(--zhuB); background: var(--zhuB); }
+.plot .ev.z { color: var(--zhuB); }
+.plot .hold { position: absolute; top: 12px; border-top: 1px dashed var(--zhuB); }
+.plot .quiet { position: absolute; left: 0; right: 0; top: 4px; text-align: center; font-size: 12px; letter-spacing: 0.5em; color: var(--tx3); }
+.plot .axis { position: absolute; left: 0; right: 0; bottom: -1px; border-top: 1px solid var(--ln); }
+.plot .tk { position: absolute; top: 0; width: 1px; height: 5px; background: var(--ln); }
+.plot .tk span { position: absolute; top: 8px; left: 0; transform: translateX(-50%); font-size: 11px; white-space: nowrap; color: var(--tx2); font-variant-numeric: tabular-nums; }
+.plot .tk.l span { transform: none; } .plot .tk.rr span { transform: translateX(-100%); color: var(--tx); }
+.plot .nowm { position: absolute; right: 0; top: -14px; bottom: 0; border-right: 1px solid var(--tx); }
+
+/* 图 04 · 一件工具 */
+.build { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: clamp(18px, 4vw, 60px); align-items: center; }
+.build h4 { font-size: 11px; font-weight: 500; letter-spacing: 0.2em; color: var(--tx2); margin-top: clamp(10px, 2.4vh, 22px); }
+.build h4:first-child { margin-top: 0; }
+.wishl { font-size: clamp(15px, 1.7vw, 24px); color: var(--tx); margin-top: 6px; letter-spacing: 0.02em; }
+.steps li { display: flex; align-items: center; gap: 9px; margin-top: clamp(4px, 0.9vh, 8px); font-size: clamp(11.5px, 1vw, 13.5px); color: var(--tx3); transition: color 0.4s; }
+.steps li::before { content: ""; width: 7px; height: 7px; border: 1px solid var(--ln2); flex: none; transition: background 0.4s, border-color 0.4s; }
+.steps li.on { color: var(--tx); } .steps li.on::before { background: var(--ln); border-color: var(--ln); }
+.steps li.bad.on { color: var(--tx2); text-decoration: line-through; text-decoration-color: var(--ln2); } .steps li.bad.on::before { background: none; border-color: var(--ln); }
+.draw svg { width: 100%; height: auto; overflow: visible; }
+.draw .d { opacity: 0; transition: opacity 0.7s; } .draw .d.on { opacity: 1; }
+.draw line, .draw rect, .draw path { fill: none; stroke: var(--ln); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.draw text { fill: var(--tx2); font-size: 10px; letter-spacing: 0.06em; }
+.draw .rd { fill: var(--tx); font-size: 13px; }
+.draw .zb line { stroke: var(--zhuB); } .draw .zb text { fill: var(--zhuB); }
+.usew { opacity: 0; transition: opacity 0.8s; margin-top: clamp(10px, 2.6vh, 24px); } .usew.on { opacity: 1; }
+.usew p { font-size: 11.5px; color: var(--tx2); letter-spacing: 0.06em; }
+.usew ul { display: flex; flex-wrap: wrap; gap: 6px 26px; margin-top: 8px; }
+.usew li { font-size: clamp(14px, 1.5vw, 21px); color: var(--tx); }
+.usew li b { font-weight: 400; font-size: 13px; margin-left: 8px; color: var(--tx2); font-variant-numeric: tabular-nums; }
+.usew li b.z { color: var(--zhuB); }
+
+/* 图 05：这一面没有东西 */
+.empty { position: absolute; left: 0; right: 0; bottom: 34px; text-align: center; font-size: 11px; letter-spacing: 0.3em; color: var(--tx3); }
+
+/* 图 06 · 四件东西接在哪 */
+.map { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr) minmax(0, 2.3fr); grid-template-rows: 1fr 1fr; gap: 0; align-items: center; }
+.dev { border: 1px solid var(--ln2); padding: clamp(8px, 1.6vh, 16px) 12px; font-size: clamp(12px, 1.1vw, 15px); color: var(--tx); text-align: center; }
+.conn { position: relative; align-self: stretch; display: flex; flex-direction: column; justify-content: center; padding: 6px 16px; text-align: center; }
+.conn::before { content: ""; position: absolute; left: 0; right: 6px; top: 50%; height: 1px; background: var(--ln); }
+.conn::after { content: ""; position: absolute; right: 0; top: calc(50% - 4px); border: 4px solid transparent; border-left: 7px solid var(--ln); border-right: 0; }
+.conn span { position: relative; align-self: center; padding: 0 10px; margin-bottom: 20px; font-size: clamp(13px, 1.3vw, 17px); font-weight: 500; color: var(--tx); letter-spacing: 0.02em; }
+.conn small { position: relative; font-size: clamp(10.5px, 0.95vw, 12.5px); line-height: 1.6; color: var(--tx2); }
+.mac { grid-column: 3; grid-row: 1 / 3; border: 1px solid var(--ln); padding: 0 0 clamp(10px, 2vh, 18px); }
+.mac h4 { font-size: 11px; font-weight: 500; letter-spacing: 0.2em; color: var(--tx2); padding: 9px 14px 0; }
+.mac .bar { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; padding: clamp(6px, 1.4vh, 12px) 14px; border-bottom: 1px solid var(--ln2); font-size: clamp(10.5px, 0.95vw, 12.5px); color: var(--tx2); }
+.mac .bar em { font-style: normal; letter-spacing: 0.2em; color: var(--tx3); }
+.mac b { font-weight: 500; font-size: clamp(13px, 1.3vw, 17px); color: var(--tx); letter-spacing: 0.02em; }
+.mac .win { margin: clamp(10px, 2vh, 18px) 14px 0; border: 1px solid var(--ln2); padding: clamp(10px, 2.4vh, 24px) 14px; font-size: clamp(10.5px, 0.95vw, 12.5px); line-height: 1.7; }
+.mac .win p { margin-top: 6px; }
+.mac .svc { margin: clamp(8px, 1.6vh, 14px) 14px 0; border: 1px dashed var(--ln2); padding: clamp(6px, 1.4vh, 12px) 14px; font-size: clamp(10.5px, 0.95vw, 12.5px); }
+.bench { margin-top: clamp(14px, 5vh, 52px); display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)); gap: 0 18px; align-items: center; }
+.bench h4 { font-size: 12px; font-weight: 500; letter-spacing: 0.08em; color: var(--tx); }
+.bench li { display: flex; align-items: center; gap: 9px; font-size: clamp(11.5px, 1.1vw, 14px); color: var(--tx); border-left: 1px solid var(--ln2); padding: 3px 0 3px 14px; }
+.bench li i { font-style: normal; font-size: 10px; letter-spacing: 0.16em; color: var(--tx3); margin-left: auto; white-space: nowrap; }
+.benchw { display: contents; }
+
+/* 没有 3D 的时候：交叉淡入 */
+.rm .back { transform: none; opacity: 0; transition: opacity 0.35s; }
+.rm .front { transition: opacity 0.35s; }
+.rm .card.is-back .back { opacity: 1; } .rm .card.is-back .front { opacity: 0; }
+.rm .face { -webkit-backface-visibility: visible; backface-visibility: visible; }
+.rm .ghost { transform: scaleX(-1); }
+
+@media (max-width: 760px) {
+  :root { --cw: 88vw; --ch: min(80svh, 100svh - 110px); }
+  @property --earF { syntax: '<length>'; inherits: true; initial-value: 42px; }
+  .card { --earF: 42px; --earB: 42px; } .card.liftF, .card.nudge { --earF: 58px; } .card.liftB { --earB: 58px; }
+  .top nav { display: none; }
+  .lay { padding: 54px var(--px) 60px; }
+  .say br { display: none; } .say br.m { display: inline; }
+  .treew { flex-direction: column; align-items: flex-start; gap: 6px; } .treew br { display: none; }
+  .plist li { grid-template-columns: 1fr; row-gap: 2px; }
+  .bk { inset: 26px 20px 50px; font-size: 10px; }
+  .bk .mid { justify-content: flex-start; overflow: hidden; padding-top: 12px; }
+  .motto { margin-bottom: 10px; } .stn { min-height: 0; } .stn small { display: none; }
+  .trk .tick:nth-of-type(3) span { display: none; }
+  .conn small { display: none; } .mac .win { padding: 6px 12px; margin-top: 8px; } .mac .svc { display: none; } .mac h4 { display: none; } .dev { padding: 5px 12px; } .bench { margin-top: 8px; gap: 1px; } .bench li i { display: none; } .bench li { padding: 0; }
+  .tb > * { padding: 2px 7px; letter-spacing: 0.04em; } .tb time { display: none; }
+  .bk .ft { padding: 0 44px 0 30px; font-size: 10.5px; }
+  .flow { grid-template-columns: 1fr 1fr; gap: 12px 14px; } .stn { padding: 8px; } .stn + .stn::before, .stn + .stn::after { display: none; }
+  .stn p { font-size: 11px; margin-top: 5px; } .stn small { font-size: 9.5px; margin-top: 4px; } .ml { margin-top: 3px; } .ml:first-of-type { margin-top: 5px; }
+  .board { grid-template-columns: repeat(2, minmax(0, 1fr)); --row: 15px; row-gap: 8px; }
+  .t { font-size: 9.5px; grid-template-rows: 1fr 0; } .t .bar { display: none; } .t .pc { font-size: 9px; } .lane { padding-left: 13px; } .lane h4 { font-size: 10px; }
+  .plot { left: 34px; } .plot .row > .rl { left: -34px; letter-spacing: 0.04em; } .plot .ev { font-size: 9px; max-width: 46%; overflow: hidden; text-overflow: ellipsis; } .plot .quiet { letter-spacing: 0.2em; }
+  .build { grid-template-columns: 1fr; gap: 10px; } .steps li { font-size: 10.5px; margin-top: 2px; }
+  .map { grid-template-columns: 1fr; gap: 6px; } .mac { grid-column: 1; grid-row: auto; } .conn { padding: 0 8px; } .conn::before, .conn::after { display: none; } .conn span { margin-bottom: 2px; }
+  .bench { grid-template-columns: 1fr; gap: 4px; } .bench li { border-left: 0; padding-left: 0; }
+}
+</style>
+</head>
+<body>
+<header class="top"><b>Molis AI</b><nav><a href="#c6">产品</a><a href="#c6">关于</a></nav></header>
+
+<main>
+<!-- 01 -->
+<section class="slot" id="c1">
+  <div class="shadow"></div><div class="under u2"></div><div class="under u1"></div>
+  <article class="card" data-i="1">
+    <div class="face front">
+      <div class="lay"><span class="no">1 / 6</span><h1 class="say s1" data-ghost>技术，<br class="m">回到人的尺度。</h1></div>
+      <button class="ear" aria-label="翻到背面"><i></i></button><div class="shade"></div>
+    </div>
+    <div class="face back">
+      <div class="grain"></div><div class="grid"></div><div class="ghost"></div><div class="frame"></div>
+      <div class="bk">
+        <div class="tb"><b>图 01</b><span>一句话之后</span><em>示意</em><time class="clk"></time></div>
+        <div class="mid">
+          <p class="motto">判断归人，执行可以托付。</p>
+          <ol class="flow">
+            <li class="stn"><h3><i>1</i>一句话</h3><p>就按照我们刚才讨论的方向，先做一版出来吧。</p><small>昨天 16:40</small></li>
+            <li class="stn"><h3><i>2</i>目标</h3><p>三月上新</p><small>背景 · 讨论里达成的 3 条共识<br>参与者 · 你、两位搭档、AI</small></li>
+            <li class="stn"><h3><i>3</i>计划</h3><p>5 条道<br>40 件</p><small>谁在做什么、哪件还没做完，都记在这一面</small></li>
+            <li class="stn"><h3><i>4</i>在做</h3><div id="mini"></div></li>
+            <li class="stn"><h3><i>5</i>核对</h3><p>三十二笔款项<br>逐笔核对 <span style="white-space:nowrap">32 / 32</span></p><small><i class="lock"></i>上个月的账 · 只读<br>拦下 1 次，没有来问你</small></li>
+            <li class="stn you" id="stnYou"><h3><i>6</i><span>等你定</span></h3><p>试吃会放周四，还是周五？</p><small>只有这一件，会翻到正面去问你</small></li>
+          </ol>
+        </div>
+        <p class="ft" style="font-size:clamp(13px,1.35vw,19px)"><span>你在正面停了 <b id="nFront">0</b> 秒 · 这一面做成 <b id="nDone">0</b> 件</span></p>
+      </div>
+      <button class="ear" aria-label="翻回正面"><i></i></button><div class="shade"></div>
+    </div>
+    <i class="edge l"></i><i class="edge r"></i>
+  </article>
+</section>
+
+<!-- 02 -->
+<section class="slot" id="c2">
+  <div class="shadow"></div><div class="under u2"></div><div class="under u1"></div>
+  <article class="card" data-i="2">
+    <div class="face front">
+      <div class="lay"><span class="no">2 / 6</span>
+        <h2 class="say s2" data-ghost>我希望一个人可以同时推进<br>很多件重要的事情，<br>依然能够安安静静地花一个下午，<br>把眼前这一件事情做到自己满意。</h2>
+        <div class="ask" id="ask"><i class="dot"></i><span>试吃会放周四，还是周五？</span><span class="opts"><button data-p="4">周四</button><button data-p="5">周五</button></span></div>
+      </div>
+      <button class="ear" aria-label="翻到背面"><i></i></button><div class="shade"></div>
+    </div>
+    <div class="face back">
+      <div class="grain"></div><div class="grid"></div><div class="ghost"></div><div class="frame"></div>
+      <div class="bk">
+        <div class="tb"><b>图 02</b><span>很多件事 · 三月上新</span><em>示意</em><time class="clk"></time></div>
+        <div class="mid"><div class="board" id="board"><svg class="wires" id="wires"></svg></div></div>
+        <p class="ft" id="sum"></p>
+      </div>
+      <button class="ear" aria-label="翻回正面"><i></i></button><div class="shade"></div>
+    </div>
+    <i class="edge l"></i><i class="edge r"></i>
+  </article>
+</section>
+
+<!-- 03 -->
+<section class="slot" id="c3">
+  <div class="shadow"></div><div class="under u2"></div><div class="under u1"></div>
+  <article class="card" data-i="3">
+    <div class="face front">
+      <div class="lay"><span class="no">3 / 6</span>
+        <h2 class="say s3" data-ghost>一条昨天发出的消息，<br>今天点开，<br>你看到的是这件事情此刻的样子。</h2>
+        <div class="msg"><p>就按照我们刚才讨论的方向，先做一版出来吧。</p><time>昨天 16:40</time></div>
+      </div>
+      <button class="ear" aria-label="翻到背面"><i></i></button><div class="shade"></div>
+    </div>
+    <div class="face back">
+      <div class="grain"></div><div class="grid"></div><div class="ghost"></div><div class="frame"></div>
+      <div class="bk">
+        <div class="tb"><b>图 03</b><span>从昨天到此刻</span><em>示意</em><time class="clk"></time></div>
+        <div class="tl"><div class="plot" id="plot"></div></div>
+        <p class="ft"><span id="tlsum"></span></p>
+      </div>
+      <button class="ear" aria-label="翻回正面"><i></i></button><div class="shade"></div>
+    </div>
+    <i class="edge l"></i><i class="edge r"></i>
+  </article>
+</section>
+
+<!-- 04 -->
+<section class="slot" id="c4">
+  <div class="shadow"></div><div class="under u2"></div><div class="under u1"></div>
+  <article class="card" data-i="4">
+    <div class="face front">
+      <div class="lay"><span class="no">4 / 6</span>
+        <h2 class="say s4" data-ghost>要是有一个这样的工具就好了。</h2>
+        <div class="tool nodrag" id="tool" hidden>
+          <div class="trk" id="trk"><div class="axis"></div><div class="rule" id="rule"><u id="read"></u></div><div class="mk a" id="mkA"><b>备料齐</b></div><div class="mk b" id="mkB" tabindex="0" role="slider" aria-label="上新日"><b>上新日</b></div></div>
+          <small>余地尺 · 示意</small>
+        </div>
+      </div>
+      <button class="ear" aria-label="翻到背面"><i></i></button><div class="shade"></div>
+    </div>
+    <div class="face back">
+      <div class="grain"></div><div class="grid"></div><div class="ghost"></div><div class="frame"></div>
+      <div class="bk" id="bk4">
+        <div class="tb"><b>图 04</b><span>一件工具 · 余地尺</span><em>示意</em><span>比例 1 : 1</span></div>
+        <div class="mid">
+          <div class="build">
+            <div>
+              <h4>需求</h4><p class="wishl">我想一眼看出，上新前还剩几天余地。</p>
+              <h4>零件</h4>
+              <ul class="steps"><li data-at="0.8">读排期</li><li data-at="1.6">找到「备料齐」和「上新日」</li><li data-at="2.4">量出中间的天数</li><li data-at="3.2">画成一把尺</li><li data-at="4">拖动时跟着重算</li></ul>
+              <h4>试跑</h4>
+              <ul class="steps"><li data-at="5" class="bad">第 1 次 · 未通过 · 跨月时少算了一天</li><li data-at="6.2">第 2 次 · 通过</li><li data-at="7">第 3 次 · 通过</li></ul>
+            </div>
+            <div class="draw">
+              <svg viewBox="0 0 440 170" id="draw">
+                <g class="d" data-at="2.4"><line x1="60" y1="30" x2="60" y2="128"/><text x="60" y="22" text-anchor="middle">备料齐</text></g>
+                <g class="d" data-at="2.4" id="dB"><line x1="140" y1="30" x2="140" y2="128"/><text x="140" y="22" text-anchor="middle">上新日</text></g>
+                <g class="d" data-at="3.2"><rect id="dRule" x="60" y="92" width="80" height="20"/><path id="dTicks" d=""/></g>
+                <g class="d" data-at="4"><line id="dDim" x1="60" y1="62" x2="140" y2="62"/><path id="dArr" d=""/><text id="dRead" class="rd" x="100" y="54" text-anchor="middle"></text></g>
+                <g class="d" data-at="0.8"><line x1="20" y1="128" x2="420" y2="128"/><path id="dAxis" d=""/><text x="20" y="146">3 月 14 日</text><text x="420" y="146" text-anchor="end">28 日</text></g>
+              </svg>
+            </div>
+          </div>
+          <div class="usew" data-at="8">
+            <p>装进工作台 · 和原有的工具拥有同样的地位</p>
+            <ul><li>你可以使用它。<b id="useYou">0 次</b></li><li>AI 可以使用它。<b id="useAI">0 次</b></li><li>你的搭档可以使用它。<b>0 次</b></li></ul>
+          </div>
+        </div>
+      </div>
+      <button class="ear" aria-label="翻回正面"><i></i></button><div class="shade"></div>
+    </div>
+    <i class="edge l"></i><i class="edge r"></i>
+  </article>
+</section>
+
+<!-- 05 -->
+<section class="slot" id="c5">
+  <div class="shadow"></div><div class="under u1"></div>
+  <article class="card" data-i="5">
+    <div class="face front">
+      <div class="lay"><span class="no">5 / 6</span>
+        <div class="treew"><svg viewBox="0 0 200 200" id="tree" data-ghost aria-label="一棵树"></svg>
+          <div><p>有时候，我们费尽心思<br>想替一个人省下几分钟。</p><p>有时候，我们想让他愿意<br>在一棵树旁多站几分钟。</p></div></div>
+      </div>
+      <button class="ear" aria-label="翻到背面"><i></i></button><div class="shade"></div>
+    </div>
+    <div class="face back">
+      <div class="grain"></div><div class="grid"></div><div class="ghost"></div><div class="frame"></div>
+      <p class="empty">这一面没有东西。</p>
+      <button class="ear" aria-label="翻回正面"><i></i></button><div class="shade"></div>
+    </div>
+    <i class="edge l"></i><i class="edge r"></i>
+  </article>
+</section>
+
+<!-- 06 -->
+<section class="slot" id="c6">
+  <div class="shadow"></div>
+  <article class="card" data-i="6">
+    <div class="face front">
+      <div class="lay"><span class="no">6 / 6</span>
+        <ul class="plist">
+          <li><b data-ghost>Molis Work Desktop</b><span>人和 AI 共用的沉浸式工作空间。</span></li>
+          <li><b data-ghost>Molis Work CLI</b><span>Molis Work 的命令行工具。</span></li>
+          <li><b data-ghost>Molis Link</b><span>用手机、平板或另一台电脑远程操作自己的 Mac。</span></li>
+          <li><b data-ghost>Drop Agent</b><span>Mac 菜单栏里的文件处理工具。</span></li>
+        </ul>
+        <p class="wish" data-ghost>愿每个人，都有余地。</p>
+      </div>
+      <button class="ear" aria-label="翻到背面"><i></i></button><div class="shade"></div>
+    </div>
+    <div class="face back">
+      <div class="grain"></div><div class="grid"></div><div class="ghost"></div><div class="frame"></div>
+      <div class="bk">
+        <div class="tb"><b>图 06</b><span>四件东西接在哪</span><em>示意</em><time class="clk"></time></div>
+        <div class="mid">
+          <div class="map">
+            <div class="dev">手机 · 平板 · 另一台电脑</div>
+            <div class="conn"><span>Molis Link</span><small>在浏览器里使用 Mac 上的应用<br>在两台设备之间传输文件</small></div>
+            <div class="mac">
+              <h4>你的 Mac</h4>
+              <div class="bar"><em>菜单栏</em><b>Drop Agent</b><span>文件拖进来暂存 · 提取文字 · 在副本上翻译、摘要或脱敏 · 拖走结果，原件留在原处</span></div>
+              <div class="win"><b>Molis Work Desktop</b><p>人和 AI 共用的工作空间 · 按项目选配工具<br>项目里保留着工作进展和已经做出的决定</p></div>
+              <div class="svc">工作台插件 · 本机服务 · 工作台数据</div>
+            </div>
+            <div class="dev">终端</div>
+            <div class="conn"><span>Molis Work CLI</span><small>创建、试跑、打包和安装工作台插件<br>查看本机服务状态 · 备份或恢复工作台数据</small></div>
+          </div>
+          <ul class="bench">
+            <li style="border:0;padding-left:0"><h4>Work Harness Benchmark</h4></li>
+            <li>成果能不能直接用<i>待测</i></li><li>执行有没有超出授权<i>待测</i></li><li>下一位同事能不能顺利接手<i>待测</i></li>
+          </ul>
+        </div>
+        <p class="ft"><b style="font-size:clamp(14px,1.5vw,20px);letter-spacing:.06em;font-weight:400">始终好奇，持续创造。</b></p>
+      </div>
+      <button class="ear" aria-label="翻回正面"><i></i></button><div class="shade"></div>
+    </div>
+    <i class="edge l"></i><i class="edge r"></i>
+  </article>
+</section>
+</main>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const Q = new URLSearchParams(location.search);
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FF = parseFloat(Q.get('ff')) || 0, t0 = performance.now();
+const T = () => (performance.now() - t0) / 1000 + FF;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const p2 = (n) => String(n).padStart(2, '0');
+const hm = (d, s) => p2(d.getHours()) + ':' + p2(d.getMinutes()) + (s ? ':' + p2(d.getSeconds()) : '');
+function rng(seed) { return () => (seed = seed * 16807 % 2147483647) / 2147483647; }
+if (RM) document.documentElement.classList.add('rm');
+
+/* ───────── 贯穿六张背面的那件事：三月上新，40 件 ───────── */
+const LANES = ['研究', '文案', '账目', '海报', '排期'], DAY = { 4: '周四', 5: '周五' }, D = -1e5;
+// [道, 说法, 开始(秒), 时长]　或　[道, 说法, 'dep', 选完后多久开始, 时长, 周四的说法, 周五的说法]
+const RAW = [
+  [0, '比三家同类店的上新节奏', D, 1], [0, '翻去年三月的销售记录', D, 1], [0, '整理老客留言里的口味偏好', D, 1],
+  [0, '查清明前后的天气与客流', -40, 95], [0, '核对新品的过敏原标注', -20, 150],
+  [0, '估试吃会当天的客流', 'dep', 2.5, 30, '估周四下午的客流', '估周五下午的客流'],
+  [0, '汇总成一页研究结论', 70, 120], [0, '给搭档留一份资料清单', 110, 90],
+  [1, '新品名与一句话介绍', D, 1], [1, '门口小黑板的字', D, 1], [1, '会员通知 · 初稿', D, 1],
+  [1, '试吃会邀请函', 'dep', 0.6, 18, '试吃会邀请函 · 周四 15:00', '试吃会邀请函 · 周五 15:00'],
+  [1, '朋友圈三条预告', 'dep', 1.8, 40, '预告三条 · 周一到周三', '预告三条 · 周二到周四'],
+  [1, '包装贴纸上的小字', -60, 110], [1, '给老客的手写卡模板', -10, 180],
+  [1, '核对所有日期的写法', 'dep', 5, 26, '把所有「待定」换成周四', '把所有「待定」换成周五'],
+  [2, '读上个月的账 · 只读', D, 1], [2, '新品原料成本表', D, 1], [2, '定价三档试算', D, 1],
+  [2, '试吃会物料预算', 'dep', 1.2, 22, '物料预算 · 按周四到货', '物料预算 · 按周五到货'],
+  [2, '当天人手与工时', 'dep', 3.2, 34, '周四下午的人手与工时', '周五下午的人手与工时'],
+  [2, '逐笔核对三十二笔款项', D, 1], [2, '供应商报价对比', -90, 130], [2, '汇成一页账', 60, 140],
+  [3, '主视觉三版', D, 1], [3, '新品照片修色', D, 1],
+  [3, '海报上的日期栏', 'dep', 0.9, 12, '海报日期栏 · 周四 15:00', '海报日期栏 · 周五 15:00'],
+  [3, '门店橱窗尺寸稿', -30, 100],
+  [3, '试吃会桌卡', 'dep', 2.2, 28, '试吃会桌卡 · 周四', '试吃会桌卡 · 周五'],
+  [3, '会员推送配图', 'dep', 4.2, 36, '会员推送配图 · 周四版', '会员推送配图 · 周五版'],
+  [3, '字体与颜色核对', -15, 75], [3, '导出印刷文件', 95, 80],
+  [4, '上新日', D, 1], [4, '试吃会放周四，还是周五？', 'ask'],
+  [4, '试吃会前一天备料', 'dep', 0.3, 14, '周三备料', '周四备料'],
+  [4, '试吃会当天排班', 'dep', 1.5, 20, '周四排班 · 下午三人', '周五排班 · 下午三人'],
+  [4, '烤箱与冷柜的占用表', 'dep', 2.8, 32, '烤箱与冷柜 · 周三晚到周四', '烤箱与冷柜 · 周四晚到周五'],
+  [4, '原料到货提醒', 'dep', 3.6, 16, '原料到货提醒 · 周二', '原料到货提醒 · 周三'],
+  [4, '上新前的余地', -5, 60],
+  [4, '给搭档看的排期', 'dep', 6, 30, '给搭档看的排期 · 含周四', '给搭档看的排期 · 含周五'],
+];
+const TASKS = RAW.map((r) => r[2] === 'ask' ? { lane: r[0], text: r[1], ask: true } : r[2] === 'dep' ? { lane: r[0], text: r[1], dep: true, lag: r[3], d: r[4], alt: { 4: r[5], 5: r[6] } } : { lane: r[0], text: r[1], s: r[2], d: r[3] });
+const NDEP = TASKS.filter((t) => t.dep).length;
+let pick = null, tPick = 0, pickDate = null;
+function stat(t, now) {
+  if (t.ask) return { k: pick ? 'mine' : 'need' };
+  let s = t.s;
+  if (t.dep) { if (!pick) return { k: 'wait' }; s = tPick + t.lag; }
+  const p = (now - s) / t.d;
+  return p >= 1 ? { k: 'done' } : p > 0 ? { k: 'run', p } : { k: 'que' };
+}
+
+/* 图 02：看板 */
+const board = $('#board'), wires = $('#wires');
+LANES.forEach((name, li) => {
+  const lane = document.createElement('div'); lane.className = 'lane';
+  lane.innerHTML = `<h4>${name}<span></span></h4><ul></ul>`;
+  TASKS.forEach((t) => { if (t.lane !== li) return; const el = document.createElement('li'); el.className = 't'; el.innerHTML = '<i class="st"></i><span class="tx"></span><span class="pc"></span><b class="bar"><em></em></b>'; t.el = el; $('ul', lane).appendChild(el); });
+  board.appendChild(lane);
+});
+const PC = { done: '✓', que: '排着', wait: '等那一件', need: '等你定', mine: '你定的' };
+function renderBoard() {
+  const now = T(), n = { done: 0, run: 0, que: 0, wait: 0 }, per = LANES.map(() => 0);
+  for (const t of TASKS) {
+    const s = stat(t, now); n[s.k] = (n[s.k] || 0) + 1; if (s.k === 'done') per[t.lane]++;
+    const key = s.k + (pick || '') + (s.k === 'run' ? Math.round(s.p * 100) : '');
+    if (t.key === key) continue; t.key = key;
+    t.el.className = 't ' + s.k + (t.dep && pick ? ' chg' : '');
+    $('.tx', t.el).textContent = t.ask ? (pick ? '试吃会 · ' + DAY[pick] : t.text) : t.dep && pick ? t.alt[pick] : t.text;
+    $('.pc', t.el).textContent = s.k === 'run' ? Math.round(s.p * 100) + '%' : PC[s.k];
+    $('.bar em', t.el).style.width = s.k === 'done' || s.k === 'mine' ? '100%' : s.k === 'run' ? (s.p * 100).toFixed(0) + '%' : '0';
+  }
+  $$('.lane h4 span', board).forEach((el, i) => { el.textContent = per[i] + ' / 8'; });
+  $('#sum').innerHTML = pick
+    ? `<span><b class="z">你定下 1 处 · ${DAY[pick]}</b>　<b>${NDEP} 件跟着改了</b> · 其余 ${40 - NDEP - 1} 件没有动</span><span>做成 ${n.done} · 在做 ${n.run} · 排着 ${n.que}</span>`
+    : `<span>40 件 · 做成 <b>${n.done}</b> · 在做 <b>${n.run}</b> · 排着 ${n.que}</span><span><b class="z">等你 1</b> · 另有 ${NDEP} 件等这一件</span>`;
+  wires.classList.toggle('live', !!pick);
+  return { n, per };
+}
+function wire() {
+  const W = board.offsetWidth, H = board.offsetHeight; if (!W) return;
+  wires.setAttribute('viewBox', `0 0 ${W} ${H}`); wires.setAttribute('width', W); wires.setAttribute('height', H);
+  const at = (t) => { const lane = t.el.closest('.lane'); return { gx: Math.round(lane.offsetLeft + 6) + 0.5, laneTop: lane.offsetTop, x: t.el.offsetLeft + 1, y: Math.round(t.el.offsetTop + t.el.offsetHeight / 2 - 2) + 0.5 }; };
+  const a = at(TASKS.find((t) => t.ask)); let h = `<path class="stub" d="M${a.x} ${a.y}H${a.gx}"/>`;
+  for (const t of TASKS) { if (!t.dep) continue; const d = at(t);
+    const bus = Math.min(a.laneTop, d.laneTop) - 9.5;
+    h += d.gx === a.gx ? `<path d="M${a.gx} ${a.y}V${d.y}H${d.x}"/>` : `<path d="M${a.gx} ${a.y}V${bus}H${d.gx}V${d.y}H${d.x}"/>`;
+    h += `<circle cx="${d.x}" cy="${d.y}" r="1.7"/>`; }
+  wires.innerHTML = h;
+}
+
+/* 图 01：一句话之后 */
+const mini = $('#mini');
+mini.innerHTML = LANES.map((n) => `<div class="ml"><span>${n}</span><b><em></em></b><u></u></div>`).join('');
+let frontSec = FF;
+function renderFlow(st) {
+  $$('.ml', mini).forEach((el, i) => { $('em', el).style.width = st.per[i] / 8 * 100 + '%'; $('u', el).textContent = st.per[i] + ' / 8'; });
+  $('#nFront').textContent = Math.floor(frontSec); $('#nDone').textContent = st.n.done;
+  const y = $('#stnYou'); const k = pick || '';
+  if (y.dataset.k !== k) { y.dataset.k = k; $('h3 span', y).textContent = pick ? '你定的' : '等你定'; $('p', y).textContent = pick ? '试吃会 · ' + DAY[pick] : '试吃会放周四，还是周五？'; $('small', y).textContent = pick ? `${NDEP} 件跟着改了，其余没有动` : '只有这一件，会翻到正面去问你'; }
+}
+
+/* 图 03：从昨天 16:40 到此刻 */
+const plot = $('#plot');
+function buildLine() {
+  const now = new Date(), start = new Date(now); start.setDate(start.getDate() - 1); start.setHours(16, 40, 0, 0);
+  const span = now - start, X = (d) => clamp((d - start) / span * 100, 0, 100), at = (f) => new Date(start.getTime() + f * span);
+  let h = '';
+  for (let i = -1; i < 3; i++) { const a = new Date(start); a.setHours(22, 0, 0, 0); a.setDate(a.getDate() + i); const b = new Date(a.getTime() + 8 * 36e5), s = Math.max(a, start), e = Math.min(b, now); if (e > s) h += `<div class="night" style="left:${X(s)}%;width:${X(e) - X(s)}%">${X(e) - X(s) > 8 ? '<span>夜里</span>' : ''}</div>`; }
+  const fp = pick ? clamp((pickDate - start) / span, 0.5, 1) : 1;
+  const seg = (f0, f1, label, open) => `<i class="seg${open ? ' open' : ''}" style="left:${f0 * 100}%;width:${(f1 - f0) * 100}%"></i>` + (label ? `<span class="ev" style="left:${f0 * 100}%">${hm(at(f0))} ${label}</span>` : '');
+  const rows = [
+    ['你', `<i class="pt z" style="left:0"></i><span class="ev z" style="left:8px;top:3px">昨天 16:40 · 一句话</span><span class="quiet">没有叫过你</span>` + (pick ? `<i class="pt z" style="left:${fp * 100}%"></i><span class="ev z r" style="left:calc(${fp * 100}% - 9px);top:3px">${hm(pickDate)} 你定了 · ${DAY[pick]}</span>` : '')],
+    ['研究', seg(0.015, 0.21, '比三家 · 翻旧账 · 读留言') + seg(0.5, 0.57, '查天气与客流') + seg(0.9, 1, '', true)],
+    ['文案', seg(0.06, 0.3, '新品名 · 小黑板 · 会员通知初稿') + seg(0.62, 0.8, '贴纸上的小字') + seg(0.93, 1, '', true)],
+    ['账目', seg(0.04, 0.19, '成本表 · 定价三档') + `<i class="pt" style="left:21.5%"></i><span class="ev" style="left:calc(21.5% + 10px);top:4px"><i class="lock"></i>${hm(at(0.215))} 上个月的账只读 · 拦下，没有来问你</span>` + seg(0.46, 0.63, '逐笔核对 32 / 32')],
+    ['海报', seg(0.24, 0.6, '主视觉三版 · 修色') + seg(0.72, 0.9, '橱窗尺寸稿')],
+    ['排期', seg(0.03, 0.12, '上新日') + seg(0.3, 0.42, '') + `<i class="hold" style="left:42%;width:${(fp - 0.42) * 100}%"></i><span class="ev z" style="left:42%">${hm(at(0.42))} 停在这里等你</span>` + (pick && fp < 0.995 ? seg(fp, 1, '', true) : '')],
+  ];
+  rows.forEach((r, i) => { h += `<div class="row" style="top:${i * 100 / 6}%"><span class="rl">${r[0]}</span>${r[1]}</div>`; });
+  const hours = span / 36e5, stepH = (hours > 22 ? 4 : hours > 11 ? 2 : 1) * (innerWidth < 760 ? 2 : 1); let tk = '';
+  const t = new Date(start); t.setMinutes(0, 0, 0); t.setHours(t.getHours() + 1); while (t.getHours() % stepH) t.setHours(t.getHours() + 1);
+  for (; t < now; t.setHours(t.getHours() + stepH)) { const x = X(t); if (x < (innerWidth < 760 ? 24 : 7) || x > (innerWidth < 760 ? 70 : 90)) continue; tk += `<i class="tk" style="left:${x}%"><span>${t.getHours() === 0 ? '今天 ' : ''}${hm(t)}</span></i>`; }
+  h += `<div class="axis"><i class="tk l" style="left:0"><span>昨天 16:40</span></i>${tk}<i class="tk rr" style="left:100%"><span>此刻 <time id="nowc">${hm(now, 1)}</time></span></i></div><i class="nowm"></i>`;
+  plot.innerHTML = h;
+  const hh = Math.floor(hours), mm = Math.round((hours - hh) * 60);
+  $('#tlsum').innerHTML = `这件事走了 <b>${hh} 小时 ${mm} 分</b> · 叫过你 <b>0</b> 次 · ` + (pick ? `<b class="z">你定了 · ${DAY[pick]}</b>` : `<b class="z">有 1 处停下来等你</b>`);
+}
+
+/* 图 04 与正面的余地尺 */
+const DAY0 = 14, NDAY = 14, dayA = 17; let dayB = 21, mineB = false, useYou = 0, buildStart = null;
+const trk = $('#trk'), mkA = $('#mkA'), mkB = $('#mkB'), rule = $('#rule');
+for (let d = DAY0; d <= DAY0 + NDAY; d++) { const i = document.createElement('i'); i.className = 'tick'; i.style.left = (d - DAY0) / NDAY * 100 + '%'; i.innerHTML = d === DAY0 ? '<span>3 月 14 日</span>' : d % 2 === 0 ? `<span>${d}</span>` : ''; trk.appendChild(i); }
+function placeTool() {
+  const p = (d) => (d - DAY0) / NDAY * 100;
+  mkA.style.left = p(dayA) + '%'; mkB.style.left = p(dayB) + '%'; rule.style.left = p(dayA) + '%'; rule.style.width = p(dayB) - p(dayA) + '%';
+  rule.style.setProperty('--day', trk.offsetWidth / NDAY + 'px');
+  $('#read').textContent = `余地 ${dayB - dayA} 天`; mkB.classList.toggle('mine', mineB); mkB.setAttribute('aria-valuenow', dayB);
+  // 背面的图纸跟着同一个数
+  const u = 400 / NDAY, xa = 20 + (dayA - DAY0) * u, xb = 20 + (dayB - DAY0) * u;
+  $('#dB line').setAttribute('x1', xb); $('#dB line').setAttribute('x2', xb); $('#dB text').setAttribute('x', xb); $('#dB').classList.toggle('zb', mineB);
+  const dA = $('#draw g line'); dA.setAttribute('x1', xa); dA.setAttribute('x2', xa); $('#draw g text').setAttribute('x', xa);
+  $('#dRule').setAttribute('x', xa); $('#dRule').setAttribute('width', xb - xa);
+  let tk = ''; for (let d = dayA + 1; d < dayB; d++) { const x = 20 + (d - DAY0) * u; tk += `M${x} 112V104`; } $('#dTicks').setAttribute('d', tk);
+  $('#dDim').setAttribute('x1', xa); $('#dDim').setAttribute('x2', xb); $('#dArr').setAttribute('d', `M${xa + 7} 58L${xa} 62L${xa + 7} 66M${xb - 7} 58L${xb} 62L${xb - 7} 66`);
+  $('#dRead').setAttribute('x', (xa + xb) / 2); $('#dRead').textContent = `余地 ${dayB - dayA} 天`;
+  let ax = ''; for (let d = DAY0; d <= DAY0 + NDAY; d++) { const x = 20 + (d - DAY0) * u; ax += `M${x} 128V133`; } $('#dAxis').setAttribute('d', ax);
+}
+(function toolDrag() {
+  let on = false;
+  const setFrom = (e) => { const r = trk.getBoundingClientRect(); const d = clamp(Math.round(DAY0 + (e.clientX - r.left) / r.width * NDAY), dayA + 1, DAY0 + NDAY - 1); if (d !== dayB) { dayB = d; mineB = true; placeTool(); } };
+  mkB.addEventListener('pointerdown', (e) => { on = true; mkB.setPointerCapture(e.pointerId); e.preventDefault(); e.stopPropagation(); });
+  mkB.addEventListener('pointermove', (e) => { if (on) setFrom(e); });
+  const end = () => { if (on) { on = false; useYou++; renderBuild(); } };
+  mkB.addEventListener('pointerup', end); mkB.addEventListener('pointercancel', end);
+  mkB.addEventListener('keydown', (e) => { const k = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0; if (!k) return; e.preventDefault(); e.stopPropagation(); dayB = clamp(dayB + k, dayA + 1, DAY0 + NDAY - 1); mineB = true; useYou++; placeTool(); renderBuild(); });
+})();
+function renderBuild() {
+  const tb = buildStart == null ? -1 : T() - buildStart;
+  $$('#bk4 [data-at]').forEach((n) => n.classList.toggle('on', tb >= +n.dataset.at));
+  const tool = $('#tool');
+  if (tb >= 8 && tool.hidden) { tool.hidden = false; placeTool(); requestAnimationFrame(() => tool.classList.add('on')); if (document.hidden) tool.classList.add('on'); }
+  $('#useYou').textContent = useYou + ' 次'; $('#useYou').classList.toggle('z', useYou > 0);
+  $('#useAI').textContent = (tb >= 8 ? 1 + Math.floor((tb - 8) / 9) : 0) + ' 次';
+}
+
+/* 第 5 张：一棵树 */
+let season, treeSec = 0;
+(function tree() {
+  const svg = $('#tree'), m = new Date().getMonth(); season = m >= 2 && m <= 4 ? 0 : m >= 5 && m <= 7 ? 1 : m >= 8 && m <= 10 ? 2 : 3;
+  const R = rng(11); let br = ''; const tips = [];
+  (function grow(x, y, a, len, w, d) {
+    const bend = (R() - 0.5) * 0.5, x2 = x + Math.cos(a) * len, y2 = y + Math.sin(a) * len, mx = x + Math.cos(a + bend) * len * 0.5, my = y + Math.sin(a + bend) * len * 0.5;
+    br += `<path d="M${x.toFixed(1)} ${y.toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}" stroke-width="${w.toFixed(2)}"/>`;
+    if (d < 3) tips.push([x2, y2]);
+    if (d <= 0 || len < 6) return;
+    const n = R() < 0.3 ? 3 : 2;
+    for (let i = 0; i < n; i++) grow(x2, y2, a + (i - (n - 1) / 2) * (0.62 + R() * 0.28) + (R() - 0.5) * 0.22, len * (0.66 + R() * 0.14), Math.max(0.6, w * 0.66), d - 1);
+  })(100, 194, -Math.PI / 2, 43, 3.4, 6);
+  const SE = [[0.62, 1, ['#A9C08A', '#C5D29D', '#E6B9AB'], 1.5, 1.1], [1, 2, ['#5E8A5B', '#78A06C', '#4F7A55'], 2.1, 1.5], [0.8, 1, ['#C9703C', '#E08A3C', '#D9A441', '#B8683A'], 1.9, 1.5], [0.07, 1, ['#C39A6E'], 1.7, 0.4]];
+  let lv = '';
+  SE.forEach((se, si) => { lv += `<g class="lv${si === season ? ' on' : ''}" data-s="${si}">`; for (const t of tips) for (let k = 0; k < se[1]; k++) if (R() < se[0]) lv += `<circle cx="${(t[0] + (R() - 0.5) * 9).toFixed(1)}" cy="${(t[1] + (R() - 0.5) * 9).toFixed(1)}" r="${(se[3] + R() * se[4]).toFixed(1)}" fill="${se[2][R() * se[2].length | 0]}" opacity="${(0.72 + R() * 0.28).toFixed(2)}"/>`; lv += '</g>'; });
+  svg.innerHTML = `<line x1="70" y1="194.5" x2="130" y2="194.5" stroke="rgba(35,37,39,.35)" stroke-width="1"/><g class="br">${br}</g>${lv}`;
+})();
+
+/* 背面透出来的镜像：把正面的版面克隆一份，只留标了 data-ghost 的 */
+$$('.card').forEach((card) => { const g = $('.ghost', card), cl = $('.front .lay', card).cloneNode(true); $$('[id]', cl).forEach((n) => n.removeAttribute('id')); g.appendChild(cl); g.inert = true; g.setAttribute('aria-hidden', 'true'); });
+
+/* ───────── 翻面 ───────── */
+const K = 70, C = 13;
+const cards = $$('.card').map((el, i) => ({ el, i, ang: 0, v: 0, target: 0, back: false, drag: false, pd: null, shadow: $('.shadow', el.parentNode) }));
+let cur = 0, looping = false, last = 0;
+function render(c) {
+  const r = c.ang * Math.PI / 180, s = Math.abs(Math.sin(r)), co = Math.abs(Math.cos(r));
+  c.el.style.transform = `translateZ(${(s * 54).toFixed(1)}px) rotateY(${c.ang.toFixed(2)}deg)`;
+  c.el.style.setProperty('--sh', (s * 0.11).toFixed(3));
+  c.shadow.style.transform = `translateY(${(18 + s * 16).toFixed(1)}px) scaleX(${Math.max(co, 0.14).toFixed(3)})`;
+  c.shadow.style.opacity = (1 - s * 0.82).toFixed(3);
+  const back = Math.cos(r) < 0;
+  if (back !== c.back) { c.back = back; c.el.classList.toggle('is-back', back); tick(); }
+}
+function kick() { if (looping) return; looping = true; last = performance.now(); next(); }
+function next() { document.hidden ? setTimeout(() => loop(performance.now()), 16) : requestAnimationFrame(loop); }
+function loop(now) {
+  let rem = Math.min(1.4, (now - last) / 1000); last = now; let busy = false;
+  while (rem > 0) { const dt = Math.min(rem, 1 / 120); rem -= dt;
+    for (const c of cards) { if (c.drag) continue; const d = c.target - c.ang; if (Math.abs(d) < 0.06 && Math.abs(c.v) < 0.8) { c.ang = c.target; c.v = 0; continue; } c.v += (d * K - c.v * C) * dt; c.ang += c.v * dt; } }
+  for (const c of cards) {
+    if (c.drag) { busy = true; continue; }
+    if (c.ang === c.target && c.v === 0) { if (c.shown !== c.ang) { if (Math.abs(c.ang) >= 360) { c.ang %= 360; c.target = c.ang; } c.shown = c.ang; render(c); } continue; }
+    c.shown = null; render(c); busy = true;
+  }
+  if (busy) next(); else looping = false;
+}
+function flip(c, dir = -1) {
+  if (RM) { c.back = !c.back; c.el.classList.toggle('is-back', c.back); tick(); return; }
+  c.target = Math.round(c.target / 180) * 180 + dir * 180; kick();
+}
+cards.forEach((c) => {
+  const el = c.el;
+  $$('.ear', el).forEach((b) => {
+    const cls = b.closest('.front') ? 'liftF' : 'liftB';
+    b.addEventListener('click', () => flip(c));
+    b.addEventListener('pointerenter', () => el.classList.add(cls)); b.addEventListener('pointerleave', () => el.classList.remove(cls));
+  });
+  if (RM) return;
+  el.addEventListener('pointerdown', (e) => { if (e.button || e.target.closest('button, a, input, .nodrag')) return; c.pd = { id: e.pointerId, x: e.clientX, y: e.clientY, on: false, a0: c.ang, base: Math.round(c.target / 180) * 180, lt: performance.now(), vel: 0 }; });
+  el.addEventListener('pointermove', (e) => {
+    const p = c.pd; if (!p || e.pointerId !== p.id) return; const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    if (!p.on) { if (Math.abs(dx) < 7 || Math.abs(dx) < Math.abs(dy) * 1.3) return; p.on = true; c.drag = true; p.x = e.clientX; p.a0 = c.ang; c.v = 0; try { el.setPointerCapture(p.id); } catch (_) {} return; }
+    const now = performance.now(), a = p.a0 + (e.clientX - p.x) / el.offsetWidth * 165;
+    p.vel = 0.6 * p.vel + 0.4 * (a - c.ang) / Math.max(1, now - p.lt) * 1000; p.lt = now; c.ang = a; c.shown = null; render(c);
+  });
+  const end = (e) => {
+    const p = c.pd; if (!p || e.pointerId !== p.id) return; c.pd = null; if (!p.on) return; c.drag = false;
+    const d = c.ang - p.base, dir = Math.sign(d) || -1, go = Math.abs(d) > 78 || (Math.abs(d) > 18 && Math.sign(p.vel) === dir && Math.abs(p.vel) > 150);
+    c.target = p.base + (go ? dir * 180 : 0); c.v = clamp(p.vel, -900, 900); kick();
+  };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+});
+addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key !== 'f' && e.key !== 'F' && e.key !== ' ') return;
+  const on = e.target.closest ? e.target.closest('button, a, input, [role="slider"]') : null;
+  if (on && (e.key === ' ' || on.matches('input'))) return; // 空格落在按钮上时交给按钮自己
+  e.preventDefault(); flip(cards[cur]);
+});
+
+/* 第 2 张：正面只多出这一问 */
+function choose(p, quiet) {
+  pick = p; tPick = quiet ? T() - 60 : T(); pickDate = new Date(Date.now() - (quiet ? 6e4 : 0));
+  const ask = $('#ask'); ask.classList.add('picked'); $$('button', ask).forEach((b) => b.classList.toggle('on', b.dataset.p === p));
+  if (!quiet) { const el = cards[1].el; el.classList.add('nudge'); setTimeout(() => el.classList.remove('nudge'), 1300); }
+  buildLine(); tick(); wire();
+}
+$$('#ask button').forEach((b) => b.addEventListener('click', () => choose(b.dataset.p)));
+
+/* ───────── 时钟：背面的数字都按真实秒数走 ───────── */
+function whereAmI() {
+  const n = clamp(Math.round(scrollY / innerHeight), 0, cards.length - 1);
+  if (n !== cur || buildStart == null && n === 3) { cur = n; if (n === 3 && buildStart == null) buildStart = T() - FF; if (n === 2) buildLine(); }
+}
+let lastTick = performance.now(), lastSec = -1, lastLine = 0;
+function tick() {
+  const now = performance.now(), dt = (now - lastTick) / 1000; lastTick = now;
+  whereAmI();
+  if (!document.hidden && !cards[cur].back) frontSec += Math.min(dt, 1.5);
+  const st = renderBoard(); renderFlow(st); renderBuild();
+  const d = new Date(), sec = d.getSeconds();
+  if (sec !== lastSec) { lastSec = sec; $$('.clk').forEach((el) => { el.textContent = hm(d, 1); }); const nc = $('#nowc'); if (nc) nc.textContent = hm(d, 1);
+    if (cur === 4 && !cards[4].back && !document.hidden && ++treeSec % 7 === 0) { season = (season + 1) % 4; $$('.card[data-i="5"] .lv').forEach((el) => el.classList.toggle('on', +el.dataset.s === season)); } }
+  if (now - lastLine > 30000) { lastLine = now; buildLine(); }
+}
+addEventListener('scroll', whereAmI, { passive: true });
+addEventListener('resize', () => { wire(); placeTool(); });
+
+/* ───────── 开场与评审参数 ───────── */
+if (Q.get('pick') === '4' || Q.get('pick') === '5') choose(Q.get('pick'), true);
+buildLine(); placeTool(); tick(); wire(); setInterval(tick, 250);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { wire(); placeTool(); });
+addEventListener('load', () => {
+  const n = parseInt(Q.get('card'), 10);
+  if (n >= 1 && n <= 6) { document.documentElement.style.scrollSnapType = 'none'; scrollTo(0, (n - 1) * innerHeight); requestAnimationFrame(() => { document.documentElement.style.scrollSnapType = ''; whereAmI(); tick(); }); }
+  wire(); placeTool();
+  if (Q.has('back')) { const c = cards[n >= 1 && n <= 6 ? n - 1 : 0]; if (RM) flip(c); else { c.ang = c.target = -180; c.shown = -180; render(c); } }
+  // 首张在访客两秒半没动时自己掀一下角，只一次
+  if (!RM && !Q.has('calm') && !Q.has('back') && !Q.has('card')) {
+    let moved = false; const stop = () => { moved = true; };
+    ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach((ev) => addEventListener(ev, stop, { once: true, passive: true }));
+    setTimeout(() => { const c = cards[0]; if (moved || cur !== 0 || c.target !== 0 || c.drag) return; c.target = -25; kick(); setTimeout(() => { if (c.target === -25 && !c.drag) { c.target = 0; kick(); } }, 620); }, 2500);
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Molis AI · 方案 D 一比一</title>
+<link rel="stylesheet" href="shared/base.css">
+<script src="shared/review.js"></script>
+<style>
+:root {
+  --ground: #F2F0E9;
+  --ink: #232527;
+  --ink2: rgba(35, 37, 39, 0.64);
+  --ink3: rgba(35, 37, 39, 0.42);
+  --hair: rgba(35, 37, 39, 0.13);
+  --zhu: #D4522A;
+  --e: 1;                                   /* 开场进度：0 = 一切都在机器的尺度，1 = 人的内容回到一比一 */
+  --F: clamp(46px, 6.6vw, 108px);
+  --left: 8.5vw;
+}
+html { background: var(--ground); }
+body { color: var(--ink); overflow-x: hidden; }
+#wall { position: fixed; left: 0; top: 0; z-index: 0; pointer-events: none; }
+main { position: relative; z-index: 1; }
+.wall { height: calc(var(--vh, 60) * 1vh); }
+
+/* 人的内容：永远一比一，左对齐，字大而少 */
+.hb { position: relative; padding: 38px var(--left); will-change: transform; }
+.hero { padding: calc(30px * var(--e)) var(--left); }
+.hero h1 { font-weight: 500; font-size: calc(12px + (var(--F) - 12px) * var(--e)); line-height: 1.17; letter-spacing: 0.01em; }
+.hero .sub { height: calc(46px * var(--e)); margin-top: calc(16px * var(--e)); overflow: hidden; opacity: var(--e); font-size: 15.5px; line-height: 1.8; color: var(--ink2); }
+.say p { font-size: clamp(24px, 2.9vw, 44px); line-height: 1.52; max-width: 21em; text-wrap: pretty; }
+.room { min-height: 62vh; display: flex; flex-direction: column; justify-content: center; }
+.room h2 { font-weight: 500; font-size: clamp(28px, 3.4vw, 52px); letter-spacing: 0.02em; }
+.room p { margin-top: 16px; font-size: 16px; line-height: 1.8; color: var(--ink2); }
+.made { padding-top: 6vh; padding-bottom: 12vh; }
+.made a { display: grid; grid-template-columns: minmax(11em, 17em) 1fr; align-items: baseline; gap: 0 28px; padding: 15px 0; max-width: 820px; }
+.made b { font-weight: 500; font-size: clamp(20px, 1.9vw, 27px); letter-spacing: 0.01em; }
+.made span { font-size: 14.5px; line-height: 1.75; color: var(--ink2); }
+.made a:hover b { color: var(--zhu); }
+.end { padding-top: 12vh; padding-bottom: 14vh; }
+.end h2 { font-weight: 500; font-size: clamp(34px, 4.6vw, 72px); letter-spacing: 0.01em; }
+.end .then { margin-top: 24px; font-size: 15.5px; color: var(--ink2); }
+.end .sign { margin-top: 12vh; display: flex; gap: 20px; font-size: 13px; color: var(--ink3); }
+
+.top { position: fixed; left: 0; right: 0; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; padding: 26px 4.5vw 44px; opacity: var(--e); pointer-events: none;
+  background: linear-gradient(var(--ground) 46%, rgba(242, 240, 233, 0)); }
+.top a { pointer-events: auto; }
+.wordmark { font-weight: 500; font-size: 16px; letter-spacing: 0.02em; }
+.top nav { display: flex; gap: 26px; font-size: 13.5px; color: var(--ink2); }
+.top nav a:hover { color: var(--ink); }
+
+.status { position: fixed; left: calc(4.5vw - 9px); bottom: 16px; z-index: 4; padding: 2px 9px 3px; border-radius: 99px; background: var(--ground); font-size: 11.5px; color: var(--ink3); font-variant-numeric: tabular-nums; opacity: var(--e); pointer-events: none; }
+.status { transition: opacity 0.35s; }
+.status.hide { opacity: 0; }
+.status b { font-weight: 500; color: var(--ink2); }
+.status .z { color: var(--zhu); }
+.tag { display: inline-block; font-size: 10.5px; line-height: 1.5; border: 1px solid var(--hair); border-radius: 99px; padding: 0 7px; margin-left: 8px; }
+
+@media (max-width: 760px) {
+  :root { --left: 7vw; }
+  .top nav { gap: 14px; font-size: 12.5px; }
+  .hero .sub { height: calc(60px * var(--e)); }
+  .made a { grid-template-columns: 1fr; gap: 4px; }
+  .status { font-size: 10.5px; max-width: 70vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+</style>
+</head>
+<body>
+<canvas id="wall" aria-hidden="true"></canvas>
+
+<header class="top">
+  <a class="wordmark" href="#">Molis AI</a>
+  <nav><a href="#">Work</a><a href="#">Link</a><a href="#">Drop Agent</a><a href="#">关于</a></nav>
+</header>
+
+<main id="main">
+  <div class="wall" id="topWall"></div>
+  <section class="hb hero">
+    <h1>技术，回到人的尺度。</h1>
+    <p class="sub">Molis AI 是一间围绕工作、生活与体验研发 AI 产品的工作室。</p>
+  </section>
+  <div class="wall" style="--vh:90"></div>
+  <section class="hb say"><p>AI 可以同时做很多件事，但我的注意力依然只有一份。</p></section>
+  <div class="wall" style="--vh:80"></div>
+  <section class="hb say"><p>哪怕有一天，我身边有十个、一百个非常强大的 AI，我依然可以自由地决定，把我仅有的那一份注意力，完整地交给什么。</p></section>
+  <div class="wall" style="--vh:70"></div>
+  <section class="hb room">
+    <h2>愿每个人，都有余地。</h2>
+    <p>把事情做好之后，还能去生活、去体验、去创造。</p>
+  </section>
+  <section class="hb made">
+    <a href="#"><b>Molis Work Desktop</b><span>人和 AI 共用的沉浸式工作空间。</span></a>
+    <a href="#"><b>Molis Work CLI</b><span>Molis Work 的命令行工具。</span></a>
+    <a href="#"><b>Molis Link</b><span>用手机、平板或另一台电脑远程操作自己的 Mac。</span></a>
+    <a href="#"><b>Drop Agent</b><span>Mac 菜单栏里的文件处理工具。</span></a>
+  </section>
+  <div class="wall" style="--vh:42"></div>
+  <section class="hb end">
+    <h2>「来来来，我给你看个东西。」</h2>
+    <p class="then">然后，轮到他教我们，原来 Molis Work 还可以这么用。</p>
+    <p class="sign"><span>始终好奇，持续创造。</span><span>Molis AI</span></p>
+  </section>
+</main>
+
+<p class="status" id="status"></p>
+
+<script>
+(() => {
+'use strict';
+const Q = new URLSearchParams(location.search);
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const easeIO = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const hash = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+function erf(x) {
+  const s = x < 0 ? -1 : 1; x = Math.abs(x);
+  const t = 1 / (1 + 0.3275911 * x);
+  return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x));
+}
+const INK = '35,37,39', GROUND = '#F2F0E9', ZHU = '#D4522A';
+const FONT = 'Jost, "Resource Han Rounded", "PingFang SC", sans-serif';
+
+/* 机器的活儿（示意）。每一件在墙上只是一粒 3px 高的小条 */
+const POOL = ['月底结账：核对第 17 笔款项', '月底结账：复算合计金额', '查供应商开票信息', '整理本月对账单', '比对 14 份报价', '把报价按品类对齐', '核对单价与账期', '写一页比价结论', '封面第 3 稿', '封面换一张主图试试', '对齐标题字号', '压缩配图', '详情页文案第 2 版', '删掉两句形容词', '校对标点', '检查页面链接', '整理访谈 6 / 9', '听第 7 场访谈录音', '归纳反复出现的说法', '回到原话核对归纳', '写访谈小结', '回归测试', '补一条用例', '排查超时', '跑一遍数据', '同步库存', '试算运费', '更新报价表', '生成对账单', '核实引用', '翻译摘要', '找相似案例', '画流程草图', '起草回信', '给老客户的信改第二段', '标注疑点', '读第 9 份资料', '拼接素材', '检查授权范围', '备份工作台', '归档旧版', '汇总反馈', '写发布说明', '对一遍合计', '核对发票抬头', '把会议纪要理成待办', '给方案配一张示意图', '查上次是怎么做的', '对照上次发布的数据', '试排三种版式', '量一下首屏停留', '把表头统一', '修一处错别字', '合并两份名单', '去掉重复的行', '核对收货地址', '预估到货时间', '写一段更新日志', '给图片加替代文字', '检查配色对比度', '重跑失败的那一步', '把结论写成三句话'];
+
+/* 尺度：墙是 1 : 6，镜心是 1 : 1 */
+const ROW = 6, BASE = 15, A = 5, SIG = 4.2, C = A * SIG * Math.sqrt(Math.PI) / 2, NEAR = 10, GAPW = 3.6;
+
+const root = document.documentElement, cv = $('#wall'), g = cv.getContext('2d');
+const main = $('#main'), walls = $$('.wall'), blocks = $$('.hb').map((el) => ({ el, T: 0, B: 0, dy: 0 })), topWall = $('#topWall'), hero = $('.hero');
+let VW = 0, VH = 0, DPR = 1, X0 = 0, W = 0, LY0 = 0, gHalf = 0, PW = [], rows = [], N = 0;
+const pins = new Set();
+const AT = parseFloat(Q.get('at')) || 0;            // 调试：不滚动，直接看文档的某个位置
+
+let clock = parseFloat(Q.get('t')) || 0;            // 活儿用的时间
+let tOpen = 0, opening = !REDUCE && !Q.has('calm') && scrollY < 40 && !AT;
+let e = opening ? 0 : 1, kIntro = opening ? 0 : 1;
+const fixed = Q.get('lens') ? Q.get('lens').split(',').map(Number) : null;
+const ptr = { on: false, x: 0, y: 0 };
+let lx = 0, ly = 0, k = 0, hover = null, lensReady = false, statusHidden = false;
+const statusEl = $('#status');
+
+function genRow(gi) {
+  const out = []; let x = 0, j = 0;
+  const lim = hash(gi * 0.77) < 0.09 ? W * (0.3 + 0.5 * hash(gi * 1.9)) : W;   // 偶尔一行早早收住，像段落
+  for (;;) {
+    const ph = Math.floor(hash(gi * 12.9898 + j * 78.233) * POOL.length), w = Math.max(4, PW[ph] / 6);
+    if (x + w > lim) break;
+    out.push({ x, w, ph, t0: -400 + hash(gi * 5.1 + j * 1.7) * 900, dur: 3 + hash(gi * 2.3 + j * 9.1) * 9, key: gi * 1000 + j });
+    x += w + GAPW; j++;
+  }
+  return out;
+}
+
+function fit() {
+  VW = innerWidth; VH = innerHeight; DPR = Math.min(devicePixelRatio || 1, 2);
+  cv.width = Math.round(VW * DPR); cv.height = Math.round(VH * DPR);
+  cv.style.width = VW + 'px'; cv.style.height = VH + 'px';
+  X0 = Math.round(VW * 0.045); W = VW - 2 * X0;
+  g.font = `400 ${BASE}px ${FONT}`; PW = POOL.map((p) => g.measureText(p).width);
+  // 标题那一块：机器尺度时多高，一比一时多高
+  root.style.setProperty('--e', 1); const hF = hero.offsetHeight;
+  root.style.setProperty('--e', 0); const h0 = hero.offsetHeight;
+  root.style.setProperty('--e', e);
+  gHalf = (hF - h0) / 2;
+  LY0 = clamp(Math.max(VH * 0.64, hF + 72 + C * ROW + 110), VH * 0.5, VH * 0.82);
+  const tFinal = Math.max(96, LY0 - hF - 72);
+  topWall.style.height = Math.round((tFinal + gHalf) / ROW) * ROW + 'px';
+  applyOpening();
+  rows = walls.map((w, wi) => { const n = Math.floor(w.offsetHeight / ROW), arr = new Array(n); for (let r = 0; r < n; r++) arr[r] = genRow(wi * 10007 + r); return arr; });
+  N = 0; for (const a of rows) for (const r of a) N += r.length;
+  if (!lensReady) { lx = VW / 2; ly = LY0; lensReady = true; }
+  tally(true);
+}
+function applyOpening() {
+  root.style.setProperty('--e', e.toFixed(4));
+  main.style.marginTop = (-(gHalf * e) - AT).toFixed(1) + 'px';
+}
+
+/* 开场：先全是机器的尺度，然后只有标题那一行长回人的尺度，再有了镜 */
+function stepOpening(dt) {
+  if (!opening) return;
+  tOpen += dt;
+  const ne = easeIO(clamp((tOpen - 0.45) / 1.5, 0, 1));
+  if (ne !== e) { e = ne; applyOpening(); }
+  kIntro = sstep(1.85, 2.75, tOpen);
+  if (tOpen > 2.8) { opening = false; e = 1; kIntro = 1; applyOpening(); }
+}
+
+addEventListener('pointermove', (ev) => { if (ev.pointerType === 'touch') return; ptr.on = true; ptr.x = ev.clientX; ptr.y = ev.clientY; }, { passive: true });
+document.documentElement.addEventListener('pointerleave', () => { ptr.on = false; });
+addEventListener('mouseout', (ev) => { if (!ev.relatedTarget) ptr.on = false; });
+addEventListener('blur', () => { ptr.on = false; });
+
+function stepLens(dt) {
+  let tx = VW / 2, ty = LY0, r = 5;
+  if (fixed) { tx = fixed[0] * VW; ty = fixed[1] * VH; r = 40; }
+  else if (ptr.on) { tx = ptr.x; ty = ptr.y; r = 15; }
+  const a = 1 - Math.exp(-dt * r);
+  lx += (tx - lx) * a; ly += (ty - ly) * a;
+}
+
+/* 每帧读一次布局（offsetTop 不受 transform 影响），算出镜此刻该有多强 */
+function readLayout() {
+  const mt = main.offsetTop, sy = scrollY;
+  let d = 1e9, under = false;
+  for (const b of blocks) {
+    b.T = mt + b.el.offsetTop - sy; b.B = b.T + b.el.offsetHeight;
+    if (b.T < VH - 12 && b.B > VH - 46) under = true;
+    d = Math.min(d, ly < b.T ? b.T - ly : ly > b.B ? ly - b.B : 0);
+  }
+  k = Q.has('nolens') ? 0 : kIntro * sstep(6, 66, d) * sstep(64, 118, ly);   // 人的内容本来就是一比一，镜到那里自己合上
+  if (under !== statusHidden) { statusHidden = under; statusEl.classList.toggle('hide', under); }   // 状态行不压人的字
+  for (let i = 0; i < walls.length; i++) walls[i]._t = mt + walls[i].offsetTop - sy;
+  // 人的内容跟着墙一起被推开，但不被拉伸
+  for (const b of blocks) {
+    let dy = 0;
+    if (k > 0.001) dy = ly < b.T ? ROW * k * C * erf((b.T - ly) / ROW / SIG) : ly > b.B ? ROW * k * C * erf((b.B - ly) / ROW / SIG) : 0;
+    if (Math.abs(dy - b.dy) > 0.04) { b.dy = dy; b.el.style.transform = dy ? `translate3d(0,${dy.toFixed(2)}px,0)` : ''; }
+  }
+}
+
+function edgeFade(x0, x1, s) {
+  if (s < 1.02) return 1;
+  const f = sstep(0, 46, x1 - X0) * sstep(0, 46, X0 + W - x0);
+  return 1 + (f - 1) * clamp((s - 1) / 0.8, 0, 1);
+}
+
+function draw() {
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  g.clearRect(0, 0, VW, VH);
+  g.save(); g.beginPath(); g.rect(X0 - 1, 0, W + 2, VH); g.clip();
+  g.lineCap = 'round'; g.textBaseline = 'middle';
+  const pPend = new Path2D(), pDone = new Path2D(), pDark = new Path2D(), pPin = new Path2D();
+  const pushMax = ROW * k * C, px = ptr.on && !fixed ? ptr.x : -1, py = ptr.y;
+  let found = null;
+  for (let wi = 0; wi < walls.length; wi++) {
+    const wt = walls[wi]._t, arr = rows[wi]; if (!arr) continue;
+    const r0 = Math.max(0, Math.floor((-12 - pushMax - wt) / ROW)), r1 = Math.min(arr.length - 1, Math.ceil((VH + 12 + pushMax - wt) / ROW));
+    for (let r = r0; r <= r1; r++) {
+      const yr = wt + r * ROW + ROW / 2, u = (yr - ly) / ROW, row = arr[r];
+      if (k < 0.002 || Math.abs(u) > NEAR) {
+        // 机器的尺度：一批画完
+        const y = yr + (k < 0.002 ? 0 : (u > 0 ? pushMax : -pushMax) * (Math.abs(u) > 3.6 * SIG ? 1 : Math.abs(erf(u / SIG))));
+        if (y < -4 || y > VH + 4) continue;
+        for (let i = 0; i < row.length; i++) {
+          const t = row[i], xa = X0 + t.x + 1.5, xb = X0 + t.x + t.w - 1.5;
+          if (pins.has(t.key)) { pPin.moveTo(xa, y); pPin.lineTo(xb, y); continue; }
+          const p = (clock - t.t0) / t.dur;
+          if (p >= 1) { pDone.moveTo(xa, y); pDone.lineTo(xb, y); }
+          else { pPend.moveTo(xa, y); pPend.lineTo(xb, y); if (p > 0) { pDark.moveTo(xa, y); pDark.lineTo(xa + (xb - xa) * p, y); } }
+        }
+        continue;
+      }
+      // 镜里：这一行按自己的倍率放大，小条让位给字
+      const s = 1 + k * A * Math.exp(-(u * u) / (SIG * SIG)), y = yr + pushMax * erf(u / SIG);
+      if (y < -30 || y > VH + 30) continue;
+      const lw = 3 * Math.min(s, 2.4), fb = 1 - sstep(1.5, 2.8, s), ft = sstep(1.9, 3.3, s), f = BASE * s / 6;
+      if (ft > 0.01) g.font = `400 ${f.toFixed(2)}px ${FONT}`;
+      g.lineWidth = lw;
+      for (let i = 0; i < row.length; i++) {
+        const t = row[i], x0 = lx + (X0 + t.x - lx) * s, w = t.w * s, x1 = x0 + w;
+        if (x1 < X0 || x0 > X0 + W) continue;
+        const fe = edgeFade(x0, x1, s), pinned = pins.has(t.key), p = (clock - t.t0) / t.dur;
+        const over = px >= 0 && s >= 3 && Math.abs(py - y) < ROW * s / 2 && px >= x0 - 3 && px <= x1 + 3;
+        if (over) found = t;
+        if (fb > 0.01) {
+          const xa = x0 + lw / 2, xb = Math.max(xa + 0.5, x1 - lw / 2);
+          g.globalAlpha = fb * fe * (pinned ? 1 : p >= 1 ? 0.4 : 0.15);
+          g.strokeStyle = pinned ? ZHU : `rgb(${INK})`;
+          g.beginPath(); g.moveTo(xa, y); g.lineTo(xb, y); g.stroke();
+          if (!pinned && p > 0 && p < 1) { g.globalAlpha = fb * fe * 0.86; g.beginPath(); g.moveTo(xa, y); g.lineTo(xa + (xb - xa) * p, y); g.stroke(); }
+        }
+        if (ft > 0.01) {
+          const txt = POOL[t.ph];
+          g.fillStyle = pinned ? ZHU : `rgb(${INK})`;
+          if (!pinned && p > 0 && p < 1) {
+            // 正在做的这一件：字正在被打出来
+            const n = Math.max(1, Math.ceil(p * txt.length)), sub = txt.slice(0, n);
+            g.globalAlpha = ft * fe * 0.22; g.fillText(txt, x0, y);
+            g.globalAlpha = ft * fe * 0.96; g.fillText(sub, x0, y);
+            g.fillRect(x0 + g.measureText(sub).width + 1, y - f * 0.56, Math.max(1, f * 0.07), f * 1.12);
+          } else {
+            g.globalAlpha = ft * fe * (pinned ? 1 : over ? 0.95 : p >= 1 ? 0.6 : 0.3);
+            g.fillText(txt, x0, y);
+          }
+          if (over || pinned) { g.globalAlpha = ft * fe * (pinned ? 0.9 : 0.4); g.fillRect(x0, y + f * 0.72, w, 1); }
+        }
+      }
+    }
+  }
+  g.globalAlpha = 1; g.lineWidth = 3;
+  g.strokeStyle = `rgba(${INK},.15)`; g.stroke(pPend);
+  g.strokeStyle = `rgba(${INK},.4)`; g.stroke(pDone);
+  g.strokeStyle = `rgba(${INK},.86)`; g.stroke(pDark);
+  g.strokeStyle = ZHU; g.stroke(pPin);
+  g.restore();
+  // 页边的比例尺
+  if (k > 0.02 && X0 > 44) {
+    g.font = `400 9.5px ${FONT}`; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillStyle = `rgb(${INK})`;
+    g.globalAlpha = 0.6 * k; g.fillText('1 : 1', X0 - 14, ly); g.fillRect(X0 - 9, ly, 5, 1);
+    const yo = ly + pushMax + ROW * 15;
+    if (yo < VH - 40) { g.globalAlpha = 0.34 * k; g.fillText('1 : 6', X0 - 14, yo); g.fillRect(X0 - 9, yo, 5, 1); }
+    g.textAlign = 'left'; g.globalAlpha = 1;
+  }
+  if (found !== hover) { hover = found; document.body.style.cursor = hover ? 'pointer' : ''; }
+}
+
+/* 点一比一下的某件活儿：它就是你定下的。缩回去之后，它仍是一粒朱色 */
+function hitAt(x, y) {
+  for (let wi = 0; wi < walls.length; wi++) {
+    const wt = walls[wi]._t, arr = rows[wi]; if (!arr) continue;
+    for (let r = Math.max(0, Math.floor((ly - NEAR * ROW - wt) / ROW)); r < arr.length; r++) {
+      const yr = wt + r * ROW + ROW / 2, u = (yr - ly) / ROW; if (u > NEAR) break; if (u < -NEAR) continue;
+      const s = 1 + k * A * Math.exp(-(u * u) / (SIG * SIG)); if (s < 3) continue;
+      const yy = yr + ROW * k * C * erf(u / SIG); if (Math.abs(y - yy) > ROW * s / 2) continue;
+      for (const t of arr[r]) { const x0 = lx + (X0 + t.x - lx) * s; if (x >= x0 - 3 && x <= x0 + t.w * s + 3) return t; }
+    }
+  }
+  return null;
+}
+document.addEventListener('click', (ev) => {
+  if (ev.target.closest('a, button, .rv')) return;
+  const t = hitAt(ev.clientX, ev.clientY); if (!t) return;
+  if (pins.has(t.key)) pins.delete(t.key); else pins.add(t.key);
+  tally(true);
+});
+
+let tallyT = 0;
+function tally(force) {
+  if (!force && clock - tallyT < 0.5) return; tallyT = clock;
+  let done = 0, doing = 0;
+  for (const a of rows) for (const r of a) for (const t of r) { const p = (clock - t.t0) / t.dur; if (p >= 1) done++; else if (p > 0) doing++; }
+  const n = (v) => v.toLocaleString('en-US');
+  $('#status').innerHTML = `这一页有 <b>${n(N)}</b> 件事 · 此刻在做 <b>${n(doing)}</b> · 做成 <b>${n(done)}</b>` + (pins.size ? ` · <span class="z">你定下 ${pins.size} 处</span>` : '') + '<span class="tag">示意</span>';
+}
+
+fit();
+let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(fit, 80); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+let last = performance.now();
+function frame(now) {
+  const el = Math.min(1.5, (now - last) / 1000); last = now;
+  const n = Math.max(1, Math.ceil(el / 0.034)), dt = el / n;     // 帧率再低，时间也照常走
+  for (let i = 0; i < n; i++) { clock += dt; stepOpening(dt); stepLens(dt); }
+  readLayout(); draw(); tally(false);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,803 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Molis AI · 方案 C 石与流</title>
+<link rel="stylesheet" href="shared/base.css">
+<script src="shared/review.js"></script>
+<style>
+:root {
+  --ground: #F2F0E9;
+  --sheet: #FBFAF6;
+  --ink: #232527;
+  --ink2: rgba(35, 37, 39, 0.64);
+  --ink3: rgba(35, 37, 39, 0.42);
+  --hair: rgba(35, 37, 39, 0.13);
+  --zhu: #D4522A;
+}
+html { background: var(--ground); }
+body { color: var(--ink); overflow-x: hidden; }
+#flow { position: fixed; left: 0; top: 0; z-index: 0; pointer-events: none; }
+main, .end { position: relative; z-index: 1; }
+#pebbles { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 2; }
+
+/* 石：页面上每一块属于人的内容 */
+.stone { opacity: 0; transform: translateY(12px); transition: opacity 1s var(--ease-out), transform 1.1s var(--ease-out); }
+.stone.in { opacity: 1; transform: none; }
+[data-drag] { cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+[data-drag].dragging { cursor: grabbing; }
+[data-drag]::before {
+  content: ""; position: absolute; left: -20px; top: 0.66em; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--zhu); transform: scale(0); transition: transform 0.5s var(--ease-out);
+}
+[data-drag].pinned::before { transform: scale(1); }
+.pebble { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--zhu); }
+.pebble.stone { transform: scale(0); transition: opacity 0.4s, transform 0.6s var(--ease-out); }
+.pebble.stone.in { transform: scale(1); }
+
+.top { position: fixed; left: 0; right: 0; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; padding: 26px 4.5vw; pointer-events: none; }
+.top a { pointer-events: auto; }
+.top.away .stone { opacity: 0; transform: translateY(-8px); pointer-events: none; transition-duration: 0.45s; }
+.wordmark { font-weight: 500; font-size: 16px; letter-spacing: 0.02em; }
+.top nav { display: flex; gap: 26px; font-size: 13.5px; color: var(--ink2); }
+.top nav a:hover { color: var(--ink); }
+
+.hero { position: relative; height: 100vh; min-height: 620px; }
+.hero h1 { position: absolute; left: 8.5vw; top: 27vh; font-weight: 500; font-size: clamp(46px, 6.6vw, 108px); line-height: 1.17; letter-spacing: 0.01em; }
+.hero .sub { position: absolute; left: 8.8vw; bottom: 11vh; max-width: 34em; font-size: 15.5px; line-height: 1.8; color: var(--ink2); }
+.hero .status { position: absolute; right: 4.5vw; bottom: 11vh; font-size: 12px; color: var(--ink3); font-variant-numeric: tabular-nums; }
+.status b { font-weight: 500; color: var(--ink2); }
+.status .z { color: var(--zhu); }
+.tag { display: inline-block; font-size: 10.5px; line-height: 1.5; color: var(--ink3); border: 1px solid var(--hair); border-radius: 99px; padding: 0 7px; margin-left: 8px; vertical-align: 1px; }
+
+.bridge { position: relative; height: 78vh; }
+.bridge p { position: absolute; left: 50vw; top: 20vh; font-weight: 300; font-size: clamp(22px, 2.5vw, 38px); line-height: 1.6; }
+
+/* 眼前这一件事 */
+.work { position: relative; height: 250vh; }
+.stage { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: 64px 0 22px; }
+.cap { width: min(1080px, 88vw); }
+.cap-in { display: inline-grid; position: relative; }
+.cap-in > * { grid-area: 1 / 1; transition: opacity 0.7s var(--ease-out), transform 0.9s var(--ease-out); }
+.work[data-phase="1"] .c2, .work[data-phase="2"] .c1 { opacity: 0; transform: translateY(8px); pointer-events: none; }
+.c1, .c2 { font-size: clamp(21px, 2.25vw, 33px); line-height: 1.55; }
+.c2 button { text-align: left; border-bottom: 1px solid transparent; transition: border-color 0.3s; }
+.c2 button:hover { border-color: var(--ink3); }
+.c2 small { display: block; margin-top: 10px; font-size: 14.5px; color: var(--ink2); opacity: 0; transition: opacity 1.2s 0.6s; }
+.work.tooled .c2 small { opacity: 1; }
+
+.sheet { width: min(1080px, 88vw); background: var(--sheet); border-radius: 12px; padding: 16px 24px 14px; box-shadow: 0 0 0 1px rgba(35, 37, 39, 0.05), 0 28px 64px -34px rgba(35, 37, 39, 0.3); }
+.sheet-h { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; font-weight: 500; margin-bottom: 4px; }
+.count { font-weight: 400; font-size: 12.5px; color: var(--ink2); font-variant-numeric: tabular-nums; }
+.count b { font-weight: 500; color: var(--ink); }
+.count .z, .count .z b { color: var(--zhu); }
+.sheet-b { position: relative; }
+.plan { position: relative; overflow: hidden; }
+#bars { display: block; }
+.ms { position: absolute; top: 0; bottom: 22px; width: 24px; margin-left: -12px; cursor: ew-resize; touch-action: none; }
+.ms::after { content: ""; position: absolute; left: 11.5px; top: var(--t, 18px); bottom: 0; width: 1px; background: var(--ink3); transition: background 0.3s; }
+.ms.mine::after { background: var(--zhu); }
+.ms-tag { position: absolute; left: 12px; top: var(--ty, 0px); transform: translateX(-50%); white-space: nowrap; font-size: 11.5px; line-height: 17px; color: var(--ink2); padding: 0 7px; border-radius: 9px; background: var(--sheet); transition: color 0.3s; }
+.ms.mine .ms-tag { color: var(--zhu); }
+.ms-tag i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; border: 1px solid currentColor; margin-right: 6px; vertical-align: 1px; }
+.ms.mine .ms-tag i { background: currentColor; }
+.ms-tag em { font-style: normal; opacity: 0.72; margin-left: 6px; font-variant-numeric: tabular-nums; }
+.ms.drag .ms-tag { box-shadow: 0 0 0 1px var(--zhu); }
+.tip { position: absolute; z-index: 3; pointer-events: none; font-size: 11.5px; line-height: 20px; padding: 0 8px; border-radius: 6px; background: var(--ink); color: #fff; white-space: nowrap; transform: translate(-50%, -100%); opacity: 0; transition: opacity 0.15s; }
+.tip.on { opacity: 1; }
+.ghost { position: absolute; z-index: 4; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; border: 1.5px solid var(--zhu); background: rgba(212, 82, 42, 0.1); pointer-events: none; opacity: 0; transition: opacity 0.4s, transform 0.25s; }
+.ghost.on { opacity: 1; }
+.ghost.down { transform: scale(0.78); }
+.aic { position: absolute; z-index: 4; left: 0; top: 0; pointer-events: none; opacity: 0; transition: opacity 0.4s, translate 0.9s var(--ease-in-out); }
+.aic.on { opacity: 1; }
+.aic svg { width: 14px; height: 16px; }
+.aic span { position: absolute; left: 12px; top: 13px; font-size: 10.5px; line-height: 17px; padding: 0 6px; border-radius: 5px; background: var(--ink); color: #fff; white-space: nowrap; }
+
+.tool { height: 0; overflow: hidden; transition: height 0.8s var(--ease-out); }
+.tool.on { height: 76px; }
+.tool svg { display: block; overflow: visible; }
+.tool .base { stroke: var(--ink); stroke-width: 1; stroke-dasharray: var(--len); stroke-dashoffset: var(--len); transition: stroke-dashoffset 0.9s 0.35s var(--ease-in-out); }
+.tool.on .base { stroke-dashoffset: 0; }
+.tool .tick { stroke: var(--ink); stroke-width: 1; opacity: 0; transition: opacity 0.3s; }
+.tool.on .tick { opacity: 0.55; }
+.tool .dim { opacity: 0; transition: opacity 0.6s 1.5s; }
+.tool.on .dim { opacity: 1; }
+.tool .dim line { stroke: var(--ink); stroke-width: 1.2; }
+.tool .dim text { font: 500 11px var(--font); fill: var(--ink); }
+.tool .nm { font: 500 11px var(--font); fill: var(--ink); opacity: 0; transition: opacity 0.5s 0.2s; }
+.tool.on .nm { opacity: 1; }
+.read { display: flex; gap: 14px; align-items: baseline; font-size: 12.5px; color: var(--ink2); opacity: 0; transition: opacity 0.6s 1.6s; font-variant-numeric: tabular-nums; }
+.tool.on .read { opacity: 1; }
+.read b { font-weight: 500; color: var(--ink); }
+.read .warn { color: var(--zhu); }
+.read .note { color: var(--ink3); opacity: 0; transition: opacity 0.8s; }
+.read .note.on { opacity: 1; }
+
+/* 余地 */
+.room { position: relative; height: 128vh; min-height: 860px; }
+.clearing { position: absolute; right: 8vw; top: 15vh; width: min(44vw, 540px, 74vh); aspect-ratio: 1; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.clearing svg { width: 47%; height: auto; overflow: visible; }
+.clearing .br path { fill: none; stroke: var(--ink); stroke-linecap: round; opacity: 0.82; }
+.clearing .lv { opacity: 0; transition: opacity 3.6s ease-in-out; }
+.clearing .lv.on { opacity: 1; }
+.clearing h2 { margin-top: 14px; font-weight: 500; font-size: clamp(23px, 2.4vw, 35px); letter-spacing: 0.02em; }
+.clearing p { margin-top: 10px; font-size: 14.5px; line-height: 1.8; color: var(--ink2); }
+.seen { position: absolute; left: 8.5vw; top: 46vh; max-width: 20.5em; }
+.seen h3 { font-weight: 400; font-size: clamp(23px, 2.3vw, 33px); }
+.seen p { margin-top: 16px; font-size: 15px; line-height: 1.9; color: var(--ink2); text-wrap: balance; }
+
+.made { position: relative; height: 112vh; min-height: 780px; }
+.prod { position: absolute; max-width: 19.5em; }
+.prod b { display: block; font-weight: 500; font-size: clamp(20px, 1.9vw, 27px); letter-spacing: 0.01em; }
+.prod span { display: block; margin-top: 8px; font-size: 14.5px; line-height: 1.75; color: var(--ink2); }
+.p1 { left: 9vw; top: 9vh; } .p2 { left: 55vw; top: 21vh; } .p3 { left: 25vw; top: 50vh; } .p4 { left: 62vw; top: 67vh; }
+
+.end { min-height: 94vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 12vh 6vw 9vh; }
+.end h2 { font-weight: 500; font-size: clamp(34px, 4.6vw, 72px); letter-spacing: 0.01em; }
+.end .then { margin-top: 26px; font-size: 15.5px; color: var(--ink2); }
+.end .sign { margin-top: 15vh; display: flex; gap: 20px; font-size: 13px; color: var(--ink3); }
+
+@media (max-width: 760px) {
+  .top nav { gap: 16px; font-size: 12.5px; }
+  .hero h1 { left: 7vw; top: 24vh; }
+  .hero .sub { left: 7vw; right: 7vw; bottom: 16vh; }
+  .hero .status { left: 7vw; right: auto; bottom: 8vh; }
+  .bridge p { left: 12vw; right: 7vw; }
+  .sheet { padding: 12px 12px 10px; width: 94vw; }
+  .cap { width: 94vw; }
+  .ms-tag em { display: none; }
+  .room { height: auto; min-height: 0; padding: 12vh 0; display: flex; flex-direction: column; align-items: center; gap: 12vh; }
+  .clearing, .seen { position: relative; left: auto; right: auto; top: auto; }
+  .clearing { width: 84vw; }
+  .seen { width: 80vw; }
+  .made { height: auto; min-height: 0; padding: 8vh 8vw 12vh; display: flex; flex-direction: column; gap: 9vh; }
+  .prod { position: relative; left: auto; top: auto; }
+  .prod:nth-child(even) { align-self: flex-end; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stone, .cap-in > *, .tool, .tool * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<canvas id="flow" aria-hidden="true"></canvas>
+<div id="pebbles"></div>
+
+<header class="top">
+  <a class="wordmark stone" data-stone data-delay="1.5" data-pad="12 18" href="#">Molis AI</a>
+  <nav class="stone" data-stone data-delay="1.5" data-pad="12 18">
+    <a href="#">Work</a><a href="#">Link</a><a href="#">Drop Agent</a><a href="#">关于</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <h1 class="stone" data-stone data-drag data-delay="1.15" data-pad="22 30">技术，<br>回到人的尺度。</h1>
+    <p class="sub stone" data-stone data-delay="1.9" data-pad="14 20">Molis AI 是一间围绕工作、生活与体验研发 AI 产品的工作室。</p>
+    <p class="status stone" data-stone data-delay="2.2" data-pad="12 16" id="status"></p>
+  </section>
+
+  <section class="bridge">
+    <p class="stone" data-stone data-drag data-pad="20 26">AI 可以同时做很多件事，<br>但我的注意力依然只有一份。</p>
+  </section>
+
+  <section class="work" id="work" data-phase="1">
+    <div class="stage">
+      <div class="cap">
+        <div class="cap-in stone" data-stone data-pad="16 22">
+          <p class="c1">该变化的地方发生变化。<br>你亲手确定的部分，始终纹丝不动。</p>
+          <div class="c2">
+            <button type="button" id="say">「要是有一个这样的工具就好了。」</button>
+            <small>你可以使用它。AI 可以使用它。你的搭档可以使用它。</small>
+          </div>
+        </div>
+      </div>
+      <div class="sheet stone" id="sheet">
+        <div class="sheet-h">
+          <span>三月上新 · 排期<span class="tag">示意</span></span>
+          <span class="count" id="count"></span>
+        </div>
+        <div class="sheet-b" id="sheetB">
+          <div class="plan" id="plan">
+            <canvas id="bars"></canvas>
+            <div class="ms" data-i="0"><span class="ms-tag"><i></i><b>样品到齐</b><em></em></span></div>
+            <div class="ms mine" data-i="1" style="--ty:20px;--t:38px"><span class="ms-tag"><i></i><b>试吃会</b><em></em></span></div>
+            <div class="ms mine" data-i="2"><span class="ms-tag"><i></i><b>上新日</b><em></em></span></div>
+            <div class="tip" id="tip"></div>
+            <div class="ghost" id="ghost"></div>
+          </div>
+          <div class="tool" id="tool">
+            <svg id="ruler" height="44"></svg>
+            <div class="read" id="read"><span id="readMain"></span><span class="note" id="readNote"></span></div>
+          </div>
+          <div class="aic" id="aic"><svg viewBox="0 0 14 16"><path d="M1 1l11 6.2-5 1.4-2 5z" fill="#232527" stroke="#FBFAF6" stroke-width="1"/></svg><span>验证</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="room">
+    <div class="clearing stone" data-stone="circle" data-pad="26" id="clearing">
+      <svg id="tree" viewBox="0 0 200 200" aria-hidden="true"></svg>
+      <h2>愿每个人，都有余地。</h2>
+      <p>把事情做好之后，<br>还能去生活、去体验、去创造。</p>
+    </div>
+    <div class="seen stone" data-stone data-drag data-pad="20 26">
+      <h3>「我也见过这棵树。」</h3>
+      <p>有时候，我们费尽心思想替一个人省下几分钟。有时候，我们想让他愿意在一棵树旁多站几分钟。</p>
+    </div>
+  </section>
+
+  <section class="made">
+    <a class="prod p1 stone" data-stone data-drag data-pad="18 24" href="#"><b>Molis Work Desktop</b><span>人和 AI 共用的沉浸式工作空间。</span></a>
+    <a class="prod p2 stone" data-stone data-drag data-pad="18 24" href="#"><b>Molis Work CLI</b><span>Molis Work 的命令行工具。</span></a>
+    <a class="prod p3 stone" data-stone data-drag data-pad="18 24" href="#"><b>Molis Link</b><span>用手机、平板或另一台电脑远程操作自己的 Mac。</span></a>
+    <a class="prod p4 stone" data-stone data-drag data-pad="18 24" href="#"><b>Drop Agent</b><span>Mac 菜单栏里的文件处理工具。</span></a>
+  </section>
+</main>
+
+<footer class="end">
+  <h2 class="stone" data-stone data-drag data-pad="24 32">「来来来，我给你看个东西。」</h2>
+  <p class="then stone" data-stone data-pad="12 18">然后，轮到他教我们，原来 Molis Work 还可以这么用。</p>
+  <p class="sign stone" data-stone data-pad="12 18"><span>始终好奇，持续创造。</span><span>Molis AI</span></p>
+</footer>
+
+<script>
+(() => {
+'use strict';
+const Q = new URLSearchParams(location.search);
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+const easeIO = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const hash = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const INK = '35,37,39', GROUND = '#F2F0E9', SHEET = '#FBFAF6', ZHU = '#D4522A';
+const FONT = 'Jost, "Resource Han Rounded", "PingFang SC", sans-serif';
+
+/* ───────── 流：成排的活儿，绕着石头走 ───────── */
+const cv = $('#flow'), g = cv.getContext('2d');
+const GAP = 14, STEP = 12;
+let VW = 0, VH = 0, DPR = 1, NX = 0, xs = new Float32Array(0), ys = new Float32Array(0);
+let totalFlow = 0;
+const LABELS = ['核对第 17 笔', '比对 14 份报价', '封面 · 第 3 稿', '整理访谈 6 / 9', '回归测试', '改写第二段', '对齐字号', '同步库存', '生成对账单', '校对标点', '试算运费', '汇总反馈', '写发布说明', '压缩配图', '核实引用', '排查超时', '翻译摘要', '更新报价表', '归档旧版', '补一条用例', '对一遍合计', '找相似案例', '画流程草图', '起草回信', '标注疑点', '读第 9 份资料', '跑一遍数据', '拼接素材', '检查授权范围', '备份工作台'];
+const labelW = new Map();
+const dashN = (i) => 2 + Math.floor(hash(i * 1.31) * 2.6);
+
+function fit() {
+  VW = innerWidth; VH = innerHeight; DPR = Math.min(devicePixelRatio || 1, 2);
+  cv.width = Math.round(VW * DPR); cv.height = Math.round(VH * DPR);
+  cv.style.width = VW + 'px'; cv.style.height = VH + 'px';
+  NX = Math.ceil((VW + 2 * STEP) / STEP) + 1;
+  xs = new Float32Array(NX); ys = new Float32Array(NX);
+  for (let j = 0; j < NX; j++) xs[j] = -STEP + j * STEP;
+  const lanes = Math.ceil(document.documentElement.scrollHeight / GAP);
+  totalFlow = 0; for (let i = 0; i < lanes; i++) totalFlow += dashN(i);
+  labelW.clear();
+  updateStatus();
+}
+
+const stones = [];
+const io = new IntersectionObserver((es) => {
+  for (const e of es) if (e.isIntersecting) {
+    e.target.classList.add('in');
+    const s = stones.find((o) => o.el === e.target);
+    if (s) s.seen = true;
+  }
+}, { threshold: 0.1 });
+
+function addStone(el) {
+  const pad = (el.dataset.pad || '16 22').split(' ').map(Number);
+  const delay = OPENING ? +(el.dataset.delay || 0) : 0;
+  if (delay) el.style.transitionDelay = delay + 's';
+  const s = { el, delay, circle: el.dataset.stone === 'circle', padY: pad[0], padX: pad[1] ?? pad[0], kt: 0, k: 0, seen: false, dying: false, mine: false, pebble: false, home: false, off: { x: 0, y: 0 }, sm: { x: 0, y: 0, vx: 0, vy: 0 } };
+  stones.push(s); io.observe(el);
+  if (el.hasAttribute('data-drag')) makeDrag(s);
+  return s;
+}
+
+function makeDrag(s) {
+  const el = s.el; let d = null;
+  el.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || e.pointerType === 'touch') return; // 触屏上把滚动让给手指
+    d = { id: e.pointerId, px: e.clientX, py: e.clientY, ox: s.off.x, oy: s.off.y, moved: false };
+    s.home = false;
+    try { el.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  el.addEventListener('pointermove', (e) => {
+    if (!d || e.pointerId !== d.id) return;
+    const dx = e.clientX - d.px, dy = e.clientY - d.py;
+    if (!d.moved && Math.hypot(dx, dy) < 4) return;
+    if (!d.moved) { d.moved = true; el.classList.add('dragging'); }
+    s.off.x = d.ox + dx; s.off.y = d.oy + dy;
+    el.style.translate = `${s.off.x}px ${s.off.y}px`;
+  });
+  const up = () => {
+    if (!d) return;
+    if (d.moved) {
+      el.classList.remove('dragging'); el.classList.add('pinned');
+      s.mine = true; s.suppress = true; setTimeout(() => { s.suppress = false; }, 60);
+      updateStatus();
+    }
+    d = null;
+  };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  el.addEventListener('click', (e) => { if (s.suppress) { e.preventDefault(); e.stopPropagation(); s.suppress = false; } }, true);
+  el.addEventListener('dblclick', (e) => { e.preventDefault(); s.home = true; s.mine = false; el.classList.remove('pinned'); updateStatus(); });
+  el.addEventListener('dragstart', (e) => e.preventDefault());
+}
+
+const pebbleLayer = $('#pebbles');
+function addPebble(x, y, quiet) {
+  const el = document.createElement('button');
+  el.type = 'button'; el.className = 'pebble stone'; el.dataset.stone = 'circle'; el.dataset.pad = '21';
+  if (quiet) el.dataset.delay = '2.4';
+  el.style.left = typeof x === 'number' ? x + 'px' : x; el.style.top = typeof y === 'number' ? y + 'px' : y; el.setAttribute('aria-label', '取消这一处');
+  pebbleLayer.appendChild(el);
+  const s = addStone(el); s.pebble = true; s.mine = !quiet; s.preset = !!quiet;
+  el.addEventListener('click', (e) => { e.stopPropagation(); killPebble(s); });
+  const live = stones.filter((o) => o.pebble && !o.dying);
+  if (live.length > 9) killPebble(live[0]);
+  updateStatus();
+}
+function killPebble(s) { s.dying = true; s.mine = false; s.el.classList.remove('in'); s.el.style.pointerEvents = 'none'; updateStatus(); }
+document.addEventListener('click', (e) => {
+  if (e.defaultPrevented || e.target.closest('.stone, a, button, input, .sheet, .rv')) return;
+  addPebble(e.pageX, e.pageY);
+});
+
+function updateStatus() {
+  const n = stones.filter((s) => s.mine && !s.dying).length;
+  const el = $('#status'); if (!el) return;
+  el.innerHTML = `此刻 <b>${totalFlow.toLocaleString('en-US')}</b> 件事在流动` + (n ? ` · <span class="z">你定下 ${n} 处</span>` : '') + '<span class="tag">示意</span>';
+}
+
+function stepStones(dt) {
+  for (let i = stones.length - 1; i >= 0; i--) {
+    const s = stones[i];
+    if (s.dying) { s.kt -= dt / 0.45; if (s.kt <= 0) { s.el.remove(); io.unobserve(s.el); stones.splice(i, 1); continue; } }
+    else if (s.hide) s.kt = Math.max(0, s.kt - dt / 0.5);
+    else if (s.seen && clock >= s.delay && s.kt < 1) s.kt = Math.min(1, s.kt + dt / (REDUCE ? 0.001 : 1.1));
+    s.k = easeOut(clamp(s.kt, 0, 1));
+    if (s.home) {
+      const r = 1 - Math.exp(-dt * 9);
+      s.off.x += (0 - s.off.x) * r; s.off.y += (0 - s.off.y) * r;
+      if (Math.abs(s.off.x) + Math.abs(s.off.y) < 0.3) { s.off.x = s.off.y = 0; s.home = false; }
+      s.el.style.translate = `${s.off.x}px ${s.off.y}px`;
+    }
+    // 水比手慢半拍：流场用带阻尼的弹簧去追石头
+    const K = 150, C = 21, m = s.sm;
+    m.vx += (K * (s.off.x - m.x) - C * m.vx) * dt; m.x += m.vx * dt;
+    m.vy += (K * (s.off.y - m.y) - C * m.vy) * dt; m.y += m.vy * dt;
+  }
+}
+
+const act = [];
+function snapshot() {
+  act.length = 0;
+  for (const s of stones) {
+    if (s.k <= 0.002) continue;
+    const r = s.el.getBoundingClientRect();
+    if (!r.width || r.bottom < -520 || r.top > VH + 520) continue;
+    const o = { x: r.left + r.width / 2 - (s.off.x - s.sm.x), y: r.top + r.height / 2 - (s.off.y - s.sm.y), k: s.k };
+    if (s.circle) { o.c = 1; o.R = r.width / 2 + s.padY; o.Bm = o.R; o.K = Math.max(o.R * 2.3, o.R + 80); o.size = o.R * o.R * 3; }
+    else { o.c = 0; o.A = r.width / 2 + s.padX; o.B = r.height / 2 + s.padY; o.Bm = o.B; o.Wf = Math.max(130, o.B * 2.1); o.K = Math.max(o.B * 2.3, o.B + 80); o.size = o.A * o.B * 4; }
+    act.push(o);
+  }
+  act.sort((a, b) => b.size - a.size);
+}
+
+// 一条线在 x 处遇到一块石头：从给定的一侧绕过去
+function mapOne(s, x, y, side) {
+  const dx = Math.abs(x - s.x); let h;
+  if (s.c) { const t = dx / (s.R * 1.6); if (t >= 1) return y; h = s.R * Math.pow(1 - t * t, 1.5); }
+  else if (dx <= s.A) h = s.B;
+  else { const t = (dx - s.A) / s.Wf; if (t >= 1) return y; h = s.B * (1 - t * t * (3 - 2 * t)); }
+  h *= s.k; if (h < 0.01) return y;
+  const q = side * (y - s.y);
+  if (q >= s.K) return y;
+  let q2;
+  if (q >= 0) { const t = q / s.K; q2 = q + h * (1 - t) * (1 - t) * (1 + 0.8 * t); }
+  else q2 = h + q * (1 - h / s.Bm);
+  return s.y + side * q2;
+}
+
+const sd = new Int8Array(64);
+let T = 0, flowK = 1, flowKT = 1;
+// 开场：线先是乱的，一口气理顺，再为人让开
+let mess = !REDUCE && scrollY < 40 && !Q.has('calm') ? 1 : 0, clock = 0;
+const OPENING = mess > 0;
+const nz = (i, x) => mess * (Math.sin(x * 0.0061 + i * 1.7) * 20 + Math.sin(x * 0.0127 - i * 2.3) * 10 + Math.sin(x * 0.0033 + i * 0.61) * 26);
+function yAt(x) { const f = clamp((x - xs[0]) / STEP, 0, NX - 1.001); const j = f | 0; return ys[j] + (ys[j + 1] - ys[j]) * (f - j); }
+function strokeSeg(x1, x2) {
+  x1 = Math.max(x1, xs[0]); x2 = Math.min(x2, xs[NX - 1]); if (x2 <= x1) return;
+  g.beginPath(); g.moveTo(x1, yAt(x1));
+  for (let j = Math.ceil((x1 - xs[0]) / STEP); j < NX && xs[j] < x2; j++) g.lineTo(xs[j], ys[j]);
+  g.lineTo(x2, yAt(x2)); g.stroke();
+}
+
+function drawFlow() {
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  g.clearRect(0, 0, VW, VH);
+  const sy = scrollY, n = Math.min(act.length, 64);
+  const first = Math.floor((sy - 300) / GAP), last = Math.ceil((sy + VH + 300) / GAP);
+  const span = VW + 360;
+  g.lineCap = 'round'; g.lineJoin = 'round'; g.textBaseline = 'middle';
+  g.font = `400 10.5px ${FONT}`;
+  for (let i = first; i <= last; i++) {
+    const y0 = i * GAP - sy; let la = 1, touched = false;
+    for (let a = 0; a < n; a++) {
+      const s = act[a]; let y = mess ? y0 + nz(i, s.x) : y0;
+      for (let b = 0; b < a; b++) y = mapOne(act[b], s.x, y, sd[b]);
+      const q = y - s.y; sd[a] = q >= 0 ? 1 : -1;
+      const aq = Math.abs(q);
+      if (aq < s.K) touched = true;
+      if (aq < 7) la = Math.min(la, 1 - s.k * (1 - aq / 7));
+    }
+    if (touched || mess) for (let j = 0; j < NX; j++) { let y = mess ? y0 + nz(i, xs[j]) : y0; for (let a = 0; a < n; a++) y = mapOne(act[a], xs[j], y, sd[a]); ys[j] = y; }
+    else { if (y0 < -6 || y0 > VH + 6) continue; ys.fill(y0); }
+    if (la <= 0.01) continue;
+    g.strokeStyle = `rgba(${INK},1)`;
+    g.globalAlpha = 0.115 * la; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(xs[0], ys[0]); for (let j = 1; j < NX; j++) g.lineTo(xs[j], ys[j]); g.stroke();
+    const nd = dashN(i);
+    g.lineWidth = 1.5;
+    for (let d = 0; d < nd; d++) {
+      const h1 = hash(i * 7.13 + d * 3.7), len = 16 + h1 * h1 * 110;
+      const speed = 7 + hash(i * 2.9 + d * 5.3) * 20;
+      const head = ((hash(i * 4.1 + d * 9.7) * span + T * speed) % span) - 180;
+      g.globalAlpha = (0.2 + hash(i * 5.5 + d) * 0.4) * la;
+      strokeSeg(head - len, head);
+      if (d === 0 && hash(i * 7.7) < 0.17) {
+        const txt = LABELS[Math.floor(hash(i * 9.1) * LABELS.length)];
+        let w = labelW.get(txt); if (w === undefined) { w = g.measureText(txt).width; labelW.set(txt, w); }
+        const tx = head - len - 9 - w, mid = tx + w / 2;
+        if (mid > -40 && mid < VW + 40) {
+          const ty = yAt(clamp(mid, xs[0], xs[NX - 1]));
+          const calm = clamp(1 - (Math.abs(ty - y0) - 2) / 12, 0, 1) * clamp(1 - Math.abs(yAt(clamp(tx, xs[0], xs[NX - 1])) - yAt(clamp(tx + w, xs[0], xs[NX - 1]))) / 3, 0, 1);
+          if (calm > 0.02) {
+            g.globalAlpha = calm * la * (1 - mess); g.fillStyle = GROUND; g.fillRect(tx - 5, ty - 6.5, w + 10, 13);
+            g.globalAlpha = 0.62 * calm * la * (1 - mess); g.fillStyle = `rgba(${INK},1)`; g.fillText(txt, tx, ty + 0.5);
+          }
+        }
+      }
+    }
+  }
+  g.globalAlpha = 1;
+}
+
+/* ───────── 眼前这一件事：一张排期，拨一下 ───────── */
+const work = $('#work'), sheet = $('#sheet'), planEl = $('#plan'), bc = $('#bars'), b2 = bc.getContext('2d');
+const tip = $('#tip'), ghost = $('#ghost'), toolEl = $('#tool'), aic = $('#aic');
+const DAYS = 42, ROWS = 26, D0 = new Date(2027, 1, 22);
+const GROUPS = [
+  ['选品', 4, ['试吃 12 款样品', '筛到 6 款', '成本测算', '备选清单', '定价']],
+  ['供应链', 5, ['比对 14 份报价', '下首批订单', '包材打样', '质检', '入库', '备货到仓']],
+  ['内容', 6, ['访谈 9 位老客户', '写产品故事', '拍摄脚本', '拍摄', '修图', '详情页文案']],
+  ['设计', 4, ['封面起稿', '封面第 3 稿', '包装排版', '详情页版式', '物料延展']],
+  ['上线', 5, ['搭建页面', '回归测试', '库存同步', '预热推送', '上架', '首日盯盘']],
+  ['售后', 2, ['话术整理', '退换流程', '复盘']],
+];
+const rowGroup = []; GROUPS.forEach((gr, gi) => { for (let k = 0; k < gr[1]; k++) rowGroup.push(gi); });
+const MS = [{ day: 12, mine: false }, { day: 19.5, mine: true }, { day: 33, mine: true }];
+const msEls = $$('.ms', planEl);
+const P = { W: 0, H: 0, gut: 64, dayW: 20, rowH: 14, top: 46, bot: 24, gg: 6 };
+const bars = [], rows = [];
+let today = 9.3, hover = null, touched = false;
+const origin = { x: 0, y: 0 };
+
+(function genBars() {
+  let seed = 20270222; const R = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  for (let r = 0; r < ROWS; r++) {
+    const row = [], pool = GROUPS[rowGroup[r]][2]; let ni = Math.floor(R() * pool.length);
+    const push = (seg, a, b) => { const o = { row: r, seg, a, b, pin: false, p0: 0, p1: 0, name: pool[ni++ % pool.length], x: 0, w: 0, tx: 0, tw: 0, d0: 0, d1: 0, g0: 0 }; row.push(o); bars.push(o); };
+    for (let seg = 0; seg < 3; seg++) {
+      if (R() < 0.14) continue;
+      if (R() < 0.58) { const a1 = 0.04 + R() * 0.1, b1 = a1 + 0.2 + R() * 0.18, a2 = b1 + 0.06 + R() * 0.08, e2 = Math.min(0.8, a2 + 0.2 + R() * 0.22); push(seg, a1, b1); push(seg, a2, e2); }
+      else { const a = 0.06 + R() * 0.3; push(seg, a, Math.min(0.8, a + 0.3 + R() * 0.3)); }
+    }
+    if (R() < 0.8) { const a = 0.4 + R() * 3; push(3, a, a + 1.5 + R() * 4); }
+    rows.push(row);
+  }
+  // 最紧的一环，离上新日两天
+  const s2 = bars.filter((o) => o.seg === 2).sort((p, q) => q.b - p.b)[0];
+  for (const o of bars) if (o.seg === 2 && o.b > 0.7) { o.b = 0.7; o.a = Math.min(o.a, 0.56); }
+  s2.b = 0.852;
+  // 三处一开始就是你定的
+  const pin = (gi, seg, name) => { const o = bars.find((b) => rowGroup[b.row] === gi && b.seg === seg && !b.pin && b !== s2 && rows[b.row].filter((x) => x.seg === seg).length === 1); if (o) { o.name = name; o.pin = true; o.wantPin = true; if (o.b > 0.6) { o.a = Math.max(0.08, o.a - (o.b - 0.6)); o.b = 0.6; } } };
+  pin(0, 1, '定价'); pin(3, 2, '封面定稿'); pin(2, 2, '给老客户的信');
+})();
+
+const segS = (s) => (s === 0 ? 0 : MS[s - 1].day), segE = (s) => (s < 3 ? MS[s].day : DAYS);
+function daysOf(b) {
+  if (b.pin && !b.wantPin) return [b.p0, b.p1];
+  if (b.seg < 3) { const S = segS(b.seg), L = segE(b.seg) - S; return [S + b.a * L, S + b.b * L]; }
+  return [MS[2].day + b.a, MS[2].day + b.b];
+}
+const rowY = (r) => P.top + r * P.rowH + rowGroup[r] * P.gg;
+function retarget(snap) {
+  for (const row of rows) {
+    const ds = row.map(daysOf);
+    row.forEach((b, i) => { if (b.wantPin) { b.p0 = ds[i][0]; b.p1 = ds[i][1]; b.wantPin = false; } });
+    row.forEach((b, i) => {
+      if (!b.pin) return;
+      for (let j = 0; j < row.length; j++) {
+        if (j === i || row[j].pin) continue; const d = ds[j];
+        if (j < i) { d[1] = Math.min(d[1], b.p0 - 0.3); d[0] = Math.min(d[0], d[1] - 0.45); }
+        else { d[0] = Math.max(d[0], b.p1 + 0.3); d[1] = Math.max(d[1], d[0] + 0.45); }
+      }
+    });
+    row.forEach((b, i) => {
+      b.d0 = ds[i][0]; b.d1 = ds[i][1];
+      b.tx = P.gut + b.d0 * P.dayW; b.tw = Math.max(3, (b.d1 - b.d0) * P.dayW - 2);
+      if (snap) { b.x = b.tx; b.w = b.tw; b.g0 = b.tx; b.gw = b.tw; }
+    });
+  }
+  updateTool(); updateCount();
+}
+let gestured = false;
+function beginGesture() { for (const b of bars) { b.g0 = b.tx; b.gw = b.tw; } gestured = true; }
+function updateCount() {
+  const mine = bars.filter((b) => b.pin).length + MS.filter((m) => m.mine).length;
+  const moved = bars.filter((b) => !b.pin && (Math.abs(b.tx - b.g0) > 0.6 || Math.abs(b.tw - b.gw) > 0.6)).length;
+  $('#count').innerHTML = (gestured ? `<b>${moved}</b> 处随之调整` : `<b>${bars.length}</b> 件事`) + ` · <span class="z"><b>${mine}</b> 处是你定的，纹丝不动</span>`;
+}
+const WD = '日一二三四五六';
+function dateOf(day) { const d = new Date(D0); d.setDate(d.getDate() + Math.floor(day)); return d; }
+function placeMs() {
+  msEls.forEach((el, i) => {
+    el.style.left = P.gut + MS[i].day * P.dayW + 'px';
+    el.classList.toggle('mine', MS[i].mine);
+    const d = dateOf(MS[i].day);
+    $('em', el).textContent = `${d.getMonth() + 1}月${d.getDate()}日 周${WD[d.getDay()]}${i === 1 && MS[i].day % 1 ? '下午' : ''}`;
+  });
+}
+function setMs(i, day) {
+  const lo = (i ? MS[i - 1].day : 0) + 4, hi = (i < 2 ? MS[i + 1].day : DAYS + 2) - 4;
+  day = clamp(Math.round(day * 2) / 2, lo, hi);
+  if (day === MS[i].day) return;
+  MS[i].day = day; origin.x = P.gut + day * P.dayW;
+  placeMs(); retarget();
+}
+function layoutPlan() {
+  P.gut = VW < 760 ? 38 : 64; P.rowH = clamp(Math.floor((VH - 470) / ROWS), 7, 14);
+  P.W = planEl.clientWidth; P.dayW = (P.W - P.gut - 12) / DAYS;
+  P.H = P.top + ROWS * P.rowH + (GROUPS.length - 1) * P.gg + P.bot;
+  bc.width = Math.round(P.W * DPR); bc.height = Math.round(P.H * DPR);
+  bc.style.width = P.W + 'px'; bc.style.height = P.H + 'px';
+  origin.x = P.gut + MS[2].day * P.dayW; origin.y = P.H / 2;
+  placeMs(); retarget(true); buildRuler();
+}
+function rr(c, x, y, w, h) { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, h / 2); else c.rect(x, y, w, h); c.fill(); }
+
+function easeBars(dt) {
+  for (const b of bars) {
+    const dist = Math.abs(b.tx + b.tw / 2 - origin.x) + Math.abs(rowY(b.row) - origin.y) * 0.7;
+    const k = REDUCE ? 1 : 1 - Math.exp(-(19 / (1 + dist / 170)) * dt);
+    b.x += (b.tx - b.x) * k; b.w += (b.tw - b.w) * k;
+  }
+}
+function drawPlan() {
+  const c = b2; c.setTransform(DPR, 0, 0, DPR, 0, 0); c.clearRect(0, 0, P.W, P.H);
+  const h = clamp(P.rowH - 8, 3.5, 6), bottom = rowY(ROWS - 1) + P.rowH;
+  c.textBaseline = 'middle'; c.font = `400 10px ${FONT}`;
+  for (let w = 0; w <= 6; w++) {
+    const x = Math.round(P.gut + w * 7 * P.dayW);
+    c.fillStyle = `rgba(${INK},.07)`; c.fillRect(x, P.top - 2, 1, bottom - P.top + 6);
+    if (w < 6) { const d = dateOf(w * 7); c.fillStyle = `rgba(${INK},.4)`; c.fillText(`${d.getMonth() + 1}月${d.getDate()}日`, x + 5, bottom + 14); }
+  }
+  c.font = `400 10.5px ${FONT}`;
+  let acc = 0; GROUPS.forEach((gr) => { c.fillStyle = `rgba(${INK},.5)`; c.fillText(gr[0], 0, rowY(acc) + P.rowH / 2); acc += gr[1]; });
+  const tX = P.gut + today * P.dayW;
+  c.fillStyle = `rgba(${INK},.3)`; for (let y = P.top - 2; y < bottom + 4; y += 5) c.fillRect(Math.round(tX), y, 1, 2.5);
+  c.font = `400 10px ${FONT}`; c.fillStyle = `rgba(${INK},.55)`; c.fillText('今天', tX + 5, bottom + 14);
+  for (const b of bars) {
+    const y = rowY(b.row) + (P.rowH - h) / 2;
+    if (b.x > P.W) continue;
+    const fade = clamp((P.W - 4 - b.x) / 60, 0, 1);
+    if (b.pin) { c.globalAlpha = 1; c.fillStyle = ZHU; rr(c, b.x, y, b.w, h); }
+    else {
+      c.globalAlpha = fade;
+      c.fillStyle = `rgba(${INK},${b === hover ? 0.34 : 0.17})`; rr(c, b.x, y, b.w, h);
+      const f = clamp((tX - b.x) / b.w, 0, 1);
+      if (f > 0) { c.fillStyle = `rgba(${INK},.56)`; rr(c, b.x, y, Math.max(h, b.w * f), h); }
+    }
+  }
+  c.globalAlpha = 1; c.font = `500 10.5px ${FONT}`;
+  for (const b of bars) if (b.pin) {
+    const y = rowY(b.row) + P.rowH / 2, x = b.x + b.w + 7, w = c.measureText(b.name).width;
+    c.fillStyle = SHEET; c.fillRect(x - 4, y - P.rowH / 2, w + 9, P.rowH);
+    c.fillStyle = ZHU; c.fillText(b.name, x, y + 0.5);
+  }
+}
+
+msEls.forEach((el, i) => {
+  let d = null;
+  el.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return; cancelGhost(); touched = true;
+    d = { id: e.pointerId, px: e.clientX, day: MS[i].day };
+    try { el.setPointerCapture(e.pointerId); } catch (_) {}
+    el.classList.add('drag'); beginGesture(); origin.y = e.clientY - planEl.getBoundingClientRect().top; e.preventDefault();
+  });
+  el.addEventListener('pointermove', (e) => { if (d && e.pointerId === d.id) setMs(i, d.day + (e.clientX - d.px) / P.dayW); });
+  const up = () => { if (!d) return; d = null; el.classList.remove('drag'); MS[i].mine = true; placeMs(); updateCount(); };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+});
+function barAt(e) {
+  const r = bc.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  for (const b of bars) { const by = rowY(b.row); if (y >= by && y < by + P.rowH && x >= b.x - 3 && x <= b.x + b.w + 3) return b; }
+  return null;
+}
+bc.addEventListener('pointermove', (e) => {
+  hover = barAt(e); bc.style.cursor = hover ? 'pointer' : '';
+  if (hover) { tip.textContent = hover.name + (hover.pin ? ' · 你定的' : ''); tip.style.left = hover.x + hover.w / 2 + 'px'; tip.style.top = rowY(hover.row) - 3 + 'px'; }
+  tip.classList.toggle('on', !!hover);
+});
+bc.addEventListener('pointerleave', () => { hover = null; tip.classList.remove('on'); });
+bc.addEventListener('click', (e) => {
+  const b = barAt(e); if (!b) return; cancelGhost(); touched = true;
+  if (b.pin) b.pin = false; else { b.pin = true; b.p0 = b.d0; b.p1 = b.d1; }
+  origin.x = b.x; origin.y = rowY(b.row); retarget();
+  tip.textContent = b.name + (b.pin ? ' · 你定的' : '');
+});
+sheet.addEventListener('pointerdown', () => { cancelGhost(); });
+
+// 第一次看到时，替还没伸手的访客拨一下；手一落下就让开
+const gh = { state: 0, t: 0 };
+function cancelGhost() { if (gh.state === 1) { gh.state = 2; ghost.classList.remove('on', 'down'); } }
+function stepGhost(dt) {
+  if (gh.state !== 1) return;
+  gh.t += dt; const t = gh.t; let day = 33, on = true, down = false;
+  if (t < 0.7) { day = 33; }
+  else if (t < 2.5) { down = true; day = 33 - 4.5 * easeIO((t - 0.7) / 1.8); }
+  else if (t < 3.5) { down = true; day = 28.5; }
+  else if (t < 4.7) { down = true; day = 28.5 + 2.5 * easeIO((t - 3.5) / 1.2); }
+  else if (t < 5.3) { day = 31; }
+  else { day = 31; on = false; gh.state = 2; MS[2].mine = true; }
+  if (down && !gh.began) { gh.began = true; beginGesture(); origin.y = 10; }
+  MS[2].day = Math.round(day * 4) / 4; origin.x = P.gut + MS[2].day * P.dayW; placeMs(); retarget();
+  ghost.style.left = origin.x + 'px'; ghost.style.top = '9px';
+  ghost.classList.toggle('on', on); ghost.classList.toggle('down', down);
+}
+
+/* 余地尺：话音刚落，长出来的一件工具 */
+const ruler = $('#ruler'); let toolOn = false, toolWait = 0, aiDone = false;
+function buildRuler() {
+  const W = P.W; ruler.setAttribute('width', W); ruler.setAttribute('viewBox', `0 0 ${W} 44`);
+  const x0 = P.gut, x1 = P.gut + DAYS * P.dayW;
+  let s = `<text class="nm" x="0" y="13">余地尺</text><line class="base" x1="${x0}" y1="10" x2="${x1}" y2="10" style="--len:${(x1 - x0).toFixed(0)}"/>`;
+  for (let d = 0; d <= DAYS; d++) { const x = x0 + d * P.dayW; s += `<line class="tick" x1="${x}" y1="10" x2="${x}" y2="${d % 7 ? 14 : 19}" style="transition-delay:${(0.5 + d * 0.016).toFixed(2)}s"/>`; }
+  s += `<g class="dim"><line id="dimL"/><line id="dimA"/><line id="dimB"/><text id="dimT" text-anchor="middle"></text></g>`;
+  ruler.innerHTML = s; $('#read').style.paddingLeft = P.gut + 'px'; updateTool();
+}
+function slack() {
+  let tight = null;
+  for (const b of bars) { if (b.pin ? b.d1 <= MS[1].day : b.seg !== 2) continue; if (!tight || b.d1 > tight.d1) tight = b; }
+  return { tight, days: tight ? Math.round((MS[2].day - tight.d1) * 2) / 2 : 0 };
+}
+const fmtD = (v) => (v % 1 ? v.toFixed(1) : String(v));
+function updateTool() {
+  if (!$('#dimL')) return;
+  const { tight, days } = slack(); if (!tight) return;
+  const xa = P.gut + tight.d1 * P.dayW, xb = P.gut + MS[2].day * P.dayW, y = 31, lo = Math.min(xa, xb), hi = Math.max(xa, xb);
+  const set = (id, a, b, c2, d) => { const l = $(id); l.setAttribute('x1', a); l.setAttribute('y1', b); l.setAttribute('x2', c2); l.setAttribute('y2', d); };
+  set('#dimL', lo, y, hi, y); set('#dimA', xa, y - 5, xa, y + 5); set('#dimB', xb, y - 5, xb, y + 5);
+  const t = $('#dimT'); t.setAttribute('x', (lo + hi) / 2); t.setAttribute('y', y - 6); t.textContent = days > 0 ? `${fmtD(days)} 天` : '';
+  const main = $('#readMain');
+  if (days >= 0.5) main.innerHTML = `离上新日最紧的一环「${tight.name}」，还剩 <b>${fmtD(days)} 天</b>余地`;
+  else if (tight.pin) main.innerHTML = `<span class="warn">你定的「${tight.name}」和上新日对不上了，等你来定</span>`;
+  else main.innerHTML = `<span class="warn">「${tight.name}」已经没有余地了</span>`;
+}
+function growTool() {
+  if (toolOn) return; toolOn = true; toolEl.classList.add('on'); work.classList.add('tooled');
+  if (!aiDone) setTimeout(aiUse, REDUCE ? 0 : 3300);
+}
+function aiUse() {
+  if (aiDone) return; aiDone = true;
+  const before = slack(); const cand = bars.filter((b) => b.seg === 2 && !b.pin).sort((p, q) => q.d1 - p.d1)[0]; if (!cand) return;
+  const pr = planEl.getBoundingClientRect(), sr = $('#sheetB').getBoundingClientRect(), tr = toolEl.getBoundingClientRect();
+  const ox = pr.left - sr.left, oy = pr.top - sr.top;
+  const go = (x, y) => { aic.style.translate = `${x}px ${y}px`; };
+  go(ox + cand.tx - 60, oy + rowY(cand.row) + 30); aic.classList.add('on');
+  setTimeout(() => go(ox + (P.gut + (cand.d1 + MS[2].day) / 2 * P.dayW), tr.top - sr.top + 24), 80);
+  setTimeout(() => go(ox + cand.tx + cand.tw - 2, oy + rowY(cand.row) + 2), 1500);
+  setTimeout(() => {
+    cand.b = Math.max(cand.a + 0.12, cand.b - 0.17);
+    origin.x = cand.tx + cand.tw; origin.y = rowY(cand.row); retarget();
+    const gain = slack().days - before.days;
+    const note = $('#readNote'); note.textContent = gain > 0 ? `验证 AI 刚用它让出了 ${fmtD(gain)} 天` : ''; note.classList.add('on');
+  }, 2500);
+  setTimeout(() => aic.classList.remove('on'), 3900);
+}
+$('#say').addEventListener('click', growTool);
+
+let phase = 1, seenWork = 0, workNear = false;
+function stepWork(dt) {
+  const r = work.getBoundingClientRect();
+  workNear = !(r.bottom < -200 || r.top > VH + 200);
+  if (!workNear) return;
+  const p = clamp(-r.top / Math.max(1, r.height - VH), 0, 1), ph = p > 0.5 ? 2 : 1;
+  if (ph !== phase) { phase = ph; work.dataset.phase = ph; }
+  const settled = r.top < VH * 0.12 && r.bottom > VH * 0.9;
+  if (settled && gh.state === 0 && !touched && !REDUCE && !Q.has('still')) { seenWork += dt; if (seenWork > 0.9) gh.state = 1; }
+  if (phase === 2 && !toolOn) { toolWait += dt; if (toolWait > 1.5) growTool(); }
+  today = Math.min(today + dt * 0.018, 11);
+  stepGhost(dt); easeBars(dt);
+}
+
+/* ───────── 余地：流在这里绕开，慢下来 ───────── */
+const clearing = $('#clearing'), treeEl = $('#tree'); let inClear = false, linger = 0;
+const SEASON_NOW = (() => { const m = new Date().getMonth(); return m >= 2 && m <= 4 ? 0 : m >= 5 && m <= 7 ? 1 : m >= 8 && m <= 10 ? 2 : 3; })();
+let season = SEASON_NOW;
+(function buildTree() {
+  let seed = 11; const R = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  let br = ''; const tips = [];
+  (function grow(x, y, a, len, w, d) {
+    const bend = (R() - 0.5) * 0.5, x2 = x + Math.cos(a) * len, y2 = y + Math.sin(a) * len;
+    const mx = x + Math.cos(a + bend) * len * 0.5, my = y + Math.sin(a + bend) * len * 0.5;
+    br += `<path d="M${x.toFixed(1)} ${y.toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}" stroke-width="${w.toFixed(2)}"/>`;
+    if (d < 3) tips.push([x2, y2]);
+    if (d <= 0 || len < 6) return;
+    const n = R() < 0.3 ? 3 : 2;
+    for (let i = 0; i < n; i++) grow(x2, y2, a + (i - (n - 1) / 2) * (0.62 + R() * 0.28) + (R() - 0.5) * 0.22, len * (0.66 + R() * 0.14), Math.max(0.6, w * 0.66), d - 1);
+  })(100, 194, -Math.PI / 2, 43, 3.4, 6);
+  const SE = [
+    [0.62, 1, ['#A9C08A', '#C5D29D', '#E6B9AB'], 1.5, 1.1],
+    [1, 2, ['#5E8A5B', '#78A06C', '#4F7A55'], 2.1, 1.5],
+    [0.8, 1, ['#D4522A', '#E08A3C', '#D9A441', '#B8472A'], 1.9, 1.5],
+    [0.07, 1, ['#C39A6E'], 1.7, 0.4],
+  ];
+  let lv = '';
+  SE.forEach((se, si) => {
+    lv += `<g class="lv${si === season ? ' on' : ''}" data-s="${si}">`;
+    for (const t of tips) for (let k = 0; k < se[1]; k++) if (R() < se[0]) lv += `<circle cx="${(t[0] + (R() - 0.5) * 9).toFixed(1)}" cy="${(t[1] + (R() - 0.5) * 9).toFixed(1)}" r="${(se[3] + R() * se[4]).toFixed(1)}" fill="${se[2][Math.floor(R() * se[2].length)]}" opacity="${(0.72 + R() * 0.28).toFixed(2)}"/>`;
+    lv += '</g>';
+  });
+  treeEl.innerHTML = `<line x1="72" y1="194.5" x2="128" y2="194.5" stroke="rgba(${INK},.35)" stroke-width="1"/><g class="br">${br}</g>${lv}`;
+})();
+function setSeason(i) { season = i; $$('.lv', treeEl).forEach((el) => el.classList.toggle('on', +el.dataset.s === i)); }
+clearing.addEventListener('pointerenter', () => { inClear = true; });
+clearing.addEventListener('pointerleave', () => { inClear = false; });
+function stepRoom(dt) {
+  const r = clearing.getBoundingClientRect(), mid = r.top + r.height / 2, vis = mid > VH * 0.22 && mid < VH * 0.78;
+  flowKT = vis ? (inClear ? 0.1 : 0.45) : 1;
+  if (vis) { linger += dt * (inClear ? 1.5 : 1); if (linger > 7) { linger = 0; setSeason((season + 1) % 4); } }
+}
+
+/* ───────── 开场与循环 ───────── */
+$$('[data-stone]').forEach(addStone);
+// 顶栏：往下读时让开，往回滚时回来
+const topEl = $('.top'); let lastY = scrollY;
+addEventListener('scroll', () => {
+  const y = scrollY, away = y > 120 && y > lastY - 2 ? (y > lastY + 2 ? true : topEl.classList.contains('away')) : false;
+  lastY = y; if (away === topEl.classList.contains('away')) return;
+  topEl.classList.toggle('away', away);
+  for (const s of stones) if (topEl.contains(s.el)) s.hide = away;
+}, { passive: true });
+io.observe(sheet);
+fit(); layoutPlan();
+if (!Q.has('plain')) addPebble('72vw', '60vh', true);
+if (Q.has('tool')) { work.dataset.phase = 2; growTool(); }
+let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { fit(); layoutPlan(); }, 80); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fit(); layoutPlan(); });
+let last = performance.now();
+function frame(now) {
+  const el = Math.min(1.5, (now - last) / 1000); last = now;
+  // 帧率再低，时间也照常走：逻辑按小步推进，画面每帧只画一次
+  const n = Math.max(1, Math.ceil(el / 0.034)), dt = el / n;
+  for (let i = 0; i < n; i++) {
+    flowK += (flowKT - flowK) * (1 - Math.exp(-dt * 2.2));
+    if (!REDUCE) T += dt * flowK;
+    clock += dt; if (mess > 0) mess = 1 - easeIO(clamp((clock - 0.5) / 1.7, 0, 1));
+    stepStones(dt); stepWork(dt); stepRoom(dt);
+  }
+  snapshot(); drawFlow(); if (workNear) drawPlan();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

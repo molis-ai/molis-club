@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Molis AI · 方案 J 七巧</title>
+<link rel="stylesheet" href="shared/base.css">
+<script src="shared/review.js"></script>
+<!--
+  方案 J「七巧」：整页只有同一副七巧板的七块。
+  文案来源：docs/studio-intro.md 与演讲稿原句。不是底稿原句的只有：
+    · 幽灵打字的那三个字「一条船」
+    · 输入框的无障碍标签「说一样东西」（屏幕上不显示）
+    · 页尾的「Molis AI」字标
+  评审参数：
+    ?calm            关掉自动演示（动手一幕不轮换、不幽灵打字、树不换季）
+    ?at=px           载入后滚到指定位置
+    ?scene=幕名      载入后滚到某一幕：open busy place hands tool duo1 duo2 tree prod rest end
+    ?pin=块名@x,y    载入即定住一块；块名 L1 L2 M S1 S2 Q P；x,y 为舞台内 0–1 的比例，或大于 1 的视口像素
+    ?say=一句话      工具一幕直接拼出这句话对应的图形
+    ?fig=图形名      强制所有幕都拼这个图形（核对图形库用）
+    ?season=0..3     树一幕固定在某个季节（春夏秋冬）
+-->
+<style>
+:root {
+  --ground: #211F1D; --ink: #F2EADB; --ink2: rgba(242, 234, 219, 0.62); --ink3: rgba(242, 234, 219, 0.34);
+  --zhu: #D4522A;
+}
+html { background: var(--ground); }
+body { color: var(--ink); overflow-x: hidden; }
+
+.top { position: fixed; left: 0; top: 0; z-index: 6; padding: 24px 6vw; font-weight: 500; font-size: 16px; letter-spacing: 0.02em; }
+
+/* 舞台：一张盖住整个视口的画布，只有七块（两副时十四块）能接住指针 */
+#sv { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 1; pointer-events: none; overflow: visible; }
+#sv .pc { pointer-events: auto; cursor: grab; touch-action: none; }
+#sv .pc.grab { cursor: grabbing; }
+#sv .pc polygon {
+  stroke: var(--ground); stroke-width: 2.4px; vector-effect: non-scaling-stroke; stroke-linejoin: round;
+  transform-box: fill-box; transform-origin: center;
+  transition: fill 1.3s var(--ease-in-out), transform 0.22s var(--ease-out);
+}
+#sv .pc:hover polygon, #sv .pc.grab polygon { transform: scale(1.05); }
+#sv .pc.pin polygon { fill: var(--zhu) !important; transition: fill 0.3s, transform 0.22s var(--ease-out); }
+#sv .b { opacity: 0; pointer-events: none; transition: opacity 0.5s; }
+#sv.duo .b { opacity: 1; }
+.veil { display: none; }
+
+.col { position: relative; z-index: 2; width: 42vw; padding: 0 2vw 0 6vw; }
+.sc { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; gap: 26px; padding: 12vh 0; }
+.sc h1 { font-weight: 500; font-size: clamp(40px, 4.7vw, 74px); line-height: 1.22; letter-spacing: 0.01em; }
+.sc .say { font-weight: 500; font-size: clamp(24px, 2.35vw, 36px); line-height: 1.55; letter-spacing: 0.01em; max-width: 15.5em; text-wrap: pretty; }
+.sc .sub { font-size: clamp(16px, 1.28vw, 19px); line-height: 1.9; color: var(--ink2); max-width: 25em; text-wrap: pretty; }
+.sc .sub + .sub { margin-top: -14px; }
+
+.ask { position: relative; max-width: 22em; }
+.ask input {
+  display: block; width: 100%; padding: 12px 0 13px; font-size: clamp(22px, 2vw, 30px); font-weight: 500;
+  border-bottom: 1.5px solid var(--ink3); border-radius: 0; caret-color: var(--ink); outline: none;
+}
+.ask input:focus { border-bottom-color: var(--ink); }
+.ask label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.three { display: grid; gap: 4px; font-size: clamp(17px, 1.4vw, 21px); line-height: 1.8; color: var(--ink2); }
+
+.prod { display: grid; gap: 4px; max-width: 26em; }
+.prod li { padding: 15px 0 16px; border-top: 1px solid rgba(242, 234, 219, 0.14); cursor: default; outline: none; color: var(--ink2); transition: color 0.25s; }
+.prod li:last-child { border-bottom: 1px solid rgba(242, 234, 219, 0.14); }
+.prod li b { display: block; font-weight: 500; font-size: clamp(19px, 1.65vw, 25px); letter-spacing: 0.01em; }
+.prod li span { display: block; margin-top: 5px; font-size: clamp(14px, 1.08vw, 16px); line-height: 1.75; }
+.prod li.on { color: var(--ink); }
+.prod li:focus-visible { box-shadow: -14px 0 0 -12px var(--ink); }
+
+.end { justify-content: center; }
+.foot { margin-top: 8vh; font-size: 14px; color: var(--ink3); display: flex; gap: 22px; }
+
+@media (max-width: 760px) {
+  .top { padding: 16px 22px; font-size: 15px; }
+  .veil { display: block; position: fixed; left: 0; top: 0; width: 100%; height: 46vh; z-index: 3; background: var(--ground); }
+  #sv { z-index: 4; }
+  .top { z-index: 6; }
+  .col { width: 100%; padding: 0 22px; }
+  .sc { justify-content: flex-start; padding: 52vh 0 6vh; gap: 20px; }
+  .sc h1 { font-size: 36px; }
+  .sc .say { font-size: 22px; }
+  .sc .sub { font-size: 15.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #sv .pc polygon, #sv .b, .prod li { transition: none; }
+}
+</style>
+</head>
+<body>
+<div class="top">Molis AI</div>
+<div class="veil" aria-hidden="true"></div>
+<svg id="sv" aria-hidden="true"></svg>
+
+<main class="col">
+  <section class="sc" data-scene="open">
+    <h1>技术，<br>回到人的尺度。</h1>
+    <p class="sub">Molis AI 是一间围绕工作、生活与体验研发 AI 产品的工作室。</p>
+  </section>
+
+  <section class="sc" data-scene="busy">
+    <p class="say">为什么我拥有了这么多能干的 AI，我自己依然这么忙？</p>
+    <p class="sub">AI 可以同时做很多件事，但我的注意力依然只有一份。</p>
+  </section>
+
+  <section class="sc" data-scene="place">
+    <p class="say">有没有可能，未来当我们想做一件事情的时候，一个适合做这件事情的工作环境，就能够围绕着我们逐渐形成？</p>
+    <p class="sub">这就是我们正在做的 Molis Work。一个人和 AI 共用的沉浸式工作空间。</p>
+  </section>
+
+  <section class="sc" data-scene="hands">
+    <p class="say">有时候，动手本身就是最准确的表达。</p>
+    <p class="sub">该变化的地方发生变化。</p>
+    <p class="sub">你亲手确定的部分，始终纹丝不动。</p>
+  </section>
+
+  <section class="sc" data-scene="tool">
+    <p class="say">要是有一个这样的工具就好了。</p>
+    <div class="ask">
+      <label for="ask">说一样东西</label>
+      <input id="ask" type="text" autocomplete="off" spellcheck="false" maxlength="24">
+    </div>
+    <div class="three">
+      <p>你可以使用它。</p>
+      <p>AI 可以使用它。</p>
+      <p>你的搭档可以使用它。</p>
+    </div>
+  </section>
+
+  <section class="sc" data-scene="duo1">
+    <p class="say">今天，两个人下载了完全相同的 Molis Work。</p>
+  </section>
+
+  <section class="sc" data-scene="duo2">
+    <p class="say">半年之后，他们把自己的电脑放在一起。</p>
+    <p class="sub">一个人的工作台长成了一间设计工作室，另一个人的工作台长成了一套适合自己业务的经营系统。</p>
+  </section>
+
+  <section class="sc" data-scene="tree">
+    <p class="say">有时候，我们费尽心思想替一个人省下几分钟。有时候，我们想让他愿意在一棵树旁多站几分钟。</p>
+    <p class="sub">这两件事，我们都觉得值得做。</p>
+  </section>
+
+  <section class="sc" data-scene="prod">
+    <ul class="prod">
+      <li tabindex="0" data-fig="hut" class="on"><b>Molis Work Desktop</b><span>人和 AI 共用的沉浸式工作空间。</span></li>
+      <li tabindex="0" data-fig="arrowR"><b>Molis Work CLI</b><span>Molis Work 的命令行工具。</span></li>
+      <li tabindex="0" data-fig="key"><b>Molis Link</b><span>用手机、平板或另一台电脑远程操作自己的 Mac。</span></li>
+      <li tabindex="0" data-fig="cup"><b>Drop Agent</b><span>Mac 菜单栏里的文件处理工具。</span></li>
+    </ul>
+  </section>
+
+  <section class="sc" data-scene="rest">
+    <p class="say">愿每个人，都有余地。</p>
+    <p class="sub">把事情做好之后，还能去生活、去体验、去创造。</p>
+  </section>
+
+  <section class="sc end" data-scene="end">
+    <p class="say">始终好奇，持续创造。</p>
+    <div class="foot"><span>Molis AI</span></div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var CALM = q.has('calm');
+  var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var S2 = Math.SQRT2;
+  var IDS = ['L1', 'L2', 'M', 'S1', 'S2', 'Q', 'P'];
+  var PAIRS = [['L1', 'L2'], ['S1', 'S2']];
+  var PERIOD = { L: 360, M: 360, S: 360, Q: 90, P: 180 };
+
+  /* 七块的本体：单位网格上的精确形状（整副拼成 4×4 的正方形） */
+  var CAN = { L: [[0, 0], [4, 0], [2, 2]], M: [[0, 0], [2, 0], [0, 2]], S: [[0, 0], [2, 0], [1, 1]], Q: [[0, -1], [1, 0], [0, 1], [-1, 0]], P: [[0, 0], [2, 0], [3, 1], [1, 1]] };
+  function cen(p) { var x = 0, y = 0; p.forEach(function (v) { x += v[0]; y += v[1]; }); return [x / p.length, y / p.length]; }
+  Object.keys(CAN).forEach(function (k) { var c = cen(CAN[k]); CAN[k] = CAN[k].map(function (v) { return [v[0] - c[0], v[1] - c[1]]; }); });
+
+  /* 图形库：每块按顶点给出（y 向上）。u:'B' 表示坐标乘 √2；base/turn 表示把另一个图形整体转一个角度（逆时针，45° 的倍数）。
+     每个图形都用脚本核对过：七块各自全等、两两不重叠。 */
+  var FIGS = {
+    square: { u: 'A', p: { L1: [[0,0],[4,0],[2,2]], L2: [[0,0],[0,4],[2,2]], M: [[4,2],[4,4],[2,4]], S1: [[4,0],[4,2],[3,1]], Q: [[2,2],[3,1],[4,2],[3,3]], S2: [[2,2],[3,3],[1,3]], P: [[0,4],[1,3],[3,3],[2,4]] } },
+    house: { u: 'B', p: { L1: [[0,0],[2,0],[0,2]], L2: [[2,0],[2,2],[0,2]], Q: [[2,0],[3,0],[3,1],[2,1]], S1: [[2,1],[3,1],[2,2]], S2: [[3,1],[3,2],[2,2]], M: [[0,2],[2,2],[1,3]], P: [[1,3],[2,2],[3,2],[2,3]] } },
+    hut: { u: 'B', p: { L1: [[0,1],[2,1],[2,3]], L2: [[2,1],[4,1],[2,3]], Q: [[0,0],[1,0],[1,1],[0,1]], S1: [[1,0],[2,1],[1,1]], M: [[1,0],[3,0],[2,1]], P: [[2,1],[3,0],[4,0],[3,1]], S2: [[4,0],[4,1],[3,1]] } },
+    tree: { u: 'B', p: { Q: [[-0.5,-1],[0.5,-1],[0.5,0],[-0.5,0]], L1: [[-2,0],[0,0],[0,2]], L2: [[0,0],[2,0],[0,2]], P: [[-1.5,2],[-0.5,2],[0.5,3],[-0.5,3]], S1: [[-0.5,2],[0.5,2],[0.5,3]], S2: [[0.5,2],[1.5,2],[0.5,3]], M: [[-1,3],[1,3],[0,4]] } },
+    boat: { u: 'B', p: { P: [[0,1],[1,0],[2,0],[1,1]], M: [[1,1],[3,1],[2,0]], S1: [[2,0],[3,0],[3,1]], S2: [[3,0],[4,1],[3,1]], Q: [[1,1],[2,1],[2,2],[1,2]], L1: [[2,1],[4,1],[2,3]], L2: [[2,2],[2,4],[0,2]] } },
+    swan: { u: 'A', p: { L1: [[1,0],[5,0],[3,2]], L2: [[3,2],[5,0],[5,4]], P: [[1,0],[2,1],[2,3],[1,2]], Q: [[1,2],[2,3],[1,4],[0,3]], S1: [[0,3],[1,2],[-1,2]], M: [[5,0],[7,0],[5,2]], S2: [[5,2],[5,4],[6,3]] } },
+    cat: { u: 'A', p: { L1: [[0,0],[0,4],[2,2]], L2: [[0,0],[4,0],[2,2]], Q: [[1,3],[2,4],[1,5],[0,4]], S1: [[2,4],[1,5],[2,6]], S2: [[0,4],[1,5],[0,6]], M: [[2,2],[4,0],[4,2]], P: [[4,0],[5,1],[5,3],[4,2]] } },
+    runner: { u: 'A', p: { Q: [[1,9],[2,10],[1,11],[0,10]], L1: [[-1,9],[3,9],[1,7]], S1: [[3,9],[5,9],[4,10]], S2: [[-3,9],[-1,9],[-2,8]], L2: [[1,7],[3,5],[1,3]], M: [[1,7],[-1,5],[1,5]], P: [[-1,5],[1,5],[0,4],[-2,4]] } },
+    seated: { u: 'B', p: { S1: [[0,0],[1,0],[1,1]], S2: [[1,0],[2,1],[1,1]], M: [[1,0],[3,0],[2,1]], P: [[2,1],[3,0],[4,0],[3,1]], L1: [[1,1],[3,1],[1,3]], L2: [[3,1],[3,3],[1,3]], Q: [[1.5,3],[2.5,3],[2.5,4],[1.5,4]] } },
+    arrow: { u: 'B', p: { L1: [[1,-2],[3,-2],[1,0]], L2: [[3,-2],[3,0],[1,0]], P: [[0,0],[1,0],[2,1],[1,1]], S1: [[1,0],[2,0],[2,1]], Q: [[2,0],[3,0],[3,1],[2,1]], S2: [[3,0],[4,0],[3,1]], M: [[1,1],[3,1],[2,2]] } },
+    lamp: { u: 'B', p: { S1: [[0,0],[1,0],[1,1]], S2: [[1,0],[2,1],[1,1]], M: [[1,0],[3,0],[2,1]], P: [[2,1],[3,0],[4,0],[3,1]], Q: [[1.5,-1],[2.5,-1],[2.5,0],[1.5,0]], L1: [[0,-3],[2,-3],[2,-1]], L2: [[2,-3],[4,-3],[2,-1]] } },
+    pencil: { u: 'B', p: { M: [[0,3],[2,3],[1,4]], L1: [[0,1],[2,1],[0,3]], L2: [[2,1],[2,3],[0,3]], S1: [[0,0],[1,1],[0,1]], P: [[0,0],[1,0],[2,1],[1,1]], S2: [[1,0],[2,0],[2,1]], Q: [[0.5,-1],[1.5,-1],[1.5,0],[0.5,0]] } },
+    rocketUp: { u: 'B', p: { M: [[0,2],[2,2],[1,3]], L1: [[0,0],[2,0],[0,2]], L2: [[2,0],[2,2],[0,2]], S1: [[0,0],[-1,0],[0,1]], S2: [[2,0],[3,0],[2,1]], Q: [[0.5,-1],[1.5,-1],[1.5,0],[0.5,0]], P: [[-0.5,-2],[0.5,-2],[1.5,-1],[0.5,-1]] } },
+    key: { u: 'B', p: { L1: [[0,0],[2,0],[0,2]], L2: [[2,0],[2,2],[0,2]], Q: [[2,0.5],[3,0.5],[3,1.5],[2,1.5]], S1: [[3,0.5],[4,1.5],[3,1.5]], P: [[3,0.5],[4,0.5],[5,1.5],[4,1.5]], S2: [[4,0.5],[5,0.5],[5,1.5]], M: [[3,0.5],[5,0.5],[4,-0.5]] } },
+    desk: { u: 'B', p: { Q: [[0,0],[1,0],[1,1],[0,1]], S1: [[1,0],[2,1],[1,1]], M: [[1,0],[3,0],[2,1]], P: [[2,1],[3,0],[4,0],[3,1]], S2: [[4,0],[4,1],[3,1]], L1: [[0,0],[2,0],[0,-2]], L2: [[4,0],[2,0],[4,-2]] } },
+    cup: { u: 'B', p: { P: [[0,1],[1,0],[2,0],[1,1]], M: [[1,1],[3,1],[2,0]], S1: [[2,0],[3,0],[3,1]], S2: [[3,0],[4,1],[3,1]], L1: [[0,-2],[2,-2],[2,0]], L2: [[2,-2],[4,-2],[2,0]], Q: [[1.5,1.7],[2.5,1.7],[2.5,2.7],[1.5,2.7]] } },
+    mountain: { u: 'A', p: { L1: [[0,0],[4,0],[2,2]], L2: [[4,0],[8,0],[6,2]], Q: [[4,0],[5,1],[4,2],[3,1]], M: [[2,2],[4,4],[4,2]], S1: [[3,1],[2,2],[4,2]], P: [[5,1],[5,3],[4,4],[4,2]], S2: [[5,1],[6,2],[5,3]] } },
+    arrowR: { base: 'arrow', turn: -90 },
+    pen: { base: 'pencil', turn: 135 },
+    rocket: { base: 'rocketUp', turn: -45 }
+  };
+
+  function fit(type, pts) {
+    var c = cen(pts), flips = [1, -1];
+    for (var fi = 0; fi < 2; fi++) for (var r = 0; r < 8; r++) {
+      var a = r * Math.PI / 4, ca = Math.cos(a), sa = Math.sin(a), f = flips[fi];
+      var w = CAN[type].map(function (v) { var x = v[0] * f, y = v[1]; return [c[0] + x * ca - y * sa, c[1] + x * sa + y * ca]; });
+      if (pts.every(function (p) { return w.some(function (o) { return Math.abs(p[0] - o[0]) + Math.abs(p[1] - o[1]) < 1e-6; }); })) return { x: c[0], y: c[1], r: r * 45, f: f };
+    }
+    throw new Error('七巧板图形里有一块对不上：' + type);
+  }
+  var FIG = {};
+  Object.keys(FIGS).forEach(function (name) {
+    var d = FIGS[name], turn = 0;
+    if (d.base) { turn = d.turn; d = FIGS[d.base]; }
+    var k = d.u === 'B' ? S2 : 1, a = turn * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
+    var pose = {}, x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    IDS.forEach(function (id) {
+      var pts = d.p[id].map(function (v) { var X = v[0] * k, Y = v[1] * k; return [X * ca - Y * sa, -(X * sa + Y * ca)]; });
+      pts.forEach(function (v) { x0 = Math.min(x0, v[0]); x1 = Math.max(x1, v[0]); y0 = Math.min(y0, v[1]); y1 = Math.max(y1, v[1]); });
+      pose[id] = fit(id[0], pts);
+    });
+    var cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    IDS.forEach(function (id) { pose[id].x -= cx; pose[id].y -= cy; });
+    FIG[name] = { pose: pose, hw: (x1 - x0) / 2, hh: (y1 - y0) / 2 };
+  });
+
+  /* 颜色：七块高饱和平涂，没有红。朱色只在被人定住的那一块上。 */
+  var TOY = { L1: '#2F5FE0', L2: '#F4C430', M: '#2AAE74', S1: '#5CC8EC', S2: '#C9B8F0', Q: '#F2EADB', P: '#8A63D2' };
+  var SEASONS = [
+    { L1: '#7ED08B', L2: '#A8DE7A', P: '#C9E88A', S1: '#8FD6A0', S2: '#DDF0A6', M: '#B6E38F', Q: '#9C7A56' },
+    { L1: '#1F8F5F', L2: '#2AAE74', P: '#1C7A58', S1: '#34B57E', S2: '#249A69', M: '#187452', Q: '#7E6146' },
+    { L1: '#E9B62C', L2: '#F4C430', P: '#D99A1E', S1: '#F0D264', S2: '#E3A728', M: '#C98A1A', Q: '#7E6146' },
+    { L1: '#DCE6EE', L2: '#C5D6E4', P: '#B4C9DB', S1: '#E9F0F5', S2: '#D2DFEA', M: '#F3F6F8', Q: '#6F6259' }
+  ];
+
+  /* 舞台与七块 */
+  var sv = document.getElementById('sv'), NS = 'http://www.w3.org/2000/svg';
+  var A = {}, B = {};
+  function mk(set, id, cls) {
+    var g = document.createElementNS(NS, 'g'), p = document.createElementNS(NS, 'polygon');
+    g.setAttribute('class', 'pc ' + cls);
+    p.setAttribute('points', CAN[id[0]].map(function (v) { return v[0].toFixed(5) + ',' + v[1].toFixed(5); }).join(' '));
+    p.style.fill = TOY[id];
+    g.appendChild(p); sv.appendChild(g);
+    set[id] = { id: id, g: g, poly: p, x: 0, y: 0, r: 0, f: 1, k: 1, tw: null };
+  }
+  IDS.forEach(function (id) { mk(B, id, 'b'); });
+  IDS.forEach(function (id) { mk(A, id, 'a'); });
+
+  var W, H, R, Z, U, NARROW;
+  function measure() {
+    W = window.innerWidth; H = window.innerHeight; NARROW = W <= 760;
+    R = NARROW ? { l: 0, r: W, t: 34, b: H * 0.46 } : { l: W * 0.42, r: W, t: 0, b: H };
+    R.w = R.r - R.l; R.h = R.b - R.t;
+    Z = { l: R.l + R.w * 0.13, r: R.r - R.w * 0.13, t: R.t + R.h * 0.13, b: R.b - R.h * 0.13 };
+    U = Math.min(R.w / 11, R.h / 11.5);
+  }
+  function draw(s) { s.g.setAttribute('transform', 'translate(' + s.x.toFixed(2) + ' ' + s.y.toFixed(2) + ') rotate(' + s.r.toFixed(3) + ') scale(' + (s.f * s.k * U).toFixed(4) + ' ' + (s.k * U).toFixed(4) + ')'); }
+
+  /* 动效：每块各自飞，带一点过冲；随时可以被抓住打断 */
+  var raf = 0, drag = null;
+  function back(t) { var c = 1.05, u = t - 1; return 1 + (c + 1) * u * u * u + c * u * u; }
+  function outCubic(t) { var u = 1 - t; return 1 - u * u * u; }
+  function kick() { if (!raf) raf = requestAnimationFrame(tick); }
+  function tick(now) {
+    raf = 0; var busy = false;
+    [B, A].forEach(function (set) { IDS.forEach(function (id) {
+      var s = set[id], tw = s.tw; if (!tw) return;
+      var t = (now - tw.t0) / tw.dur;
+      if (t < 0) { busy = true; return; }
+      if (t >= 1) { t = 1; s.tw = null; } else busy = true;
+      var e = back(t), e2 = outCubic(t);
+      if (!(drag && drag.s === s)) { s.x = tw.x0 + (tw.x1 - tw.x0) * e; s.y = tw.y0 + (tw.y1 - tw.y0) * e; }
+      s.r = tw.r0 + (tw.r1 - tw.r0) * e2; s.f = tw.f0 + (tw.f1 - tw.f0) * e2; s.k = tw.k0 + (tw.k1 - tw.k0) * e2;
+      draw(s);
+    }); });
+    if (busy) kick();
+  }
+  function go(s, to, delay, instant) {
+    var per = PERIOD[s.id[0]], r1 = to.r + Math.round((s.r - to.r) / per) * per;
+    if (instant || RM) { s.tw = null; if (!(drag && drag.s === s)) { s.x = to.x; s.y = to.y; } s.r = r1; s.f = to.f; s.k = to.k; draw(s); return; }
+    s.tw = { x0: s.x, y0: s.y, r0: s.r, f0: s.f, k0: s.k, x1: to.x, y1: to.y, r1: r1, f1: to.f, k1: to.k, t0: performance.now() + delay, dur: 820 };
+    kick();
+  }
+
+  /* 摆放：没有定住的块时居中；有定住的块时，整个图形平移到让那一块正好落在它被放下的地方 */
+  var pin = null;
+  function fitK(px, py, sp, F, kmax) {
+    var k = kmax, m = 12;
+    function lim(room, ext) { if (ext > 0.01) k = Math.min(k, room / (ext * U)); }
+    lim(px - R.l - m, sp.x + F.hw); lim(R.r - m - px, F.hw - sp.x);
+    lim(py - R.t - m, sp.y + F.hh); lim(R.b - m - py, F.hh - sp.y);
+    return Math.max(0.4, k);
+  }
+  function place(set, name, o) {
+    var F = FIG[name], map = {}, K = o.K, ox = o.cx, oy = o.cy, p = o.pin;
+    IDS.forEach(function (id) { map[id] = id; });
+    if (p) {
+      var slot = p.id, pair = PAIRS.filter(function (x) { return x.indexOf(p.id) >= 0; })[0];
+      if (pair) { var other = pair[0] === p.id ? pair[1] : pair[0]; if (fitK(p.x, p.y, F.pose[other], F, o.K) > fitK(p.x, p.y, F.pose[p.id], F, o.K) + 0.01) { map[p.id] = other; map[other] = p.id; slot = other; } }
+      K = fitK(p.x, p.y, F.pose[slot], F, o.K);
+      ox = p.x - K * U * F.pose[slot].x; oy = p.y - K * U * F.pose[slot].y;
+    }
+    PAIRS.forEach(function (pr) {
+      if (p && pr.indexOf(p.id) >= 0) return;
+      var a = pr[0], b = pr[1];
+      function d(id, sl) { var q2 = F.pose[sl], tx = ox + K * U * q2.x, ty = oy + K * U * q2.y; return (set[id].x - tx) * (set[id].x - tx) + (set[id].y - ty) * (set[id].y - ty); }
+      if (d(a, b) + d(b, a) < d(a, a) + d(b, b) - 1) { map[a] = b; map[b] = a; }
+    });
+    var out = {};
+    IDS.forEach(function (id, i) {
+      var q2 = F.pose[map[id]];
+      out[id] = { x: ox + K * U * q2.x, y: oy + K * U * q2.y, r: q2.r, f: q2.f, k: K };
+      go(set[id], out[id], i * 45, o.instant);
+    });
+    return out;
+  }
+
+  /* 幕 */
+  var scene = 'open', wasDuo = false, FORCE = q.get('fig');
+  var CYCLE = ['swan', 'boat', 'cat', 'rocket', 'lamp', 'key'], cyc = 0, cycT = 0;
+  var toolFig = null, prodFig = 'hut', season = 0, seaT = 0;
+  if (FORCE && !FIG[FORCE]) FORCE = null;
+
+  function paint() {
+    var pal = scene === 'tree' && !FORCE ? SEASONS[season] : TOY;
+    IDS.forEach(function (id) { A[id].poly.style.fill = pal[id]; });
+  }
+  function show(instant) {
+    var fa, fb = null;
+    switch (scene) {
+      case 'busy': fa = 'runner'; break;
+      case 'place': fa = 'hut'; break;
+      case 'hands': fa = CYCLE[cyc % CYCLE.length]; break;
+      case 'tool': fa = toolFig || 'square'; break;
+      case 'duo1': fa = 'square'; fb = 'square'; break;
+      case 'duo2': fa = 'pen'; fb = 'house'; break;
+      case 'tree': fa = 'tree'; break;
+      case 'prod': fa = prodFig; break;
+      case 'rest': fa = 'seated'; break;
+      default: fa = 'square';
+    }
+    if (FORCE) { fa = FORCE; fb = null; }
+    var duo = !!fb, cy = R.t + R.h / 2;
+    sv.classList.toggle('duo', duo);
+    if (duo && !wasDuo) IDS.forEach(function (id) { var a = A[id], b = B[id]; b.x = a.x; b.y = a.y; b.r = a.r; b.f = a.f; b.k = a.k; b.tw = null; draw(b); });
+    if (duo) {
+      var left = !pin || pin.x < R.l + R.w / 2;
+      place(A, fa, { K: 0.56, cx: R.l + R.w * (left ? 0.27 : 0.73), cy: cy, pin: pin, instant: instant });
+      place(B, fb, { K: 0.56, cx: R.l + R.w * (left ? 0.73 : 0.27), cy: cy, instant: instant });
+    } else {
+      var t = place(A, fa, { K: 1, cx: R.l + R.w / 2, cy: cy, pin: pin, instant: instant });
+      if (wasDuo) IDS.forEach(function (id, i) { go(B[id], t[id], i * 45, instant); });
+    }
+    wasDuo = duo;
+    paint();
+  }
+
+  function setPin(p) {
+    pin = p;
+    IDS.forEach(function (id) { A[id].g.classList.toggle('pin', !!p && p.id === id); });
+  }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  IDS.forEach(function (id) {
+    var s = A[id], g = s.g;
+    g.addEventListener('pointerdown', function (e) {
+      if (e.button) return;
+      e.preventDefault();
+      try { g.setPointerCapture(e.pointerId); } catch (err) {}
+      drag = { id: id, s: s, dx: e.clientX - s.x, dy: e.clientY - s.y, sx: e.clientX, sy: e.clientY, moved: false };
+      g.classList.add('grab'); sv.appendChild(g);
+    });
+    g.addEventListener('pointermove', function (e) {
+      if (!drag || drag.id !== id) return;
+      if (!drag.moved && Math.abs(e.clientX - drag.sx) + Math.abs(e.clientY - drag.sy) > 4) drag.moved = true;
+      if (!drag.moved) return;
+      s.x = clamp(e.clientX - drag.dx, Z.l, Z.r); s.y = clamp(e.clientY - drag.dy, Z.t, Z.b);
+      draw(s);
+    });
+    function end() {
+      if (!drag || drag.id !== id) return;
+      var d = drag; drag = null; g.classList.remove('grab');
+      if (!d.moved && pin && pin.id === id) setPin(null);
+      else setPin({ id: id, x: clamp(s.x, R.l + R.w * 0.05, R.r - R.w * 0.05), y: clamp(s.y, R.t + R.h * 0.05, R.b - R.h * 0.05) });
+      show();
+    }
+    g.addEventListener('pointerup', end);
+    g.addEventListener('pointercancel', end);
+  });
+
+  /* 滚到哪一幕 */
+  var secs = [].slice.call(document.querySelectorAll('.sc'));
+  function probe() {
+    var y = H * (NARROW ? 0.74 : 0.5), found = scene;
+    for (var i = 0; i < secs.length; i++) { var b = secs[i].getBoundingClientRect(); if (b.top <= y && b.bottom > y) { found = secs[i].dataset.scene; break; } }
+    if (found !== scene) enter(found);
+  }
+  function enter(name, instant) {
+    scene = name;
+    clearInterval(cycT); clearInterval(seaT); clearTimeout(ghostT);
+    if (name === 'hands') { if (!CALM) cycT = setInterval(function () { if (drag || document.hidden) return; cyc++; show(); }, RM ? 5200 : 3200); }
+    if (name === 'tree') { if (!q.has('season')) season = 0; if (!CALM && !q.has('season')) seaT = setInterval(function () { if (document.hidden) return; season = (season + 1) % 4; paint(); }, 7000); }
+    if (name === 'tool') armGhost();
+    show(instant);
+  }
+  var scT = 0;
+  window.addEventListener('scroll', function () { if (!scT) scT = requestAnimationFrame(function () { scT = 0; probe(); }); }, { passive: true });
+  window.addEventListener('resize', function () {
+    measure();
+    if (pin) { pin.x = clamp(pin.x, Z.l, Z.r); pin.y = clamp(pin.y, Z.t, Z.b); }
+    show(true); probe();
+  });
+
+  /* 工具一幕：说一样东西，七块拼成它。这里没有模型，只是关键词对到图形库。 */
+  var WORDS = [
+    ['boat', /船|帆|海|航|舟/], ['cat', /猫|喵/], ['tree', /树|林|森|松|见过/], ['swan', /鸟|天鹅|鹅|鸭|鹤/],
+    ['hut', /房|屋|家|店|工作室|工作台|空间|铺/], ['runner', /跑|忙|赶|运动|舞/], ['lamp', /灯|光|夜|亮/],
+    ['pen', /笔|写|画|文|设计|稿/], ['arrowR', /箭|方向|目标|增长/], ['key', /钥匙|锁|门|密码|权限/],
+    ['rocket', /火箭|飞|梦|大事|公司|创业|发射/], ['mountain', /山|金字塔/], ['desk', /桌|桥/], ['cup', /杯|碗|酒|奖/],
+    ['seated', /坐|休|歇|闲|下午|余地|人/], ['square', /方|七巧|盒|箱/]
+  ];
+  var SPARE = ['lamp', 'key', 'pen', 'arrowR', 'rocket', 'cup'];
+  function lookup(t) {
+    for (var i = 0; i < WORDS.length; i++) if (WORDS[i][1].test(t)) return WORDS[i][0];
+    var h = 0; for (var j = 0; j < t.length; j++) h = (h * 31 + t.charCodeAt(j)) >>> 0;
+    return SPARE[h % SPARE.length];
+  }
+  var inp = document.getElementById('ask'), ghostT = 0, ghosting = false, typed = false, makeT = 0, composing = false;
+  function make(t) { t = (t || '').trim(); toolFig = t ? lookup(t) : null; if (scene === 'tool') show(); }
+  function armGhost() {
+    clearTimeout(ghostT);
+    if (CALM || typed || inp.value) return;
+    ghostT = setTimeout(function () {
+      if (scene !== 'tool' || document.activeElement === inp || inp.value) return;
+      var txt = '一条船', i = 0; ghosting = true;
+      (function step() {
+        if (!ghosting) return;
+        i = RM ? txt.length : i + 1; inp.value = txt.slice(0, i);
+        if (i < txt.length) ghostT = setTimeout(step, 170);
+        else { ghosting = false; ghostT = setTimeout(function () { make(inp.value); }, 380); }
+      })();
+    }, 2600);
+  }
+  inp.addEventListener('focus', function () { clearTimeout(ghostT); if (ghosting) { ghosting = false; inp.value = ''; } });
+  inp.addEventListener('compositionstart', function () { composing = true; });
+  inp.addEventListener('compositionend', function () { composing = false; typed = true; clearTimeout(makeT); makeT = setTimeout(function () { make(inp.value); }, 500); });
+  inp.addEventListener('input', function () { if (composing) return; typed = true; clearTimeout(makeT); makeT = setTimeout(function () { make(inp.value); }, 650); });
+  inp.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !composing && !e.isComposing) { clearTimeout(makeT); make(inp.value); } });
+
+  /* 产品：指到哪一件，七块拼成它 */
+  var prods = [].slice.call(document.querySelectorAll('.prod li'));
+  prods.forEach(function (li) {
+    function on() { if (prodFig === li.dataset.fig && li.classList.contains('on')) return; prodFig = li.dataset.fig; prods.forEach(function (o) { o.classList.toggle('on', o === li); }); if (scene === 'prod') show(); }
+    li.addEventListener('pointerenter', on); li.addEventListener('focus', on); li.addEventListener('click', on);
+  });
+
+  /* 起步 */
+  measure();
+  if (q.has('season')) season = (parseInt(q.get('season'), 10) || 0) % 4;
+  if (q.has('say')) { inp.value = q.get('say'); typed = true; toolFig = lookup(inp.value); }
+  show(true);
+  if (q.has('pin')) {
+    var m = /^(L1|L2|M|S1|S2|Q|P)@([\d.]+),([\d.]+)$/.exec(q.get('pin'));
+    if (m) { var px = +m[2], py = +m[3]; if (px <= 1 && py <= 1) { px = R.l + R.w * px; py = R.t + R.h * py; } setPin({ id: m[1], x: px, y: py }); sv.appendChild(A[m[1]].g); show(true); }
+  }
+  window.addEventListener('load', function () {
+    if (q.has('at')) { document.documentElement.style.scrollBehavior = 'auto'; window.scrollTo(0, parseFloat(q.get('at')) || 0); }
+    if (q.has('scene')) { var tg = document.querySelector('.sc[data-scene="' + q.get('scene') + '"]'); if (tg) { var tb = tg.getBoundingClientRect(); window.scrollTo(0, Math.max(0, tb.top + window.scrollY + (NARROW ? 0 : (tb.height - H) / 2))); } }
+    var y = H * (NARROW ? 0.74 : 0.5);
+    for (var i = 0; i < secs.length; i++) { var b = secs[i].getBoundingClientRect(); if (b.top <= y && b.bottom > y) { enter(secs[i].dataset.scene, true); break; } }
+  });
+  window.__j = { A: A, B: B, pin: function () { return pin; }, scene: function () { return scene; }, figs: Object.keys(FIG) };
+})();
+</script>
+</body>
+</html>

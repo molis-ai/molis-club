@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Molis AI · 方案 I 人字旁</title>
+<link rel="stylesheet" href="shared/base.css">
+<script src="shared/review.js"></script>
+<!--
+  方案 I「人字旁」
+  规则：整页只有一个朱色的「亻」，它就是访客。它站到哪个部件旁边，那里才成一个字。
+  非底稿文案（我的提案）：
+    · 用哪些字：件 / 信 / 付 / 休 / 们 / 你，以及四件产品各配的一个字 作 / 使 / 传 / 代
+    · 等你定的那一件：「试吃会放周四，还是周五？」及选项
+    · 树旁那行统计：「你在这棵树旁站了 N 秒。做成 N 件，没有一件叫过你。有 1 件等你。」
+  评审参数：?at=open|busy|trust|hand|calm|rest|us|prod|end  ?calm（不自动来回跑）  ?ff=秒（树旁快进）  ?pick=周四|周五  ?still（关掉过渡，截图用）
+-->
+<style>
+  :root {
+    --zhu: #D4522A; --ink: #1E1F21; --cream: #F3EFE4; --yellow: #EFC23A; --sky: #C9D9E3; --green: #1D4A39; --leaf: #9CC7AB;
+    --g: min(62vh, 42vw);
+  }
+  html { scroll-behavior: auto; }
+  body { background: var(--cream); color: var(--ink); overflow-x: hidden; }
+
+  .mark { position: fixed; left: 7vw; top: 30px; z-index: 6; font: 500 15px/1 "Jost", sans-serif; letter-spacing: 0.06em; color: var(--markc, var(--ink)); transition: color 0.4s; }
+
+  .sc { position: relative; min-height: 100vh; padding: 13vh 7vw 11vh; background: var(--bg, var(--cream)); color: var(--fg, var(--ink)); display: grid; align-items: center; overflow: hidden; }
+  .sc.side { grid-template-columns: auto minmax(0, 1fr); column-gap: 6vw; }
+  .sc.side.flip { grid-template-columns: minmax(0, 1fr) auto; }
+  .sc.stack { grid-template-rows: auto auto auto; row-gap: 5vh; align-content: center; }
+
+  h1 { font-weight: 500; font-size: clamp(40px, 5.6vw, 92px); line-height: 1.22; letter-spacing: 0.01em; }
+  h2 { font-weight: 500; font-size: clamp(22px, 2.5vw, 40px); line-height: 1.5; letter-spacing: 0.01em; max-width: 21em; text-wrap: balance; }
+  .tx p { font-size: clamp(15px, 1.2vw, 19px); line-height: 1.85; max-width: 28em; opacity: 0.74; text-wrap: pretty; }
+  .tx > * + * { margin-top: 1.3em; }
+
+  /* 字：rest 是除人字旁以外的部件，ren 是这个字自己的人字旁 */
+  .gl { position: relative; width: var(--s, var(--g)); aspect-ratio: 1; flex: none; color: var(--glc, currentColor); }
+  .gl i { position: absolute; inset: 0; background: currentColor; -webkit-mask: center / 100% 100% no-repeat; mask: center / 100% 100% no-repeat; opacity: 0; transition: opacity 0.35s; }
+  .ready .gl .rest { opacity: 1; }
+  .ready .gl[data-ren="ink"] .ren { opacity: 1; }
+  .ready .gl[data-ren="ghost"] .ren { opacity: 1; background: repeating-linear-gradient(-45deg, var(--zhu) 0 var(--h1, 3px), transparent var(--h1, 3px) var(--h2, 7.5px)); }
+  .ready .gl.here .ren { opacity: 0; }
+
+  /* 走的那一个：访客 */
+  #walker { position: absolute; left: 0; top: 0; width: var(--g); height: var(--g); transform-origin: 0 0; z-index: 5; pointer-events: none; color: var(--zhu); transition: transform 0.7s cubic-bezier(0.3, 1.22, 0.45, 1); will-change: transform; opacity: 0; }
+  .ready #walker { opacity: 1; }
+  #walker i { position: absolute; inset: 0; background: currentColor; -webkit-mask: center / 100% 100% no-repeat; mask: center / 100% 100% no-repeat; transition: opacity 0.28s, background-color 0.5s; }
+  #walker i.off { opacity: 0; }
+  #walker.cream { color: var(--cream); }
+
+  /* 开场：那个「人」就排在句子里，它一走，句子里空出一格 */
+  .open h1 { font-size: clamp(52px, 9vw, 168px); line-height: 1.2; letter-spacing: 0; white-space: nowrap; }
+  .open .tx p { margin-top: 2.2em; font-size: clamp(16px, 1.35vw, 21px); }
+  .gl.inl { display: inline-block; --s: 1.163em; vertical-align: -0.233em; margin: 0 -0.0815em; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* 五件事 */
+  .row { display: flex; justify-content: space-between; gap: 1vw; width: 100%; }
+  .cell { --s: min(15.4vw, 30vh); --h1: 2px; --h2: 5.5px; position: relative; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+  .cell .gl .rest { transition: opacity 0.3s; }
+  .busy .cell .gl .rest { opacity: 0.26; }
+  .ready .busy .cell .gl.here .rest { opacity: 1; }
+  .bar { width: 62%; height: 5px; margin-left: 22%; border-radius: 3px; background: color-mix(in srgb, currentColor 16%, transparent); overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: currentColor; border-radius: 3px; }
+  .busy .cell::after { content: ""; position: absolute; right: 12%; top: 4%; width: 9px; height: 9px; border-radius: 50%; background: var(--zhu); opacity: 0; transition: opacity 0.25s; }
+  .busy .cell.wait::after { opacity: 1; }
+  .busy h2 { max-width: none; }
+  .busy p, .calm p.tail { font-size: clamp(15px, 1.25vw, 20px); line-height: 1.8; opacity: 0.8; justify-self: end; text-align: right; max-width: 26em; }
+
+  /* 托付之后 */
+  .calm h2 { max-width: 26em; }
+  .calm .cell .gl .rest { opacity: 0.92; }
+  .calm .cell.waiting .gl .rest { opacity: 0.3; }
+  .ready .calm .cell.waiting .gl.here .rest { opacity: 0.92; }
+  .ask { position: absolute; left: 50%; top: 100%; transform: translateX(-42%); margin-top: 16px; display: flex; align-items: center; gap: 10px; white-space: nowrap; font-size: 15px; }
+  .ask::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--zhu); flex: none; }
+  .ask button { padding: 5px 14px; border-radius: 999px; border: 1px solid color-mix(in srgb, currentColor 40%, transparent); transition: background 0.2s, color 0.2s, border-color 0.2s; }
+  .ask button:hover, .ask button:focus-visible { background: var(--zhu); border-color: var(--zhu); color: #fff; outline: none; }
+  .ask .picked { color: var(--zhu); }
+  .calm .foot { display: flex; justify-content: space-between; align-items: baseline; gap: 4vw; margin-top: 7vh; }
+  .count { font: 400 clamp(15px, 1.25vw, 20px)/1.8 var(--font); opacity: 0.8; font-variant-numeric: tabular-nums; }
+  .count b { font-weight: 500; }
+
+  /* 树 */
+  .rest { --glc: var(--leaf); }
+  .grove { position: relative; display: flex; --s: min(46vh, 27vw); height: var(--s); }
+  .grove .more { position: absolute; top: 0; left: calc(var(--s) * var(--k)); opacity: 0; transform: translateY(3%); transition: opacity 1.4s, transform 1.4s var(--ease-out); }
+  .grove .more.on { opacity: 1; transform: none; }
+  .rest .tx { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 5vw; align-items: end; }
+  .rest .tx > * + * { margin-top: 0; }
+  .rest .tx p.lead { grid-column: 1; opacity: 0.7; margin-bottom: 0.5em; }
+  .rest .tx h2 { grid-column: 1; }
+  .rest .side { grid-column: 2; grid-row: 1 / span 2; align-self: end; }
+  .seen { font-size: clamp(18px, 1.7vw, 26px) !important; opacity: 0 !important; transition: opacity 1.6s; }
+  .seen.on { opacity: 0.95 !important; }
+  .stat { margin-top: 0.9em; font-variant-numeric: tabular-nums; min-height: 3.7em; }
+
+  /* 我们和你 */
+  .pair { display: flex; --s: min(46vh, 30vw); }
+  .pair .gl + .gl { margin-left: calc(var(--s) * -0.04); }
+
+  /* 四件产品 */
+  .row4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3vw; width: 100%; }
+  .pd { --s: min(17vw, 30vh); display: block; cursor: default; }
+  .pd .gl { margin-left: -6%; }
+  .pd h3 { margin-top: 18px; font: 500 clamp(16px, 1.4vw, 22px)/1.3 var(--font); letter-spacing: 0.01em; }
+  .pd p { margin-top: 8px; font-size: clamp(14px, 1.05vw, 16.5px); line-height: 1.75; opacity: 0.7; max-width: 17em; }
+
+  /* 结尾：余地 */
+  .end { grid-template-rows: 1fr auto; padding-bottom: 6vh; }
+  .end .gl { --s: min(20vh, 13vw); justify-self: center; align-self: center; }
+  .end .tx { display: flex; justify-content: space-between; align-items: end; gap: 4vw; }
+  .end .tx > * + * { margin-top: 0; }
+  .end .tx p { opacity: 0.9; text-align: right; }
+
+  @media (max-width: 760px) {
+    :root { --g: min(40vh, 74vw); }
+    .sc { padding: 12vh 6vw 9vh; }
+    .sc.side, .sc.side.flip { grid-template-columns: minmax(0, 1fr); row-gap: 5vh; }
+    .sc.side.flip .gl { order: -1; }
+    .cell { --s: 17vw; }
+    .ask { position: static; transform: none; flex-wrap: wrap; justify-content: center; white-space: normal; font-size: 13px; }
+    .calm .foot { flex-direction: column; gap: 2vh; }
+    .busy p, .calm p.tail { justify-self: start; text-align: left; }
+    .grove { --s: min(30vh, 40vw); }
+    .rest .tx { grid-template-columns: minmax(0, 1fr); }
+    .rest .side { grid-column: 1; grid-row: auto; margin-top: 1.4em; }
+    .pair { --s: 44vw; }
+    .row4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6vw 4vw; }
+    .pd { --s: 34vw; }
+    .end .tx { flex-direction: column; align-items: start; }
+    .end .tx p { text-align: left; }
+  }
+  .still *, .still #walker { transition: none !important; }
+  @media (prefers-reduced-motion: reduce) {
+    #walker { transition: none !important; }
+    .gl i, #walker i, .grove .more { transition: none; }
+  }
+</style>
+</head>
+<body>
+<a class="mark" href="index.html">Molis AI</a>
+<div id="walker" aria-hidden="true"><i class="off"></i><i class="off"></i></div>
+
+<main>
+  <section class="sc open" data-sc="open">
+    <div class="tx">
+      <h1>技术，<br>回到<span class="gl inl" data-ch="人" data-slot aria-hidden="true"></span><span class="sr">人</span>的尺度。</h1>
+      <p>Molis AI 是一间围绕工作、生活与体验研发 AI 产品的工作室。</p>
+    </div>
+  </section>
+
+  <section class="sc stack busy" data-sc="busy" style="--bg: var(--yellow)">
+    <h2>为什么我拥有了这么多能干的 AI，<br>我自己依然这么忙？</h2>
+    <div class="row" id="busyRow"></div>
+    <p>AI 可以同时做很多件事，但我的注意力依然只有一份。</p>
+  </section>
+
+  <section class="sc side flip trust" data-sc="trust">
+    <div class="tx">
+      <p>比如，大家还在原来的群里聊天，你说了一句话。</p>
+      <h2>「就按照我们刚才讨论的方向，先做一版出来吧。」</h2>
+      <p>这件事情就开始往前走了。</p>
+    </div>
+    <div class="gl" data-ch="信" data-slot aria-hidden="true"></div>
+  </section>
+
+  <section class="sc side hand" data-sc="hand" style="--bg: var(--sky)">
+    <div class="gl" data-ch="付" data-slot aria-hidden="true"></div>
+    <div class="tx">
+      <h2>判断归人，执行可以托付。</h2>
+      <p>只要我把那份账设成只读，哪怕 AI 理解错了我的意思，真的动手去改，工作环境本身也会拦住它。</p>
+      <p>而且，这件事情甚至没有必要再来打扰我。因为这个决定，我已经做过一次了。</p>
+    </div>
+  </section>
+
+  <section class="sc stack calm" data-sc="calm" style="--bg: var(--ink); --fg: var(--cream)">
+    <h2>哪怕我一整个下午都没有回来检查过一次，我曾经做出的那些决定，依然在这个工作环境里发挥着作用。</h2>
+    <div class="row" id="calmRow"></div>
+    <div class="foot">
+      <p class="count">做成 <b id="doneA">0</b> 件</p>
+      <p class="tail">而那些我还没有做出、也没有授权给任何人的重要决定，依然在等着我。</p>
+    </div>
+  </section>
+
+  <section class="sc stack rest" data-sc="rest" style="--bg: var(--green); --fg: #EDE8D6">
+    <div class="grove" aria-hidden="true">
+      <div class="gl" data-ch="休" data-slot></div>
+      <div class="gl more" data-ch="休" data-only="rest" style="--k: 0.56"></div>
+      <div class="gl more" data-ch="休" data-only="rest" style="--k: 1.12"></div>
+    </div>
+    <div class="tx">
+      <p class="lead">有时候，我们费尽心思想替一个人省下几分钟。</p>
+      <h2>有时候，我们想让他愿意在一棵树旁多站几分钟。</h2>
+      <div class="side">
+        <p class="seen" id="seen">「我也见过这棵树。」</p>
+        <p class="stat" id="restStat"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sc side us" data-sc="us">
+    <div class="pair" aria-hidden="true">
+      <div class="gl" data-ch="们" data-ren="ink"></div>
+      <div class="gl" data-ch="你" data-slot></div>
+    </div>
+    <div class="tx">
+      <h2>我们做自己用着舒服的产品，也想遇见和我们口味相投的你。</h2>
+      <p>我们曾是美团的同事。有人做产品，有人写代码、搭系统，有人做数据分析，也有人做运营、跟客户打交道。后来大家聚到 Molis，想一起做些自己真正想用的东西。</p>
+    </div>
+  </section>
+
+  <section class="sc prod" data-sc="prod">
+    <div class="row4" id="prodRow">
+      <div class="pd" tabindex="0"><div class="gl" data-ch="作" data-ren="ink"></div><h3>Molis Work Desktop</h3><p>人和 AI 共用的沉浸式工作空间。</p></div>
+      <div class="pd" tabindex="0"><div class="gl" data-ch="使" data-ren="ink"></div><h3>Molis Work CLI</h3><p>Molis Work 的命令行工具。</p></div>
+      <div class="pd" tabindex="0"><div class="gl" data-ch="传" data-ren="ink"></div><h3>Molis Link</h3><p>用手机、平板或另一台电脑远程操作自己的 Mac。</p></div>
+      <div class="pd" tabindex="0"><div class="gl" data-ch="代" data-ren="ink"></div><h3>Drop Agent</h3><p>Mac 菜单栏里的文件处理工具。</p></div>
+    </div>
+  </section>
+
+  <section class="sc end" data-sc="end" style="--bg: var(--zhu); --fg: var(--cream)">
+    <div class="gl" data-ch="人" data-slot aria-hidden="true"></div>
+    <div class="tx">
+      <h2>愿每个人，都有余地。</h2>
+      <p>把事情做好之后，还能去生活、去体验、去创造。<br>始终好奇，持续创造。</p>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var Q = new URLSearchParams(location.search);
+  var REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var CALM = Q.has('calm');
+  if (Q.has('still')) { document.documentElement.classList.add('still'); REDUCED = true; }
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  /* ---------- 五件事的格子 ---------- */
+  function cells(row, n) {
+    for (var i = 0; i < n; i++) {
+      var c = document.createElement(row.id === 'busyRow' ? 'button' : 'div');
+      c.className = 'cell';
+      c.innerHTML = '<div class="gl" data-ch="件"></div><div class="bar"><i></i></div>';
+      if (row.id === 'busyRow') c.setAttribute('aria-label', '第 ' + (i + 1) + ' 件事');
+      row.appendChild(c);
+    }
+    return $$('.cell', row);
+  }
+  var busyCells = cells($('#busyRow'), 5);
+  var calmCells = cells($('#calmRow'), 5);
+  var WAIT = 3;
+  calmCells.forEach(function (c, i) {
+    if (i === WAIT) {
+      c.classList.add('waiting');
+      c.insertAdjacentHTML('beforeend', '<div class="ask" id="ask"><span>试吃会放周四，还是周五？</span><button data-v="周四">周四</button><button data-v="周五">周五</button></div>');
+    } else {
+      $('.gl', c).dataset.ren = 'ghost';
+    }
+  });
+
+  /* ---------- 把字拆成「人字旁」和「其余」 ---------- */
+  var R = 720, M = {};
+  function build(ch) {
+    if (M[ch]) return M[ch];
+    var c = document.createElement('canvas'); c.width = c.height = R;
+    var x = c.getContext('2d', { willReadFrequently: true });
+    x.font = '500 ' + (R * 0.86) + 'px "Resource Han Rounded", "PingFang SC", sans-serif';
+    x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+    x.fillText(ch, R / 2, R * 0.8);
+    var img = x.getImageData(0, 0, R, R), d = img.data, N = R * R;
+    var lab = new Int32Array(N), st = new Int32Array(N), comps = [0];
+    for (var p = 0; p < N; p++) {
+      if (d[p * 4 + 3] > 90 && !lab[p]) {
+        var id = comps.length, sp = 0, cnt = 0, sx = 0, maxX = 0;
+        st[sp++] = p; lab[p] = id;
+        while (sp) {
+          var q = st[--sp], qx = q % R; cnt++; sx += qx; if (qx > maxX) maxX = qx;
+          if (qx + 1 < R && d[(q + 1) * 4 + 3] > 90 && !lab[q + 1]) { lab[q + 1] = id; st[sp++] = q + 1; }
+          if (qx > 0 && d[(q - 1) * 4 + 3] > 90 && !lab[q - 1]) { lab[q - 1] = id; st[sp++] = q - 1; }
+          if (q + R < N && d[(q + R) * 4 + 3] > 90 && !lab[q + R]) { lab[q + R] = id; st[sp++] = q + R; }
+          if (q - R >= 0 && d[(q - R) * 4 + 3] > 90 && !lab[q - R]) { lab[q - R] = id; st[sp++] = q - R; }
+        }
+        comps.push({ cx: sx / cnt / R, maxX: maxX / R, cnt: cnt });
+      }
+    }
+    var isRen = comps.map(function (k) { return !!k && k.cx < 0.32 && k.maxX < 0.44 && k.cnt > N * 0.004; });
+    /* 抗锯齿的边缘像素归给紧挨着的那一块 */
+    for (var pass = 0; pass < 4; pass++) {
+      for (var p2 = 0; p2 < N; p2++) {
+        if (lab[p2] || !d[p2 * 4 + 3]) continue;
+        var l = lab[p2 + 1] || lab[p2 - 1] || lab[p2 + R] || lab[p2 - R];
+        if (l) lab[p2] = -l;
+      }
+      for (var p3 = 0; p3 < N; p3++) if (lab[p3] < 0) lab[p3] = -lab[p3];
+    }
+    function cut(pick) {
+      var o = document.createElement('canvas'); o.width = o.height = R;
+      var ox = o.getContext('2d'), out = ox.createImageData(R, R), od = out.data;
+      for (var i = 0; i < N; i++) {
+        var a = d[i * 4 + 3];
+        if (a && pick(lab[i])) { od[i * 4 + 3] = a; }
+      }
+      ox.putImageData(out, 0, 0);
+      return 'url(' + o.toDataURL('image/png') + ')';
+    }
+    var hasRen = isRen.some(Boolean);
+    M[ch] = {
+      all: cut(function () { return true; }),
+      ren: hasRen ? cut(function (l) { return isRen[l]; }) : null,
+      rest: hasRen ? cut(function (l) { return !isRen[l]; }) : null
+    };
+    return M[ch];
+  }
+  function mask(el, url) { el.style.webkitMaskImage = url; el.style.maskImage = url; }
+  function paint() {
+    $$('.gl').forEach(function (g) {
+      var m = build(g.dataset.ch);
+      if (!m.ren) return; /* 「人」整个都是走的那一个 */
+      var rest = document.createElement('i'); rest.className = 'rest'; mask(rest, m.rest); g.appendChild(rest);
+      if (g.dataset.only !== 'rest') { var ren = document.createElement('i'); ren.className = 'ren'; mask(ren, m.ren); g.appendChild(ren); }
+    });
+  }
+
+  /* ---------- 走的那一个 ---------- */
+  var walker = $('#walker'), wl = walker.children, wi = 0, curMask = '', at = null, instant = true;
+  function setMask(url) {
+    if (url === curMask) return; curMask = url;
+    var next = wl[1 - wi]; mask(next, url); next.classList.remove('off'); wl[wi].classList.add('off'); wi = 1 - wi;
+  }
+  function dock(gl, o) {
+    o = o || {};
+    if (at && at !== gl) at.classList.remove('here');
+    at = gl; gl.classList.add('here');
+    var r = gl.getBoundingClientRect(), s = r.width / walker.offsetWidth;
+    walker.style.transitionDuration = (REDUCED || instant ? 0 : (o.dur == null ? 700 : o.dur)) + 'ms';
+    walker.style.transitionTimingFunction = o.dur != null && o.dur < 400 ? 'cubic-bezier(0.3, 0.9, 0.3, 1)' : '';
+    walker.style.transform = 'translate(' + (r.left + scrollX) + 'px,' + (r.top + scrollY) + 'px) scale(' + s + ')';
+    var m = build(gl.dataset.ch); setMask(m.ren || m.all);
+  }
+  function ghost(gl) { gl.dataset.ren = 'ghost'; }
+
+  /* ---------- 忙：一个人，五件事 ---------- */
+  var busy = { at: 0, prog: [0.18, 0.42, 0.07, 0.3, 0.12], left: [0, 0, 0, 0, 0], hold: 0, timer: 0, on: false };
+  function busyGo(i, hand) {
+    busy.at = i; busy.hold = hand ? performance.now() + 3200 : 0;
+    dock($('.gl', busyCells[i]), { dur: 260 });
+    busyCells.forEach(function (c, k) { if (k === i) { c.classList.remove('wait'); busy.left[k] = 0; } });
+  }
+  function busyNext() {
+    if (!busy.on) return;
+    if (!CALM && performance.now() > busy.hold) {
+      var best = -1, bestT = -1;
+      busy.left.forEach(function (t, k) { var w = k === busy.at ? -1 : t + Math.random() * 900; if (w > bestT) { bestT = w; best = k; } });
+      busyGo(best);
+    }
+    busy.timer = setTimeout(busyNext, 1150 + Math.random() * 650);
+  }
+  busyCells.forEach(function (c, i) { c.addEventListener('click', function () { if (busy.on) busyGo(i, true); }); });
+
+  /* ---------- 托付之后：定过的照做，没定的等你 ---------- */
+  var calm = { on: false, prog: [0.35, 0.7, 0.12, 0, 0.5], rate: [0.055, 0.038, 0.07, 0.05, 0.046], done: 0, decided: false };
+  function pick(v) {
+    if (calm.decided) return; calm.decided = true;
+    $('#ask').innerHTML = '<span class="picked">' + v + ' · 你定的</span>';
+    calmCells[WAIT].classList.remove('waiting');
+  }
+  $('#ask').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) pick(b.dataset.v); });
+
+  /* ---------- 树 ---------- */
+  var rest = { on: false, sec: parseFloat(Q.get('ff')) || 0 };
+  var more = $$('.grove .more'), seen = $('#seen'), stat = $('#restStat');
+  function restDraw() {
+    var s = Math.floor(rest.sec);
+    more[0].classList.toggle('on', s >= 7); more[1].classList.toggle('on', s >= 14);
+    seen.classList.toggle('on', s >= 7);
+    var t = '你在这棵树旁站了 ' + s + ' 秒。';
+    if (calm.done) t += '做成 ' + calm.done + ' 件，没有一件叫过你。';
+    if (calm.on && !calm.decided) t += '有 1 件等你。';
+    stat.textContent = t;
+  }
+
+  /* ---------- 每 100ms 走一步 ---------- */
+  var last = performance.now();
+  setInterval(function () {
+    var now = performance.now(), dt = Math.min(0.5, (now - last) / 1000); last = now;
+    if (busy.on) {
+      busy.prog[busy.at] += dt * 0.11; if (busy.prog[busy.at] >= 1) busy.prog[busy.at] = 0;
+      busyCells.forEach(function (c, k) {
+        if (k !== busy.at) { busy.left[k] += dt * 1000; if (busy.left[k] > 900) c.classList.add('wait'); }
+        $('.bar i', c).style.width = (busy.prog[k] * 100).toFixed(1) + '%';
+      });
+    }
+    if (calm.on) {
+      calmCells.forEach(function (c, k) {
+        if (k === WAIT && !calm.decided) return;
+        calm.prog[k] += dt * calm.rate[k];
+        if (calm.prog[k] >= 1) { calm.prog[k] = 0; calm.done++; }
+        $('.bar i', c).style.width = (calm.prog[k] * 100).toFixed(1) + '%';
+      });
+      $('#doneA').textContent = calm.done;
+    }
+    if (rest.on) { rest.sec += dt; }
+    restDraw();
+  }, 100);
+
+  /* ---------- 幕 ---------- */
+  var prodGl = $$('#prodRow .gl'), prodAt = 0;
+  var S = {
+    open: { enter: function () { dock($('.open .gl')); } },
+    busy: { enter: function () { busy.on = true; busyGo(busy.at); clearTimeout(busy.timer); busy.timer = setTimeout(busyNext, 1200); }, leave: function () { busy.on = false; clearTimeout(busy.timer); busyCells.forEach(function (c) { c.classList.add('wait'); }); } },
+    trust: { enter: function () { dock($('.trust .gl')); }, leave: function () { ghost($('.trust .gl')); } },
+    hand: { enter: function () { dock($('.hand .gl')); calm.on = true; }, leave: function () { ghost($('.hand .gl')); } },
+    calm: { enter: function () { calm.on = true; dock($('.gl', calmCells[WAIT])); }, leave: function () { if (calm.decided) ghost($('.gl', calmCells[WAIT])); } },
+    rest: { enter: function () { calm.on = true; rest.on = true; dock($('.rest .gl[data-slot]')); }, leave: function () { rest.on = false; } },
+    us: { enter: function () { dock($('.us .gl[data-slot]')); } },
+    prod: { enter: function () { dock(prodGl[prodAt]); } },
+    end: { enter: function () { walker.classList.add('cream'); dock($('.end .gl')); }, leave: function () { walker.classList.remove('cream'); } }
+  };
+  $$('#prodRow .pd').forEach(function (p, i) {
+    function go() { prodAt = i; if (cur === 'prod') dock(prodGl[i], { dur: 420 }); }
+    p.addEventListener('mouseenter', go); p.addEventListener('focus', go); p.addEventListener('click', go);
+  });
+
+  var secs = $$('.sc'), cur = null, tick = false;
+  function which() {
+    var mid = innerHeight * 0.5, name = secs[0].dataset.sc;
+    for (var i = 0; i < secs.length; i++) { var r = secs[i].getBoundingClientRect(); if (r.top <= mid && r.bottom > mid) { name = secs[i].dataset.sc; break; } if (r.top <= mid) name = secs[i].dataset.sc; }
+    return name;
+  }
+  function sync(force) {
+    var name = which();
+    if (name === cur && !force) return;
+    if (cur && cur !== name && S[cur].leave) S[cur].leave();
+    cur = name;
+    var sec = $('.sc[data-sc="' + name + '"]');
+    document.documentElement.style.setProperty('--markc', getComputedStyle(sec).color);
+    S[name].enter();
+  }
+  addEventListener('scroll', function () { if (tick) return; tick = true; requestAnimationFrame(function () { tick = false; sync(); }); }, { passive: true });
+  var rt = 0;
+  addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (at) dock(at, { dur: 0 }); }, 80); });
+
+  /* ---------- 开始 ---------- */
+  var chars = '人件信付休们你作使传代';
+  var fontReady = document.fonts && document.fonts.load ? document.fonts.load('500 100px "Resource Han Rounded"', chars) : Promise.resolve();
+  Promise.race([fontReady, new Promise(function (r) { setTimeout(r, 2500); })]).then(function () {
+    paint();
+    if (Q.has('pick')) pick(Q.get('pick'));
+    if (Q.has('at')) { var t = $('.sc[data-sc="' + Q.get('at') + '"]'); if (t) scrollTo(0, t.offsetTop); }
+    sync(true);
+    requestAnimationFrame(function () { document.documentElement.classList.add('ready'); requestAnimationFrame(function () { instant = false; }); });
+  });
+})();
+</script>
+</body>
+</html>

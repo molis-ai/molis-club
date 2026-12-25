@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Molis AI 首页 · B 线</title>
+<link rel="stylesheet" href="shared/base.css">
+<script src="shared/review.js"></script>
+<style>
+:root { --ground: #F4F2EC; --ink: #232527; --ink2: rgba(35, 37, 39, 0.66); --ink3: rgba(35, 37, 39, 0.42); --hair: rgba(35, 37, 39, 0.14); --zhu: #D4522A; }
+html { background: var(--ground); }
+body { color: var(--ink); font-size: 16px; line-height: 1.85; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 9vh 6vw 16vh; }
+header h1 { font-weight: 500; font-size: clamp(30px, 3.6vw, 50px); line-height: 1.25; letter-spacing: 0.01em; }
+header .meta { margin-top: 14px; font-size: 13px; color: var(--ink3); }
+header .lede { margin-top: 34px; max-width: 37em; font-size: 18px; font-weight: 300; line-height: 1.9; }
+.lede b { font-weight: 500; }
+
+.dir { display: grid; grid-template-columns: 250px 1fr; gap: 0 56px; padding: 54px 0 46px; border-top: 1px solid var(--hair); }
+.dirs { margin-top: 72px; }
+.dir h2 { font-weight: 500; font-size: 30px; line-height: 1.3; }
+.dir h2 small { display: block; font-size: 13px; font-weight: 400; color: var(--ink3); letter-spacing: 0.08em; margin-bottom: 6px; }
+.dir .open { display: inline-block; margin-top: 18px; font-size: 14px; padding: 5px 16px 6px; border: 1px solid var(--ink); border-radius: 99px; transition: background 0.25s, color 0.25s; }
+.dir .open:hover { background: var(--ink); color: var(--ground); }
+.dir .motto { font-size: 21px; line-height: 1.6; max-width: 26em; }
+.dir dl { margin: 22px 0 0; display: grid; grid-template-columns: 7.2em 1fr; gap: 12px 0; font-size: 15px; max-width: 46em; }
+.dir dt { color: var(--ink3); }
+.dir dd { margin: 0; color: var(--ink2); }
+.dir dd b { font-weight: 500; color: var(--ink); }
+.try { margin-top: 20px; font-size: 14px; color: var(--ink2); max-width: 46em; }
+.try span { display: inline-block; margin: 0 8px 6px 0; padding: 1px 11px 2px; border: 1px solid var(--hair); border-radius: 99px; }
+code { font-family: "SF Mono", ui-monospace, Menlo, monospace; font-size: 0.86em; background: rgba(35, 37, 39, 0.06); padding: 1px 6px; border-radius: 5px; }
+
+.verdict { border-top: 1px solid var(--ink); padding-top: 54px; display: grid; grid-template-columns: 250px 1fr; gap: 0 56px; }
+.verdict h2 { font-weight: 500; font-size: 30px; }
+.verdict .pick { font-size: 26px; line-height: 1.5; font-weight: 500; }
+.verdict .pick i { font-style: normal; color: var(--zhu); }
+.verdict p { margin-top: 18px; max-width: 42em; color: var(--ink2); }
+.verdict p b { font-weight: 500; color: var(--ink); }
+.verdict h3 { margin-top: 38px; font-weight: 500; font-size: 15px; color: var(--ink3); letter-spacing: 0.06em; }
+.notes { margin-top: 64px; padding-top: 30px; border-top: 1px solid var(--hair); font-size: 13.5px; color: var(--ink3); max-width: 60em; line-height: 1.9; }
+@media (max-width: 760px) {
+  .dir, .verdict { grid-template-columns: 1fr; gap: 20px; }
+  .dir dl { grid-template-columns: 1fr; gap: 2px 0; }
+  .dir dd { margin-bottom: 12px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Molis AI 首页 · B 线</h1>
+    <p class="meta">白纸起稿 · 第四轮 · 2026 年 12 月 24 日 · 只读了工作室底稿和演讲稿，没有看现版首页</p>
+    <p class="lede">前三轮的八个方向说的话不同，长相却是一家：纸底、墨字、朱点、一路往下滚。这一轮把长相也换掉，三个方向各用一种材料说话：<b>I 用字，J 用形，K 用纸的两面</b>。</p>
+  </header>
+
+  <div class="dirs">
+    <section class="dir" id="i">
+      <div>
+        <h2><small>I · 字</small>人字旁</h2>
+        <a class="open" href="i.html">打开原型</a>
+      </div>
+      <div>
+        <p class="motto">整页只有一个朱色的「亻」。它就是你。</p>
+        <dl>
+          <dt>母题</dt>
+          <dd>开场那句口号里，「人」字是朱色的。往下一滚，它离开句子，句子里空出一格；它变成人字旁去干活。站到「牛」旁边才成「件」，站到「言」旁边成「信」，站到「寸」旁边成「付」，最后走到「木」旁边，成「休」。托付之后，它定过的地方留下一道斜纹的影子：人走了，字还立着。每一屏是一张整色的海报。</dd>
+          <dt>只有 Molis</dt>
+          <dd>「技术，回到人的尺度。」这句话汉字里本来就写着：件、信、任、付、休、你、们，每一个都要有个人站在旁边才成字。<b>愿景在这里直接当版式规则用</b>，换一家公司这套规则就没有来处。</dd>
+          <dt>记住的瞬间</dt>
+          <dd>黄底上五个「牛」排成一排，只有一个「亻」来回跑：站到哪个旁边，哪个才成「件」，进度才走。再往下是墨绿的一屏，它走到「木」旁边站住，成了「休」；站够七秒，旁边多出一棵。</dd>
+        </dl>
+        <p class="try"><span>首屏往下滚一点，看「人」离开那句话</span><span>在五个「牛」里点一个</span><span>深色那一屏选周四或周五</span><span>在树旁站十四秒</span><span>悬停四件产品</span><span>滚到最后一屏</span></p>
+      </div>
+    </section>
+
+    <section class="dir" id="k">
+      <div>
+        <h2><small>K · 纸的两面</small>背面</h2>
+        <a class="open" href="k.html">打开原型</a>
+      </div>
+      <div>
+        <p class="motto">这个首页是一叠双面的纸。正面给人看，背面是手艺。</p>
+        <dl>
+          <dt>母题</dt>
+          <dd>桌面上一叠白卡，每屏一张，正面只有一句大字。右下角折起一角，露出背面的蓝。翻过来是一张蓝晒图：撑起那句话的几十件事、一夜的时间线、一件正在做出来的工具，密密地活着，正面那句话淡淡地反透过来。</dd>
+          <dt>只有 Molis</dt>
+          <dd>「判断归人，执行可以托付。」被做成了纸的两面。<b>它也是唯一一个顺手把信息架构解决了的方向</b>：陌生人只滑正面就看完了，内行翻一张就知道这群人想到了哪一层。</dd>
+          <dt>记住的瞬间</dt>
+          <dd>在第二张正面选了「周五」，把卡翻过来：背面十四件事已经跟着改了，你选的那一项是整片蓝里唯一的朱色。第五张是那棵树，翻过来，背面只有一行小字：「这一面没有东西。」</dd>
+        </dl>
+        <p class="try" id="kTry"><span>点右下的折角，或按 F、空格</span><span>在卡上横向拖，拖过一半再松手</span><span>第二张先翻过去看，翻回来选周四或周五，再翻</span><span>第四张停八秒，正面长出一把能拖的尺</span><span>第五张翻过来</span><span>第六张的背面</span></p>
+      </div>
+    </section>
+
+    <section class="dir" id="j">
+      <div>
+        <h2><small>J · 形</small>七巧</h2>
+        <a class="open" href="j.html">打开原型</a>
+      </div>
+      <div>
+        <p class="motto">整页从头到尾，只有同一副七巧板的七块。</p>
+        <dl>
+          <dt>母题</dt>
+          <dd>深色底上七块纯色。奔跑的人、房子、船、树、四件产品，都是这七块重新拼的，屏幕上没有别的东西。访客随时可以抓住任何一块，放下的地方它就定住、变成朱色，之后每一幕的图形都绕着它拼成。</dd>
+          <dt>只有 Molis</dt>
+          <dd>演讲稿里的两句话合成了一件玩具：「今天，两个人下载了完全相同的 Molis Work。」和「你亲手确定的部分，始终纹丝不动。」</dd>
+          <dt>记住的瞬间</dt>
+          <dd>把一块拖到角落里松手，它变红。一路滚下去，船、树、最后那个正方形，都绕着它重新拼出来。</dd>
+        </dl>
+        <p class="try"><span>滚到「动手」那一屏，抓住一块拖到别处</span><span>继续往下，盯着那一块</span><span>点它一下松开</span><span>在「工具」那一屏打一样东西：猫、钥匙、火箭</span><span>在树旁停七秒</span></p>
+      </div>
+    </section>
+  </div>
+
+  <section class="verdict" id="verdict">
+    <h2>怎么看这三个</h2>
+    <div id="verdictBody">
+      <p class="pick">只留一个，我选 <i>I「人字旁」</i>。</p>
+      <p><b>四轮十一个方向里，只有它的规则是从愿景那句话里直接长出来的。</b>别的方向都要先讲一个比喻，再让访客把比喻翻译回「人和 AI」。这一个不用翻译，字自己演。</p>
+      <p><b>三件事它都做到了，而且不用点任何东西。</b>五个牛一个人，是访客自己桌面上那一排窗口；深色那一屏，定过的照做、没定的等着，是托付；走到树旁成「休」，是余地。三十秒滚过去就够。</p>
+      <p><b>它最容易长成一套语言。</b>每件产品一个字，海报、产品页、周边都能照这个规则排，遮住 Logo 也认得出。</p>
+      <h3>I 最大的风险</h3>
+      <p><b>整页没有一张产品界面。</b>看完知道 Molis 信什么，不知道 Molis Work 长什么样。这要靠产品页接住，或者在「付」之后接一屏真东西。</p>
+      <p><b>它只在中文里成立。</b>英文版得另起一套，这条规则带不过去。</p>
+      <p><b>「件」拆成人和牛，会让人想到「牛马」。</b>读成上班的人自嘲，是共鸣；读成把 AI 当牛使，就偏了。这个分寸要你们自己判断。</p>
+      <p>另有两处小的：四件产品配的字是我配的，「使」比较牵强；字是打开页面时在画布上现拆的，正式版应该预先切成矢量。</p>
+      <h3>另外两个</h3>
+      <p><b>K 最适合内行和企业客户，也最稳。</b>它和 I 不冲突，I 的每一屏都可以有一张背面。它的弱点在前五秒：正面太素，像一份排得很好的幻灯片，而翻面这个动作要访客自己发现。第四张的工具要停八秒才出现，快速滑过的人看不到。</p>
+      <p><b>J 手感最好，离题也最远。</b>七块在手里很好玩，但它讲不清「人和 AI 一起工作」，深色底配积木还容易被认成儿童教育品牌。几个图形拼得勉强：天鹅像鸭子，杯子不像杯子。它更适合做品牌的图形系统或一次活动页。</p>
+      <h3>和前几轮放在一起</h3>
+      <p>如果可以组合：<b>I 做首页的骨架，K 的翻面做「想看背后」的入口，H「长出来」留给 Molis Work 的产品页。</b>C「石与流」的手感可以住进 K 的背面。</p>
+      <h3>我答不了的一问</h3>
+      <p>值不值得把现版整个换掉。按约定我没有看现版，没法替你比。</p>
+    </div>
+  </section>
+
+  <section class="verdict" id="seeds" style="margin-top:64px;border-top-color:var(--hair)">
+    <h2>前几轮的</h2>
+    <div>
+      <p style="margin-top:0">留下的：<a href="c.html" style="border-bottom:1px solid var(--ink3)">C 石与流</a>（你定下的是石头，活儿是水）、<a href="e.html" style="border-bottom:1px solid var(--ink3)">E 朱批</a>（墨是 AI 起的稿，朱是人下的判断）、<a href="h.html" style="border-bottom:1px solid var(--ink3)">H 长出来</a>（对话框长成工作台）。</p>
+      <p>其余的还能打开：<a href="f.html" style="border-bottom:1px solid var(--ink3)">F 一份</a>、<a href="g.html" style="border-bottom:1px solid var(--ink3)">G 活字</a>、<a href="d.html" style="border-bottom:1px solid var(--ink3)">D 一比一</a>、<a href="a.html" style="border-bottom:1px solid var(--ink3)">A 页边</a>、<a href="b.html" style="border-bottom:1px solid var(--ink3)">B 此刻</a>。</p>
+    </div>
+  </section>
+
+  <p class="notes">页面上的主文案取自底稿与演讲稿原句。<b style="font-weight:500;color:var(--ink2)">不是原句的地方：I 里用哪些字、四件产品各配的字、「试吃会放周四，还是周五？」和树旁那行统计；J 里幽灵打的「一条船」、产品和图形的对应；K 里「三月上新」这件事和六张背面的全部内容都是示意，还有「这一面没有东西。」和第三张的「昨天 16:40」。</b>这些是评审原型：桌面端为准，窄屏只保证不崩，没有接入正式站点的导航、认证与表单，没有提交。动效手感没有在前台核对过，触屏没有测。右下角的小条用来在方案之间切换。</p>
+  <p class="notes" id="params" style="margin-top:14px;padding-top:0;border-top:0">评审用参数。I：<code>?at=busy|trust|hand|calm|rest|us|prod|end</code> 跳到某一幕，<code>?calm</code> 不自动来回跑，<code>?ff=秒</code> 树旁快进，<code>?pick=周五</code>。J：<code>?scene=幕名</code>、<code>?pin=块名@x,y</code>、<code>?say=一句话</code>、<code>?calm</code>。K：<code>?card=1..6</code>、<code>?back</code> 直接看背面、<code>?pick=4|5</code>、<code>?ff=秒</code>、<code>?calm</code>。</p>
+</div>
+</body>
+</html>

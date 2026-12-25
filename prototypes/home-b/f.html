@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Molis AI · 方案 F 一份</title>
+<link rel="stylesheet" href="shared/base.css">
+<script src="shared/review.js"></script>
+<style>
+:root {
+  --ground: #F2F0E9; --sheet: #FBFAF6; --ink: #232527; --ink2: rgba(35, 37, 39, 0.66); --ink3: rgba(35, 37, 39, 0.42);
+  --hair: rgba(35, 37, 39, 0.13); --zhu: #D4522A; --m: max(24px, 6vw);
+}
+html { background: var(--ground); }
+body { color: var(--ink); overflow-x: hidden; }
+.zhu { color: var(--zhu); font-weight: 400; }
+i.dotz, i.ring { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 7px; vertical-align: 1px; }
+i.dotz { background: var(--zhu); }
+i.ring { box-shadow: inset 0 0 0 1.5px var(--zhu); }
+
+/* 一、五个 AI，和把它们合成一张现场的舞台 */
+.track { position: relative; height: 330vh; }
+.stage { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+.top { position: absolute; left: var(--m); right: var(--m); top: 0; height: 64px; display: flex; align-items: center; justify-content: space-between; font-size: 14px; z-index: 5; }
+.top b { font-weight: 500; font-size: 16px; letter-spacing: 0.02em; }
+.top nav { display: flex; gap: 26px; color: var(--ink2); }
+.top nav a:hover { color: var(--ink); }
+.h { position: absolute; left: var(--m); right: var(--m); top: clamp(88px, 15vh, 150px); font-weight: 500; font-size: clamp(27px, 4.1vw, 60px); line-height: 1.28; letter-spacing: 0.005em; }
+.q2 { opacity: 0; pointer-events: none; }
+.q2 small { display: block; margin-top: 18px; font-size: clamp(14px, 1.3vw, 18px); font-weight: 400; color: var(--ink2); line-height: 1.6; }
+.stage:not(.in) .h, .stage:not(.in) .unit { opacity: 0; }
+
+.unit { position: absolute; left: 0; top: 0; overflow: hidden; pointer-events: none; --e: 0; --b: 0.1;
+  border-radius: calc(10px * (1 - var(--e)));
+  background: rgba(251, 250, 246, calc(1 - var(--e)));
+  box-shadow: 0 0 0 1px rgba(35, 37, 39, calc(var(--b) * (1 - var(--e)))), 0 calc(18px * (1 - var(--e))) 40px -28px rgba(35, 37, 39, calc(0.36 * (1 - var(--e)))); }
+.stage.in .unit { opacity: 1; transition: opacity 0.7s calc(var(--i) * 70ms); }
+.stage.act1 .unit { transition: opacity 0.7s calc(var(--i) * 70ms), box-shadow 0.25s; }
+.unit.on { --b: 0.6; }
+.mini { position: absolute; inset: 0; display: flex; flex-direction: column; opacity: var(--mo, 1); }
+.bar { height: 36px; flex: none; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+.bar b { font-weight: 500; }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink); animation: pulse 1.1s ease-in-out infinite; transition: transform 0.3s; }
+[data-st="slow"] .dot { animation-duration: 2.8s; }
+[data-st="ask"] .dot { animation: none; transform: scale(1.6); }
+[data-st="oh"] .dot { animation: none; }
+@keyframes pulse { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
+.body { flex: 1; min-height: 0; position: relative; overflow: hidden; padding: 2px 14px 0; font-size: 12.5px; line-height: 1.64; transition: opacity 0.5s; }
+[data-st="slow"] .body { opacity: 0.78; }
+[data-st="ask"] .body { opacity: 0.5; }
+.ask { flex: none; height: 36px; margin: 0 6px 6px; padding: 0 10px; border-radius: 7px; background: rgba(35, 37, 39, 0.06); display: flex; align-items: center; gap: 8px; font-size: 13px; white-space: nowrap; overflow: hidden; opacity: 0; transform: translateY(5px); transition: opacity 0.35s, transform 0.35s var(--ease-out); }
+[data-st="ask"] .ask, [data-st="oh"] .ask { opacity: 1; transform: none; }
+.ask i { width: 7px; height: 7px; border-radius: 50%; background: var(--ink); flex: none; }
+[data-st="oh"] .ask i { display: none; }
+[data-st="oh"] .ask { color: var(--ink2); }
+
+/* 小窗里的活儿 */
+.b-list p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink2); min-height: 1.64em; }
+.b-list p.cur { color: var(--ink); }
+.b-para .n { display: block; font-size: 11.5px; color: var(--ink3); margin-bottom: 2px; }
+.b-para p { font-size: 13.5px; line-height: 1.75; }
+.b-tab .tr { display: grid; grid-template-columns: 1fr auto 4.6em 1em; column-gap: 8px; color: var(--ink3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.b-tab .tr span:nth-child(3) { text-align: right; }
+.b-tab .tr.ok { color: var(--ink); }
+.b-tab .tr i { font-style: normal; opacity: 0; }
+.b-tab .tr.ok i { opacity: 0.6; }
+.b-tab .tr:not(.ok) span:nth-child(3) { opacity: 0; }
+.b-tab .cnt { position: absolute; left: 14px; bottom: 2px; font-size: 11.5px; color: var(--ink3); font-variant-numeric: tabular-nums; }
+.b-post .poster { position: relative; height: calc(100% - 26px); aspect-ratio: 3 / 4; margin: 2px auto 0; background: #F4F1E8; box-shadow: 0 0 0 1px rgba(35, 37, 39, 0.08); border-radius: 3px; }
+.b-post .poster > * { position: absolute; transition: left 0.7s var(--ease-out), top 0.7s var(--ease-out), width 0.7s var(--ease-out), height 0.7s var(--ease-out); }
+.b-post .pt { font-size: 11px; font-weight: 500; line-height: 1.2; overflow: hidden; }
+.b-post .pi { background: #E0DACB; border-radius: 4px; }
+.b-post .pa { background: #D3CCBB; border-radius: 3px; } .b-post .pb { background: #DCD6C7; border-radius: 3px; } .b-post .pc { background: #C9C2B0; border-radius: 3px; }
+.b-post .pl { background: rgba(35, 37, 39, 0.22); border-radius: 2px; }
+.b-post .n { display: block; text-align: center; font-size: 11.5px; color: var(--ink3); line-height: 24px; }
+.b-plan .gr { display: grid; grid-template-columns: 2.6em 1fr; align-items: center; height: calc(100% / 6.4); min-height: 17px; color: var(--ink2); font-size: 11.5px; }
+.b-plan .tk { position: relative; height: 7px; }
+.b-plan .tk i { position: absolute; top: 0; height: 100%; border-radius: 4px; background: rgba(35, 37, 39, 0.3); transition: left 0.6s var(--ease-out), width 0.6s var(--ease-out); }
+.b-plan .gr:last-child .tk i { background: var(--zhu); }
+
+/* 合成之后：一张现场 */
+.line { position: absolute; inset: 0; opacity: var(--lo, 0); display: grid; grid-template-columns: 48px minmax(0, 1fr) minmax(0, max-content); column-gap: 14px; align-content: start; padding: 0 4px 0 calc(4px + 10px * (1 - var(--e))); border-top: 1px solid rgba(35, 37, 39, calc(0.13 * var(--e))); transition: background 0.25s; }
+.unit.hov .line { background: rgba(35, 37, 39, 0.028); }
+.line > span { height: 50px; line-height: 50px; white-space: nowrap; }
+.lb { font-size: 13px; color: var(--ink3); }
+.sum { font-size: 15px; overflow: hidden; text-overflow: ellipsis; opacity: var(--sw, 0); }
+.sum.tk { animation: tk 0.9s var(--ease-out); }
+@keyframes tk { from { opacity: 0.1; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.ans { font-size: 13px; color: var(--ink2); display: grid; justify-items: end; overflow: hidden; padding-right: calc(10px * (1 - var(--e))); }
+.ans > * { grid-area: 1 / 1; }
+.ans .q { opacity: calc(1 - var(--r, 0)); }
+.ans .a { opacity: var(--r, 0); }
+.ans svg { display: inline-block; vertical-align: -1px; margin-right: 5px; }
+.ans .a b { margin-left: 12px; }
+.detail { grid-column: 2 / 4; padding: 0 0 14px; font-size: 13px; line-height: 1.75; color: var(--ink2); opacity: var(--op, 0); }
+
+.sheet { position: absolute; left: 0; top: 0; background: var(--sheet); border-radius: 14px; box-shadow: 0 0 0 1px rgba(35, 37, 39, 0.05), 0 30px 70px -40px rgba(35, 37, 39, 0.34); padding: 26px 30px 18px; opacity: var(--so, 0); pointer-events: none; }
+.stage.scene .sheet { pointer-events: auto; }
+.sh-head { position: relative; padding-bottom: 14px; }
+.sh-head h2 { font-size: 22px; font-weight: 500; line-height: 1.3; padding: 0 4px; }
+.sh-head em { position: absolute; right: 4px; top: 7px; font-style: normal; font-size: 12px; color: var(--ink3); }
+.sh-goal { display: grid; grid-template-columns: 48px 1fr; column-gap: 14px; margin-top: 12px; padding: 0 4px; font-size: 15px; line-height: 1.6; }
+.sh-goal span:first-child { font-size: 13px; color: var(--ink3); line-height: 24px; }
+.decide { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; column-gap: 14px; align-items: center; min-height: 62px; padding: 10px 4px; border-top: 1px solid var(--hair); opacity: var(--do, 0); }
+.decide .lb { white-space: nowrap; font-size: 13px; color: var(--zhu); }
+.decide { grid-template-columns: max-content minmax(0, 1fr) auto; }
+.decide .dq { font-size: 15px; }
+.opts { display: flex; gap: 8px; align-items: center; }
+.opts button { height: 30px; padding: 0 15px; border-radius: 99px; font-size: 13.5px; color: var(--zhu); box-shadow: inset 0 0 0 1px var(--zhu); transition: background 0.2s, color 0.2s; }
+.opts button:hover, .opts button.sel { background: var(--zhu); color: var(--sheet); }
+.opts button.alt { color: var(--ink3); box-shadow: none; padding: 0 6px; }
+.opts button.alt:hover { background: none; color: var(--ink); }
+.status { border-top: 1px solid var(--hair); padding: 12px 4px 0; font-size: 14px; color: var(--ink2); font-variant-numeric: tabular-nums; opacity: var(--do, 0); }
+.note { position: absolute; left: 0; top: 0; width: 300px; padding-left: 40px; font-size: 17px; line-height: 1.7; opacity: var(--do, 0); pointer-events: none; }
+.note::before { content: ""; position: absolute; left: 0; top: 0.85em; width: 28px; height: 1px; background: var(--ink3); }
+.tally { position: absolute; left: var(--m); right: var(--m); display: flex; justify-content: space-between; gap: 24px; font-size: 14.5px; color: var(--ink2); font-variant-numeric: tabular-nums; }
+.tally span span, .tally > span:last-child { opacity: 0; transition: opacity 0.8s; }
+.tally .on { opacity: 1 !important; }
+.tally > span:last-child { color: var(--ink3); text-align: right; }
+
+/* 二、做过的决定，和还等着的决定 */
+.duet { display: grid; grid-template-columns: 1fr 1fr; gap: 0 72px; max-width: 1128px; margin: 0 auto; padding: 16vh var(--m) 4vh; box-sizing: content-box; }
+.duet p { font-size: clamp(17px, 1.45vw, 21px); line-height: 1.85; font-weight: 300; }
+.duet p i { display: block; margin-bottom: 18px; }
+
+/* 三、交给什么 */
+.give { padding: 16vh var(--m) 10vh; }
+.give h2 { font-weight: 500; font-size: clamp(24px, 3vw, 44px); line-height: 1.4; }
+.shelf { margin-top: 54px; background: #EAE7DD; border-radius: 16px; padding: 28px; }
+.grid { position: relative; --k: 0.27; }
+.it { position: absolute; z-index: 1; cursor: pointer; transform: translateX(var(--nx, 0px)); transition: transform 0.25s var(--ease-out), z-index 0s 0.25s; }
+.it.open { z-index: 3; transition: transform 0.25s var(--ease-out), z-index 0s; }
+.card { position: relative; width: 232px; height: 132px; padding: 16px 18px; border-radius: 9px; background: var(--sheet); box-shadow: 0 0 0 1px rgba(35, 37, 39, 0.06); transform-origin: 0 0; transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(var(--s, var(--k))); transition: transform 0.25s var(--ease-out), box-shadow 0.25s, background 0.25s; }
+.card b { display: block; font-weight: 500; font-size: 15px; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card p { font-size: 13px; line-height: 1.6; color: var(--ink2); margin-top: 6px; }
+.card p + p { margin-top: 2px; }
+.card .me { position: absolute; right: 16px; bottom: 11px; font-size: 12.5px; color: var(--zhu); opacity: 0; transition: opacity 0.2s; }
+.it[data-s="done"] .card { background: #F5F3EC; } .it[data-s="done"] .card b { color: var(--ink2); }
+.it[data-s="wait"] .card { background: rgba(251, 250, 246, 0.35); box-shadow: 0 0 0 3px rgba(35, 37, 39, 0.1); }
+.it.open .card { --s: 1; background: var(--sheet); box-shadow: 0 0 0 1px rgba(35, 37, 39, 0.1), 0 22px 50px -24px rgba(35, 37, 39, 0.42); }
+.it.open .card b { color: var(--ink); }
+.it.mine .card { box-shadow: 0 0 0 1.5px var(--zhu), 0 22px 50px -24px rgba(35, 37, 39, 0.42); }
+.it.mine .card .me { opacity: 1; }
+.it.aim::after { content: ""; position: absolute; inset: -3px; border-radius: 4px; box-shadow: 0 0 0 1.5px rgba(35, 37, 39, 0.5); }
+.cap { display: flex; justify-content: space-between; margin-top: 14px; font-size: 13px; color: var(--ink3); font-variant-numeric: tabular-nums; }
+
+/* 四、余地 */
+.room { padding: 22vh var(--m) 12vh; }
+.wish { font-size: clamp(22px, 2.5vw, 36px); line-height: 1.66; font-weight: 400; }
+.yours { margin-top: 44px; min-height: 1.8em; font-size: 16px; line-height: 1.8; color: var(--ink2); font-variant-numeric: tabular-nums; }
+.yours b { font-weight: 500; color: var(--ink); }
+.refrain { margin-top: 20vh; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 24px; font-size: clamp(15px, 1.3vw, 19px); }
+.prod { padding: 4vh var(--m) 12vh; }
+.prod a { display: grid; grid-template-columns: minmax(200px, 0.9fr) 2fr auto; gap: 24px; align-items: baseline; padding: 24px 0; border-top: 1px solid var(--hair); }
+.prod a:last-child { border-bottom: 1px solid var(--hair); }
+.prod b { font-weight: 500; font-size: clamp(18px, 1.7vw, 24px); }
+.prod span { font-size: 15px; color: var(--ink2); line-height: 1.7; }
+.prod i { font-style: normal; color: var(--ink3); transition: transform 0.3s var(--ease-out), color 0.3s; }
+.prod a:hover i { transform: translateX(5px); color: var(--ink); }
+footer { display: flex; justify-content: space-between; gap: 24px; padding: 30px var(--m) 46px; font-size: 13.5px; color: var(--ink3); }
+footer b { font-weight: 400; color: var(--ink); }
+
+@media (max-width: 760px) {
+  .top nav { gap: 14px; font-size: 13px; }
+  .bar { padding: 0 9px; height: 30px; } .body { padding: 0 9px; font-size: 11px; } .ask { font-size: 11px; height: 28px; padding: 0 7px; margin: 0 4px 4px; }
+  .b-para p { font-size: 11.5px; } .b-tab .tr { grid-template-columns: 1fr 1em; } .b-tab .tr span:nth-child(2), .b-tab .tr span:nth-child(3) { display: none; }
+  .tally { flex-direction: column; gap: 4px; font-size: 13px; } .tally > span:last-child { text-align: left; }
+  .sheet { padding: 18px 14px 14px; } .line, .sh-goal { grid-template-columns: 38px minmax(0, 1fr) auto; column-gap: 8px; } .decide { column-gap: 8px; } .sum, .decide .dq { font-size: 13.5px; }
+  .ans .q { display: none; } .ans { font-size: 12px; max-width: 9.5em; overflow: hidden; } .ans .a b { margin-left: 6px; }
+  .wish br, .give h2 br { display: none; }
+  .duet { grid-template-columns: 1fr; gap: 40px; } .shelf { padding: 14px; border-radius: 12px; }
+  .refrain { grid-template-columns: 1fr 1fr; } .prod a { grid-template-columns: 1fr auto; } .prod span { grid-column: 1 / 3; grid-row: 2; }
+  footer { flex-direction: column; gap: 6px; }
+}
+html.rm *, html.rm *::before, html.rm *::after { transition-duration: 0.01s !important; transition-delay: 0s !important; animation: none !important; }
+</style>
+</head>
+<body>
+
+<div class="track" id="track">
+  <div class="stage act1" id="stage">
+    <header class="top"><b>Molis AI</b><nav><a href="#">Work</a><a href="#">Link</a><a href="#">Drop Agent</a><a href="#">关于</a></nav></header>
+    <h1 class="h" id="h1">AI 可以同时做很多件事，<br>但我的注意力依然只有一份。</h1>
+    <div class="h q2" id="q2"><p>为什么我拥有了这么多能干的 AI，<br>我自己依然这么忙？</p><small>明明工作已经交出去了，你的注意力却还留在那里。</small></div>
+
+    <div class="sheet" id="sheet">
+      <div class="sh-head">
+        <h2>三月上新</h2><em>示意</em>
+        <p class="sh-goal"><span>目标</span><span>三月第二周上新三款，试吃会之后定稿。</span></p>
+      </div>
+      <div id="rows"></div>
+      <div class="decide" id="decide">
+        <span class="lb zhu" id="dlb"><i class="ring"></i>等你定</span>
+        <span class="dq" id="dq">试吃会放周四，还是周五？</span>
+        <span class="opts" id="opts"><button data-d="周四">周四</button><button data-d="周五">周五</button></span>
+      </div>
+      <p class="status" id="status">&nbsp;</p>
+    </div>
+
+    <p class="tally" id="tally"><span><span id="tWait"></span><span id="tBack"></span></span><span id="tQuip">过了一会儿，你又忍不住把刚才那个窗口点开了。</span></p>
+    <p class="note" id="note">这个决定，我已经做过一次了。</p>
+  </div>
+</div>
+
+<section class="duet">
+  <p><i class="dotz"></i>哪怕我没有坐在电脑前，哪怕我一整个下午都没有回来检查过一次，我曾经做出的那些决定，依然在这个工作环境里发挥着作用。</p>
+  <p><i class="ring"></i>而那些我还没有做出、也没有授权给任何人的重要决定，依然在等着我。</p>
+</section>
+
+<section class="give">
+  <h2>我依然可以自由地决定，<br>把我仅有的那一份注意力，完整地交给什么。</h2>
+  <div class="shelf"><div class="grid" id="grid"></div></div>
+  <p class="cap"><span id="capL">&nbsp;</span><span>示意</span></p>
+</section>
+
+<section class="room">
+  <p class="wish">我希望一个人可以同时推进很多件重要的事情，<br>依然能够安安静静地花一个下午，<br>把眼前这一件事情做到自己满意。</p>
+  <p class="yours" id="yours"></p>
+  <ul class="refrain"><li>做成的事，越来越多。</li><li>做事的人，越来越从容。</li><li>做过的事，都有积累。</li><li>重要的事，自己做主。</li></ul>
+</section>
+
+<section class="prod">
+  <a href="#"><b>Molis Work Desktop</b><span>人和 AI 共用的沉浸式工作空间。</span><i>→</i></a>
+  <a href="#"><b>Molis Work CLI</b><span>Molis Work 的命令行工具。</span><i>→</i></a>
+  <a href="#"><b>Molis Link</b><span>用手机、平板或另一台电脑远程操作自己的 Mac。</span><i>→</i></a>
+  <a href="#"><b>Drop Agent</b><span>Mac 菜单栏里的文件处理工具。</span><i>→</i></a>
+</section>
+<footer><b>技术，回到人的尺度。</b><span>Molis AI · 2026</span></footer>
+
+<script>
+(() => {
+const Q = new URLSearchParams(location.search);
+const num = (k, d) => Q.has(k) ? parseFloat(Q.get(k)) : d;
+const CALM = Q.has('calm'), FF = num('ff', 0), WATCH = num('watch', 0) - 1, ROW = num('row', 0) - 1;
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('rm');
+const $ = (s, r = document) => r.querySelector(s);
+const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const smooth = t => { t = clamp(t); return t * t * (3 - 2 * t); };
+const lerp = (a, b, t) => a + (b - a) * t;
+const inRect = (x, y, r) => r && x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+/* ---------- 小窗里的活儿：每个都由自己的时钟推进，时钟的快慢取决于有没有人盯着 ---------- */
+const MINI = {
+  list(body) {
+    const L = ['隔壁街新开的那家，主推盐可颂', '草莓季大约到四月中', '去年樱花口味，复购 31%', '三月第二周有两场市集', '常客里六成在周末来', '抹茶原料涨了 8%', '同城三家店，都没做酒酿', '试吃名单，拟了 24 人'];
+    const cps = 14, per = L.map(s => s.length / cps + 0.5), total = per.reduce((a, b) => a + b, 0) + 1.4;
+    const ps = Array.from({ length: 8 }, () => body.appendChild(el('p'))); let key = -1;
+    return t => {
+      const cyc = Math.floor(t / total); let tt = t - cyc * total, li = 0;
+      while (li < L.length && tt >= per[li]) { tt -= per[li]; li++; }
+      const ci = li < L.length ? Math.min(L[li].length, Math.floor(tt * cps)) : 0, k = (cyc * 100 + li) * 100 + ci;
+      if (k === key) return; key = k;
+      const cur = Math.min(li, L.length - 1), first = Math.max(0, cur - 7);
+      ps.forEach((p, j) => { const i = first + j; p.textContent = i > cur ? '' : i < li ? L[i] : L[i].slice(0, ci); p.className = i === li ? 'cur' : ''; });
+    };
+  },
+  para(body) {
+    const D = ['三月，我们只上三款。酒酿桂花吐司，草莓开心果卷，还有一只很慢的黑麦。', '三月只上三款：一款甜，一款酸，一款要等。每一款都试到我们自己愿意天天吃。', '春天到店里来。三款新的，都不赶时间。'];
+    const cps = 12, per = D.map(s => s.length / cps + 1.8), total = per.reduce((a, b) => a + b, 0);
+    const n = body.appendChild(el('span', 'n')), p = body.appendChild(el('p')); let key = -1;
+    return t => {
+      const cyc = Math.floor(t / total); let tt = t - cyc * total, di = 0;
+      while (tt >= per[di]) { tt -= per[di]; di++; }
+      const ci = Math.min(D[di].length, Math.floor(tt * cps)), k = (cyc * 10 + di) * 1000 + ci;
+      if (k === key) return; key = k;
+      n.textContent = '第 ' + ((cyc * 3 + di) % 9 + 1) + ' 稿'; p.textContent = D[di].slice(0, ci);
+    };
+  },
+  tab(body) {
+    const P = [['黄油', '12 kg', 1140], ['高筋粉', '50 kg', 412], ['草莓', '18 kg', 756], ['开心果', '3 kg', 930], ['酒酿', '8 kg', 168], ['桂花', '0.5 kg', 95], ['黑麦粉', '20 kg', 236], ['鸡蛋', '30 kg', 312], ['牛奶', '40 L', 380], ['包装盒', '600 个', 540], ['抹茶', '2 kg', 640], ['酵母', '1 kg', 58]];
+    const rows = Array.from({ length: 6 }, () => body.appendChild(el('div', 'tr', '<span></span><span></span><span></span><i>✓</i>')));
+    const cnt = body.appendChild(el('span', 'cnt')); let key = -1;
+    return t => {
+      const k = Math.floor(t / 0.55) % 38; if (k === key) return; key = k;
+      const n = Math.min(32, k), page = Math.min(5, Math.floor(n / 6 - (n === 32 ? 0.01 : 0)));
+      rows.forEach((r, j) => {
+        const i = page * 6 + j, it = P[i % 12], s = r.children;
+        r.style.visibility = i < 32 ? '' : 'hidden';
+        s[0].textContent = it[0]; s[1].textContent = it[1]; s[2].textContent = '¥' + (it[2] + (i > 11 ? i * 7 : 0)).toLocaleString('en-US');
+        r.className = 'tr' + (i < n ? ' ok' : '');
+      });
+      cnt.textContent = n === 32 ? '32 笔，齐了' : '核对 ' + n + ' / 32';
+    };
+  },
+  post(body) {
+    const LAY = [
+      { pt: [10, 8, 60, 10], pi: [10, 22, 80, 42], pa: [10, 70, 22, 16], pb: [39, 70, 22, 16], pc: [68, 70, 22, 16], pl: [10, 92, 46, 2.4] },
+      { pt: [10, 59, 70, 10], pi: [22, 8, 56, 45], pa: [10, 75, 24, 14], pb: [38, 75, 24, 14], pc: [66, 75, 24, 14], pl: [10, 93, 30, 2.4] },
+      { pt: [8, 9, 40, 22], pi: [52, 8, 40, 56], pa: [8, 36, 40, 12], pb: [8, 52, 40, 12], pc: [8, 68, 40, 12], pl: [52, 70, 40, 2.4] }];
+    const po = body.appendChild(el('div', 'poster', '<span class="pt">三月上新</span><i class="pi"></i><i class="pa"></i><i class="pb"></i><i class="pc"></i><i class="pl"></i>'));
+    const n = body.appendChild(el('span', 'n')); let key = -1;
+    return t => {
+      const k = Math.floor(t / 2.4); if (k === key) return; key = k;
+      const L = LAY[k % 3];
+      for (const c in L) { const s = $('.' + c, po).style, v = L[c]; s.left = v[0] + '%'; s.top = v[1] + '%'; s.width = v[2] + '%'; s.height = v[3] + '%'; }
+      n.textContent = '第 ' + (k % 9 + 1) + ' 版';
+    };
+  },
+  plan(body) {
+    const N = ['打样', '拍照', '定价', '试吃', '市集', '上新'], B = [[4, 22], [18, 20], [34, 16], [46, 14], [40, 24], [87, 6]];
+    const D = [[3, -2], [-2, 4], [4, 2], [-3, 3], [2, -4], [-2, 2], [1, 3]];
+    const bars = N.map(nm => $('i', body.appendChild(el('div', 'gr', '<span>' + nm + '</span><span class="tk"><i></i></span>')))); let key = -1;
+    return t => {
+      const k = Math.floor(t / 0.3); if (k === key) return; key = k;
+      const n = Math.floor(t / 1.3) % 35, cur = B.map(b => b.slice());
+      for (let i = 1; i <= n; i++) { const j = (i - 1) % 5, d = D[i % 7]; cur[j][0] = clamp(cur[j][0] + d[0], 2, 62); cur[j][1] = clamp(cur[j][1] + d[1], 8, 84 - cur[j][0]); }
+      bars.forEach((b, j) => { b.style.left = cur[j][0] + '%'; b.style.width = (t > j * 0.3 ? cur[j][1] : 0) + '%'; });   // 上新日是人定的，不动
+    };
+  },
+};
+
+const LOCK = '<svg width="10" height="12" viewBox="0 0 10 12" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="0.9" y="5.2" width="8.2" height="6" rx="1.4"/><path d="M2.8 5.2V3.4a2.2 2.2 0 0 1 4.4 0v1.8"/></svg>';
+const DATA = [
+  { name: '研究', kind: 'list', ask: '上次那张表在哪？', ans: '上次的，接上了', pat: 2.6,
+    steps: ['周边三家店的春季新品，比过了', '草莓季到四月中，够用', '去年樱花口味的复购查到了，31%', '三月第二周有两场市集，记进排期了', '抹茶原料涨了 8%，已告诉账目', '试吃名单拟好了，24 人', '同城还没有人做酒酿口味', '研究的部分，做完了'],
+    detail: ['资料来自三家店的公开菜单，和去年的销量表。', '去年的销量表，是上次留下的。每条结论都能点回出处。'] },
+  { name: '文案', kind: 'para', ask: '继续吗？', ans: '在约定的范围里，接着做', pat: 3.4,
+    steps: ['上新文案，第一稿', '标题改短了，第二稿', '三款的介绍，各写了两版', '试吃会的邀请写好了', '门口小黑板的那句，备了三句', '会员短信，按上次的语气写了', '文案都放进现场了'],
+    detail: ['沿用上次的语气。', '提到价格的地方先空着，等账目算完再填。'] },
+  { name: '账目', kind: 'tab', ask: '上个月的账能改吗？', ans: LOCK + '只读<b class="zhu"><i class="dotz"></i>你定过了</b>', pat: 2.2,
+    steps: ['32 笔款项，核对到第 9 笔', '核对到第 17 笔', '抹茶涨价，成本表更新了', '核对到第 26 笔', '少了一笔包装押金，去查了', '找到了，32 笔齐了', '三款的毛利算好了', '上个月的账，没有动过'],
+    detail: ['三十二笔款项，程序逐笔核对。少了一笔，这件事就还没做完。', '上个月的账已经封存，只能看，不能改。'] },
+  { name: '海报', kind: 'post', ask: '这样可以吗？', ans: '随时可以进来看', pat: 3.9,
+    steps: ['主图，第一版', '字放大了一号，第二版', '换了底色，第三版', '门店和线上，各出了一张', '试吃会的小卡片排好了', '打样尺寸核过了'],
+    detail: ['照你上次定的版式做。', '主图换过三次，前两版都留着。'] },
+  { name: '排期', kind: 'plan', ask: '试吃会放周四，还是周五？', ans: '<b class="zhu"><i class="ring"></i>这一件，要你定</b>', pat: 3.0, pre: 3,
+    steps: ['打样、拍照、定价，排好了', '两场市集，放进去了', '试吃会之后的事，等一个日子', '试吃会定在{D}，名单上的人都通知了', '后面 6 件事，顺着排好了', '上新日没有动', '排期都对上了'],
+    detail: ['上新日是你定的，没有动。', '试吃会的日子，等你定。'] },
+];
+
+/* ---------- 舞台 ---------- */
+const stage = $('#stage'), track = $('#track'), sheet = $('#sheet'), rowsEl = $('#rows'), h1 = $('#h1'), q2 = $('#q2'), tally = $('#tally'), note = $('#note');
+const tWait = $('#tWait'), tBack = $('#tBack'), tQuip = $('#tQuip'), statusEl = $('#status');
+const units = DATA.map((d, i) => {
+  const n = el('div', 'unit'); n.style.setProperty('--i', i); n.dataset.st = 'work';
+  n.innerHTML = '<div class="mini"><div class="bar"><b>' + d.name + '</b><i class="dot"></i></div><div class="body b-' + d.kind + '"></div><div class="ask"><i></i><span>' + d.ask + '</span></div></div>'
+    + '<div class="line"><span class="lb">' + d.name + '</span><span class="sum">' + d.steps[0] + '</span><span class="ans"><span class="q">' + d.ask + '</span><span class="a">' + d.ans + '</span></span><div class="detail">' + d.detail.map(t => '<p>' + t + '</p>').join('') + '</div></div>';
+  stage.insertBefore(n, tally);
+  return { i, d, n, st: 'work', away: 0, pat: d.pat, speed: 1, t: [6.9, 2.2, 4.6, 0.4, 2.4][i], oh: 0, seen: false, open: 0, dh: 0, si: 0, win: null, cur: null,
+    draw: MINI[d.kind]($('.body', n)), askEl: $('.ask span', n), sumEl: $('.sum', n), aEl: $('.ans .a', n), detEl: $('.detail', n) };
+});
+
+let rowsH = -1, W = 0, H = 0, sheetX = 0, sheetY = 0, sheetW = 0, padX = 30, rowsOff = 0, wide = true;
+function layout() {
+  W = stage.clientWidth; H = stage.clientHeight;
+  const M = Math.max(24, W * 0.06), narrow = W < 760, cols = narrow ? 3 : 5, gap = clamp(W * 0.011, 8, 18);
+  const winW = (W - 2 * M - (cols - 1) * gap) / cols, hb = h1.offsetTop + h1.offsetHeight;
+  const winH = narrow ? clamp(H * 0.2, 118, 170) : clamp(H * 0.36, 190, 320), winTop = narrow ? hb + 26 : Math.max(H * 0.47, hb + 34);
+  tally.style.top = winTop + Math.ceil(5 / cols) * (winH + gap) - gap + 20 + 'px';
+  sheetW = Math.min(760, W - 2 * M); wide = W >= 1180;
+  sheetX = wide ? (W - (sheetW + 22 + 300)) / 2 : (W - sheetW) / 2;
+  sheet.style.width = sheetW + 'px'; rowsEl.style.height = '250px'; rowsH = 250;
+  sheetY = clamp((H - sheet.offsetHeight) / 2 - 24, 70, 200);
+  sheet.style.transform = 'translate(' + sheetX + 'px,' + sheetY + 'px)';
+  padX = parseFloat(getComputedStyle(sheet).paddingLeft); rowsOff = rowsEl.offsetTop;
+  units.forEach((u, i) => {
+    u.win = { x: M + (i % cols) * (winW + gap), y: winTop + Math.floor(i / cols) * (winH + gap), w: winW, h: winH };
+    u.n.style.width = sheetW - 2 * padX + 'px'; u.dh = u.detEl.offsetHeight;   // 细节的高度按「行」的宽度量，下一帧会把宽度写回去
+  });
+  note.style.display = wide ? '' : 'none';
+}
+
+/* 指针：这页只认它 */
+const ptr = { x: -1, y: -1, ok: false, mouse: false };
+addEventListener('pointermove', e => { if (e.pointerType !== 'touch') { ptr.x = e.clientX; ptr.y = e.clientY; ptr.ok = true; ptr.mouse = true; } }, { passive: true });
+document.documentElement.addEventListener('pointerleave', () => { ptr.ok = false; });
+let tapIdx = -1, tapRow = -1;
+stage.addEventListener('pointerdown', e => {
+  if (e.pointerType !== 'touch') return;
+  const r = stage.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  if (stage.classList.contains('scene')) { const k = units.findIndex(u => inRect(x, y, u.cur)); tapRow = k === tapRow ? -1 : k; lastLook = Date.now(); }
+  else { const k = units.findIndex(u => inRect(x, y, u.win)); if (k >= 0) tapIdx = k; }
+});
+
+/* 第一幕的状态机：干活 → 慢下来 → 停住发问 → 被看回来，顿一下 → 接着干 */
+let watch = -1, lastW = -1, switches = 0, asks = 0, quip = false, cand = -1, candT = 0;
+function setSt(u, st) { if (u.st === st) return; u.st = st; u.n.dataset.st = st; if (st === 'ask') { u.askEl.textContent = u.d.ask; asks++; } if (st === 'oh') u.askEl.textContent = '好。'; tallyUpdate(); }
+function machine(u, watched, active, dt) {
+  if (!active) { setSt(u, 'ask'); u.speed = 0; u.away = 99; return; }
+  if (watched) {
+    if (u.st === 'ask') { setSt(u, 'oh'); u.oh = 0.5; }
+    else if (u.st === 'oh') { u.oh -= dt; if (u.oh <= 0) setSt(u, 'work'); }
+    else setSt(u, 'work');
+    u.away = 0;
+  } else {
+    if (u.st === 'oh') { setSt(u, 'work'); u.pat = 2.3 + rnd() * 0.9; }
+    if (u.away === 0) u.pat = u.seen ? 2.3 + rnd() * 0.9 : u.d.pat;
+    u.away += dt;
+    if (u.st !== 'ask') setSt(u, u.away > u.pat + 1.7 ? 'ask' : u.away > u.pat ? 'slow' : 'work');
+  }
+  const target = u.st === 'work' ? 1 : u.st === 'slow' ? lerp(1, 0.1, clamp((u.away - u.pat) / 1.7)) : 0;
+  u.speed += (target - u.speed) * (1 - Math.exp(-dt * 8));
+  u.t += dt * u.speed; u.draw(u.t);
+}
+function setWatch(h) {
+  if (h === watch) return; watch = h;
+  if (h < 0) return;
+  const u = units[h];
+  if (lastW >= 0 && lastW !== h) { switches++; if (u.seen && u.st !== 'ask' && !quip) { quip = true; tQuip.classList.add('on'); } }
+  u.seen = true; lastW = h; tallyUpdate();
+}
+function tallyUpdate() {
+  const w = units.filter(u => u.st === 'ask').length;
+  if (w) tWait.textContent = w === 5 ? '5 个都在等你。' : w + ' 个在等你。';
+  tWait.classList.toggle('on', w > 0);
+  if (switches >= 3) { tBack.textContent = '你已经来回看了 ' + switches + ' 次。'; tBack.classList.add('on'); }
+}
+
+/* 现场：不靠人盯，自己往前走 */
+let sceneStart = 0, nextAt = 0, done = 0, rr = 0, picked = '', lastLook = 0, onSheet = false;
+function setSum(u, text) { u.sumEl.textContent = text; u.sumEl.classList.remove('tk'); void u.sumEl.offsetWidth; u.sumEl.classList.add('tk'); }
+function advance() {
+  for (let k = 0; k < 5; k++) {
+    const u = units[(rr + k) % 5], lim = u.d.pre && !picked ? u.d.pre : u.d.steps.length;
+    if (u.si < lim - 1) { u.si++; setSum(u, u.d.steps[u.si].replace('{D}', picked)); done++; rr = (rr + k + 1) % 5; return; }
+  }
+}
+function sceneTick(now) {
+  if (!sceneStart) return; let g = 0;
+  while (now >= nextAt && g++ < 200) { advance(); nextAt += 2400 + rnd() * 2600; }
+}
+function pick(d) {
+  const first = !picked, u = units[4]; picked = d;
+  $('#dlb').innerHTML = '<i class="dotz"></i>你定的'; $('#dq').textContent = '试吃会放' + d + '。';
+  const o = d === '周四' ? '周五' : '周四';
+  $('#opts').innerHTML = '<button class="sel" data-d="' + d + '">' + d + '</button><button class="alt" data-d="' + o + '">改成' + o + '</button>';
+  u.aEl.innerHTML = '<b class="zhu"><i class="dotz"></i>你定的</b>';
+  u.detEl.lastChild.textContent = '试吃会放' + d + '，是你定的。';
+  if (first) { u.si = u.d.pre; setSum(u, u.d.steps[u.si].replace('{D}', d)); } else setSum(u, '改到' + d + '了，名单上的人都重新通知了');
+  done++; nextAt = Math.min(nextAt, Date.now() + 1500); statusUpdate();
+}
+$('#opts').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.d !== picked) pick(b.dataset.d); });
+function statusUpdate() {
+  if (!sceneStart) return;
+  const n = Math.floor((Date.now() - lastLook) / 1000);
+  statusEl.textContent = (onSheet || n < 1 ? '你在看这里' : '你有 ' + n + ' 秒没看这里了') + ' · 做成 ' + done + ' 件 · 没有叫你 · ' + (picked ? '没有事在等你' : '有 1 件等你定');
+}
+
+const dw = { wins: 0, scene: 0 };
+function stageUpdate(s, dt) {
+  const a = smooth((s - 0.15) / 0.3), qa = smooth((s - 0.35) / 0.3), e = clamp((s - 0.7) / 1.1);
+  const act1 = s < 0.35, scene = e > 0.985;
+  stage.classList.toggle('act1', act1); stage.classList.toggle('scene', scene);
+  h1.style.opacity = 1 - a; h1.style.transform = 'translateY(' + (-14 * a) + 'px)';
+  q2.style.opacity = qa * (1 - smooth((e - 0.08) / 0.28)); q2.style.transform = 'translateY(' + 14 * (1 - qa) + 'px)';
+  tally.style.opacity = 1 - smooth((s - 0.55) / 0.2);
+  const sr = stage.getBoundingClientRect(), px = ptr.x - sr.left, py = ptr.y - sr.top;
+
+  let hover = -1;
+  if (act1) { if (WATCH >= 0) hover = WATCH; else if (ptr.mouse) { if (ptr.ok) hover = units.findIndex(u => inRect(px, py, u.win)); } else hover = tapIdx; }
+  if (hover !== cand) { cand = hover; candT = 0; } else candT += dt;
+  units.forEach((u, i) => u.n.classList.toggle('on', i === hover));
+  if (hover < 0 || candT >= 0.15 || !ptr.mouse) setWatch(hover);
+  hover = watch;
+  units.forEach((u, i) => machine(u, hover === i, act1, dt));
+  if (act1 && hover >= 0) dw.wins += dt;
+
+  let hov = -1; onSheet = false;
+  if (scene) {
+    if (!sceneStart) { sceneStart = Date.now() - FF * 1000; nextAt = sceneStart + 1800; lastLook = sceneStart; }
+    if (ROW >= 0) hov = ROW; else if (ptr.mouse) { if (ptr.ok) hov = units.findIndex(u => inRect(px, py, u.cur)); } else hov = tapRow;
+    onSheet = ptr.mouse && ptr.ok && inRect(px, py, { x: sheetX, y: sheetY, w: sheetW, h: sheet.offsetHeight });
+    if (onSheet) { lastLook = Date.now(); dw.scene += dt; } else if (!ptr.mouse && sr.top > -H * 0.5) dw.scene += dt;
+  }
+  let cum = 0;
+  units.forEach((u, i) => {
+    const tg = hov === i ? 1 : 0; u.open += (tg - u.open) * (1 - Math.exp(-dt * 14)); if (Math.abs(tg - u.open) < 0.003) u.open = tg;
+    const rh = 50 + u.open * u.dh, ry = sheetY + rowsOff + cum; cum += rh;
+    // 三步：先折成一条（问的那句留着）→ 挪到一起排成列 → 展开成一行
+    const eh = smooth(e / 0.3), ep = smooth((e - 0.26 - i * 0.025) / 0.36), ew = smooth((e - 0.62 - i * 0.012) / 0.26);
+    const h = lerp(u.win.h, rh, eh), yA = u.win.y + u.win.h - h;
+    const c = u.cur = { x: lerp(u.win.x, sheetX + padX, ep), y: lerp(yA, ry, ep), w: lerp(u.win.w, sheetW - 2 * padX, ew), h };
+    const st = u.n.style; st.transform = 'translate(' + c.x.toFixed(2) + 'px,' + c.y.toFixed(2) + 'px)'; st.width = c.w.toFixed(2) + 'px'; st.height = c.h.toFixed(2) + 'px';
+    st.setProperty('--e', smooth((e - 0.52) / 0.3).toFixed(4)); st.setProperty('--mo', (1 - smooth(e / 0.2)).toFixed(3)); st.setProperty('--lo', smooth((e - 0.1) / 0.2).toFixed(3));
+    st.setProperty('--r', smooth((e - (0.82 + i * 0.03)) / 0.06).toFixed(3)); st.setProperty('--sw', ew.toFixed(3)); st.setProperty('--op', u.open.toFixed(3));
+    u.n.classList.toggle('hov', hov === i);
+  });
+  if (Math.abs(cum - rowsH) > 0.3) { rowsH = cum; rowsEl.style.height = cum.toFixed(1) + 'px'; }
+  const so = smooth((e - 0.3) / 0.3), dO = smooth((e - 0.9) / 0.1);
+  sheet.style.setProperty('--so', so.toFixed(3)); sheet.style.setProperty('--do', dO.toFixed(3));
+  note.style.setProperty('--do', dO.toFixed(3));
+  if (wide) note.style.transform = 'translate(' + (sheetX + sheetW + 22) + 'px,' + (sheetY + rowsOff + 100 + units[0].open * units[0].dh + units[1].open * units[1].dh + 10) + 'px)';
+}
+
+/* ---------- 交给什么：一架子的事，只有一件在眼前 ---------- */
+const grid = $('#grid'), capL = $('#capL'), N = 126;
+const TASK = ['核对成本', '起草介绍', '校对文字', '拍照修图', '排版', '更新排期', '汇总反馈', '比较报价', '整理清单', '回复留言', '准备物料', '检查日期', '测算用量', '归档', '备份', '通知相关的人', '翻译成英文', '对齐价格', '核对库存', '写小卡片', '列出风险'];
+const SCOPE = ['酒酿桂花吐司', '草莓开心果卷', '慢黑麦', '试吃会', '周末市集', '门店'];
+const BASIS = ['沿用上次的方式', '用到成本表和供应商名单', '结果会放进三月上新的现场', '改动不出约定的范围', '做完逐项核对', '不用你盯'];
+const items = Array.from({ length: N }, (_, i) => {
+  const title = TASK[(i * 5 + 3) % 21] + ' · ' + SCOPE[(i + Math.floor(i / 6) * 5) % 6], r = (i * 37 + 11) % 100;
+  const s = r < 45 ? 'done' : r < 80 ? 'doing' : 'wait';
+  const l1 = s === 'done' ? '做完了 · ' + (r % 40 + 2) + ' 分钟前' : s === 'doing' ? '在做 · 第 ' + (r % 4 + 1) + ' 步，共 ' + (r % 3 + 5) + ' 步' : '排在后面';
+  const n = el('div', 'it', '<div class="card"><b>' + title + '</b><p>' + l1 + '</p><p>' + BASIS[(i * 7 + 2) % 6] + '</p><span class="me">这一件，我自己来</span></div>');
+  n.dataset.s = s; grid.appendChild(n);
+  return { n, title, card: n.firstChild, dwell: 0 };
+});
+let cols = 14, rowsN = 9, cw = 60, ch = 34, gx = 16, gy = 14, gw = 0, gh = 0, openIdx = -1, pinned = num('pin', 0) - 1, aim = -1, moved = [], openRect = null, shCand = -1, shT = 0;
+const OPEN = num('open', 0) - 1;
+function shelfLayout() {
+  gw = grid.clientWidth; cols = gw >= 860 ? 14 : gw >= 520 ? 9 : 6; gx = gw >= 860 ? 16 : 9; gy = gx * 0.9;
+  cw = (gw - gx * (cols - 1)) / cols; const k = cw / 232; ch = 132 * k; rowsN = Math.ceil(N / cols); gh = rowsN * ch + (rowsN - 1) * gy;
+  grid.style.height = gh + 'px'; grid.style.setProperty('--k', k.toFixed(4));
+  items.forEach((it, i) => { it.n.style.left = (i % cols) * (cw + gx) + 'px'; it.n.style.top = Math.floor(i / cols) * (ch + gy) + 'px'; it.n.style.width = cw + 'px'; it.n.style.height = ch + 'px'; });
+  const o = openIdx; openIdx = -1; setOpen(o);
+}
+function setOpen(idx) {
+  if (idx === openIdx) return;
+  if (openIdx >= 0) { const p = items[openIdx]; p.n.classList.remove('open'); p.card.style.removeProperty('--dx'); p.card.style.removeProperty('--dy'); }
+  moved.forEach(n => n.style.removeProperty('--nx')); moved = [];
+  openIdx = idx; if (idx < 0) return;
+  const it = items[idx], c = idx % cols, r = Math.floor(idx / cols), x = c * (cw + gx), y = r * (ch + gy);
+  const tx = clamp(x + cw / 2 - 116, 0, Math.max(0, gw - 232)), ty = clamp(y + ch / 2 - 66, 0, Math.max(0, gh - 132));
+  openRect = { x: tx, y: ty, w: 232, h: 132 };
+  it.card.style.setProperty('--dx', (tx - x).toFixed(1) + 'px'); it.card.style.setProperty('--dy', (ty - y).toFixed(1) + 'px');
+  it.n.classList.add('open');
+  for (let d = -3; d <= 3; d++) { const cc = c + d; if (!d || cc < 0 || cc >= cols || r * cols + cc >= N) continue; const n = items[r * cols + cc].n; n.style.setProperty('--nx', Math.sign(d) * (4 - Math.abs(d)) * 3 + 'px'); moved.push(n); }
+}
+function cellAt(x, y, strict) {
+  const c = Math.floor(x / (cw + gx)), r = Math.floor(y / (ch + gy));
+  if (c < 0 || c >= cols || r < 0 || r >= rowsN) return -1;
+  if (strict && (x - c * (cw + gx) > cw || y - r * (ch + gy) > ch)) return -2;   // 落在缝里：保持原样
+  const i = r * cols + c; return i < N ? i : -1;
+}
+function shelfAttend(dt) {
+  const r = grid.getBoundingClientRect(); if (r.bottom < -80 || r.top > innerHeight + 80) return;
+  let idx = -1, byPtr = false;
+  if (ptr.ok && ptr.x >= r.left - 8 && ptr.x <= r.right + 8 && ptr.y >= r.top - 8 && ptr.y <= r.bottom + 8) {
+    const gx0 = ptr.x - r.left, gy0 = ptr.y - r.top;
+    idx = pinned >= 0 && openIdx === pinned && inRect(gx0, gy0, openRect) ? pinned : cellAt(gx0, gy0, true);
+    byPtr = true;
+    if (idx === -2) {   // 落在缝里：眼前那件就在旁边的话保持原样，否则取最近的一件
+      const near = cellAt(gx0, gy0, false), cur = pinned >= 0 ? aim : openIdx;
+      idx = cur >= 0 && near >= 0 && Math.abs(cur % cols - near % cols) <= 1 && Math.abs(Math.floor(cur / cols) - Math.floor(near / cols)) <= 1 ? cur : near;
+    }
+  } else {
+    const cy = innerHeight / 2 - r.top, row = Math.floor(cy / (ch + gy));
+    if (cy >= 0 && row < rowsN) idx = Math.min(N - 1, row * cols + (row * 5 + 3) % cols);
+  }
+  if (OPEN >= 0) idx = OPEN;
+  let a = -1;
+  if (pinned >= 0) { if (byPtr && idx >= 0 && idx !== pinned) a = idx; idx = pinned; }
+  if (a !== aim) { if (aim >= 0) items[aim].n.classList.remove('aim'); aim = a; if (a >= 0) items[a].n.classList.add('aim'); }
+  if (idx !== shCand) { shCand = idx; shT = 0; } else shT += dt;
+  if (idx === pinned || shT >= 0.09) setOpen(idx);
+  if (openIdx >= 0 && (byPtr || pinned >= 0)) items[openIdx].dwell += dt;
+}
+function setPin(i) {
+  if (pinned >= 0) items[pinned].n.classList.remove('mine');
+  pinned = i; if (i >= 0) items[i].n.classList.add('mine');
+  capUpdate();
+}
+grid.addEventListener('click', e => {
+  let i;
+  if (ptr.mouse && e.pointerType !== 'touch') i = pinned >= 0 ? (aim >= 0 ? aim : pinned) : openIdx;   // 点的就是眼前这一件
+  else { const r = grid.getBoundingClientRect(); i = pinned >= 0 && e.target.closest('.it.mine') ? pinned : cellAt(e.clientX - r.left, e.clientY - r.top, false); }
+  if (i < 0) return; setPin(i === pinned ? -1 : i);
+});
+function capUpdate() { capL.textContent = '此刻 ' + N + ' 件事在做 · ' + (pinned >= 0 ? '这一件，你自己来' : '1 件在你眼前'); }
+
+/* ---------- 余地：这一页上，你的注意力去了哪里 ---------- */
+const yoursEl = $('#yours');
+function yoursUpdate() {
+  let best = '', bv = 1.5, kind = '';
+  if (dw.wins > bv) { best = '那五个窗口上'; bv = dw.wins; kind = 'wins'; }
+  if (dw.scene > bv) { best = '三月上新的现场'; bv = dw.scene; kind = 'scene'; }
+  items.forEach(it => { if (it.dwell > bv) { best = '架子上的「' + it.title + '」'; bv = it.dwell; kind = 'item'; } });
+  if (!best) { yoursEl.textContent = ''; return; }
+  yoursEl.innerHTML = '这一页上，你的注意力在<b>' + best + '</b>停得最久，' + Math.round(bv) + ' 秒。' + (kind === 'wins' ? '它们一共问了你 ' + asks + ' 次。之后的事，没有一件叫过你。' : '那五个窗口之后，没有一件事叫过你。');
+}
+
+/* ---------- 主循环 ---------- */
+let last = performance.now(), ui = 0;
+function frame(now) {
+  const dt = Math.min(1, (now - last) / 1000); last = now;
+  const tr = track.getBoundingClientRect();
+  if (tr.bottom > 0 && tr.top < innerHeight) stageUpdate(clamp(-tr.top / H, 0, 2.3), dt);
+  sceneTick(Date.now()); shelfAttend(dt);
+  ui += dt; if (ui > 0.25) { ui = 0; statusUpdate(); yoursUpdate(); }
+  requestAnimationFrame(frame);
+}
+function relayout() { layout(); shelfLayout(); }
+layout(); shelfLayout(); capUpdate(); if (pinned >= 0) setPin(pinned);
+if (FF) for (let t = 0; t < FF; t += 0.1) units.forEach((u, i) => machine(u, WATCH === i, true, 0.1));
+addEventListener('resize', relayout);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
+if (CALM) { stage.classList.add('in'); units.forEach(u => u.n.style.transitionDelay = '0s'); } else requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.add('in')));
+if (Q.has('at')) addEventListener('load', () => { document.documentElement.style.scrollBehavior = 'auto'; scrollTo(0, num('at', 0)); });
+if (Q.has('pick')) pick(Q.get('pick') === '5' ? '周五' : '周四');
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

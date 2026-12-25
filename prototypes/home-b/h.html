@@ -1,0 +1,807 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Molis AI · 方案 H 长出来</title>
+<link rel="stylesheet" href="shared/base.css">
+<script src="shared/review.js"></script>
+<style>
+:root {
+  --ground: #F2F0E9; --sheet: #FBFAF6; --desk: #EBE8DE; --ink: #232527; --ink2: rgba(35, 37, 39, 0.64); --ink3: rgba(35, 37, 39, 0.42);
+  --hair: rgba(35, 37, 39, 0.13); --zhu: #D4522A; --pad: 3vw;
+}
+html { background: var(--ground); }
+body { color: var(--ink); overflow-x: hidden; }
+
+.top { position: fixed; left: 0; right: 0; top: 0; z-index: 20; height: 58px; padding: 0 var(--pad); display: flex; align-items: center; justify-content: space-between; font-size: 14px; }
+.top .logo { font-weight: 500; font-size: 16px; letter-spacing: 0.02em; }
+.top nav { display: flex; gap: 26px; color: var(--ink2); }
+.top nav a:hover { color: var(--ink); }
+.top { transition: opacity 0.4s, transform 0.5s var(--ease-out); }
+.top.away { opacity: 0; transform: translateY(-12px); pointer-events: none; }
+
+/* 一、二、三幕：对话框长成台面 */
+.grow { position: relative; height: 230vh; }
+.stage { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+.lead { position: absolute; left: 0; right: 0; top: calc(50vh - 104px); text-align: center; font-weight: 500; font-size: clamp(22px, 2.5vw, 34px); letter-spacing: 0.01em; padding: 0 5vw; transition: opacity 0.5s, transform 0.7s var(--ease-out); }
+.stage.on .lead { opacity: 0; transform: translateY(-10px); pointer-events: none; }
+
+.bench { position: absolute; background: var(--sheet); border-radius: 31px; overflow: hidden; box-shadow: 0 0 0 1px rgba(35, 37, 39, 0.2), 0 20px 44px -30px rgba(35, 37, 39, 0.4);
+  transition: left 0.95s var(--ease-out), top 0.95s var(--ease-out), width 0.95s var(--ease-out), height 0.95s var(--ease-out), border-radius 0.95s var(--ease-out), background-color 0.95s, box-shadow 0.95s; }
+.bench.on { background: var(--desk); border-radius: 18px; box-shadow: 0 0 0 1px var(--hair), 0 30px 60px -44px rgba(35, 37, 39, 0.45); }
+.bench::before, .b4::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1.2s 0.35s;
+  background-image: linear-gradient(rgba(35, 37, 39, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(35, 37, 39, 0.05) 1px, transparent 1px); background-size: calc(32px * var(--s, 1)) calc(32px * var(--s, 1)); }
+.bench.on::before, .b4::before { opacity: 1; }
+.bench.nofx, .bench.nofx .said { transition: none !important; }
+.said { position: absolute; left: 0; top: 0; transform-origin: 0 0; max-width: 540px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 18px; line-height: 26px; pointer-events: none; z-index: 3; transition: transform 0.95s var(--ease-out); }
+.bench.caret .said::after { content: ""; display: inline-block; width: 1.5px; height: 20px; margin-left: 2px; vertical-align: -3px; background: var(--ink); animation: blink 1.06s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+#q, .ask2 input { position: absolute; left: 24px; top: 0; height: 62px; width: calc(100% - 84px); font-size: 18px; outline: none; caret-color: var(--ink); }
+.bench:not(.ask) #q, .bench.ghost #q { display: none; }
+.go { position: absolute; right: 13px; top: 13px; width: 36px; height: 36px; border-radius: 50%; background: var(--ink); display: grid; place-items: center; transition: opacity 0.3s, transform 0.3s var(--ease-out); }
+.go svg { width: 15px; height: 15px; }
+.go:hover { transform: scale(1.06); }
+.bench:not(.ask) .go { opacity: 0; pointer-events: none; }
+.stat { position: absolute; display: flex; justify-content: space-between; font-size: 12.5px; color: var(--ink3); font-variant-numeric: tabular-nums; opacity: 0; transition: opacity 0.8s 0.9s; }
+.stage.on .stat { opacity: 1; }
+
+/* 台面与工具 */
+.surf { position: absolute; left: 0; top: 0; transform-origin: 0 0; -webkit-user-select: none; user-select: none; }
+.bench.ask .surf { pointer-events: none; }
+.tool { position: absolute; }
+.tool .ol { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.tool .ol rect { fill: none; stroke: var(--ink); stroke-width: 1.1; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.62s var(--ease-in-out), opacity 0.7s 0.5s; }
+.tool.g1 .ol rect { stroke-dashoffset: 0; }
+.tool.g2 .ol rect { opacity: 0; }
+.tool .bg { position: absolute; inset: 0; border-radius: 10px; background: var(--sheet); box-shadow: 0 0 0 1px rgba(35, 37, 39, 0.07), 0 16px 28px -20px rgba(35, 37, 39, 0.45); opacity: 0; transition: opacity 0.55s; }
+.tool.g2 .bg { opacity: 1; }
+.tool .in { position: absolute; inset: 0; opacity: 0; transition: opacity 0.5s 0.12s; }
+.tool.g2 .in { opacity: 1; }
+.tt { position: absolute; left: 14px; right: 14px; top: 10px; font-size: 12.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tt .nm { font-weight: 500; color: var(--zhu); display: inline-block; animation: nm 0.6s var(--ease-out); }
+@keyframes nm { from { opacity: 0; transform: translateY(5px); } }
+.tt .blank { display: inline-block; width: 2.6em; height: 0.85em; border-bottom: 1.1px dashed var(--ink3); margin-right: 1px; }
+.bd { position: absolute; left: 14px; right: 14px; top: 36px; bottom: 12px; font-size: 12px; color: var(--ink2); }
+.bd svg { overflow: visible; }
+.dr { fill: none; stroke: var(--ink); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.9s var(--ease-in-out) 0.25s; }
+.tool.g2 .dr { stroke-dashoffset: 0; }
+
+.t-plan .ax { position: absolute; top: 0; height: 14px; font-size: 10px; color: var(--ink3); }
+.t-plan .ax i { position: absolute; font-style: normal; }
+.t-plan .trk { position: absolute; top: 16px; bottom: 0; background: repeating-linear-gradient(90deg, var(--hair) 0 1px, transparent 1px var(--wk)); }
+.pr { position: absolute; left: 0; right: 0; }
+.pr span { position: absolute; left: 0; top: 50%; translate: 0 -50%; font-size: 11.5px; white-space: nowrap; }
+.bar { position: absolute; top: 50%; height: 14px; margin-top: -7px; border-radius: 4px; background: rgba(35, 37, 39, 0.22); transition: left 0.6s var(--ease-out), background-color 0.3s; touch-action: pan-y; }
+.live .bar { cursor: grab; }
+.live .bar:hover { background: rgba(35, 37, 39, 0.36); }
+.bar.drag { transition: background-color 0.3s; cursor: grabbing; }
+.bar.pin, .live .bar.pin:hover { background: var(--zhu); }
+
+.t-ledger .bd, .t-list .bd, .t-steps .bd { display: flex; flex-direction: column; justify-content: space-between; }
+.lr { display: flex; justify-content: space-between; align-items: baseline; white-space: nowrap; }
+.lr b { font-weight: 400; color: var(--ink); font-variant-numeric: tabular-nums; display: inline-block; }
+.lr.sum { border-top: 1px solid var(--hair); padding-top: 6px; }
+.lr.sum b { font-weight: 500; }
+.fl { animation: fl 0.5s var(--ease-out); }
+@keyframes fl { from { opacity: 0.15; transform: translateY(-3px); } }
+
+.li { display: flex; align-items: center; gap: 9px; text-align: left; font-size: 12px; color: var(--ink2); white-space: nowrap; }
+.li i { position: relative; flex: none; width: 13px; height: 13px; border-radius: 3.5px; box-shadow: inset 0 0 0 1.1px var(--ink3); transition: box-shadow 0.3s; }
+.li.on i::after { content: ""; position: absolute; left: 4.2px; top: 1.6px; width: 4px; height: 7.5px; border: solid var(--ink); border-width: 0 1.4px 1.4px 0; transform: rotate(42deg); }
+.li.on span { color: var(--ink); }
+.live .li:hover i { box-shadow: inset 0 0 0 1.2px var(--ink); }
+.li.me i, .live .li.me:hover i { box-shadow: inset 0 0 0 1.3px var(--zhu); }
+.li.me.on i::after { border-color: var(--zhu); }
+
+.t-decide .tt em { font-style: normal; font-weight: 400; font-size: 12px; color: var(--zhu); margin-left: 10px; display: inline-flex; align-items: center; gap: 5px; }
+.wait i { width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1.3px var(--zhu); transition: background-color 0.3s; }
+.done .wait i { background: var(--zhu); }
+.t-decide .bd { display: flex; flex-direction: column; justify-content: space-around; align-items: flex-start; }
+.op { font-size: 19px; color: var(--ink); padding: 1px 0 2px; border-bottom: 1.5px solid transparent; white-space: nowrap; transition: color 0.3s, border-color 0.3s, opacity 0.3s; }
+.op.o0 { font-weight: 500; letter-spacing: 0.14em; }
+.op.o1 { font-weight: 300; font-size: 22px; }
+.op.o2 { font-weight: 400; font-size: 16px; letter-spacing: 0.32em; }
+.op:hover { border-color: var(--ink3); }
+.done .op:not(.sel) { opacity: 0.32; }
+.op.sel, .op.sel:hover { color: var(--zhu); border-color: var(--zhu); }
+
+.rd { font-size: 12px; white-space: nowrap; }
+.rd b { font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
+.rl { position: absolute; left: 0; right: 0; bottom: 2px; height: 30px; border-bottom: 1.1px solid var(--ink); background: repeating-linear-gradient(90deg, var(--ink3) 0 1px, transparent 1px var(--tk)) left bottom / 100% 9px no-repeat; touch-action: pan-y; }
+.live .rl { cursor: ew-resize; }
+.mk { position: absolute; top: 2px; bottom: -1px; width: 1.5px; margin-left: -0.75px; background: var(--ink); transition: left 0.5s var(--ease-out), background-color 0.3s; }
+.mk::before { content: ""; position: absolute; left: -4px; top: -3px; width: 9.5px; height: 9.5px; border-radius: 50%; background: inherit; }
+.mk.pin { background: var(--zhu); }
+.rl.drag .mk { transition: background-color 0.3s; }
+
+.fr { fill: transparent; stroke: var(--hair); transition: fill 0.5s; }
+.fr.ok { fill: rgba(35, 37, 39, 0.07); }
+.sw { display: flex; gap: 8px; height: 100%; }
+.sw div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; font-size: 10.5px; color: var(--ink3); text-align: center; white-space: nowrap; }
+.sw i { flex: 1; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(35, 37, 39, 0.07); }
+.bl { stroke: var(--hair); }
+.pt { fill: var(--ink); }
+.cv { position: absolute; right: 0; top: -25px; font-size: 11.5px; color: var(--ink2); font-variant-numeric: tabular-nums; background: var(--sheet); padding-left: 8px; }
+.nt { font-size: 14px; font-weight: 300; line-height: 1.7; color: var(--ink); }
+.cg { display: grid; grid-template-columns: repeat(7, 1fr); grid-auto-rows: 1fr; gap: 5px; height: 100%; }
+.cg i { border-radius: 4px; background: rgba(35, 37, 39, 0.055); transition: background-color 0.5s; }
+.cg i.on { background: rgba(35, 37, 39, 0.28); }
+.cg i.td { box-shadow: inset 0 0 0 1.2px var(--ink); }
+.sd { stroke: var(--hair); stroke-width: 3; stroke-linecap: round; }
+.mp { opacity: 0; transition: opacity 0.5s; }
+.mp.on { opacity: 1; }
+.mp circle { fill: var(--ink); }
+.mp text { font-size: 10px; fill: var(--ink2); }
+.sp { display: flex; align-items: center; gap: 9px; color: var(--ink3); white-space: nowrap; transition: color 0.4s; }
+.sp i { flex: none; width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1.1px var(--ink3); transition: background-color 0.4s, box-shadow 0.4s; }
+.sp.dn { color: var(--ink2); }
+.sp.dn i { background: var(--ink); box-shadow: none; }
+.sp.cu { color: var(--ink); }
+.sp.cu i { box-shadow: inset 0 0 0 1.2px var(--ink), 0 0 0 3px rgba(35, 37, 39, 0.1); }
+.ty b { display: block; font-size: 36px; font-weight: 300; line-height: 1.1; color: var(--ink); white-space: nowrap; }
+.ty span { display: block; margin-top: 8px; font-size: 11px; line-height: 1.6; color: var(--ink3); white-space: nowrap; }
+.hb { position: absolute; left: 0; right: 0; top: 0; bottom: 22px; display: flex; align-items: flex-end; gap: 3px; }
+.hb i { flex: 1; min-height: 3px; border-radius: 2.5px; background: rgba(35, 37, 39, 0.17); transition: height 0.6s var(--ease-out), background-color 0.4s; }
+.hb i.pk { background: var(--ink); }
+.hl { position: absolute; left: 0; bottom: 0; font-size: 11.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.t-log .bd { display: flex; flex-direction: column; gap: 5px; overflow: hidden; }
+.lg { display: flex; gap: 8px; white-space: nowrap; font-size: 11.5px; }
+.lg b { flex: none; font-weight: 500; color: var(--ink); }
+.lg.me b { color: var(--zhu); }
+.lg span { overflow: hidden; text-overflow: ellipsis; }
+
+.cur { position: absolute; left: 0; top: 0; z-index: 5; pointer-events: none; opacity: 0; transition: transform 0.85s var(--ease-in-out), opacity 0.6s; }
+.cur.on { opacity: 1; }
+.cur svg { width: 14px; height: 16px; }
+.cur b { position: absolute; left: 11px; top: 13px; font-size: 10.5px; font-weight: 400; line-height: 1; padding: 3px 7px 4px; border-radius: 99px; background: var(--ink); color: var(--sheet); white-space: nowrap; }
+
+.wish { position: absolute; left: 40px; top: 566px; width: 400px; opacity: 0; pointer-events: none; transition: opacity 0.9s; }
+.wish.on { opacity: 1; pointer-events: auto; }
+.wish h3 { margin: 0 0 8px; font-size: 19px; font-weight: 500; }
+.wq { display: block; text-align: left; font-size: 14px; line-height: 1.95; color: var(--ink2); transition: color 0.4s; }
+.wq:hover { color: var(--ink); }
+.wq.spoken { color: var(--ink); font-weight: 500; pointer-events: none; }
+.use { margin-top: 8px; font-size: 12.5px; color: var(--ink3); opacity: 0; transition: opacity 0.9s 0.3s; }
+.use.on { opacity: 1; }
+
+/* 四幕：半年后 */
+.half { position: relative; height: 270vh; }
+.cap { position: absolute; left: var(--pad); right: var(--pad); top: 92px; height: 44px; }
+.cap p { position: absolute; left: 0; top: 0; font-weight: 500; font-size: clamp(20px, 2.1vw, 30px); transition: opacity 0.7s, transform 0.7s var(--ease-out); }
+.cap .c2 { opacity: 0; transform: translateY(8px); }
+.late .cap .c1 { opacity: 0; transform: translateY(-8px); }
+.late .cap .c2 { opacity: 1; transform: none; }
+.row { position: absolute; left: var(--pad); top: 164px; display: flex; gap: 32px; align-items: flex-start; }
+.b4 { position: relative; flex: none; background: var(--desk); border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 1px var(--hair), 0 26px 50px -42px rgba(35, 37, 39, 0.45); }
+.mk4 { position: absolute; left: 24px; top: 20px; font-size: 12px; color: var(--ink3); letter-spacing: 0.03em; }
+.mine { position: absolute; margin: 0; opacity: 0; transform: translateY(8px); transition: opacity 0.8s, transform 0.8s var(--ease-out); }
+.late .mine { opacity: 1; transform: none; }
+.mine .b4 { border-radius: 8px; }
+.mine .b4 * { transition: none !important; animation: none !important; }
+.mine figcaption { margin-top: 12px; font-size: 13px; line-height: 1.6; color: var(--ink2); font-variant-numeric: tabular-nums; }
+.time { position: absolute; left: var(--pad); display: flex; align-items: center; gap: 16px; font-size: 12.5px; color: var(--ink3); white-space: nowrap; }
+.tl { position: relative; flex: 1; height: 26px; cursor: pointer; touch-action: none; }
+.tl::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--ink3); }
+.kn { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--ink); cursor: grab; }
+.kn b { position: absolute; left: 50%; bottom: 19px; translate: -50% 0; font-size: 12px; font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
+.c3 { position: absolute; left: var(--pad); font-size: 16px; line-height: 1.8; color: var(--ink2); opacity: 0; transition: opacity 0.9s; }
+.fin .c3 { opacity: 1; }
+.half.flat { height: auto; }
+.half.flat .stage { position: static; height: auto; padding: 90px var(--pad) 60px; }
+.half.flat :is(.cap, .row, .time, .c3, .mine) { position: static; }
+.half.flat .cap { height: auto; margin-bottom: 20px; }
+.half.flat .cap p { position: static; opacity: 1; transform: none; font-size: 19px; }
+.half.flat .row { flex-direction: column; gap: 18px; }
+.half.flat .time { display: none; }
+.half.flat .mine, .half.flat .c3 { opacity: 1; transform: none; margin-top: 18px; }
+
+/* 五幕：收尾 */
+.end { padding: 26vh var(--pad) 18vh; }
+.big { font-weight: 500; font-size: clamp(26px, 3vw, 44px); line-height: 1.42; max-width: 17em; }
+.ask2 { position: relative; margin-top: 56px; width: min(640px, 88vw); height: 62px; border-radius: 31px; background: var(--sheet); box-shadow: 0 0 0 1px rgba(35, 37, 39, 0.2), 0 20px 44px -30px rgba(35, 37, 39, 0.4); }
+.ask2 .fc { position: absolute; left: 24px; top: 21px; width: 1.5px; height: 20px; background: var(--ink); animation: blink 1.06s steps(1) infinite; pointer-events: none; }
+.ask2:focus-within .fc, .ask2 input:not(:placeholder-shown) ~ .fc { display: none; }
+.then { margin-top: 56px; font-size: clamp(19px, 1.9vw, 27px); color: var(--ink2); }
+.prod { padding: 15vh var(--pad) 10vh; border-top: 1px solid var(--hair); }
+.prod h2 { font-weight: 500; font-size: clamp(26px, 3vw, 44px); line-height: 1.42; max-width: 16em; }
+.prod ul { margin-top: 72px; max-width: 1080px; }
+.prod li a { display: flex; align-items: baseline; gap: 32px; padding: 20px 0 21px; border-top: 1px solid var(--hair); transition: padding 0.4s var(--ease-out); }
+.prod li:last-child a { border-bottom: 1px solid var(--hair); }
+.prod li a:hover { padding-left: 10px; }
+.prod b { flex: none; width: 13em; font-weight: 500; font-size: 19px; }
+.prod span { font-size: 15px; color: var(--ink2); }
+footer { padding: 40px var(--pad) 90px; display: flex; justify-content: space-between; font-size: 13px; color: var(--ink3); }
+.veil { position: fixed; inset: 0; z-index: 50; background: var(--ground); opacity: 0; pointer-events: none; transition: opacity 0.26s; }
+.veil.on { opacity: 1; pointer-events: auto; }
+
+@media (max-width: 760px) {
+  .top nav { gap: 14px; font-size: 13px; }
+  .prod li a { flex-direction: column; gap: 6px; }
+  .prod b { width: auto; }
+  footer { flex-direction: column; gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01s !important; transition-delay: 0s !important; animation-duration: 0.01s !important; }
+}
+.fast *, .fast *::before, .fast *::after { transition-duration: 0.01s !important; transition-delay: 0s !important; animation-duration: 0.01s !important; }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#">Molis AI</a>
+  <nav><a href="#">Work</a><a href="#">Link</a><a href="#">Drop Agent</a><a href="#">关于</a></nav>
+</header>
+
+<main>
+  <section class="grow" id="grow">
+    <div class="stage">
+      <h1 class="lead">一件事情可以从任何一个念头开始。</h1>
+      <div class="bench ask" id="bench">
+        <span class="said" id="said"></span>
+        <input id="q" type="text" maxlength="40" autocomplete="off" spellcheck="false" aria-label="说一件你想做的事">
+        <button class="go" id="go" aria-label="发出"><svg viewBox="0 0 16 16"><path d="M8 13V3.5M3.8 7.4L8 3.2l4.2 4.2" fill="none" stroke="#FBFAF6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+      <div class="stat" id="stat"><span id="statL"></span><span>示意</span></div>
+    </div>
+  </section>
+
+  <section class="half" id="half">
+    <div class="stage">
+      <div class="cap">
+        <p class="c1">今天，两个人下载了完全相同的 Molis Work。</p>
+        <p class="c2">半年之后，他们把自己的电脑放在一起。</p>
+      </div>
+      <div class="row">
+        <div class="b4" id="b4l"></div>
+        <div class="b4" id="b4r"></div>
+      </div>
+      <figure class="mine"><div class="b4" id="mine"></div><figcaption id="mineCap"></figcaption></figure>
+      <div class="time" id="time"><span>第 1 天</span><div class="tl" id="tl"><div class="kn" id="kn"><b id="dayLab"></b></div></div><span>半年</span></div>
+      <p class="c3">一个人的工作台长成了一间设计工作室，另一个人的工作台长成了一套适合自己业务的经营系统。</p>
+    </div>
+  </section>
+
+  <section class="end">
+    <p class="big">如果完全按照自己的意愿去创造，这件事情最美好的样子，究竟是什么？</p>
+    <form class="ask2" id="ask2">
+      <input id="q2" type="text" maxlength="40" placeholder=" " autocomplete="off" spellcheck="false" aria-label="再说一件你想做的事">
+      <i class="fc"></i>
+      <button class="go" aria-label="发出"><svg viewBox="0 0 16 16"><path d="M8 13V3.5M3.8 7.4L8 3.2l4.2 4.2" fill="none" stroke="#FBFAF6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </form>
+    <p class="then">然后，他就可以开始了。</p>
+  </section>
+
+  <section class="prod">
+    <h2>而我们最终想要拓展的，是一个人的创造边界。</h2>
+    <ul>
+      <li><a href="#"><b>Molis Work Desktop</b><span>人和 AI 共用的沉浸式工作空间。</span></a></li>
+      <li><a href="#"><b>Molis Work CLI</b><span>Molis Work 的命令行工具。</span></a></li>
+      <li><a href="#"><b>Molis Link</b><span>用手机、平板或另一台电脑远程操作自己的 Mac。</span></a></li>
+      <li><a href="#"><b>Drop Agent</b><span>Mac 菜单栏里的文件处理工具。</span></a></li>
+    </ul>
+  </section>
+  <footer><span>Molis AI</span><span>始终好奇，持续创造。</span></footer>
+</main>
+<div class="veil" id="veil"></div>
+
+<script>
+(() => {
+const Q = new URLSearchParams(location.search);
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FAST = Q.has('done');
+if (FAST) document.documentElement.classList.add('fast');
+const $ = (s, r = document) => r.querySelector(s);
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const sleep = ms => new Promise(r => setTimeout(r, RM || FAST ? Math.min(ms, 30) : ms));
+const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+const rng32 = a => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const shuffle = (a, r) => { for (let i = a.length - 1; i > 0; i--) { const j = r() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const DEF = Q.get('say') || '我想开一家只卖三种面包的小店。';
+
+/* ---------- 拖动 ---------- */
+function drag(e, h, bench) {
+  e.addEventListener('pointerdown', ev => {
+    if (ev.button) return;
+    ev.preventDefault();
+    const x0 = ev.clientX, v0 = h.start(ev);
+    try { e.setPointerCapture(ev.pointerId); } catch (_) {}
+    e.classList.add('drag');
+    const mv = m => h.move((m.clientX - x0) / bench.s, v0, m);
+    const up = () => { e.classList.remove('drag'); e.removeEventListener('pointermove', mv); e.removeEventListener('pointerup', up); e.removeEventListener('pointercancel', up); h.end(v0); };
+    e.addEventListener('pointermove', mv); e.addEventListener('pointerup', up); e.addEventListener('pointercancel', up);
+  });
+}
+
+/* ---------- 工具库：每一件都能按给定尺寸画出来 ---------- */
+const SZ = { plan: [520, 208], decide: [290, 176], ledger: [262, 204], list: [226, 204], ruler: [330, 118], note: [224, 124], swatch: [280, 120], curve: [300, 168], cal: [246, 196], map: [280, 200], steps: [240, 188], board: [310, 200], type: [250, 160] };
+const R = {};
+R.plan = (t, o) => {
+  const W = t.w - 28, H = t.h - 48, LW = Math.min(64, W * 0.27), TW = W - LW, D = 21, dw = TW / D, n = o.rows.length, rh = Math.min(30, (H - 18) / n);
+  t.bars = o.rows.map((lab, i) => ({ lab, s: o.s[i], d: o.d[i], pin: false }));
+  t.bd.innerHTML = `<div class="ax" style="left:${LW}px;width:${TW}px"><i style="left:0">1</i><i style="left:${7 * dw}px">8</i><i style="left:${14 * dw}px">15</i></div><div class="trk" style="left:${LW}px;width:${TW}px;--wk:${7 * dw}px"></div>` +
+    t.bars.map((b, i) => `<div class="pr" style="top:${18 + i * rh}px;height:${rh}px"><span>${b.lab}</span><div class="bar"></div></div>`).join('');
+  const es = [...t.bd.querySelectorAll('.bar')];
+  t.put = i => { const b = t.bars[i]; es[i].style.left = LW + b.s * dw + 'px'; es[i].style.width = b.d * dw - 3 + 'px'; es[i].classList.toggle('pin', b.pin); };
+  t.bars.forEach((_, i) => t.put(i));
+  t.move = (i, s, who) => { const b = t.bars[i]; s = clamp(s, 0, D - b.d); if (s === b.s) return false; b.s = s; t.put(i); t.bench.log(who, `把「${b.lab}」挪到 ${s + 1} 日`); t.bench.emit(); return true; };
+  if (o.live !== false) es.forEach((e, i) => drag(e, {
+    start: () => t.bars[i].s,
+    move: (dx, s0) => { const b = t.bars[i], s = clamp(Math.round(s0 + dx / dw), 0, D - b.d); if (s !== b.s) { b.s = s; b.pin = true; t.put(i); t.bench.emit(); } },
+    end: s0 => { const b = t.bars[i]; if (b.s !== s0) { t.bench.log('你', `把「${b.lab}」定在 ${b.s + 1} 日`); t.bench.emit(); } },
+  }, t.bench));
+  t.ai = who => { const c = t.bars.map((_, i) => i).filter(i => !t.bars[i].pin); if (c.length) { const i = c[Math.random() * c.length | 0]; t.move(i, t.bars[i].s + (Math.random() < 0.5 ? -1 : 1) * (1 + (Math.random() * 2 | 0)), who); } };
+};
+R.ledger = (t, o) => {
+  const u = o.unit, fmt = v => (u === '¥' ? '¥ ' : '') + v.toLocaleString('en-US') + (u && u !== '¥' ? ' ' + u : '');
+  t.rows = o.rows.map((k, i) => ({ k, v: o.v[i] }));
+  t.bd.innerHTML = t.rows.map(r => `<div class="lr"><span>${r.k}</span><b></b></div>`).join('') + '<div class="lr sum"><span>合计</span><b></b></div>';
+  const bs = [...t.bd.querySelectorAll('b')], sum = () => t.rows.reduce((a, r) => a + r.v, 0);
+  const put = f => { t.rows.forEach((r, i) => bs[i].textContent = fmt(r.v)); bs[bs.length - 1].textContent = fmt(sum()); if (f != null) [bs[f], bs[bs.length - 1]].forEach(b => { b.classList.remove('fl'); void b.offsetWidth; b.classList.add('fl'); }); };
+  put();
+  t.ai = who => { const i = Math.random() * t.rows.length | 0, r = t.rows[i]; r.v = Math.max(o.step, r.v + (Math.random() < 0.5 ? -1 : 1) * o.step * (1 + (Math.random() * 3 | 0))); put(i); t.bench.log(who, `核了「${r.k}」，合计 ${fmt(sum())}`); };
+};
+R.list = (t, o) => {
+  t.rows = o.rows.map((k, i) => ({ k, on: !!(o.on && o.on[i]), me: false }));
+  t.bd.innerHTML = t.rows.map(r => `<button class="li" type="button"><i></i><span>${r.k}</span></button>`).join('');
+  const es = [...t.bd.children], put = () => t.rows.forEach((r, i) => { es[i].classList.toggle('on', r.on); es[i].classList.toggle('me', r.me); });
+  put();
+  if (o.live !== false) es.forEach((e, i) => e.addEventListener('click', () => { const r = t.rows[i]; r.on = r.me ? !r.on : true; r.me = true; put(); t.bench.log('你', (r.on ? '勾了' : '划掉了') + `「${r.k}」`); t.bench.emit(); }));
+  t.ai = who => { const c = t.rows.filter(r => !r.me && !r.on); if (c.length) { const r = c[Math.random() * c.length | 0]; r.on = true; put(); t.bench.log(who, `确认了「${r.k}」`); } };
+};
+R.decide = (t, o) => {
+  t.tt.innerHTML = `${o.lab}<em class="wait"><i></i><span>等你定</span></em>`;
+  t.bd.innerHTML = o.opts.map((k, i) => `<button class="op o${i}" type="button">${k}</button>`).join('');
+  const es = [...t.bd.children];
+  es.forEach((e, i) => e.addEventListener('click', () => { es.forEach(x => x.classList.toggle('sel', x === e)); t.el.classList.add('done'); $('.wait span', t.el).textContent = '你定的'; t.bench.setName(o.opts[i], o.lab); }));
+};
+R.ruler = (t, o) => {
+  const W = t.w - 28;
+  t.v = o.v; t.pin = false;
+  t.bd.innerHTML = '<div class="rd"></div><div class="rl"><div class="mk"></div></div>';
+  const rd = $('.rd', t.bd), rl = $('.rl', t.bd), mk = $('.mk', t.bd);
+  rl.style.setProperty('--tk', W / o.max + 'px');
+  const put = () => { mk.style.left = t.v / o.max * W + 'px'; mk.classList.toggle('pin', t.pin); rd.innerHTML = `<b>${t.v}</b> ${o.ua} ＝ <b>${(Math.round(t.v * o.k * 10) / 10).toLocaleString('en-US')}</b> ${o.ub}`; };
+  put();
+  if (o.live !== false) drag(rl, {
+    start: ev => { const r = rl.getBoundingClientRect(); t.v = clamp(Math.round((ev.clientX - r.left) / r.width * o.max), 1, o.max); t.pin = true; put(); t.bench.emit(); return t.v; },
+    move: (dx, v0) => { t.v = clamp(Math.round(v0 + dx / (W / o.max)), 1, o.max); put(); },
+    end: () => { t.bench.log('你', `把「${t.title}」定在 ${t.v} ${o.ua}`); t.bench.emit(); },
+  }, t.bench);
+  t.ai = () => { if (!t.pin) { t.v = clamp(t.v + (Math.random() < 0.5 ? -1 : 1), 1, o.max); put(); } };
+};
+R.board = (t, o, r) => {
+  const W = t.w - 28, H = t.h - 48, c = W > 250 ? 3 : 2, g = 8, fw = (W - g * (c - 1)) / c, fh = (H - g) / 2;
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">`;
+  for (let i = 0; i < c * 2; i++) {
+    const x = (i % c) * (fw + g), y = (i / c | 0) * (fh + g), hy = y + fh * (0.5 + r() * 0.28);
+    s += `<rect class="fr" x="${x + 0.5}" y="${y + 0.5}" width="${fw - 1}" height="${fh - 1}" rx="3"/><path class="dr" pathLength="1" d="M${x + 5} ${hy.toFixed(1)} Q${x + fw / 2} ${(hy - fh * 0.3 * (r() - 0.4)).toFixed(1)} ${x + fw - 5} ${(hy + (r() - 0.5) * 8).toFixed(1)}"/><circle class="dr" pathLength="1" cx="${(x + fw * (0.22 + r() * 0.56)).toFixed(1)}" cy="${(y + fh * 0.3).toFixed(1)}" r="${(fh * (0.09 + r() * 0.1)).toFixed(1)}"/>`;
+  }
+  t.bd.innerHTML = s + '</svg>';
+  const fr = [...t.bd.querySelectorAll('.fr')]; let k = o.k || 0;
+  fr.slice(0, k).forEach(f => f.classList.add('ok'));
+  t.ai = () => { if (k < fr.length - 1) fr[k++].classList.add('ok'); };
+};
+R.swatch = (t, o) => { t.bd.innerHTML = '<div class="sw">' + o.cols.map((c, i) => `<div><i style="background:${c}"></i><span>${o.names[i]}</span></div>`).join('') + '</div>'; };
+R.curve = (t, o) => {
+  const W = t.w - 28, H = t.h - 48;
+  t.pts = o.pts.slice();
+  t.bd.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><line class="bl" x1="0" y1="${H - 0.5}" x2="${W}" y2="${H - 0.5}"/><path class="dr" pathLength="1"/><circle class="pt" r="3"/></svg><div class="cv"></div>`;
+  const p = $('path', t.bd), c = $('circle', t.bd), lab = $('.cv', t.bd);
+  const put = () => { const mx = Math.max(...t.pts), lo = Math.min(...t.pts) * 0.55, n = t.pts.length, xy = t.pts.map((v, i) => [i / (n - 1) * (W - 8) + 3, H - 8 - (v - lo) / (mx - lo || 1) * (H - 22)]); p.setAttribute('d', 'M' + xy.map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' L')); c.setAttribute('cx', xy[n - 1][0]); c.setAttribute('cy', xy[n - 1][1]); lab.textContent = t.pts[n - 1] + ' ' + o.unit; };
+  put();
+  t.ai = () => { const l = t.pts[t.pts.length - 1]; t.pts.push(Math.max(3, Math.round(l + (Math.random() - 0.36) * l * 0.24))); if (t.pts.length > 14) t.pts.shift(); put(); };
+};
+R.note = (t, o) => { t.bd.innerHTML = `<p class="nt">${o.text}</p>`; };
+R.cal = (t, o) => {
+  t.on = new Set(o.on);
+  t.bd.innerHTML = '<div class="cg">' + '<i></i>'.repeat(28) + '</div>';
+  const es = [...t.bd.querySelectorAll('i')], put = () => es.forEach((e, i) => e.classList.toggle('on', t.on.has(i)));
+  put(); es[o.today].classList.add('td');
+  t.ai = () => { const c = es.map((_, i) => i).filter(i => i > o.today && !t.on.has(i)); if (c.length && t.on.size < 13) { t.on.add(c[Math.random() * c.length | 0]); put(); } };
+};
+R.map = (t, o, r) => {
+  const W = t.w - 28, H = t.h - 48;
+  const blob = (cx, cy, rx, ry) => { const k = 7, p = []; for (let i = 0; i < k; i++) { const a = i / k * 6.2832, m = 0.72 + r() * 0.5; p.push([cx + Math.cos(a) * rx * m, cy + Math.sin(a) * ry * m]); } const mid = (a, b) => ((a[0] + b[0]) / 2).toFixed(1) + ' ' + ((a[1] + b[1]) / 2).toFixed(1); let d = 'M' + mid(p[k - 1], p[0]); for (let i = 0; i < k; i++) d += ` Q${p[i][0].toFixed(1)} ${p[i][1].toFixed(1)} ${mid(p[i], p[(i + 1) % k])}`; return d + 'Z'; };
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><line class="sd" x1="4" y1="${(H * (0.3 + r() * 0.4)).toFixed(1)}" x2="${W - 4}" y2="${(H * (0.3 + r() * 0.4)).toFixed(1)}"/><line class="sd" x1="${(W * (0.3 + r() * 0.4)).toFixed(1)}" y1="4" x2="${(W * (0.3 + r() * 0.4)).toFixed(1)}" y2="${H - 4}"/><path class="dr" pathLength="1" d="${blob(W * 0.3, H * 0.34, W * 0.24, H * 0.26)}"/><path class="dr" pathLength="1" d="${blob(W * 0.7, H * 0.66, W * 0.22, H * 0.24)}"/>`;
+  o.pins.forEach((k, i) => { const x = W * (0.14 + ((i * 0.31 + r() * 0.2) % 0.7)), y = H * (0.18 + r() * 0.62); s += `<g class="mp${i < 2 ? ' on' : ''}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2"/><text x="${(x + 7).toFixed(1)}" y="${(y + 3.5).toFixed(1)}">${k}</text></g>`; });
+  t.bd.innerHTML = s + '</svg>';
+  const ps = [...t.bd.querySelectorAll('.mp')]; if (o.all) ps.forEach(p => p.classList.add('on'));
+  t.ai = who => { const p = ps.find(x => !x.classList.contains('on')); if (p) { p.classList.add('on'); t.bench.log(who, `在「${t.title}」标了「${p.textContent}」`); } };
+};
+R.steps = (t, o) => {
+  t.k = o.k;
+  t.bd.innerHTML = o.rows.map(x => `<div class="sp"><i></i><span>${x}</span></div>`).join('');
+  const es = [...t.bd.children], put = () => es.forEach((e, i) => { e.classList.toggle('dn', i < t.k); e.classList.toggle('cu', i === t.k); });
+  put();
+  t.ai = who => { if (t.k < o.rows.length - 1 && Math.random() < 0.45) { t.k++; put(); t.bench.log(who, `做完了「${o.rows[t.k - 1]}」`); } };
+};
+R.type = (t, o) => { t.bd.innerHTML = `<div class="ty"><b>${o.big}</b><span>${o.small}</span></div>`; };
+R.heat = (t, o) => {
+  t.bd.innerHTML = '<div class="hb">' + '<i></i>'.repeat(21) + '</div><div class="hl"></div>';
+  const es = [...t.bd.querySelectorAll('i')], hl = $('.hl', t.bd);
+  t.refresh = () => { const c = o.counts || t.bench.counts(), mx = Math.max(1, ...c); t.peak = c.indexOf(mx); es.forEach((e, i) => { e.style.height = (c[i] ? 16 + c[i] / mx * 84 : 4) + '%'; e.classList.toggle('pk', mx > 1 && i === t.peak); }); hl.textContent = mx > 1 ? `${t.peak + 1} 日最挤 · ${mx} 件` : '哪天都不挤'; };
+  t.refresh();
+};
+R.log = (t, o) => {
+  t.refresh = () => { const ev = o.lines ? o.lines.map(x => ({ who: x[0], what: x[1] })) : t.bench.events.slice(-4).reverse(); t.bd.innerHTML = ev.map(e => `<div class="lg${e.who === '你' ? ' me' : ''}"><b>${e.who}</b><span>${e.what}</span></div>`).join(''); };
+  t.refresh();
+};
+
+/* ---------- 台面 ---------- */
+class Bench {
+  constructor(host, LW, LH) { this.host = host; this.s = 1; this.surf = el('div', 'surf'); this.surf.style.width = LW + 'px'; this.surf.style.height = LH + 'px'; host.appendChild(this.surf); this.reset(); }
+  reset() { this.surf.innerHTML = ''; this.tools = []; this.events = []; this.name = ''; }
+  setScale(s) { this.s = s; this.surf.style.transform = `scale(${s})`; }
+  add(type, o, x, y, w, h, rot, r) {
+    const t = { bench: this, type, o, x, y, w, h, title: o.title || '', grown: false };
+    const e = t.el = el('div', 'tool t-' + type + (o.live !== false ? ' live' : ''));
+    e.style.cssText = `left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;width:${w}px;height:${h}px;rotate:${(rot || 0).toFixed(2)}deg`;
+    e.innerHTML = `<svg class="ol" viewBox="0 0 ${w} ${h}"><rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="10" pathLength="1"/></svg><div class="bg"></div><div class="in"><div class="tt"></div><div class="bd"></div></div>`;
+    t.tt = $('.tt', e); t.bd = $('.bd', e);
+    this.title(t);
+    R[type](t, o, r || Math.random);
+    this.surf.appendChild(e); this.tools.push(t);
+    return t;
+  }
+  title(t) { if (t.type !== 'decide') t.tt.innerHTML = t.title.replace('{n}', this.name ? `<b class="nm">${this.name}</b>` : '<i class="blank"></i>'); }
+  grow(t, ms, later = setTimeout) { later(() => { t.el.classList.add('g1'); later(() => { t.el.classList.add('g2'); t.grown = true; this.emit(); }, 560); }, ms); }
+  log(who, what) { this.events.push({ who, what }); if (this.events.length > 40) this.events.shift(); this.tools.forEach(t => t.type === 'log' && t.refresh()); }
+  emit() { this.tools.forEach(t => t.type === 'heat' && t.refresh()); this.onchange && this.onchange(); }
+  counts() { const p = this.tools.find(t => t.type === 'plan'), c = Array(21).fill(0); if (p) p.bars.forEach(b => { for (let i = b.s; i < b.s + b.d; i++) c[i]++; }); return c; }
+  pins() { let n = this.name ? 1 : 0; this.tools.forEach(t => { if (t.type === 'plan') n += t.bars.filter(b => b.pin).length; if (t.type === 'list') n += t.rows.filter(r => r.me).length; if (t.type === 'ruler' && t.pin) n++; }); return n; }
+  setName(name, lab) { this.name = name; this.log('你', `把${lab}定为「${name}」`); this.emit(); this.onname && this.onname(); }
+}
+
+/* ---------- 原型：一句话落到哪一类事，就长哪一类工具 ---------- */
+const A = {
+  shop: { kw: /面包|店|咖啡|餐|铺|摊|烘焙|甜品|蛋糕|酒馆|酒吧|茶馆/, lab: '店名', opts: ['三种面包', '麦子与盐', '早上七点'], plan: ['{n} · 上新排期', ['试配方', '定包装', '拍照片', '试吃会', '上新日']], pool: [
+    ['ledger', '{n} · 成本账', { rows: ['面粉', '黄油', '房租', '包装'], unit: '¥', step: 20 }],
+    ['list', '试吃名单', { rows: ['阿青', '老周', '小满', '楼下花店', '房东太太'] }],
+    ['ruler', '配方换算', { ua: '个', ub: '克面粉', k: 125, max: 24 }],
+    ['note', '便签', { text: '周六早上人最多，先试周六。' }],
+    ['swatch', '包装配色', { names: ['麦', '盐', '奶油', '焦糖', '夜'], cols: ['#D9C9A3', '#E9E6DD', '#EFE3C8', '#A9794C', '#2F3437'] }],
+    ['curve', '试营业 · 日销', { unit: '个' }],
+    ['cal', '出炉日历', {}],
+    ['map', '走得到的街区', { pins: ['店', '菜场', '学校', '地铁口'] }]] },
+  write: { kw: /书|写|小说|文章|专栏|诗|稿|博客|公众号|故事/, lab: '书名', opts: ['没寄出的信', '慢慢写', '第三个夏天'], plan: ['《{n}》· 写作进度', ['搭提纲', '第一章', '第二章', '找人读', '改第二稿']], pool: [
+    ['ledger', '《{n}》· 字数', { rows: ['第一章', '第二章', '第三章', '后记'], unit: '字', step: 100 }],
+    ['list', '试读的人', { rows: ['大学室友', '做编辑的朋友', '妈妈', '一位陌生读者'] }],
+    ['note', '便签', { text: '每天写到不想写为止，别多写。' }],
+    ['cal', '写作日历', {}],
+    ['steps', '这一章', { rows: ['提纲', '初稿', '重写', '定稿'] }],
+    ['type', '版式样张', { big: '永 Aa', small: '正文 10.5 pt · 行距 1.8<br>每页 22 行' }],
+    ['curve', '每日字数', { unit: '字' }],
+    ['board', '场景卡片', {}]] },
+  film: { kw: /片|电影|拍|纪录|视频|镜头|摄影|播客|动画/, lab: '片名', opts: ['一棵树的四季', '路过', '同一个地方'], plan: ['《{n}》· 拍摄日程', ['踩点', '借器材', '拍外景', '补采访', '粗剪']], pool: [
+    ['board', '分镜', {}],
+    ['ledger', '《{n}》· 预算', { rows: ['器材', '交通', '场地', '后期'], unit: '¥', step: 50 }],
+    ['list', '要采访的人', { rows: ['园丁', '晨练的人', '放学的孩子', '修路的师傅'] }],
+    ['map', '外景地', { pins: ['树', '路口', '天桥', '河边'] }],
+    ['swatch', '调色参考', { names: ['晨', '荫', '土', '暮', '夜'], cols: ['#C9D2CF', '#8A9A84', '#B79E7C', '#6B5A52', '#2B2E33'] }],
+    ['note', '便签', { text: '先拍那棵树，叶子快落了。' }],
+    ['steps', '后期', { rows: ['选素材', '粗剪', '调色', '混音'] }],
+    ['cal', '天气与光线', {}]] },
+  game: { kw: /游戏|关卡|桌游|玩法|像素/, lab: '游戏名', opts: ['纸船', '小小回声', '晚风便利店'], plan: ['{n} · 里程碑', ['核心玩法', '第一关', '美术风格', '找人试玩', '上架页']], pool: [
+    ['board', '关卡草图', {}],
+    ['list', '试玩名单', { rows: ['表弟', '同事阿凯', '论坛网友', '从不玩游戏的人'] }],
+    ['curve', '难度曲线', { unit: '级' }],
+    ['ledger', '{n} · 数值表', { rows: ['生命', '体力', '金币', '掉落'], unit: '', step: 5 }],
+    ['swatch', '色板', { names: ['水', '草', '沙', '雾', '夜'], cols: ['#3B5B6B', '#7FA08C', '#E3D7A7', '#8A8FA0', '#2B2E33'] }],
+    ['steps', '待修的问题', { rows: ['跳跃手感', '存档丢失', '第二关太难', '字太小'] }],
+    ['note', '便签', { text: '第一关不教任何东西，让人自己发现。' }],
+    ['map', '世界地图', { pins: ['起点', '灯塔', '集市', '渡口'] }]] },
+  course: { kw: /课|教|培训|工作坊|讲座|教程|分享会/, lab: '课名', opts: ['从零开始', '周末手作课', '慢慢学'], plan: ['「{n}」· 课表', ['定大纲', '备第一讲', '录样片', '招首批学员', '开课']], pool: [
+    ['list', '报名的人', { rows: ['小林', '陈老师', '一位退休的阿姨', '两个大学生'] }],
+    ['steps', '每一讲', { rows: ['讲一个例子', '动手做', '互相看', '留一个小作业'] }],
+    ['ledger', '「{n}」· 收支', { rows: ['场地', '材料', '茶歇', '学费'], unit: '¥', step: 50 }],
+    ['cal', '开课日历', {}],
+    ['note', '便签', { text: '第一讲只做一件事，做完能带走。' }],
+    ['curve', '完课人数', { unit: '人' }],
+    ['board', '讲义页', {}],
+    ['ruler', '时长分配', { ua: '分钟讲', ub: '分钟练', k: 1.5, max: 40 }]] },
+  show: { kw: /展|画|艺术|装置|策展|演出|音乐会|乐队/, lab: '展名', opts: ['同一个地方', '窗外', '四季来信'], plan: ['「{n}」· 布展排期', ['定作品', '做展签', '刷墙', '挂画', '开幕']], pool: [
+    ['map', '展厅动线', { pins: ['入口', '长墙', '暗房', '出口'] }],
+    ['board', '作品墙', {}],
+    ['swatch', '墙面与灯光', { names: ['白', '米', '灰', '墨', '暖光'], cols: ['#F4EFE3', '#E6E1D6', '#B9B6AC', '#4A4D4F', '#E8D9B5'] }],
+    ['list', '邀请名单', { rows: ['老师', '房东', '隔壁咖啡店', '第一个买画的人'] }],
+    ['ledger', '「{n}」· 预算', { rows: ['装裱', '运输', '场租', '印刷'], unit: '¥', step: 50 }],
+    ['type', '展签字体', { big: '展 Aa', small: '标题 18 pt · 说明 9 pt<br>离地 150 厘米' }],
+    ['note', '便签', { text: '入口只挂一张，留一面空墙。' }],
+    ['cal', '档期', {}]] },
+  research: { kw: /研究|调研|论文|分析|报告|数据|实验|问卷/, lab: '题目', opts: ['人为什么停下来', '一条街的一年', '小店的清晨'], plan: ['{n} · 研究计划', ['读文献', '定问题', '去现场', '整理访谈', '写初稿']], pool: [
+    ['curve', '初步数据', { unit: '份' }],
+    ['list', '要访谈的人', { rows: ['街坊', '店主', '路过的人', '放学的学生'] }],
+    ['steps', '方法', { rows: ['观察', '访谈', '编码', '回访'] }],
+    ['ledger', '{n} · 样本', { rows: ['街坊', '店主', '路人', '学生'], unit: '人', step: 1 }],
+    ['note', '便签', { text: '先别下结论，多去两次。' }],
+    ['cal', '访谈日历', {}],
+    ['map', '取样点', { pins: ['A', 'B', 'C', 'D'] }],
+    ['board', '文献卡片', {}]] },
+  any: { lab: '名字', opts: ['先做一版', '一号计划', '这个下午'], plan: ['{n} · 往前走', ['想清楚', '找资料', '做第一版', '请人来试', '改到顺手']], pool: [
+    ['list', '想请教的人', { rows: ['做过这件事的人', '会直说的朋友', '第一个用户', '未来的搭档'] }],
+    ['ledger', '{n} · 一笔一笔算', { rows: ['时间', '钱', '人手', '工具'], unit: '', step: 1 }],
+    ['note', '便签', { text: '先问它值不值得存在。' }],
+    ['steps', '接下来', { rows: ['起稿', '自己先用', '请别人来试', '再改'] }],
+    ['cal', '留出的下午', {}],
+    ['curve', '进展', { unit: '%' }],
+    ['board', '草图', {}],
+    ['ruler', '快慢', { ua: '个下午', ub: '成进度', k: 0.5, max: 20 }]] },
+};
+function fill(type, title, base, r) {
+  const o = Object.assign({ title }, base);
+  if (type === 'plan') { o.s = o.rows.map((_, i) => clamp(Math.round(i * 3.4 + r() * 3), 0, 17)); o.d = o.rows.map((_, i) => i === o.rows.length - 1 ? 1 + (r() * 2 | 0) : 3 + (r() * 4 | 0)); o.s[o.rows.length - 1] = 17 + (r() * 3 | 0); o.s = o.s.map((s, i) => clamp(s, 0, 21 - o.d[i])); }
+  if (type === 'ledger') o.v = o.rows.map(() => o.step * (o.unit === '字' ? 18 + (r() * 50 | 0) : o.unit === '¥' ? 4 + (r() * 30 | 0) : 2 + (r() * 14 | 0)));
+  if (type === 'list') o.on = o.rows.map(() => r() < 0.36);
+  if (type === 'ruler') o.v = Math.max(2, o.max * (0.3 + r() * 0.4) | 0);
+  if (type === 'curve') { let v = 18 + r() * 40; o.pts = Array.from({ length: 9 }, () => Math.round(v = Math.max(4, v + (r() - 0.34) * v * 0.3))); }
+  if (type === 'cal') { o.today = 9 + (r() * 5 | 0); o.on = Array.from({ length: 28 }, (_, i) => i).filter(i => i < o.today && r() < 0.42); }
+  if (type === 'steps') o.k = 1 + (r() * 2 | 0);
+  if (type === 'board') o.k = r() * 3 | 0;
+  return o;
+}
+function compose(bench, text) {
+  const key = Object.keys(A).find(k => A[k].kw && A[k].kw.test(text)) || 'any', a = A[key], r = rng32(hash(text));
+  const X0 = 36, RW = 1208, G = 26, RY = [80, 318], RH = 210, rows = [[], []], used = [0, 0];
+  const put = (p, k) => { const w = SZ[p[0]][0], n = used[k] + w + (rows[k].length ? G : 0); if (n > RW) return false; used[k] = n; rows[k].push(p); return true; };
+  const pr = r() < 0.5 ? 0 : 1;
+  put(['plan', a.plan[0], { rows: a.plan[1] }], pr);
+  put(['decide', '', { lab: a.lab, opts: a.opts }], r() < 0.6 ? 1 - pr : pr);
+  shuffle(a.pool.slice(), r).slice(0, 5).forEach(p => { const k = used[0] <= used[1] ? 0 : 1; put(p, k) || put(p, 1 - k); });
+  const made = [];
+  rows.forEach((row, k) => {
+    shuffle(row, r);
+    const wts = row.map(() => 0.3 + r()), lead = r() * 0.7, tot = wts.reduce((s, v) => s + v, 0) + lead, extra = RW - used[k];
+    let x = X0 + extra * lead / tot;
+    row.forEach((p, i) => { const [w, h] = SZ[p[0]]; made.push(bench.add(p[0], fill(p[0], p[1], p[2], r), x, RY[k] + r() * (RH - h), w, h, (r() - 0.5) * 1.0, r)); x += w + G + extra * wts[i] / tot; });
+  });
+  return { key, tools: shuffle(made, r) };
+}
+
+/* ---------- 一、二幕：对话框长成台面 ---------- */
+const stage = $('#grow .stage'), growSec = $('#grow'), benchEl = $('#bench'), said = $('#said'), inp = $('#q'), stat = $('#stat'), statL = $('#statL');
+const main = new Bench(benchEl, 1280, 720);
+const st = { phase: 'ask', timers: [], curs: [], wish: null, wishSaid: [], seen: true };
+const later = (f, ms, real) => { const id = setTimeout(f, !real && (RM || FAST) ? Math.min(ms, 20) : ms); st.timers.push(id); return id; };
+main.onchange = tick;
+
+function apply(nofx) {
+  const vw = innerWidth, vh = innerHeight, s = Math.min(1, vw * 0.95 / 1280, (vh - 110) / 720), on = st.phase !== 'ask';
+  const BW = 1280 * s, BH = 720 * s, BT = 58 + Math.max(0, (vh - 110 - BH) / 2), w = on ? BW : Math.min(640, vw * 0.88), h = on ? BH : 62;
+  if (nofx) benchEl.classList.add('nofx');
+  Object.assign(benchEl.style, { left: (vw - w) / 2 + 'px', top: (on ? BT : Math.round(vh * 0.5 - 8)) + 'px', width: w + 'px', height: h + 'px' });
+  benchEl.style.setProperty('--s', s);
+  main.setScale(s);
+  said.style.transform = on ? `translate(${30 * s}px, ${20 * s}px) scale(${0.8 * s})` : 'translate(24px, 18px)';
+  Object.assign(stat.style, { left: (vw - BW) / 2 + 4 + 'px', width: BW - 8 + 'px', top: BT + BH + 12 + 'px' });
+  if (nofx) requestAnimationFrame(() => requestAnimationFrame(() => benchEl.classList.remove('nofx')));
+}
+function tick() {
+  if (st.phase === 'ask') return;
+  const sec = Math.max(0, (Date.now() - st.t0) / 1000 | 0);
+  statL.textContent = `这张台面长了 ${sec / 60 | 0}:${String(sec % 60).padStart(2, '0')} · ${main.tools.filter(t => t.grown).length} 件工具 · 你定下 ${main.pins()} 处`;
+}
+setInterval(tick, 1000);
+
+function ghost(text) {
+  if (st.phase !== 'ask' || st.typing) return;
+  if (inp.value.trim()) return send(inp.value);
+  st.typing = true; inp.blur(); benchEl.classList.add('ghost', 'caret');
+  let i = 0;
+  const step = () => { if (st.phase !== 'ask') return; said.textContent = text.slice(0, ++i); i < text.length ? later(step, 52 + Math.random() * 46) : later(() => send(text), 520); };
+  later(step, 380);
+}
+function send(text) {
+  if (st.phase !== 'ask') return;
+  clearTimeout(st.idle);
+  text = (text || '').trim() || DEF;
+  st.text = text; st.typing = false; said.textContent = text;
+  benchEl.classList.remove('ask', 'ghost', 'caret'); inp.blur();
+  st.phase = 'growing'; st.t0 = Date.now();
+  later(() => {
+    benchEl.classList.add('on'); stage.classList.add('on'); apply();
+    const { tools } = compose(main, text);
+    buildWish();
+    tools.forEach((t, i) => main.grow(t, 620 + i * 210, later));
+    later(startCursors, 620 + 2 * 210 + 700);
+    later(() => { st.phase = 'grown'; st.tGrown = Date.now(); if (Q.has('wish')) showWish(); }, 620 + tools.length * 210 + 700);
+    tick();
+  }, 240);
+}
+/* 访客自己要说：代打的那句立刻让开 */
+function takeOver() {
+  clearTimeout(st.idle);
+  if (st.phase !== 'ask' || !st.typing) return;
+  st.timers.forEach(clearTimeout); st.timers = []; st.typing = false;
+  said.textContent = ''; inp.value = ''; benchEl.classList.remove('ghost', 'caret'); inp.focus({ preventScroll: true });
+}
+inp.addEventListener('keydown', e => { clearTimeout(st.idle); if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); send(inp.value); } });
+inp.addEventListener('input', () => clearTimeout(st.idle));
+benchEl.addEventListener('pointerdown', () => { if (st.phase === 'ask') takeOver(); });
+addEventListener('keydown', e => { if (st.phase === 'ask' && st.typing && e.key.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey) takeOver(); });
+$('#go').addEventListener('click', () => send(inp.value));
+benchEl.addEventListener('click', e => { if (st.phase === 'ask' && !st.typing && !benchEl.classList.contains('ghost')) inp.focus({ preventScroll: true }); });
+
+/* AI 光标：在长好的工具之间干活；你定下的，它们不碰 */
+const CUR = '<svg viewBox="0 0 14 16"><path d="M1 1l11 6.2-4.9 1.3L5 13.5z" fill="#232527" stroke="#FBFAF6" stroke-width="1" stroke-linejoin="round"/></svg>';
+function startCursors() {
+  if (st.curs.length || Q.has('noai')) return;
+  st.curs = ['研究', '核对', '起草'].map((name, i) => {
+    const c = { name, el: el('div', 'cur', CUR + `<b>${name}</b>`), busy: false };
+    main.surf.appendChild(c.el); go(c, 380 + i * 240, 330 + i * 46);
+    later(() => c.el.classList.add('on'), i * 260); later(() => loop(c), 900 + i * 700);
+    return c;
+  });
+}
+function go(c, x, y) { c.el.style.transform = `translate(${x.toFixed(0)}px, ${y.toFixed(0)}px)`; }
+function visit(c, t) { go(c, t.x + 18 + Math.random() * (t.w - 60), t.y + 34 + Math.random() * (t.h - 62)); }
+function loop(c) {
+  later(async () => {
+    if (!st.curs.includes(c)) return;
+    if (c.busy || document.hidden || !st.seen) return loop(c);
+    const ts = main.tools.filter(t => t.grown && t.ai);
+    if (ts.length) { const t = ts[Math.random() * ts.length | 0]; visit(c, t); await sleep(900); if (st.curs.includes(c) && !c.busy) t.ai(c.name); }
+    loop(c);
+  }, 1500 + Math.random() * 1900, true);
+}
+main.onname = async () => {
+  const c = st.curs[2], ts = main.tools.filter(t => t.title.includes('{n}'));
+  if (c) c.busy = true;
+  for (const t of ts) { if (c) { visit(c, t); await sleep(520); } if (!main.tools.includes(t)) return; main.title(t); }
+  if (c) c.busy = false;
+};
+
+/* ---------- 三幕：再长一件 ---------- */
+const WISH = [
+  { q: '「要是能一眼看出哪天最挤就好了。」', type: 'heat', title: '哪天最挤', x: 452, w: 392 },
+  { q: '「要是每次改了什么，都有人记一笔就好了。」', type: 'log', title: '改了什么', x: 872, w: 372 },
+];
+function buildWish() {
+  const w = st.wish = el('div', 'wish', '<h3>要是有一个这样的工具就好了。</h3>' + WISH.map(x => `<button class="wq" type="button">${x.q}</button>`).join('') + '<p class="use">你可以使用它。AI 可以使用它。你的搭档可以使用它。</p>');
+  main.surf.appendChild(w);
+  [...w.querySelectorAll('.wq')].forEach((b, i) => b.addEventListener('click', () => say(i)));
+}
+function showWish() {
+  if (!st.wish || st.wish.classList.contains('on')) return;
+  st.wish.classList.add('on');
+  later(() => { if (!st.wishSaid.length) say(0); }, 2800, !FAST);
+}
+function say(i) {
+  if (st.wishSaid.includes(i) || !st.wish) return;
+  st.wishSaid.push(i);
+  const d = WISH[i];
+  st.wish.querySelectorAll('.wq')[i].classList.add('spoken');
+  const t = main.add(d.type, { title: d.title }, d.x, 566, d.w, 132, (Math.random() - 0.5) * 1.1);
+  main.grow(t, 420, later);
+  later(() => { $('.use', st.wish).classList.add('on'); use(t); }, 1700);
+}
+async function use(t) {
+  const c = st.curs[1];
+  if (!c) return;
+  c.busy = true;
+  const gone = () => !st.curs.includes(c);
+  go(c, t.x + t.w * 0.5, t.y + t.h * 0.55); await sleep(1000);
+  if (gone()) return;
+  if (t.type === 'heat') {
+    const plan = main.tools.find(x => x.type === 'plan'), pk = t.peak, cost = () => { const c = main.counts(); return Math.max(...c) * 1000 + c.reduce((a, v) => a + v * v, 0); };
+    let bi = -1, bs = 0, low = cost();
+    plan.bars.forEach((b, i) => { if (b.pin || pk < b.s || pk >= b.s + b.d) return; const s0 = b.s; for (let s = 0; s <= 21 - b.d; s++) { b.s = s; const m = cost(); if (m < low || (m === low && bi === i && Math.abs(s - s0) < Math.abs(bs - s0))) { low = m; bi = i; bs = s; } } b.s = s0; });
+    if (bi >= 0) { go(c, plan.x + plan.w * 0.6, plan.y + 58 + bi * 27); await sleep(950); if (gone()) return; plan.move(bi, bs, c.name); }
+  } else main.log(c.name, '读了「改了什么」，接着往下做');
+  c.busy = false;
+}
+
+/* ---------- 四幕：半年后，两张工作台 ---------- */
+const half = $('#half'), hs = $('.stage', half), kn = $('#kn'), dayLab = $('#dayLab'), tl = $('#tl');
+const B4 = [new Bench($('#b4l'), 640, 470), new Bench($('#b4r'), 640, 470)];
+const r4 = rng32(20261224);
+const D4 = [[
+  [3, 'board', '情绪板', { k: 4 }, 24, 52, 236, 166],
+  [14, 'swatch', '色板', { names: ['墨', '雾', '沙', '苔', '纸'], cols: ['#2F3437', '#B9C0BE', '#D6C7A6', '#7C8A6E', '#F4EFE3'] }, 278, 52, 214, 98],
+  [26, 'note', '客户的话', { text: '「再安静一点。」' }, 510, 52, 106, 98],
+  [41, 'type', '字体样张', { big: '永 Aa', small: '标题 500 · 正文 300' }, 278, 168, 168, 132],
+  [63, 'list', '评审标准', { rows: ['一眼看懂', '留白够不够', '字不抢图', '能用三年'], on: [1, 1, 0, 0] }, 464, 168, 152, 178],
+  [96, 'log', '改稿记录', { lines: [['第 7 稿', '删掉了渐变'], ['第 6 稿', '标题左移一栏'], ['第 5 稿', '换了正文字体'], ['第 4 稿', '封面只留一张图']] }, 24, 236, 236, 148],
+  [140, 'plan', '交付排期', { rows: ['提案', '改稿', '交付'], s: [1, 7, 16], d: [5, 8, 3] }, 278, 318, 168, 128],
+], [
+  [2, 'ledger', '选品表', { rows: ['手冲壶', '滤杯', '磨豆机', '杯子'], v: [268, 96, 540, 58], unit: '¥', step: 2 }, 24, 52, 196, 176],
+  [18, 'map', '供应商', { pins: ['景德镇', '佛山', '义乌'], all: 1 }, 238, 52, 170, 150],
+  [33, 'curve', '库存', { pts: [62, 58, 44, 71, 66, 52, 38, 80, 74], unit: '件' }, 426, 52, 190, 124],
+  [57, 'ruler', '定价尺', { ua: '元进价', ub: '元售价', k: 2.4, max: 30, v: 12 }, 238, 220, 222, 96],
+  [84, 'cal', '上新节奏', { on: [1, 4, 8, 11, 15, 18, 22, 25], today: 26 }, 24, 246, 196, 176],
+  [118, 'steps', '逐笔对账', { rows: ['导出流水', '逐笔核对', '差额复查', '封存'], k: 2 }, 478, 194, 138, 180],
+  [150, 'heat', '哪天最挤', { counts: [1, 1, 2, 2, 3, 2, 1, 1, 2, 4, 3, 2, 1, 1, 0, 1, 2, 2, 3, 1, 1] }, 238, 334, 222, 112],
+]];
+B4.forEach((b, k) => {
+  b.surf.appendChild(el('span', 'mk4', 'Molis Work'));
+  D4[k].forEach(d => { const t = b.add(d[1], Object.assign({ title: d[2], live: false }, d[3]), d[4], d[5], d[6], d[7], (r4() - 0.5) * 1.2, r4); t.day = d[0]; });
+});
+const mine = $('#mine'), mineCap = $('#mineCap');
+let flat = false, mineAt = 0;
+function lay4() {
+  const vw = innerWidth, vh = innerHeight, pad = vw * 0.03;
+  flat = vw < 760; half.classList.toggle('flat', flat);
+  const mw = flat ? vw - pad * 2 : clamp(vh * 0.23, 130, 220), bw = flat ? vw - pad * 2 : Math.min((vw - pad * 2 - 32) / 2, (vh - 164 - 196) * 640 / 470), bh = bw * 470 / 640;
+  B4.forEach(b => { b.host.style.width = bw + 'px'; b.host.style.height = bh + 'px'; b.host.style.setProperty('--s', bw / 640); b.setScale(bw / 640); });
+  Object.assign(mine.style, { width: mw + 'px', height: mw * 720 / 1280 + 'px' }); mine.style.setProperty('--s', mw / 1280);
+  const fig = mine.parentNode, time = $('#time'), c3 = $('.c3', half);
+  fig.style.width = mw + 'px';
+  if (flat) [fig, time, c3].forEach(e => { e.style.left = e.style.top = ''; e.style.width = e === fig ? mw + 'px' : ''; });
+  else { const rw = bw * 2 + 32, tw = rw - mw - 56; time.style.top = 164 + bh + 34 + 'px'; time.style.width = tw + 'px'; c3.style.top = 164 + bh + 84 + 'px'; c3.style.width = tw + 'px'; fig.style.left = pad + rw - mw + 'px'; fig.style.top = 164 + bh + 30 + 'px'; }
+  run4();
+}
+function run4() {
+  const ext = half.offsetHeight - innerHeight, p = flat ? 1 : clamp(-half.getBoundingClientRect().top / ext, 0, 1), day = 1 + Math.round(p * 179);
+  B4.forEach(b => b.tools.forEach(t => {
+    const on = day >= t.day;
+    if (on === t.on4) return;
+    t.on4 = on; clearTimeout(t.tm);
+    if (on) { t.el.classList.add('g1'); t.tm = setTimeout(() => t.el.classList.add('g2'), RM || FAST ? 0 : 520); } else t.el.classList.remove('g1', 'g2');
+  }));
+  kn.style.left = p * 100 + '%'; dayLab.textContent = p > 0.994 ? '半年' : `第 ${day} 天`;
+  hs.classList.toggle('late', p >= 0.8); hs.classList.toggle('fin', p >= 0.9);
+  if (p >= 0.75 && Date.now() - mineAt > 1500) snap();
+}
+function snap() {
+  mineAt = Date.now();
+  const c = main.surf.cloneNode(true), k = parseFloat(mine.style.width) / 1280;
+  c.style.transform = `scale(${k})`; c.querySelectorAll('.cur, .wish').forEach(x => x.remove());
+  mine.replaceChildren(c);
+  const sec = st.t0 ? (Date.now() - st.t0) / 1000 | 0 : 0;
+  mineCap.textContent = `这张是你的，长了 ${sec >= 60 ? (sec / 60 | 0) + ' 分 ' : ''}${sec % 60} 秒。`;
+}
+setInterval(() => { if (hs.classList.contains('late') || flat) snap(); }, 1000);
+tl.addEventListener('pointerdown', ev => {
+  ev.preventDefault(); try { tl.setPointerCapture(ev.pointerId); } catch (_) {}
+  const to = e => { const r = tl.getBoundingClientRect(), p = clamp((e.clientX - r.left) / r.width, 0, 1); scrollTo(0, half.offsetTop + p * (half.offsetHeight - innerHeight)); };
+  to(ev);
+  const up = () => { tl.removeEventListener('pointermove', to); tl.removeEventListener('pointerup', up); tl.removeEventListener('pointercancel', up); };
+  tl.addEventListener('pointermove', to); tl.addEventListener('pointerup', up); tl.addEventListener('pointercancel', up);
+});
+
+/* ---------- 五幕：再说一句，重新长一张 ---------- */
+const veil = $('#veil'), q2 = $('#q2');
+$('#ask2').addEventListener('submit', e => {
+  e.preventDefault();
+  const text = q2.value.trim();
+  if (!text) return;
+  q2.value = ''; q2.blur(); veil.classList.add('on');
+  setTimeout(() => {
+    st.timers.forEach(clearTimeout); st.timers = []; st.curs = []; st.wish = null; st.wishSaid = []; st.typing = false;
+    main.reset(); st.phase = 'ask';
+    benchEl.classList.remove('on'); benchEl.classList.add('ask', 'ghost'); stage.classList.remove('on');
+    said.textContent = text; inp.value = '';
+    document.documentElement.style.scrollBehavior = 'auto'; scrollTo(0, 0); apply(true);
+    setTimeout(() => { veil.classList.remove('on'); setTimeout(() => send(text), RM ? 0 : 620); }, 60);
+  }, RM ? 0 : 280);
+});
+
+/* ---------- 滚动与开场 ---------- */
+function onScroll() {
+  if (st.phase === 'ask' && scrollY > 6 && !st.typing) { clearTimeout(st.idle); ghost(DEF); }
+  if (st.phase === 'grown' && (scrollY / (growSec.offsetHeight - innerHeight) > 0.3 || Date.now() - st.tGrown > 6500)) showWish();
+  run4();
+  $('.top').classList.toggle('away', scrollY > (flat ? growSec.offsetHeight - innerHeight : half.offsetTop + half.offsetHeight - innerHeight) + 30);
+}
+addEventListener('scroll', onScroll, { passive: true });
+setInterval(() => { if (st.phase === 'grown' && st.seen && Date.now() - st.tGrown > 6500) showWish(); }, 800);
+addEventListener('resize', () => { apply(true); lay4(); });
+new IntersectionObserver(es => { st.seen = es[0].isIntersecting; }).observe(growSec);
+
+apply(true); lay4();
+if (Q.has('calm') || FAST) send(DEF);
+else if (Q.has('say')) ghost(DEF);
+else {
+  if (matchMedia('(pointer: fine)').matches && scrollY < 6 && !Q.has('at')) inp.focus({ preventScroll: true });
+  if (document.activeElement !== inp) benchEl.classList.add('caret');
+  inp.addEventListener('focus', () => benchEl.classList.remove('caret'));
+  inp.addEventListener('blur', () => { if (st.phase === 'ask' && !inp.value) benchEl.classList.add('caret'); });
+  st.idle = setTimeout(() => ghost(DEF), RM ? 600 : 2500);
+}
+if (Q.has('at')) addEventListener('load', () => { document.documentElement.style.scrollBehavior = 'auto'; scrollTo(0, parseFloat(Q.get('at')) || 0); });
+window.__h = { main, st, B4, say, send };
+})();
+</script>
+</body>
+</html>

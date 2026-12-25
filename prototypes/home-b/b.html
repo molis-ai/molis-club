@@ -1,0 +1,916 @@
+<!doctype html>
+<html lang="zh-CN" class="dark boot">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Molis AI · 此刻</title>
+<link rel="stylesheet" href="shared/base.css">
+<script src="shared/review.js"></script>
+<style>
+/* 方案 B「此刻」：天色就是时钟，整页只有一句话和一条活的线 */
+@property --ink   { syntax: '<color>'; inherits: true; initial-value: #ece8df; }
+@property --paper { syntax: '<color>'; inherits: true; initial-value: #1a2238; }
+@property --live  { syntax: '<color>'; inherits: true; initial-value: #f0d6a0; }
+
+:root {
+  --top: #1c2340; --mid: #34365a; --low: #7d5549; --ground: #0e1120; --tree: #0b0d18;
+  --ink: #23201c; --paper: #fbf8f1; --live: #c2722b;
+  --ink2: color-mix(in srgb, var(--ink) 66%, transparent);
+  --ink3: color-mix(in srgb, var(--ink) 40%, transparent);
+  --hair: color-mix(in srgb, var(--ink) 14%, transparent);
+  --gut: clamp(20px, 4.4vw, 64px);
+  --big: clamp(28px, 3.6vw, 56px);
+  --colw: min(1120px, 88vw);
+  --pad: clamp(16px, 2.6vw, 38px);
+  transition: --ink .7s var(--ease-out), --paper .7s var(--ease-out), --live .7s var(--ease-out);
+}
+:root.dark { --ink: #ece8df; --paper: #1a2238; --live: #f0d6a0; }
+:root.boot { transition: none; }
+
+html { background: #0d1220; }
+body { color: var(--ink); overflow-x: hidden; }
+
+/* ---------- 天色 ---------- */
+#sky {
+  position: fixed; inset: 0; z-index: 0; overflow: hidden;
+  background: linear-gradient(180deg, var(--top) 0%, var(--mid) 52%, var(--low) 88%, var(--low) 100%);
+}
+#sky .stars { position: absolute; inset: 0; opacity: var(--stars, 0); }
+#sky .stars i { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #e9e4d6; }
+#sky .land { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 16vh; fill: var(--ground); opacity: var(--land, 1); }
+#tree {
+  position: absolute; right: 3vw; bottom: 9.6vh; height: 68vh; width: auto; overflow: visible;
+  fill: none; stroke: var(--tree); stroke-linecap: round; opacity: var(--treeO, 0);
+}
+#sky .grain {
+  position: absolute; inset: 0; opacity: .13; mix-blend-mode: overlay; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0' intercept='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- 顶栏 ---------- */
+.top {
+  position: fixed; left: 0; right: 0; top: 0; z-index: 6;
+  display: flex; align-items: baseline; gap: 22px;
+  padding: 22px var(--gut); font-size: 13px; pointer-events: none;
+}
+.top a { pointer-events: auto; }
+.top { transition: opacity .45s; }
+.top.away { opacity: 0; }
+.top.away a { pointer-events: none; }
+.brand { font-weight: 500; letter-spacing: .07em; }
+.again { color: var(--ink3); letter-spacing: .06em; transition: color .3s; }
+.again:hover { color: var(--ink); }
+.when {
+  margin-left: auto; letter-spacing: .07em; color: var(--ink2);
+  font-variant-numeric: tabular-nums; transition: opacity .5s;
+}
+
+/* ---------- 那句话、时间戳、活的线（固定层，随滚动移动） ---------- */
+.sayfont { font-size: var(--big); font-weight: 400; line-height: 1.36; letter-spacing: .012em; }
+#say {
+  position: fixed; left: 0; top: 0; z-index: 4; transform-origin: 0 0; will-change: transform;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.said #say { cursor: default; pointer-events: none; }
+.caret { display: inline-block; width: 0; height: 1em; position: relative; vertical-align: -.14em; }
+.caret::before {
+  content: ""; position: absolute; left: .14em; top: 0; bottom: 0; width: 2px; border-radius: 1px;
+  background: var(--live); animation: blink 1.1s steps(1) infinite;
+}
+.said .caret::before { animation: none; opacity: 0; transition: opacity .5s; }
+@keyframes blink { 50% { opacity: 0; } }
+
+#stamp {
+  position: fixed; left: 0; top: 0; z-index: 4; pointer-events: none; white-space: nowrap;
+  font-size: 12.5px; font-weight: 300; letter-spacing: .08em; color: var(--ink2); opacity: 0;
+  font-variant-numeric: tabular-nums; will-change: transform, opacity;
+}
+#vine { position: fixed; left: 0; top: 0; z-index: 3; width: 1px; height: 0; pointer-events: none; will-change: transform, height; }
+.stem {
+  position: absolute; left: 0; top: 0; width: 1px; height: 100%;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--live) 22%, transparent), var(--live));
+  box-shadow: 0 0 7px color-mix(in srgb, var(--live) 55%, transparent);
+}
+.tip {
+  position: absolute; left: -2px; bottom: -3px; width: 5px; height: 5px; border-radius: 50%;
+  background: var(--live); box-shadow: 0 0 10px 2px color-mix(in srgb, var(--live) 55%, transparent);
+  animation: breathe 3.2s ease-in-out infinite;
+}
+@keyframes breathe { 50% { box-shadow: 0 0 16px 4px color-mix(in srgb, var(--live) 70%, transparent); } }
+#vine ol li {
+  position: absolute; left: 0; white-space: nowrap; font-size: 12.5px; line-height: 1;
+  color: var(--ink2); opacity: 0; transform: translateY(7px);
+  transition: opacity .9s, transform .9s var(--ease-out);
+}
+#vine ol li.on { opacity: .82; transform: none; }
+#vine ol li::before {
+  content: ""; position: absolute; left: -2px; top: 4px; width: 5px; height: 5px; border-radius: 50%;
+  background: var(--mid); box-shadow: 0 0 0 1px var(--live);
+}
+#vine time { margin: 0 12px 0 18px; color: var(--ink3); letter-spacing: .06em; font-variant-numeric: tabular-nums; }
+
+/* ---------- 一、二：说出口 → 走开（同一个 sticky 舞台） ---------- */
+main { position: relative; z-index: 1; }
+.journey { height: 560vh; }
+.stage { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+.s1 { position: absolute; inset: 0; display: grid; place-items: center; }
+.s1-in { position: relative; width: fit-content; max-width: var(--colw); transform: translateY(-5vh); }
+.slot { opacity: 0; width: fit-content; max-width: var(--colw); }
+.murmur { position: absolute; left: 0; bottom: calc(100% + 30px); width: max-content; max-width: 86vw; }
+.murmur p {
+  font-size: clamp(15px, 1.35vw, 19px); font-weight: 300; line-height: 1.5; margin-top: 16px; white-space: nowrap;
+  transition: opacity 1.5s var(--ease-out), transform 1.9s var(--ease-out), filter 1.5s;
+  animation: drift 7s ease-in-out infinite alternate;
+}
+.murmur p:nth-child(1) { opacity: .13; filter: blur(3.2px); margin-left: 21%; animation-duration: 9s; }
+.murmur p:nth-child(2) { opacity: .22; filter: blur(2.3px); margin-left: 3%;  animation-duration: 8s; transition-delay: .08s; }
+.murmur p:nth-child(3) { opacity: .32; filter: blur(1.5px); margin-left: 38%; animation-duration: 6.4s; transition-delay: .16s; }
+.murmur p:nth-child(4) { opacity: .46; filter: blur(.8px);  margin-left: 11%; animation-duration: 7.4s; transition-delay: .24s; }
+@keyframes drift { to { translate: 0 -7px; } }
+.said .murmur p { opacity: 0; transform: translateY(-54px); filter: blur(7px); }
+.cap1 {
+  position: absolute; left: 20px; top: calc(100% + 92px); white-space: nowrap;
+  font-size: clamp(14px, 1.2vw, 17px); font-weight: 300; color: var(--ink2); opacity: 0;
+}
+
+.s2 { position: absolute; inset: 0; }
+.words {
+  position: absolute; left: clamp(96px, 31vw, 470px); top: 47%; transform: translateY(-50%);
+  width: min(520px, 34vw); display: grid;
+}
+.words > * { grid-area: 1 / 1; }
+.wA, .wB, .wC { opacity: 0; will-change: opacity, transform; }
+.wA { font-size: clamp(20px, 2vw, 30px); font-weight: 300; line-height: 1.75; align-self: center; text-wrap: balance; }
+.wBC { align-self: center; }
+.wB { font-size: calc(var(--big) * .86); line-height: 1.4; letter-spacing: .02em; }
+.wC { margin-top: 1.5em; font-size: clamp(16px, 1.4vw, 20px); font-weight: 300; line-height: 1.8; color: var(--ink2); opacity: 0; }
+
+/* ---------- 三：此刻 ---------- */
+.now { position: relative; margin-top: -60vh; padding: 20vh 0 4vh; }
+.now-in { width: var(--colw); margin: 0 auto; }
+.span {
+  display: flex; align-items: center; gap: 18px; margin-bottom: 24px;
+  font-size: 13px; letter-spacing: .08em; color: var(--ink2); font-variant-numeric: tabular-nums;
+}
+.span .rule { flex: 1; height: 1px; background: linear-gradient(90deg, var(--hair), color-mix(in srgb, var(--live) 75%, transparent)); }
+.clock b { font-weight: 400; font-size: 15px; color: var(--ink); margin-left: .5em; }
+.clock b i { display: inline-block; width: .62em; text-align: center; font-style: normal; }
+.clock b i.c { width: .3em; }
+.say-now { display: block; text-align: left; width: fit-content; max-width: 100%; -webkit-tap-highlight-color: transparent; }
+.say-now.long, #say.long { font-size: calc(var(--big) * .78); }
+.say-now:focus-visible { outline: 1px solid var(--live); outline-offset: 10px; }
+.seam { position: relative; height: 1px; margin: 24px calc(-1 * var(--pad)) 0; background: var(--hair); }
+.seam::after {
+  content: ""; position: absolute; inset: 0; background: var(--live); transform-origin: 0 50%; transform: scaleX(0);
+  box-shadow: 0 0 9px color-mix(in srgb, var(--live) 60%, transparent); opacity: .85;
+  transition: transform 1.1s var(--ease-out);
+}
+.scene-open .seam::after { transform: scaleX(1); }
+.seam::before {
+  content: ""; position: absolute; left: -2px; top: -2px; width: 5px; height: 5px; border-radius: 50%; z-index: 1;
+  background: var(--live); animation: breathe 3.2s ease-in-out infinite;
+  box-shadow: 0 0 10px 2px color-mix(in srgb, var(--live) 55%, transparent);
+}
+
+.scene { position: relative; margin: 0 calc(-1 * var(--pad)); }
+.fold { height: 0; perspective: 1500px; perspective-origin: 50% 0; }
+.leaf {
+  position: relative; transform-origin: 50% 0; transform: rotateX(-90deg); visibility: hidden;
+  background: var(--paper); padding: 24px var(--pad);
+  box-shadow: 0 34px 48px -40px rgba(0, 0, 0, .5);
+}
+.fold.open .leaf { visibility: visible; }
+.fold + .fold .leaf { border-top: 1px solid var(--hair); }
+.leaf::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: var(--sh, 0);
+  background: linear-gradient(180deg, rgba(0, 0, 0, .04), rgba(0, 0, 0, .6));
+}
+.row { display: flex; align-items: baseline; gap: 14px; }
+.row.tall { align-items: flex-start; }
+.row.tall .k { margin-top: 5px; }
+.row.tall .dots { margin-top: 17px; transform: none; }
+.k { flex: 0 0 8.4em; font-size: 13px; letter-spacing: .14em; color: var(--ink2); white-space: nowrap; }
+.dots { flex: 0 0 clamp(24px, 7vw, 108px); height: 0; border-bottom: 1.5px dotted var(--ink3); transform: translateY(-.32em); }
+.v { flex: 1; min-width: 0; font-size: clamp(16px, 1.25vw, 18px); line-height: 1.7; }
+.v small { display: block; margin-top: 2px; font-size: 14px; font-weight: 300; line-height: 1.75; color: var(--ink2); }
+.log li { display: flex; gap: 14px; font-size: 14.5px; line-height: 2; }
+.log time { flex: 0 0 6.6em; color: var(--ink3); letter-spacing: .05em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.log li.you span { color: var(--ink); }
+.log li.you time { color: var(--ink2); }
+.log .nowli time { color: var(--live); }
+.log .nowli time::after {
+  content: ""; display: inline-block; width: 5px; height: 5px; margin-left: 8px; border-radius: 50%; vertical-align: .15em;
+  background: var(--live); animation: breathe 2.4s ease-in-out infinite;
+}
+.log em { margin-left: auto; padding-left: 16px; font-style: normal; font-size: 13px; color: var(--ink3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.asks { margin-top: 12px; }
+.ask {
+  display: grid; grid-template-columns: 1fr auto; gap: 3px 28px; align-items: baseline;
+  padding: 15px 0; border-top: 1px solid var(--hair);
+}
+.ask .q { font-size: 17px; line-height: 1.6; }
+.ask .c { grid-column: 1; font-size: 13.5px; font-weight: 300; line-height: 1.7; color: var(--ink2); }
+.ask .c b { font-weight: 400; color: var(--ink); }
+.ask .opts, .ask .done { grid-row: 1 / 3; grid-column: 2; align-self: center; display: flex; gap: 22px; align-items: baseline; white-space: nowrap; }
+.ask button { font-size: 15px; line-height: 1.3; padding: 7px 0 5px; border-bottom: 1px solid currentColor; transition: color .25s, border-color .25s; }
+.ask button.alt { color: var(--ink2); border-color: var(--ink3); }
+.ask button:hover { color: var(--live); }
+.ask .done { font-size: 14px; color: var(--ink2); font-variant-numeric: tabular-nums; }
+.ask .done button { font-size: 13px; color: var(--ink3); border-color: var(--hair); }
+.ask.settled .q { color: var(--ink2); }
+.made { display: flex; gap: clamp(18px, 2.6vw, 40px); align-items: flex-start; }
+.sheet {
+  position: relative; flex: 0 0 auto; width: 190px; height: 252px; padding: 20px 19px; margin-top: 4px;
+  background: color-mix(in srgb, var(--paper) 84%, white);
+  box-shadow: 0 0 0 1px var(--hair), 0 16px 30px -20px rgba(0, 0, 0, .45);
+}
+.sheet i { display: block; width: 0; height: 3px; margin-bottom: 6.5px; border-radius: 2px; background: var(--ink); opacity: .24; transition: width 1.3s linear; }
+.sheet i.h { height: 6px; margin-bottom: 13px; opacity: .72; }
+.sheet i.gap { margin-bottom: 15px; }
+.sheet .cur { position: absolute; left: 19px; top: 18px; width: 1.5px; height: 11px; background: var(--live); box-shadow: 0 0 7px var(--live); }
+.sheet .cur::after { content: "创作"; position: absolute; left: 5px; top: -3px; font-size: 9px; line-height: 1; letter-spacing: .1em; color: var(--live); white-space: nowrap; }
+.demo { position: absolute; right: 16px; bottom: 12px; font-size: 11px; letter-spacing: .24em; color: var(--ink3); }
+
+.key, .wait p { font-size: clamp(20px, 2vw, 30px); font-weight: 300; line-height: 1.75; text-wrap: balance; }
+.key { margin-top: 11vh; }
+.wait { width: var(--colw); margin: 0 auto; padding: 24vh 0 26vh; }
+.fade { opacity: 0; transform: translateY(16px); transition: opacity 1.2s var(--ease-out), transform 1.4s var(--ease-out); }
+.fade.in { opacity: 1; transform: none; }
+
+/* ---------- 五：轮到你 ---------- */
+.turn { width: var(--colw); margin: 0 auto; min-height: 112vh; padding: 12vh 0 18vh; display: flex; flex-direction: column; justify-content: center; }
+.ask-big { font-size: var(--big); line-height: 1.5; max-width: 16.5em; letter-spacing: .012em; }
+.mine { position: relative; margin-top: 10vh; }
+.mine-stamp { display: block; height: 24px; font-size: 12.5px; letter-spacing: .08em; color: var(--ink2); opacity: 0; transition: opacity .8s; font-variant-numeric: tabular-nums; }
+.mine .line { position: relative; border-bottom: 1px solid var(--ink3); transition: border-color .8s; }
+.mine input { width: 100%; font-size: calc(var(--big) * .78); line-height: 1.5; padding: .32em 0; outline: none; caret-color: var(--live); border-radius: 0; }
+.fake-caret { position: absolute; left: 0; top: 24%; bottom: 24%; width: 2px; border-radius: 1px; background: var(--live); animation: blink 1.1s steps(1) infinite; pointer-events: none; }
+.mine:focus-within .fake-caret, .mine.has .fake-caret, .mine.sent .fake-caret { display: none; }
+.mine.sent .line { border-color: transparent; }
+.mine.sent input { cursor: pointer; }
+.mine.sent .mine-stamp { opacity: 1; }
+.mine-vine { position: relative; display: block; width: 1px; height: 0; margin: 6px 0 0 1px; opacity: 0; transition: height 3s var(--ease-out), opacity .6s; }
+.mine.sent .mine-vine { height: 112px; opacity: 1; }
+.mine-node {
+  position: absolute; left: 1px; top: calc(100% - 12px); white-space: nowrap; font-size: 12.5px; color: var(--ink2);
+  opacity: 0; transform: translateY(7px); transition: opacity .9s, transform .9s var(--ease-out);
+}
+.mine-node.on { opacity: .85; transform: none; }
+.mine-node time { margin: 0 12px 0 18px; color: var(--ink3); letter-spacing: .06em; }
+.cap5 { margin-top: 15vh; font-size: clamp(20px, 2vw, 30px); font-weight: 300; opacity: 0; transition: opacity 1.4s 1.5s; }
+.cap5.on { opacity: 1; }
+
+/* ---------- 页尾 ---------- */
+.foot { width: var(--colw); margin: 0 auto; padding: 4vh 0 12vh; }
+.prods a { display: flex; align-items: baseline; gap: 18px; padding: 18px 0; border-top: 1px solid var(--hair); transition: color .3s; }
+.prods li:last-child a { border-bottom: 1px solid var(--hair); }
+.prods b { flex: 0 0 12.5em; font-weight: 500; font-size: 17px; letter-spacing: .02em; }
+.prods span { font-weight: 300; color: var(--ink2); line-height: 1.6; }
+.prods a:hover b { color: var(--live); }
+.vision { margin-top: 20vh; font-size: var(--big); letter-spacing: .02em; line-height: 1.4; }
+.sign { display: flex; justify-content: space-between; margin-top: 6vh; font-size: 13px; letter-spacing: .08em; color: var(--ink2); }
+
+/* 无头截图专用（?shot=）：文档不滚，改由 main 滚动 */
+.shot body { height: 100vh; overflow: hidden; }
+.shot main { position: fixed; inset: 0; overflow-y: auto; }
+
+/* ---------- 回访：没有前两幕 ---------- */
+.returning .journey, .returning #say, .returning #stamp, .returning #vine { display: none; }
+.returning .now { margin-top: 0; padding-top: 26vh; }
+.returning .slot { opacity: 1; }
+
+@media (max-width: 760px) {
+  .words { left: var(--gut); right: var(--gut); width: auto; top: 66%; }
+  #tree { right: -16vw; height: 48vh; }
+  .murmur p { white-space: normal; margin-left: 0 !important; }
+  .cap1 { white-space: normal; }
+  .row { flex-wrap: wrap; gap: 6px 10px; }
+  .k { flex: 0 0 auto; }
+  .dots { flex: 1 1 24px; }
+  .v { flex: 1 0 100%; }
+  .log time { flex-basis: 5.8em; }
+  .log em { display: none; }
+  .ask { grid-template-columns: 1fr; }
+  .ask .opts, .ask .done { grid-row: auto; grid-column: 1; margin-top: 8px; }
+  .made { flex-direction: column; }
+  .sheet { width: 150px; height: 200px; }
+  .prods a { flex-direction: column; gap: 4px; }
+  .prods b { flex: none; }
+  .sign { flex-direction: column; gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .murmur p, .tip, .seam::before, .caret::before, .fake-caret { animation: none; }
+  .fade { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<div id="sky" aria-hidden="true">
+  <div class="stars"></div>
+  <svg id="tree" viewBox="0 0 600 660"></svg>
+  <svg class="land" viewBox="0 0 1440 160" preserveAspectRatio="none"><path d="M0 58 C 220 40 430 22 720 30 S 1180 64 1440 40 V160 H0 Z"/></svg>
+  <div class="grain"></div>
+</div>
+
+<header class="top">
+  <a class="brand" href="#">Molis AI</a>
+  <a class="again" id="again" href="?intro" hidden>从头看</a>
+  <div class="when" id="when"></div>
+</header>
+
+<div id="stamp" aria-hidden="true"></div>
+<div id="say" class="sayfont" aria-hidden="true"><span id="sayText"></span><i class="caret"></i></div>
+<div id="vine" aria-hidden="true"><i class="stem"></i><i class="tip"></i><ol></ol></div>
+
+<main>
+  <section class="journey" id="journey" aria-label="昨天说的一句话">
+    <div class="stage">
+      <div class="s1">
+        <div class="s1-in">
+          <div class="murmur" aria-hidden="true">
+            <p>老客户那边其实一直在问……</p>
+            <p>要不先不管预算，看看最好能做成什么样</p>
+            <p>这个方向可以，比上次那版顺</p>
+            <p>我觉得可以</p>
+          </div>
+          <p class="slot sayfont" id="slot1"></p>
+          <p class="cap1" id="cap1">这件事情就开始往前走了。</p>
+        </div>
+      </div>
+      <div class="s2">
+        <div class="words">
+          <p class="wA" id="wA">你可以继续聊天，离开电脑，去做别的事。</p>
+          <div class="wBC">
+            <p class="wB" id="wB">愿每个人，都有余地。</p>
+            <p class="wC" id="wC">把事情做好之后，还能去生活、去体验、去创造。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="now" id="now" aria-label="此刻">
+    <div class="now-in">
+      <div class="span" id="span">
+        <span class="then" id="then"></span>
+        <i class="rule"></i>
+        <span class="clock">此刻<b id="clock"></b></span>
+      </div>
+      <button class="say-now slot sayfont" id="slot3" type="button" aria-expanded="false" aria-controls="scene"></button>
+      <div class="seam" aria-hidden="true"></div>
+
+      <div class="scene" id="scene">
+        <div class="fold"><div class="leaf">
+          <div class="row"><span class="k">目标</span><i class="dots"></i><div class="v" id="vGoal"></div></div>
+        </div></div>
+        <div class="fold"><div class="leaf">
+          <div class="row"><span class="k">背景</span><i class="dots"></i><div class="v"><span id="vBg"></span><small id="vBg2"></small></div></div>
+        </div></div>
+        <div class="fold"><div class="leaf">
+          <div class="row"><span class="k">参与者</span><i class="dots"></i><div class="v"><span id="vWho"></span><small id="vWho2"></small></div></div>
+        </div></div>
+        <div class="fold"><div class="leaf">
+          <div class="row"><span class="k">进展</span><i class="dots"></i><div class="v"><ol class="log" id="log"></ol></div></div>
+        </div></div>
+        <div class="fold"><div class="leaf">
+          <div class="row"><span class="k">等你定</span><i class="dots"></i><div class="v"><span id="vAskN"></span><small id="vAskSince"></small><div class="asks" id="asks"></div></div></div>
+        </div></div>
+        <div class="fold"><div class="leaf">
+          <div class="row tall"><span class="k">正在成形的成果</span><i class="dots"></i>
+            <div class="v made">
+              <div class="sheet" id="sheet" aria-hidden="true"></div>
+              <div><span id="vMade"></span><small id="vMade2"></small><small id="vMade3"></small></div>
+            </div>
+          </div>
+          <span class="demo">示意</span>
+        </div></div>
+      </div>
+
+      <p class="key fade">一条昨天发出的消息，今天点开，你看到的是这件事情此刻的样子。</p>
+    </div>
+  </section>
+
+  <section class="wait" aria-label="等你定">
+    <p class="fade">而那些我还没有做出、也没有授权给任何人的重要决定，依然在等着我。</p>
+  </section>
+
+  <section class="turn" id="turn" aria-label="轮到你">
+    <p class="ask-big fade">如果完全按照自己的意愿去创造，这件事情最美好的样子，究竟是什么？</p>
+    <form class="mine fade" id="mine" autocomplete="off">
+      <span class="mine-stamp" id="mineStamp"></span>
+      <div class="line"><i class="fake-caret"></i><input id="mineInput" type="text" maxlength="60" aria-label="你想做的事" enterkeyhint="send" spellcheck="false"></div>
+      <i class="mine-vine"><i class="stem"></i><i class="tip"></i><span class="mine-node" id="mineNode"></span></i>
+    </form>
+    <p class="cap5" id="cap5">然后，他就可以开始了。</p>
+  </section>
+
+  <footer class="foot">
+    <ul class="prods">
+      <li><a href="#"><b>Molis Work Desktop</b><span>人和 AI 共用的沉浸式工作空间。</span></a></li>
+      <li><a href="#"><b>Molis Work CLI</b><span>Molis Work 的命令行工具。</span></a></li>
+      <li><a href="#"><b>Molis Link</b><span>用手机、平板或另一台电脑远程操作自己的 Mac。</span></a></li>
+      <li><a href="#"><b>Drop Agent</b><span>Mac 菜单栏里的文件处理工具。</span></a></li>
+    </ul>
+    <p class="vision">技术，回到人的尺度。</p>
+    <div class="sign"><span>Molis AI</span><span>始终好奇，持续创造。</span></div>
+  </footer>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var root = document.documentElement;
+  var q = new URLSearchParams(location.search);
+  var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var KEY = 'molis-b-say', DKEY = 'molis-b-decided';
+  var store = {
+    get: function (k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+    del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
+  };
+  if (q.has('reset')) { store.del(KEY); store.del(DKEY); }
+
+  /* ---------- 小工具 ---------- */
+  var clamp = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
+  var lerp = function (a, b, t) { return a + (b - a) * t; };
+  var ss = function (a, b, v) { var t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+  var p2 = function (n) { return String(n).padStart(2, '0'); };
+  var H = 36e5;
+
+  /* ---------- 时间 ---------- */
+  var nowShift = 0;
+  if (q.has('hour')) {                       // 调试：把「此刻」拨到某个钟点
+    var hh = parseFloat(q.get('hour')) || 0, d0 = new Date(), t0 = new Date(d0);
+    t0.setHours(Math.floor(hh), Math.round((hh % 1) * 60));
+    nowShift = t0 - d0;
+  }
+  var now = function () { return Date.now() + nowShift; };
+  var hm = function (t) { var d = new Date(t); return p2(d.getHours()) + ':' + p2(d.getMinutes()); };
+  function dayDiff(t) {
+    var a = new Date(now()); a.setHours(0, 0, 0, 0);
+    var b = new Date(t); b.setHours(0, 0, 0, 0);
+    return Math.round((a - b) / 864e5);
+  }
+  function dayWord(t) { var n = dayDiff(t); return n <= 0 ? '今天' : n === 1 ? '昨天' : n === 2 ? '前天' : n + ' 天前'; }
+  function stampOf(t) { return dayWord(t) + ' ' + hm(t); }
+  function dur(ms, withSec) {
+    var s = Math.max(0, Math.floor(ms / 1000));
+    var d = Math.floor(s / 86400); s -= d * 86400;
+    var h = Math.floor(s / 3600); s -= h * 3600;
+    var m = Math.floor(s / 60); s -= m * 60;
+    var out = '';
+    if (d) out += d + ' 天 ';
+    if (d || h) out += h + ' 小时 ';
+    out += (d || h ? p2(m) : m) + ' 分';
+    if (withSec && !d) out += ' ' + p2(s) + ' 秒';
+    return out;
+  }
+  function parseAgo(v) {
+    var m = /^(\d+(?:\.\d+)?)(m|h|d)$/.exec(v || '');
+    return m ? parseFloat(m[1]) * { m: 6e4, h: H, d: 864e5 }[m[2]] : 0;
+  }
+  function narrativeTs() {                   // 「昨天 18:42」；凌晨到清晨来访时退到前天，保证过夜的事都已发生
+    var d = new Date(now()), h = d.getHours() + d.getMinutes() / 60, t = new Date(d);
+    t.setDate(d.getDate() - (h < 8 ? 2 : 1)); t.setHours(18, 42, 0, 0);
+    return +t;
+  }
+
+  /* ---------- 主角：哪一句话 ---------- */
+  var saved = store.get(KEY);
+  var agoMs = parseAgo(q.get('ago'));
+  var demoOwn = false;
+  if (!saved && agoMs) { saved = { text: '我想做一本只属于我们小区的植物图鉴。', ts: Date.now() }; demoOwn = true; }
+  var returning = !!(saved && saved.text) && !q.has('intro');
+  var SUBJ = returning
+    ? { text: saved.text, ts: saved.ts + nowShift - agoMs, own: true }
+    : { text: '就按照我们刚才讨论的方向，先做一版出来吧。', ts: narrativeTs(), own: false };
+  root.classList.toggle('returning', returning);
+
+  var PLAN = SUBJ.own ? [
+    [1 / 60, '研究 · 开始找相关资料'], [38 / 60, '研究 · 读完 9 份资料'], [143 / 60, '分析 · 归出 3 个方向'],
+    [298 / 60, '创作 · 第一版成形'], [453 / 60, '验证 · 发现 2 处问题，已修正'], [12.8, '等你定 · 2 件'],
+    [30, '创作 · 第二版成形'], [72, '整理 · 把这次的做法留了下来']
+  ] : [
+    [38 / 60, '研究 · 读完 14 份资料'], [143 / 60, '分析 · 归出 3 个方向'], [298 / 60, '创作 · 第一版成形'],
+    [453 / 60, '验证 · 发现 2 处问题，已修正'], [12.8, '等你定 · 2 件']
+  ];
+  var ASK_AT = 12.8;
+  var ASKS = SUBJ.own ? [
+    { id: 'show', q: '把第一版拿给你最想先给看的那个人', c: '会以你的名义发出一条消息', c2: '发出后无法撤回', hard: true,
+      yes: '发出', no: '先不发', yesDone: '已发出', noDone: '先不发 · 这一版留在这里', log: '你定了 · 发给第一位读者', logNo: '你定了 · 先不发' },
+    { id: 'cost', q: '为它买下一个域名，一年 68 元', c: '会花掉 68 元', c2: '7 天内可以退', hard: false,
+      yes: '同意', no: '先不买', yesDone: '已买下', noDone: '先不买', log: '你定了 · 买下域名', logNo: '你定了 · 先不买域名' }
+  ] : [
+    { id: 'send', q: '把这一版发给 12 位老客户', c: '以你的名义对外发出', c2: '发出后无法撤回', hard: true,
+      yes: '发出', no: '先不发', yesDone: '已发出', noDone: '先不发 · 这一版留在这里', log: '你定了 · 发给 12 位老客户', logNo: '你定了 · 先不发' },
+    { id: 'budget', q: '把预算上限从 3 万提到 5 万', c: '会放宽后两节的方案范围', c2: '随时可以改回', hard: false,
+      yes: '同意', no: '维持 3 万', yesDone: '已提到 5 万', noDone: '维持 3 万', log: '你定了 · 预算提到 5 万', logNo: '你定了 · 预算维持 3 万' }
+  ];
+  var persistDecided = returning && !demoOwn;
+  var decided = {};
+  if (persistDecided) { var dd = store.get(DKEY); if (dd && dd.ts === saved.ts) decided = dd.map || {}; }
+
+  /* ---------- 元素 ---------- */
+  var say = $('#say'), sayText = $('#sayText'), stamp = $('#stamp'), vine = $('#vine'), vineOl = $('#vine ol');
+  var slot1 = $('#slot1'), slot3 = $('#slot3'), journey = $('#journey');
+  var wA = $('#wA'), wB = $('#wB'), wC = $('#wC'), cap1 = $('#cap1');
+  var whenEl = $('#when'), spanRow = $('#span'), thenEl = $('#then'), clockEl = $('#clock');
+  var sky = $('#sky'), sceneEl = $('#scene'), topEl = $('.top');
+
+  slot1.textContent = SUBJ.text; slot3.textContent = SUBJ.text; sayText.textContent = SUBJ.text;
+  if (SUBJ.text.length > 26) { slot3.classList.add('long'); say.classList.add('long'); }
+  if (returning) { $('#again').hidden = false; }
+  else if (saved && saved.text && !demoOwn) { var ag = $('#again'); ag.hidden = false; ag.textContent = '回到我的那句话'; ag.href = location.pathname + (q.has('bare') ? '?bare' : ''); }
+
+  /* ---------- 天色 ---------- */
+  var hex = function (s) { return [parseInt(s.substr(0, 2), 16), parseInt(s.substr(2, 2), 16), parseInt(s.substr(4, 2), 16)]; };
+  var mix = function (a, b, t) { return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]; };
+  var rgb = function (c) { return 'rgb(' + Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + Math.round(c[2]) + ')'; };
+  var SKY = [
+    [0,    '0a0f1e', '0e1529', '151d36'],
+    [4.6,  '0a0f1e', '0f172c', '18213a'],
+    [6.2,  '27304b', '5a5d78', 'c79a86'],
+    [7.6,  'aebccb', 'd5d6d2', 'eedfcf'],
+    [10,   'd5dde0', 'e6e6df', 'f2ecdf'],
+    [13,   'dde3e2', 'ebe9e0', 'f4eee1'],
+    [16,   'd9dad3', 'ebe3d3', 'f5e8d0'],
+    [17.6, '8f95a6', 'c9ad9c', 'ecc7a0'],
+    [18.7, '1c2340', '34365a', '7d5549'],
+    [19.8, '111830', '171f3d', '2a2a48'],
+    [21.5, '0b1122', '0f172d', '161f39'],
+    [24,   '0a0f1e', '0e1529', '151d36']
+  ].map(function (r) { return [r[0], hex(r[1]), hex(r[2]), hex(r[3])]; });
+  function skyAt(h) {
+    h = ((h % 24) + 24) % 24;
+    var i = 0; while (i < SKY.length - 2 && h >= SKY[i + 1][0]) i++;
+    var a = SKY[i], b = SKY[i + 1], t = (h - a[0]) / (b[0] - a[0]);
+    var top = mix(a[1], b[1], t), mid = mix(a[2], b[2], t), low = mix(a[3], b[3], t);
+    var lum = (0.2126 * mid[0] + 0.7152 * mid[1] + 0.0722 * mid[2]) / 255;
+    return { top: top, mid: mid, low: low, lum: lum, dark: lum < 0.46 };
+  }
+  var skyKey = '';
+  function applySky(h) {
+    var k = h.toFixed(2); if (k === skyKey) return; skyKey = k;
+    var s = skyAt(h), st = root.style;
+    st.setProperty('--top', rgb(s.top)); st.setProperty('--mid', rgb(s.mid)); st.setProperty('--low', rgb(s.low));
+    var dkn = clamp((0.5 - s.lum) / 0.3);
+    st.setProperty('--ground', rgb(mix(s.top, [0, 0, 0], 0.48 * dkn)));
+    st.setProperty('--tree', rgb(mix(s.top, [0, 0, 0], lerp(0.22, 0.6, dkn))));
+    st.setProperty('--stars', clamp((0.16 - s.lum) / 0.08).toFixed(3));
+    root.classList.toggle('dark', s.dark);
+  }
+
+  /* 树的剪影：冬天的枝桠 */
+  (function () {
+    var seed = 23;
+    var R = function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    var by = {};
+    (function grow(x, y, a, len, w, d) {
+      if (d > 10 || w < 0.32) return;
+      var a2 = a + (R() - 0.5) * 0.24, x2 = x + Math.cos(a2) * len, y2 = y + Math.sin(a2) * len;
+      var k = w.toFixed(2); (by[k] = by[k] || []).push('M' + x.toFixed(1) + ' ' + y.toFixed(1) + 'L' + x2.toFixed(1) + ' ' + y2.toFixed(1));
+      var n = d < 1 ? 2 : (R() < 0.24 ? 3 : 2);
+      for (var i = 0; i < n; i++) {
+        var side = i === 0 ? -1 : i === 1 ? 1 : (R() < 0.5 ? -0.3 : 0.3);
+        var na = a2 + side * (0.2 + R() * 0.38);
+        na += (-Math.PI / 2 - na) * 0.07;
+        grow(x2, y2, na, len * (0.69 + R() * 0.17), w * (n === 3 ? 0.62 : 0.67), d + 1);
+      }
+    })(300, 660, -Math.PI / 2 + 0.03, 128, 15, 0);
+    $('#tree').innerHTML = Object.keys(by).map(function (w) { return '<path d="' + by[w].join('') + '" stroke-width="' + w + '"/>'; }).join('');
+    var st = $('.stars'), pts = [[12, 14, .5], [27, 8, .32], [44, 19, .4], [58, 7, .55], [71, 23, .3], [83, 12, .45], [92, 30, .3], [36, 31, .26]];
+    st.innerHTML = pts.map(function (p) { return '<i style="left:' + p[0] + '%;top:' + p[1] + '%;opacity:' + p[2] + '"></i>'; }).join('');
+  })();
+
+  /* ---------- 现场：按真实流逝的时间推算 ---------- */
+  var cnv = ['', '一', '二', '三', '四'];
+  var sheetEl = $('#sheet');
+  var LINES = [[56, 'h'], [96], [88], [92], [70, 'gap'], [94], [90], [97], [84], [60, 'gap'], [91], [95], [86], [93], [46, 'gap'], [96], [89], [72]];
+  var lineEls = LINES.map(function (l) { var i = document.createElement('i'); if (l[1]) i.className = l[1]; sheetEl.appendChild(i); return i; });
+  var cur = document.createElement('b'); cur.className = 'cur'; sheetEl.appendChild(cur);
+  var sw = 0, revising = false, revAt = 0, revOrder = [6, 2, 11, 15, 8, 3, 13, 17, 5, 10], revI = 0, sheetTimer = 0, sheetInit = false;
+
+  function elapsedH() { return (now() - SUBJ.ts) / H; }
+  function sheetSeed() {
+    var eh = elapsedH();
+    sw = eh < 2.38 ? 0 : eh < 4.97 ? Math.floor((eh - 2.38) / 2.59 * (LINES.length - 2)) : LINES.length - 5;
+    lineEls.forEach(function (el, i) { el.style.transition = 'none'; el.style.width = (i < sw ? LINES[i][0] : 0) + '%'; });
+    cur.style.opacity = eh < 2.38 ? 0 : 1;
+    sheetInit = true;
+  }
+  function sheetStep() {
+    if (elapsedH() < 2.38) return;
+    var inner = sheetEl.clientWidth - 38, i, w, from;
+    if (sw < LINES.length) { i = sw; w = LINES[i][0]; from = 0; sw++; revising = false; }
+    else { i = revOrder[revI++ % revOrder.length]; w = Math.max(40, Math.min(97, LINES[i][0] + ((revI * 7) % 13) - 6)); from = 24; revising = true; revAt = i + 1; }
+    var el = lineEls[i];
+    el.style.transition = 'none'; el.style.width = from + '%';
+    cur.style.transition = 'none';
+    cur.style.top = (el.offsetTop + el.offsetHeight / 2 - 5.5) + 'px';
+    cur.style.left = (19 + inner * from / 100) + 'px';
+    void el.offsetWidth;
+    if (RM) { el.style.width = w + '%'; cur.style.left = (19 + inner * w / 100) + 'px'; }
+    else {
+      el.style.transition = ''; el.style.width = w + '%';
+      cur.style.transition = 'left 1.3s linear'; cur.style.left = (19 + inner * w / 100) + 'px';
+    }
+    updateScene();
+  }
+  function liveLine(eh) {
+    var docs = SUBJ.own ? 9 : 14;
+    if (eh < 0.02) return '研究 · 正在找相关资料';
+    if (eh < 0.63) return '研究 · 读到第 ' + Math.min(docs, 1 + Math.floor((eh - 0.02) / 0.61 * docs)) + ' 份资料';
+    if (eh < 2.38) return '分析 · 正在比较几个方向';
+    if (eh >= 4.97 && eh < 7.55) return '验证 · 逐项核对到第 ' + (1 + Math.floor((eh - 4.97) / 2.58 * 31)) + ' 处';
+    var v = eh < 4.97 ? 1 : eh < 30 ? 2 : 3;
+    return '创作 · 第' + cnv[v] + '版，' + (revising ? '改到第 ' + revAt + ' 行' : '写到第 ' + Math.max(1, sw) + ' 行');
+  }
+  function pendingAsks() { return elapsedH() >= ASK_AT ? ASKS.filter(function (a) { return !decided[a.id]; }) : []; }
+
+  function renderAsks() {
+    var box = $('#asks'); box.innerHTML = '';
+    if (elapsedH() < ASK_AT) return;
+    ASKS.forEach(function (a) {
+      var dv = decided[a.id];
+      var el = document.createElement('div'); el.className = 'ask' + (dv ? ' settled' : '');
+      var qp = document.createElement('p'); qp.className = 'q'; qp.textContent = a.q;
+      var cp = document.createElement('p'); cp.className = 'c';
+      cp.appendChild(document.createTextNode(a.c + ' · '));
+      var c2 = document.createElement(a.hard ? 'b' : 'span'); c2.textContent = a.c2; cp.appendChild(c2);
+      el.appendChild(qp); el.appendChild(cp);
+      if (!dv) {
+        var o = document.createElement('div'); o.className = 'opts';
+        [['yes', a.yes, ''], ['no', a.no, 'alt']].forEach(function (b) {
+          var bt = document.createElement('button'); bt.type = 'button'; bt.textContent = b[1]; if (b[2]) bt.className = b[2];
+          bt.addEventListener('click', function () { decide(a.id, b[0]); });
+          o.appendChild(bt);
+        });
+        el.appendChild(o);
+      } else {
+        var dn = document.createElement('div'); dn.className = 'done';
+        var sp = document.createElement('span'); sp.textContent = (dv.v === 'yes' ? a.yesDone : a.noDone) + ' · ' + hm(dv.at); dn.appendChild(sp);
+        if (!(a.hard && dv.v === 'yes')) {         // 发出去的收不回；其余可以改主意
+          var un = document.createElement('button'); un.type = 'button'; un.textContent = '改主意';
+          un.addEventListener('click', function () { delete decided[a.id]; saveDecided(); renderAsks(); updateScene(); });
+          dn.appendChild(un);
+        }
+        el.appendChild(dn);
+      }
+      box.appendChild(el);
+    });
+  }
+  function saveDecided() { if (persistDecided) store.set(DKEY, { ts: saved.ts, map: decided }); }
+  function decide(id, v) { decided[id] = { v: v, at: now() }; saveDecided(); renderAsks(); updateScene(); }
+
+  function updateScene() {
+    var eh = elapsedH(), t = now();
+    // 背景、参与者、目标
+    if (SUBJ.own) {
+      $('#vGoal').textContent = '先做出一版，能拿给人看、能亲手试';
+      var docs = eh < 0.02 ? 0 : Math.min(9, 1 + Math.floor((eh - 0.02) / 0.61 * 9));
+      $('#vBg').textContent = '你留下的这句话' + (docs ? ' · 找到的 ' + docs + ' 份相关资料' : '');
+      $('#vBg2').textContent = eh < 2.38 ? '还在弄清楚它最好的样子是什么' : '归出的 3 个方向都留着，随时可以回看';
+      $('#vWho').textContent = '你 · 研究、分析、创作、验证四个 AI';
+      $('#vWho2').textContent = '它们同时在做，也拿着彼此的成果接着做';
+    } else {
+      $('#vGoal').textContent = '给老客户的春季方案，先做出一版';
+      $('#vBg').textContent = dayWord(SUBJ.ts) + '群里的 47 条讨论 · 3 份旧方案';
+      $('#vBg2').textContent = '为什么开始：老客户一直在问，有没有更省心的做法';
+      $('#vWho').textContent = '你 · 小周 · 研究、分析、创作、验证四个 AI';
+      $('#vWho2').textContent = '小周 08:12 来看过，留了一句「第二节可以再具体些」';
+    }
+    // 进展
+    var items = PLAN.filter(function (p) { return p[0] <= eh; }).map(function (p) { return { t: SUBJ.ts + p[0] * H, text: p[1] }; });
+    ASKS.forEach(function (a) { var dv = decided[a.id]; if (dv) items.push({ t: dv.at, text: dv.v === 'yes' ? a.log : a.logNo, you: true }); });
+    items.sort(function (a, b) { return a.t - b.t; });
+    var log = $('#log'), html = '', lastDay = null;
+    items.forEach(function (it) {
+      var dw = dayWord(it.t), lab = (dw !== lastDay && dw !== '今天' ? dw + ' ' : '') + hm(it.t); lastDay = dw;
+      html += '<li' + (it.you ? ' class="you"' : '') + '><time>' + lab + '</time><span>' + it.text + '</span></li>';
+    });
+    html += '<li class="nowli"><time>此刻</time><span>' + liveLine(eh) + '</span><em>已经走了 ' + dur(t - SUBJ.ts, true) + '</em></li>';
+    log.innerHTML = html;
+    // 等你定
+    var pend = pendingAsks();
+    if (eh < ASK_AT) { $('#vAskN').textContent = '暂时没有'; $('#vAskSince').textContent = '需要你来定的事出现时，会在这里等着'; }
+    else if (pend.length) { $('#vAskN').textContent = pend.length + ' 件'; $('#vAskSince').textContent = '从' + (function () { var a = SUBJ.ts + ASK_AT * H, w = dayWord(a); return (w === '今天' ? ' ' : w + ' ') + hm(a); })() + ' 等到现在 · ' + dur(t - (SUBJ.ts + ASK_AT * H), false); }
+    else { $('#vAskN').textContent = '没有了'; $('#vAskSince').textContent = '你定下的，会一直按你定的来'; }
+    // 成果
+    if (eh < 2.38) { $('#vMade').textContent = '还没有成稿'; $('#vMade2').textContent = '研究和分析走在前面'; $('#vMade3').textContent = ''; }
+    else {
+      var v = eh < 4.97 ? 1 : eh < 30 ? 2 : 3;
+      $('#vMade').textContent = (SUBJ.own ? '给这件事的第一份方案' : '给老客户的春季方案') + ' · 第' + cnv[v] + '版';
+      $('#vMade2').textContent = revising ? '创作 AI 正在回头改第 ' + revAt + ' 行' : '创作 AI 写到第 ' + Math.max(1, sw) + ' 行';
+      $('#vMade3').textContent = v > 1 ? '前' + (v === 2 ? '一' : '两') + '版留着，随时可以回看' : '';
+    }
+  }
+  function updateClock() {
+    var d = new Date(now()), s = p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds());
+    clockEl.innerHTML = s.split('').map(function (c) { return c === ':' ? '<i class="c">:</i>' : '<i>' + c + '</i>'; }).join('');
+    if (returning) {
+      var ms = now() - SUBJ.ts, s2 = ms / 1000, w;
+      if (s2 < 90) w = '刚刚'; else if (s2 < 3600) w = Math.round(s2 / 60) + ' 分钟前'; else if (s2 < 20 * 3600) w = Math.round(s2 / 3600) + ' 小时前';
+      else { var n = dayDiff(SUBJ.ts); w = n <= 2 ? dayWord(SUBJ.ts) + ' ' + hm(SUBJ.ts) : n + ' 天前'; }
+      thenEl.textContent = '你' + (/^\d/.test(w) ? ' ' : '') + w + (/\d$/.test(w) ? ' ' : '') + '说的';
+    } else thenEl.textContent = stampOf(SUBJ.ts);
+  }
+
+  /* ---------- 折页：沿那句话的基线翻开 ---------- */
+  var folds = $$('.fold').map(function (el) { return { el: el, leaf: el.firstElementChild, e: 0, v: 0, tgt: 0, want: 0, at: 0, settled: true }; });
+  var isOpen = false, autoOpened = false;
+  function setWant(f, want, at) { f.want = want; f.at = at; f.settled = false; }
+  function setOpen(v) {
+    if (isOpen === v) return; isOpen = v;
+    var t = performance.now(), n = folds.length;
+    folds.forEach(function (f, i) { setWant(f, v ? 1 : 0, t + (v ? i * 150 : (n - 1 - i) * 80)); });
+    slot3.setAttribute('aria-expanded', v ? 'true' : 'false');
+    root.classList.toggle('scene-open', v);
+    clearInterval(sheetTimer);
+    if (v) { if (!sheetInit) sheetSeed(); renderAsks(); updateScene(); sheetTimer = setInterval(sheetStep, 1500); setTimeout(sheetStep, 900); }
+  }
+  function paintFold(f) {
+    var Hh = f.leaf.offsetHeight, th = (1 - f.e) * Math.PI / 2, D = 1500, ph;
+    ph = th >= 0 ? Hh * Math.cos(th) * D / (D + Hh * Math.sin(th)) : Hh * Math.cos(th);
+    f.el.style.height = Math.max(0, ph).toFixed(2) + 'px';
+    f.leaf.style.transform = 'rotateX(' + (-th * 180 / Math.PI).toFixed(2) + 'deg)';
+    f.leaf.style.setProperty('--sh', Math.max(0, Math.sin(th)).toFixed(3));
+    f.el.classList.toggle('open', f.e > 0.004);
+  }
+  function stepFolds(t, dt) {
+    for (var i = 0; i < folds.length; i++) {
+      var f = folds[i]; if (f.settled) continue;
+      if (t >= f.at) f.tgt = f.want;
+      if (RM) { if (t >= f.at) { f.e = f.want; f.v = 0; } }
+      else { var a = -78 * (f.e - f.tgt) - 13.5 * f.v; f.v += a * dt; f.e += f.v * dt; }
+      if (t >= f.at && Math.abs(f.e - f.want) < 0.0015 && Math.abs(f.v) < 0.02) {
+        f.e = f.want; f.v = 0; f.settled = true;
+        if (f.want >= 1) { f.el.style.height = 'auto'; f.leaf.style.transform = 'none'; f.leaf.style.setProperty('--sh', 0); f.el.classList.add('open'); }
+        else if (f.want <= 0) { f.el.style.height = '0px'; f.leaf.style.transform = ''; f.el.classList.remove('open'); }
+        else paintFold(f);
+        continue;
+      }
+      paintFold(f);
+    }
+  }
+  slot3.addEventListener('click', function () { autoOpened = true; setOpen(!isOpen); });
+  slot3.addEventListener('pointerenter', function (e) { if (!isOpen && e.pointerType === 'mouse') setWant(folds[0], 0.1, performance.now()); });
+  slot3.addEventListener('pointerleave', function () { if (!isOpen) setWant(folds[0], 0, performance.now()); });
+
+  /* ---------- 说出口 ---------- */
+  var said = false, saidAt = 0, vb = 0, vbv = 0;
+  function doSay() { if (said || returning) return; said = true; saidAt = performance.now(); root.classList.add('said'); stamp.textContent = stampOf(SUBJ.ts); }
+  say.addEventListener('click', doSay);
+  addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !said && !returning && scrollY < innerHeight * 0.4 && (document.activeElement === document.body || !document.activeElement)) doSay();
+  });
+
+  /* ---------- 版面量取 ---------- */
+  var vw, vh, bigPx, sayH, dockS, dockX, dockY, vineMax, L1 = 120;
+  var NIGHT = 0.8;
+  function ehAt(s2) {
+    var total = Math.max(13, elapsedH()), ne = Math.min(10.3, total * 0.8);
+    return s2 < NIGHT ? s2 / NIGHT * ne : ne + (s2 - NIGHT) / (1 - NIGHT) * (total - ne);
+  }
+  function s2At(eh) {
+    var total = Math.max(13, elapsedH()), ne = Math.min(10.3, total * 0.8);
+    return eh <= ne ? eh / ne * NIGHT : NIGHT + (eh - ne) / (total - ne) * (1 - NIGHT);
+  }
+  function measure() {
+    vw = innerWidth; vh = innerHeight;
+    if (returning) return;
+    bigPx = parseFloat(getComputedStyle(slot1).fontSize);
+    say.style.width = Math.ceil(slot1.getBoundingClientRect().width + 1) + 'px';
+    sayH = slot1.offsetHeight;
+    var small = vw <= 760;
+    dockS = (small ? 12.5 : 14) / bigPx;
+    dockX = Math.max(20, Math.min(64, vw * 0.044)); dockY = small ? 74 : 84;
+    vineMax = (small ? 0.36 : 0.66) * vh;
+    vineOl.innerHTML = '';
+    PLAN.forEach(function (p) {
+      var li = document.createElement('li'), s2 = s2At(p[0]);
+      li._s2 = s2; li.style.top = (L1 + s2 * (vineMax - L1) - 6) + 'px';
+      li.innerHTML = '<time>' + hm(SUBJ.ts + p[0] * H) + '</time>' + p[1];
+      vineOl.appendChild(li);
+    });
+  }
+
+  /* ---------- 每一帧 ---------- */
+  var lastT = 0, lastSec = -1, whenTxt = '';
+  function setWhen(txt, show) { if (txt !== whenTxt) { whenTxt = txt; whenEl.textContent = txt; } whenEl.style.opacity = show ? 1 : 0; }
+  function tick(t) {
+    var dt = Math.min(0.034, (t - lastT) / 1000) || 0.016; lastT = t;
+    var d = new Date(now()), nowHour = d.getHours() + d.getMinutes() / 60;
+    var sr = spanRow.getBoundingClientRect(), spanVis = sr.bottom > 0 && sr.top < vh;
+
+    if (returning) {
+      applySky(nowHour);
+      sky.style.setProperty('--land', 0); sky.style.setProperty('--treeO', 0);
+      setWhen('此刻 ' + hm(now()), !spanVis);
+      if (!autoOpened && !q.has('closed') && t > 700) { autoOpened = true; setOpen(true); }
+    } else {
+      var jr = journey.getBoundingClientRect();
+      var P = clamp(-jr.top / (jr.height - vh));
+      if (!said && P > 0.035) doSay();
+      var dk = ss(0.15, 0.27, P), s2 = clamp((P - 0.24) / 0.73);
+
+      // 那句话：页心 → 左上停靠 → 回到「此刻」
+      var a = slot1.getBoundingClientRect(), b = slot3.getBoundingClientRect();
+      var x = lerp(a.left, dockX, dk), y = lerp(a.top, dockY, dk), sc = lerp(1, dockS, dk);
+      var r = clamp((vh * 0.92 - b.top) / (vh * 0.5)), er = r * r * (3 - 2 * r);
+      if (r > 0) { x = lerp(dockX, b.left, er); y = lerp(dockY, b.top, er); sc = lerp(dockS, 1, er); }
+      say.style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px,0) scale(' + sc.toFixed(4) + ')';
+      say.style.visibility = r >= 1 ? 'hidden' : 'visible';
+      slot3.style.opacity = r >= 1 ? 1 : 0;
+      slot3.style.pointerEvents = r >= 1 ? '' : 'none';
+      if (r >= 1 && !keyEl.classList.contains('in')) keyEl.classList.add('in');
+      spanRow.style.opacity = ss(0.55, 1, r);
+      $('.seam').style.opacity = ss(0.7, 1, r);
+
+      // 时间戳与活的线
+      stamp.style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + (y - lerp(30, 20, dk)).toFixed(2) + 'px,0)';
+      stamp.style.opacity = said ? (1 - er) : 0;
+      var vt = said ? 84 : 0;
+      if (RM) vb = vt; else { var acc = -38 * (vb - vt) - 11 * vbv; vbv += acc * dt; vb += vbv * dt; }
+      var L = Math.max(0, vb + (said ? dk * (L1 - 84) + s2 * (vineMax - L1) : 0));
+      vine.style.transform = 'translate3d(' + (x + 1).toFixed(2) + 'px,' + (y + sayH * sc + lerp(18, 10, dk)).toFixed(2) + 'px,0)';
+      vine.style.height = L.toFixed(1) + 'px';
+      vine.style.opacity = (said ? 1 : 0) * (1 - ss(0.92, 1, s2)) * (1 - ss(0, 0.3, r));
+      var lis = vineOl.children;
+      for (var i = 0; i < lis.length; i++) lis[i].classList.toggle('on', said && s2 >= lis[i]._s2 && dk >= 1);
+      cap1.style.opacity = (said ? clamp((t - saidAt - 700) / 900) : 0) * (1 - ss(0.115, 0.15, P));
+
+      // 天色跟着叙事时间走
+      var eh = ehAt(s2);
+      applySky(18.7 + eh);
+      var leave = 1 - ss(0.82, 0.93, s2);
+      sky.style.setProperty('--land', leave.toFixed(3));
+      sky.style.setProperty('--treeO', (lerp(0.42, 1, ss(0.14, 0.3, P)) * leave).toFixed(3));
+
+      // 页心的话
+      var oA = ss(0.05, 0.12, s2) * (1 - ss(0.34, 0.42, s2));
+      var oB = ss(0.46, 0.54, s2) * (1 - ss(0.8, 0.88, s2)), oC = ss(0.57, 0.65, s2) * (1 - ss(0.8, 0.88, s2));
+      wA.style.opacity = oA; wA.style.transform = 'translateY(' + ((1 - ss(0.05, 0.12, s2)) * 14).toFixed(1) + 'px)';
+      wB.style.opacity = oB; wB.style.transform = 'translateY(' + ((1 - ss(0.46, 0.54, s2)) * 14).toFixed(1) + 'px)';
+      wC.style.opacity = oC;
+
+      // 右上的时间
+      if (sr.bottom <= 0) setWhen('此刻 ' + hm(now()), true);
+      else setWhen(stampOf(SUBJ.ts + eh * H), !(spanVis && r > 0.3));
+
+      if (!autoOpened && !q.has('closed') && r >= 1 && b.top < vh * 0.5) { autoOpened = true; setTimeout(function () { setOpen(true); }, 420); }
+    }
+
+    stepFolds(t, dt);
+    var scr = sceneEl.getBoundingClientRect();
+    topEl.classList.toggle('away', scr.height > 40 && scr.top < 64 && scr.bottom > 8);
+    var sec = Math.floor(now() / 1000);
+    if (sec !== lastSec) { lastSec = sec; updateClock(); if (isOpen) updateScene(); }
+    requestAnimationFrame(tick);
+  }
+
+  /* ---------- 轮到你 ---------- */
+  var mine = $('#mine'), input = $('#mineInput'), turn = $('#turn'), sent = false;
+  function send() {
+    var text = input.value.trim(); if (!text || sent) return;
+    sent = true; store.set(KEY, { text: text, ts: Date.now() }); store.del(DKEY);
+    input.value = text; input.readOnly = true; input.blur();
+    $('#mineStamp').textContent = '此刻 ' + hm(now());
+    mine.classList.add('sent'); $('#cap5').classList.add('on');
+    setTimeout(function () { var n = $('#mineNode'); n.innerHTML = '<time>' + hm(now()) + '</time>研究 · 开始找相关资料'; n.classList.add('on'); }, RM ? 0 : 2800);
+  }
+  mine.addEventListener('submit', function (e) { e.preventDefault(); send(); });
+  input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { if (e.isComposing || e.keyCode === 229) return; e.preventDefault(); send(); } });
+  input.addEventListener('input', function () { mine.classList.toggle('has', !!input.value); });
+  $('.line', mine).addEventListener('click', function () {
+    if (sent) location.href = location.pathname + (q.has('bare') ? '?bare' : '');   // 点开自己刚说的那句话
+    else input.focus({ preventScroll: true });
+  });
+  addEventListener('keydown', function (e) {    // 页面停在这一幕时，直接打字就落在线上
+    if (sent || e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey || e.key === ' ') return;
+    if (document.activeElement && document.activeElement !== document.body) return;
+    var r = turn.getBoundingClientRect();
+    if (r.top < innerHeight * 0.6 && r.bottom > innerHeight * 0.5) input.focus({ preventScroll: true });
+  });
+
+  /* ---------- 启动 ---------- */
+  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -12% 0px' });
+  var keyEl = $('.key');
+  $$('.fade').forEach(function (el) { if (returning || el !== keyEl) io.observe(el); });
+  if (q.has('shot')) { root.classList.add('shot'); $('main').scrollTop = parseFloat(q.get('shot')) || 0; }   // 无头截图专用：?shot=像素，用内层滚动代替文档滚动
+  measure();
+  addEventListener('resize', measure);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+  updateClock(); sheetSeed(); renderAsks(); updateScene();
+  if (returning && elapsedH() < ASK_AT) $('.wait').style.display = 'none';   // 还没有要等你的事，就不说这句
+  if (q.has('said')) doSay();
+  if (q.has('typed')) { input.value = q.get('typed') || '我想做一本只属于我们小区的植物图鉴。'; mine.classList.add('has'); var keep = store.get(KEY); send(); if (keep) store.set(KEY, keep); else store.del(KEY); }
+  if (q.has('open')) { autoOpened = true; setOpen(true); }
+  window.__molisB = { pose: function (arr) { autoOpened = true; folds.forEach(function (f, i) { f.e = arr[i] || 0; f.v = 0; f.settled = true; paintFold(f); }); } };   // 评审调试：摆出折页中间态
+  requestAnimationFrame(function (t) { lastT = t; tick(t); requestAnimationFrame(function () { root.classList.remove('boot'); }); });
+})();
+</script>
+</body>
+</html>
