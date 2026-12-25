@@ -11,13 +11,15 @@ import { LoginDialog } from './login-dialog';
 import { LOGIN } from './routes';
 import './header-account.css';
 
-/** Display only: the existing server session owner remains authoritative. */
-export function HeaderAccount({ path }: { path: string }) {
+/**
+ * Display only: the existing server session owner remains authoritative.
+ * The header and the mobile menu dock share this one view of the session.
+ */
+export function useHeaderAccount(path: string) {
   const [client] = useState(createBrowserAccount);
   const [view, setView] = useState<AccountView | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [failedAvatar, setFailedAvatar] = useState<string | null>(null);
   const [loginPath, setLoginPath] = useState<string | null>(null);
   if (loginPath !== null && loginPath !== path) setLoginPath(null);
   const loginActive = useRef<string | null>(null);
@@ -75,6 +77,33 @@ export function HeaderAccount({ path }: { path: string }) {
     view?.state === 'AUTHENTICATED' || view?.state === 'OFFLINE_CACHED'
       ? view.user
       : null;
+  return {
+    client,
+    user,
+    offline: view?.state === 'OFFLINE_CACHED',
+    busy,
+    error,
+    logout,
+    loginOpen: loginPath === path,
+    openLogin: () => {
+      loginActive.current = path;
+      refreshRevision.current++;
+      setLoginPath(path);
+    },
+    closeLogin,
+    acceptLogin,
+  };
+}
+
+export function HeaderAccount({
+  path,
+  account,
+}: {
+  path: string;
+  account: ReturnType<typeof useHeaderAccount>;
+}) {
+  const { client, user, offline, busy, error } = account;
+  const [failedAvatar, setFailedAvatar] = useState<string | null>(null);
   return (
     <div className="m-header-account">
       {user ? (
@@ -96,13 +125,13 @@ export function HeaderAccount({ path }: { path: string }) {
             )}
           </summary>
           <div className="m-drop-panel m-header-account-panel">
-            {view?.state === 'OFFLINE_CACHED' ? <small>当前离线</small> : null}
+            {offline ? <small>当前离线</small> : null}
             {/* oxlint-disable-next-line next/no-html-link-for-pages -- 此接口通过整页跳转交接 Auth 会话，不能预取。 */}
             <a href="/api/account/management" target="_blank" rel="noopener noreferrer">
               <UserRound size={16} strokeWidth={1.5} aria-hidden="true" />
               个人资料
             </a>
-            <button type="button" disabled={busy} onClick={logout}>
+            <button type="button" disabled={busy} onClick={account.logout}>
               <LogOut size={16} strokeWidth={1.5} aria-hidden="true" />
               {busy ? '正在退出…' : '退出登录'}
             </button>
@@ -110,15 +139,11 @@ export function HeaderAccount({ path }: { path: string }) {
           </div>
         </details>
       ) : path !== LOGIN && (
-        <button type="button" className="m-header-login" aria-haspopup="dialog" onClick={() => {
-          loginActive.current = path;
-          refreshRevision.current++;
-          setLoginPath(path);
-        }}>
+        <button type="button" className="m-header-login" aria-haspopup="dialog" onClick={account.openLogin}>
           登录
         </button>
       )}
-      {loginPath === path && <LoginDialog accountClient={client} onClose={closeLogin} onAuthenticated={acceptLogin} />}
+      {account.loginOpen && <LoginDialog accountClient={client} onClose={account.closeLogin} onAuthenticated={account.acceptLogin} />}
     </div>
   );
 }
