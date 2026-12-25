@@ -8,10 +8,9 @@ import type { NextConfig } from 'next';
 const moved: [string, string][] = [
   ['/products', '/#products'],
   ['/solutions', '/enterprise'],
-  ['/wiki', '/community/methods'],
-  ['/wiki/artists', '/community/methods?type=artists'],
-  ['/wiki/artists/:slug', '/community/methods/artists/:slug'],
-  ['/wiki/:slug', '/community/methods/:slug'],
+  // 社区与方法目录已下线（负责人 2026-12-25），旧地址到「关于」里的沿途
+  ['/wiki', '/about#along'],
+  ['/wiki/:path*', '/about#along'],
   ['/essays', '/about#essays'],
   ['/perspectives', '/about#essays'],
   ['/journal', '/about#essays'],
@@ -21,6 +20,8 @@ const moved: [string, string][] = [
   ['/creators', '/about'],
   ['/community/adeptify', '/about'],
   ['/community/yijun', '/about'],
+  ['/community', '/about#along'],
+  ['/community/:path*', '/about#along'],
   ['/join', '/contact'],
   ['/along-the-way', '/about#along'],
   ['/works', '/about#along'],

@@ -1,4 +1,4 @@
-import { DROPAGENT_REPO } from '../community';
+import { DROPAGENT_REPO } from '../products';
 import { at, links, section, shot, type Jump, type Manual } from './types';
 
 const release = DROPAGENT_REPO + '/releases/tag/v0.2.0';

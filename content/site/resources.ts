@@ -1,6 +1,5 @@
 import type { CatalogId } from './catalog';
-import { DROPAGENT_REPO } from './community';
-import { WORK_GITHUB } from './products';
+import { DROPAGENT_REPO, WORK_GITHUB } from './products';
 
 // 日期采用 GitHub 的 UTC 记录：能下载的版本按发布时间，开发中的条目按改动进入主干的时间。
 // 每条正文都对着真实改动写。改文案前先重读 links 里的原始改动。

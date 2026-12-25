@@ -49,11 +49,7 @@ const handbooks = [
 ];
 const pages = [
   ...destinations,
-  '/community',
   '/tool',
-  '/community/methods',
-  '/community/methods/stagger',
-  '/community/methods/artists/monet-impressionism',
   '/essays/hidden-work',
   '/essays/human-scale',
   '/essays/idealism',
@@ -68,7 +64,7 @@ for (const path of pages) {
   assert.equal(count(page, /<h1[\s>]/g), 1, `${path}: exactly one h1`);
   assert.match(page, /<meta name="robots" content="noindex, nofollow"/, path);
   assert.match(page, /<html lang="zh-CN"/, path);
-  // 顶栏提供登录弹窗入口。社区、方法目录只从导航和页尾收起，地址保留；文章、沿途并进了「关于」。
+  // 顶栏提供登录弹窗入口。社区与方法目录已下线，文章、沿途并进了「关于」。
   for (const href of ['/enterprise', '/about', '/contact'])
     assert(
       page.includes(`href="${href}"`),
@@ -368,12 +364,12 @@ assert(!dropLog.includes('/molis-work/commit/'), 'changelog: drop agent only');
 for (const [from, to] of [
   ['/products', '/#products'],
   ['/solutions', '/enterprise'],
-  ['/wiki', '/community/methods'],
-  ['/wiki/stagger', '/community/methods/stagger'],
-  [
-    '/wiki/artists/monet-impressionism',
-    '/community/methods/artists/monet-impressionism',
-  ],
+  ['/wiki', '/about#along'],
+  ['/wiki/stagger', '/about#along'],
+  ['/wiki/artists/monet-impressionism', '/about#along'],
+  ['/community', '/about#along'],
+  ['/community/methods', '/about#along'],
+  ['/community/methods/artists/monet-impressionism', '/about#along'],
   ['/essays', '/about#essays'],
   ['/perspectives', '/about#essays'],
   ['/journal', '/about#essays'],
@@ -431,8 +427,6 @@ assert.match(
 for (const path of [
   '/not-a-page',
   '/essays/not-an-essay',
-  '/community/methods/not-a-method',
-  '/community/methods/artists/not-an-artist',
 ]) {
   const response = await fetch(`${origin}${path}`);
   assert.equal(response.status, 404, path);
@@ -468,7 +462,6 @@ assert(!(await html('/sitemap.xml')).includes('<loc>'));
 
 // 常驻约束：不放引导与过渡句；负责人要求删掉的整段不再回来（评审 2026-10-16、负责人 2026-10-18）
 for (const [path, text] of [
-  ['/community', '往下：四件作品，各自连着做法'],
   ['/enterprise', '先说说，你们卡在哪'],
   // 负责人 2026-10-19：「都看看」、5.4 收尾那句与它下面的「聊聊企业合作」那一屏删去（旧版 ?study=current 里还有）
   ['/enterprise', '都看看'],
@@ -625,6 +618,8 @@ for (const [path, text] of [
     const main = mainOf(essay);
     assert(main.includes('href="/about#essays"'), `${slug}: back to the desk`);
     assert(main.includes('id="essay-toc"'), `${slug}: contents`);
+    for (const [, id] of main.matchAll(/href="#([^"]+)"/g))
+      assert(essay.includes(`id="${id}"`), `${slug}: contents anchor #${id}`);
     assert(main.includes('m-essay-progress'), `${slug}: progress`);
     assert(/aria-pressed="false"[^>]*aria-label="灯下"/.test(main), slug);
     for (const [way, other] of [
@@ -688,12 +683,6 @@ for (const path of ['/contact', '/contact?study=current']) {
     'enterprise: the plain form stays as it was',
   );
 }
-
-// 行动入口不用下划线文字：卡片里只留圆形箭头，读屏名写清去处（E3）
-assert.match(
-  await html('/community/methods'),
-  /class="m-go"[^>]*aria-label="看方法：/,
-);
 
 console.log(
   'PASS: every page of the rebuilt site, one h1 each, header/footer, honest stages and labels, legacy redirects, 404 and private indexing.',

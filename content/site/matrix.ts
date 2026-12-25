@@ -1,5 +1,5 @@
 // 三个产品共用的官网入口与使用条件。安装包始终由各产品的发布页提供。
-import { DROPAGENT_RELEASE, DROPAGENT_REPO } from './community';
+import { DROPAGENT_RELEASE, DROPAGENT_REPO } from './products';
 
 const work = 'https://github.com/molis-ai/molis-work';
 const link = 'https://47.93.220.203';

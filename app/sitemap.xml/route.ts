@@ -1,5 +1,3 @@
-import { knowledge } from '../../content/knowledge';
-import { artistSkills } from '../../content/artists';
 import { essays } from '../../content/site/essays';
 import { publiclyIndexable, siteUrl } from '../../lib/site';
 
@@ -9,14 +7,15 @@ export function GET() {
     ? [
         '/',
         '/work',
+        '/cli',
+        '/molis-link',
+        '/drop-agent',
         '/tool',
         '/enterprise',
-        '/community',
-        '/community/methods',
-        ...knowledge.map((entry) => `/community/methods/${entry.slug}`),
-        ...artistSkills.map(
-          (skill) => `/community/methods/artists/${skill.slug}`,
-        ),
+        '/pricing',
+        '/work-harness',
+        '/docs',
+        '/changelog',
         '/about',
         ...essays.map((story) => `/essays/${story.slug}`),
         '/contact',

@@ -22,7 +22,6 @@ import { catalog } from '../../content/site/catalog';
 import { isSoon, products, stageOf } from '../../content/site/products';
 import { takeDraft } from './contact-draft';
 import {
-  COMMUNITY,
   CONTACT,
   ENTERPRISE,
   HOME,
@@ -90,13 +89,11 @@ function slugOf(intent: Intent, product: ContactProduct | null) {
   return intent;
 }
 
-/** 提交成功后「回到来处」：按入口回企业合作 / 社区 / 对应产品页；不知道从哪来就只给首页 */
+/** 提交成功后「回到来处」：按入口回企业合作 / 对应产品页；不知道从哪来就只给首页 */
 function backTo(entry: string | null) {
   if (!entry) return null;
   if (entry === 'enterprise')
     return { href: ENTERPRISE, label: form.back.enterprise };
-  if (entry === 'feedback' || entry === 'creator' || entry.startsWith('share'))
-    return { href: COMMUNITY, label: form.back.community };
   const product = topics[entry]?.product;
   const info = product && productInfo(product);
   return info?.href

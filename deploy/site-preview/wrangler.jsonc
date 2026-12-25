@@ -18,7 +18,7 @@
   "preview_urls": false,
   "assets": {
     "directory": "../../outputs/site-preview",
-    // 找不到的地址给导出的 404.html；/community 与 /community/ 都落到 community.html
+    // 找不到的地址给导出的 404.html；/about 与 /about/ 都落到 about.html
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash",
   },

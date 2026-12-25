@@ -83,18 +83,6 @@ const pages = {
     'content/site/resources.ts',
     'content/site/catalog.ts',
   ],
-  '/community': [`${site}/community`, 'content/site/community.ts'],
-  '/community/methods': [
-    `${site}/community/methods/page.tsx`,
-    'content/knowledge.ts',
-    'content/artists.ts',
-  ],
-  '/community/methods/*': [
-    `${site}/community/methods`,
-    'content/knowledge.ts',
-    'content/artists.ts',
-  ],
-  // 「关于」是一整页：文章列表（三本书）和沿途（54 张卡片）都在这里
   '/about': [
     `${site}/about`,
     `${site}/essays/book.tsx`,

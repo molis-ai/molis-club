@@ -10,7 +10,7 @@ import {
   catalogHref,
 } from '../routes';
 
-// 顶栏、手机菜单、页尾共用的目录。社区只从导航里收起，页面和地址都还在。
+// 顶栏、手机菜单、页尾共用的目录。
 export const productLinks = catalog.map(({ id, name }) => ({
   id,
   label: name,

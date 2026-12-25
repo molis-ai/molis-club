@@ -39,7 +39,7 @@ export const intents: IntentOption[] = [
   },
   {
     id: 'share',
-    label: '社区分享',
+    label: '分享作品',
     role: '创造者',
     placeholder: '贴上作品链接，说说用了什么、怎么做的。',
   },
@@ -82,10 +82,6 @@ export const topics: Record<
   harness: { intent: 'other', idea: '我想聊聊 Work Harness Benchmark。' },
   feedback: { intent: 'feedback' },
   creator: { intent: 'share' },
-  // 沿用：社区「做了一个？分享给我们」预填用了什么，接着写做了什么、贴链接
-  'share-flower': { intent: 'share', idea: '我用「一朵好奇」小实验做了：' },
-  'share-artist': { intent: 'share', idea: '我用艺术家 Skill 做了：' },
-  'share-method': { intent: 'share', idea: '我用社区里的方法做了：' },
 };
 
 /** 新写：选了「关注某件产品」和是哪一件之后，预填的一句 */
@@ -104,9 +100,9 @@ export const form = {
   consent: '同意 Molis AI 用这些信息联系我。',
   /** 沿用：分享类才出现，和「同意联系」分开存（applications.allow_display） */
   allowDisplay:
-    '同意在社区「大家做的」里展示这次投稿和我的称呼（可选，不勾也会收到）。',
-  /** 新写：分享类的投稿可能被展示，处理方式要照实补一句 */
-  shareHandling: '勾了「同意展示」的投稿，可能被选进社区。',
+    '同意 Molis AI 公开展示这次投稿和我的称呼（可选，不勾也会收到）。',
+  /** 新写：分享类才补这一句，和隐私说明一致 */
+  shareHandling: '不勾「同意展示」，就不会公开展示。',
   /** 原句：docs/studio-intro.md 第 5 章末尾 */
   handling: '表单内容存入团队私密收件箱，不公开展示，目前不会自动回信。',
   submit: '发给我们',
@@ -125,7 +121,6 @@ export const form = {
   },
   back: {
     enterprise: '回到企业合作',
-    community: '回到社区',
     product: (name: string) => `回到 ${name}`,
     home: '回到首页',
   },
@@ -174,7 +169,7 @@ export const letter = {
 export const contactPage = {
   title: '联系',
   description:
-    '企业合作、关注某件产品、社区分享、反馈或别的事，都可以在这里留几句话给 Molis AI 团队。表单内容存入团队私密收件箱，不公开展示，目前不会自动回信。',
+    '企业合作、关注某件产品、分享作品、反馈或别的事，都可以在这里留几句话给 Molis AI 团队。表单内容存入团队私密收件箱，不公开展示，目前不会自动回信。',
   heading: '门开着，进来说。',
   alt: '白色展厅的天光下，一个人正走过门洞。',
   caption: 'Through the doorway',

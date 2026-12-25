@@ -11,7 +11,6 @@ export const nav = {
   docs: '产品文档',
   aboutUs: '关于我们',
   harness: 'Work Harness 评测',
-  community: '社区',
   about: '关于',
   /** 「关于」页里的去处与页尾目录；team、about 两个名字只留给旧版展厅对照（/about?study=current） */
   aboutItems: {

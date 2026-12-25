@@ -78,24 +78,6 @@ form.m-auth-form > button {
       event.stopImmediatePropagation();
     }
   }, true);
-  // 方法目录：静态页读不到地址栏里的搜索词，等页面接管后替它填上
-  if (location.pathname.replace(/\\/$/, '') !== '/community/methods') return;
-  const params = new URLSearchParams(location.search);
-  const q = (params.getAll('q').at(-1) || '').slice(0, 60);
-  const type = params.getAll('type').at(-1);
-  if (!q && (!type || type === 'all')) return;
-  let tries = 0;
-  const apply = () => {
-    const input = document.querySelector('.m-mth-search input[name="q"]');
-    const ready = input && Object.keys(input).some((key) => key.startsWith('__reactProps'));
-    if (!ready) { if (tries++ < 150) setTimeout(apply, 100); return; }
-    if (q) {
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, q);
-      input.dispatchEvent(new Event('input', { bubbles: true }));
-    }
-    if (type && type !== 'all') document.querySelector('.m-mth-filters button[value="' + CSS.escape(type) + '"]')?.click();
-  };
-  apply();
 })();
 </script>
 `;
