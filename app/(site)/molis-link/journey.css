@@ -1,0 +1,869 @@
+/* 窗：光、空气和距离。手机是实物，世界跟着它换。 */
+.lk-open {
+  --mx-quiet: #55595c;
+  position: relative;
+  isolation: isolate;
+  height: clamp(680px, 100svh, 1000px);
+  overflow: hidden;
+  background: #dfe3e2;
+}
+.lk-open .mx-title {
+  position: absolute;
+  z-index: 3;
+  left: var(--gutter);
+  top: calc(var(--header) + clamp(40px, 13svh, 128px));
+  display: flex;
+  flex-direction: column;
+  gap: clamp(20px, 3.4svh, 34px);
+  pointer-events: none;
+}
+.lk-open .mx-actions > * {
+  pointer-events: auto;
+}
+.lk-open .m-btn-line {
+  background: rgb(255 255 255 / 0.4);
+  backdrop-filter: blur(14px);
+}
+.lk-journey {
+  --t: 0;
+  --h: min(78svh, 780px);
+  --w: calc(var(--h) * 0.488);
+  position: absolute;
+  inset: 0;
+  font: 400 14px/1.5 var(--sans);
+  letter-spacing: 0;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.lk-journey[data-drag] {
+  cursor: grabbing;
+}
+.lk-journey[data-drag] button {
+  cursor: grabbing;
+}
+.lk-journey svg {
+  flex: none;
+}
+.lk-still,
+.lk-world {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.lk-still[data-place='2'] {
+  background: url('/site/link/road-out-1200.webp') center / cover;
+}
+.lk-still {
+  object-fit: cover;
+  object-position: 80% 50%;
+}
+/* 字这一侧压一层薄光，五处都读得清。 */
+.lk-journey::after {
+  content: '';
+  position: absolute;
+  inset: 0 48% 0 0;
+  background: linear-gradient(90deg, rgb(250 249 246 / 0.55), transparent);
+  pointer-events: none;
+}
+
+/* ---------- 手机：下面是点得动的界面，上面是算出来的机身和玻璃 ---------- */
+.lk-held {
+  position: absolute;
+  z-index: 4;
+  left: calc(60% - var(--w) / 2);
+  top: calc(53.5% - var(--h) / 2);
+  width: var(--w);
+  height: var(--h);
+  will-change: transform;
+}
+.lk-held > * {
+  position: absolute;
+}
+.lk-drop {
+  inset: 6% 3% -3%;
+  border-radius: 20%;
+  background: rgb(26 28 32 / 0.5);
+  filter: blur(calc(var(--w) * 0.12));
+  transform: translate(3%, 3%);
+}
+.lk-face {
+  inset: calc(var(--w) * 0.03);
+  border-radius: calc(var(--w) * 0.135);
+  overflow: hidden;
+  background: #111318;
+}
+.lk-body {
+  left: -20%;
+  top: -8%;
+  width: 140%;
+  max-width: none;
+  height: 116%;
+  pointer-events: none;
+}
+img.lk-body,
+.lk-still {
+  transition: opacity 0.2s 0.1s;
+}
+.lk-journey[data-live='true'] :is(img.lk-body, .lk-still) {
+  opacity: 0;
+}
+.lk-journey[data-live='false'] canvas {
+  visibility: hidden;
+}
+
+/* ---------- 手机里的界面，尺寸都跟着屏幕宽走 ---------- */
+.lk-ui {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  color: #eceef1;
+  background: #111318;
+}
+.lk-ui button {
+  border: 0;
+  text-align: left;
+}
+.lk-ui button:focus-visible {
+  outline: 2px solid #9cc6ef;
+  outline-offset: -3px;
+}
+.lk-clock {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 14.4cqw;
+  padding: 2cqw 7.4cqw 0 10cqw;
+  font: 500 4.5cqw/1 var(--latin);
+}
+.lk-clock > i {
+  position: absolute;
+  left: 50%;
+  top: 3.4cqw;
+  width: 31cqw;
+  height: 9cqw;
+  translate: -50% 0;
+  border-radius: 99px;
+  background: #000;
+}
+.lk-clock span {
+  display: flex;
+  align-items: center;
+  gap: 1.3cqw;
+}
+.lk-clock small {
+  font-size: 3.6cqw;
+}
+.lk-clock svg {
+  width: 4.8cqw;
+  height: 4.8cqw;
+}
+.lk-bar {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1.6cqw;
+  padding: 1.6cqw 3cqw 2.6cqw;
+  font-size: 3cqw;
+  line-height: 1.35;
+}
+.lk-bar output,
+.lk-bar > div,
+.lk-bar > span {
+  height: 10.4cqw;
+  border-radius: 5.2cqw;
+  background: rgb(255 255 255 / 0.09);
+}
+.lk-bar output {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 27cqw;
+  padding: 0 3cqw;
+}
+.lk-bar output span {
+  display: flex;
+  align-items: center;
+  gap: 1.2cqw;
+  white-space: nowrap;
+}
+.lk-bar output svg {
+  width: 3cqw;
+  height: 3cqw;
+  opacity: 0.6;
+}
+.lk-bar output i {
+  width: 1.8cqw;
+  height: 1.8cqw;
+  border-radius: 50%;
+  background: #7fd0a5;
+}
+[data-path='far'].lk-bar output i {
+  background: #8dc2f0;
+}
+[data-path='resume'].lk-bar output i {
+  background: #efa06c;
+  animation: lk-wait 0.5s ease-in-out infinite alternate;
+}
+.lk-bar small {
+  display: block;
+  font-size: 2.6cqw;
+  color: #9ba0a8;
+}
+.lk-bar > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.4cqw;
+  text-align: center;
+}
+.lk-bar > div svg {
+  width: 4cqw;
+  height: 4cqw;
+  color: #9ba0a8;
+}
+.lk-bar > span {
+  display: grid;
+  place-items: center;
+  padding: 0 2.6cqw;
+}
+.lk-view {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: #0b0c0f;
+  animation: lk-in 0.42s var(--ease);
+  transition: filter 0.3s;
+}
+.lk-view > * {
+  position: absolute;
+  inset: 0;
+}
+/* 重连时上一帧留在原处，只是暂时按不动。 */
+[data-path='resume'] .lk-view {
+  filter: saturate(0.25) brightness(0.86);
+}
+.lk-tools {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  padding: 2.8cqw 2cqw 8.4cqw;
+  font-size: 2.9cqw;
+  text-align: center;
+  color: #c3c7cd;
+  position: relative;
+}
+.lk-tools::after {
+  content: '';
+  position: absolute;
+  left: 33%;
+  right: 33%;
+  bottom: 2.4cqw;
+  height: 1.2cqw;
+  border-radius: 9px;
+  background: #e4e6ea;
+}
+.lk-tools svg {
+  width: 5.4cqw;
+  height: 5.4cqw;
+  margin: 0 auto 0.8cqw;
+  stroke-width: 1.7;
+}
+
+/* 工作室：备忘录窗口合到手机上 */
+.lk-memo {
+  background: #fff;
+  color: #262728;
+}
+.lk-memo > span {
+  display: flex;
+  gap: 1.8cqw;
+  padding: 3.4cqw 4cqw;
+  background: #f3f3f1;
+}
+.lk-memo > span i {
+  width: 3cqw;
+  height: 3cqw;
+  border-radius: 50%;
+  background: #ee6a5f;
+}
+.lk-memo > span i:nth-child(2) {
+  background: #f5bd4f;
+}
+.lk-memo > span i:nth-child(3) {
+  background: #61c454;
+}
+.lk-memo strong {
+  display: block;
+  padding: 7cqw 7cqw 3cqw;
+  font: 500 6.6cqw/1.3 var(--sans);
+}
+.lk-memo button {
+  display: flex;
+  align-items: center;
+  gap: 3.4cqw;
+  width: 100%;
+  min-height: 13.4cqw;
+  padding: 0 7cqw;
+  background: none;
+  font-size: 5cqw;
+}
+.lk-memo button:hover {
+  background: #eef3f5;
+}
+.lk-memo button i {
+  display: grid;
+  place-items: center;
+  width: 6.4cqw;
+  height: 6.4cqw;
+  border-radius: 50%;
+  color: #fff;
+  box-shadow: inset 0 0 0 1.5px #b3b6b8;
+  transition: background-color 0.2s;
+}
+.lk-memo button[aria-pressed='true'] {
+  color: #75787a;
+}
+.lk-memo button[aria-pressed='true'] i {
+  background: #3d6478;
+  box-shadow: none;
+}
+.lk-memo i svg {
+  width: 72%;
+  height: 72%;
+  stroke-width: 3;
+}
+
+/* 客户家：从 Mac 里取文件 */
+.lk-sheet-files {
+  inset: 9cqw 0 0;
+  padding: 4cqw;
+  border-radius: 6cqw 6cqw 0 0;
+  background: #1c1f26;
+}
+.lk-sheet-files header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 1cqw 3cqw;
+  font-size: 4.8cqw;
+}
+.lk-sheet-files header svg {
+  width: 5cqw;
+  height: 5cqw;
+  color: #9ba0a8;
+}
+.lk-sheet-files strong {
+  font-weight: 500;
+}
+.lk-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 0.8cqw;
+  border-radius: 3cqw;
+  background: rgb(255 255 255 / 0.06);
+  font-size: 3.4cqw;
+  text-align: center;
+  color: #aab0b8;
+}
+.lk-tabs span {
+  padding: 1.7cqw 0;
+  border-radius: 2.4cqw;
+}
+.lk-tabs [data-on] {
+  background: rgb(255 255 255 / 0.13);
+  color: #fff;
+}
+.lk-chips {
+  display: flex;
+  gap: 1.8cqw;
+  padding: 3cqw 0 2cqw;
+  font-size: 3.2cqw;
+  color: #aab0b8;
+}
+.lk-chips span {
+  padding: 1cqw 3cqw;
+  border-radius: 99px;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+}
+.lk-chips [data-on] {
+  background: #dfe9f4;
+  color: #16202b;
+}
+.lk-sheet-files :is(p, button) {
+  position: relative;
+  display: grid;
+  grid-template-columns: 8cqw 1fr auto;
+  align-items: center;
+  gap: 2.6cqw;
+  width: 100%;
+  min-height: 15cqw;
+  padding: 0 2cqw;
+  overflow: hidden;
+  border-radius: 3cqw;
+  background: none;
+  font-size: 4cqw;
+  line-height: 1.35;
+}
+.lk-sheet-files button {
+  background: rgb(255 255 255 / 0.07);
+}
+.lk-sheet-files button:hover {
+  background: rgb(255 255 255 / 0.12);
+}
+.lk-sheet-files :is(p, button) svg {
+  width: 7cqw;
+  height: 7cqw;
+  stroke-width: 1.4;
+  color: #8dbbe6;
+}
+.lk-sheet-files small {
+  display: block;
+  font-size: 3cqw;
+  color: #9ba0a8;
+  font-variant-numeric: tabular-nums;
+}
+.lk-sheet-files em {
+  padding: 1.4cqw 3.4cqw;
+  border-radius: 99px;
+  background: #3f86d8;
+  font-size: 3.4cqw;
+  font-style: normal;
+  color: #fff;
+}
+.lk-sheet-files button > i {
+  position: absolute;
+  inset: auto 0 0;
+  height: 0.9cqw;
+  background: #63a8f0;
+  transform-origin: 0 0;
+}
+.lk-paper-view {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  place-items: center;
+  padding: 5cqw 5cqw 4cqw;
+  background: #e9e9e6;
+  animation: lk-up 0.5s var(--ease);
+}
+.lk-plan {
+  width: 82cqw;
+  max-width: none;
+  background: #fff;
+  box-shadow: 0 3cqw 8cqw -3cqw rgb(20 24 30 / 0.35);
+}
+.lk-plan :is(rect, path, circle) {
+  fill: none;
+  stroke: #2b3440;
+  stroke-width: 2.6;
+}
+.lk-plan [data-thin] {
+  stroke-width: 0.9;
+}
+.lk-plan text {
+  font: 400 9px var(--sans);
+  fill: #55606d;
+}
+.lk-paper-view p {
+  display: flex;
+  align-items: center;
+  gap: 1.6cqw;
+  font-size: 3.5cqw;
+  color: #2d3a33;
+}
+.lk-paper-view p svg {
+  width: 4.4cqw;
+  height: 4.4cqw;
+  color: #33805a;
+}
+
+/* 路上：终端停下来问 */
+.lk-term {
+  display: flex;
+  flex-direction: column;
+  gap: 2.6cqw;
+  padding: 7cqw 6cqw;
+  background: #17181b;
+  font: 400 4.1cqw/1.6 var(--mono);
+}
+.lk-term b {
+  font-weight: 400;
+  color: #efa06c;
+}
+.lk-term [data-soft] {
+  color: #9ba0a8;
+}
+.lk-term [data-ok] {
+  color: #9fd3ae;
+}
+.lk-term > div {
+  height: 1cqw;
+  border-radius: 9px;
+  background: rgb(255 255 255 / 0.1);
+  overflow: hidden;
+}
+.lk-term > div i {
+  display: block;
+  height: 100%;
+  border-radius: 9px;
+  background: #efa06c;
+}
+.lk-term [data-soft] {
+  display: flex;
+  justify-content: space-between;
+  margin-block: -1.2cqw;
+}
+.lk-term > div + p {
+  margin-top: 4cqw;
+}
+.lk-term button {
+  min-height: 13cqw;
+  padding: 2.6cqw 4cqw;
+  border-radius: 3.4cqw;
+  background: rgb(255 255 255 / 0.08);
+  font: inherit;
+}
+.lk-term button:hover {
+  background: rgb(255 255 255 / 0.15);
+}
+
+/* 作坊：拍纸 */
+.lk-scan-view {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 3cqw;
+  padding: 4cqw 6cqw 5cqw;
+  background: #1c1f26;
+}
+.lk-scan-view strong {
+  font: 500 4.8cqw/1.4 var(--sans);
+}
+.lk-scan-view > div {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  border-radius: 3cqw;
+  background: #6d665b;
+  overflow: hidden;
+}
+.lk-scan-view > div > span {
+  position: relative;
+  height: 84%;
+  aspect-ratio: 200 / 250;
+}
+.lk-chair {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  background: #fbfaf5;
+  box-shadow: 0 2cqw 5cqw -2cqw rgb(20 16 10 / 0.6);
+  transition:
+    transform 0.75s cubic-bezier(0.5, -0.2, 0.7, 0.4),
+    opacity 0.3s 0.5s;
+}
+.lk-chair path {
+  fill: none;
+  stroke: #4c5257;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.lk-chair text {
+  font: 400 11px var(--sans);
+  fill: #55595c;
+}
+.lk-chair [data-pen] {
+  stroke: #b3532c;
+}
+.lk-chair text[data-pen] {
+  stroke: none;
+  fill: #b3532c;
+}
+.lk-scan-view [data-sent='true'] .lk-chair {
+  transform: translate(60%, -120%) scale(0.3);
+  opacity: 0;
+}
+.lk-scan-view span > i {
+  position: absolute;
+  width: 6cqw;
+  height: 6cqw;
+  border: solid #8dc2f0;
+  border-width: 0.8cqw 0 0 0.8cqw;
+  inset: -1.6cqw auto auto -1.6cqw;
+}
+.lk-scan-view span > i:nth-of-type(2) {
+  inset: -1.6cqw -1.6cqw auto auto;
+  rotate: 90deg;
+}
+.lk-scan-view span > i:nth-of-type(3) {
+  inset: auto -1.6cqw -1.6cqw auto;
+  rotate: 180deg;
+}
+.lk-scan-view span > i:nth-of-type(4) {
+  inset: auto auto -1.6cqw -1.6cqw;
+  rotate: 270deg;
+}
+.lk-scan-view button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.6cqw;
+  min-height: 12.4cqw;
+  border-radius: 3.4cqw;
+  background: #3f86d8;
+  color: #fff;
+  font-size: 4.2cqw;
+}
+.lk-scan-view button[aria-disabled='true'] {
+  background: rgb(255 255 255 / 0.1);
+}
+.lk-scan-view button svg {
+  width: 4.6cqw;
+  height: 4.6cqw;
+}
+
+/* 海边：看一眼整屏，断开 */
+.lk-whole {
+  display: grid;
+  align-content: center;
+  gap: 9cqw;
+  justify-items: center;
+}
+.lk-whole > div {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: url('/site/wall-noon-1200.webp') center / cover;
+}
+.lk-whole > div span {
+  position: absolute;
+  left: 8%;
+  top: 14%;
+  width: 40%;
+  padding: 2.6cqw;
+  border-radius: 1.6cqw;
+  background: #fff;
+  color: #262728;
+  font-size: 2.6cqw;
+}
+.lk-whole > div span + span {
+  left: 53%;
+  top: 38%;
+  background: #1c1d20;
+  color: #9fd3ae;
+}
+.lk-whole b {
+  display: block;
+  margin-bottom: 1cqw;
+  font-weight: 500;
+}
+.lk-whole span i {
+  display: block;
+  width: 80%;
+  height: 1.1cqw;
+  margin-top: 1.8cqw;
+  border-radius: 9px;
+  background: #d5d8da;
+}
+.lk-whole span i[data-on='true'] {
+  background: #3d6478;
+}
+.lk-whole button {
+  min-height: 12cqw;
+  padding: 0 8cqw;
+  border-radius: 99px;
+  background: rgb(255 255 255 / 0.12);
+  font-size: 4.2cqw;
+}
+.lk-ui-devices strong {
+  padding: 9cqw 6cqw 4cqw;
+  font: 500 7cqw/1.3 var(--sans);
+}
+.lk-ui-devices > button {
+  display: grid;
+  grid-template-columns: 11cqw 1fr auto;
+  align-items: center;
+  gap: 3cqw;
+  margin: 0 4cqw;
+  padding: 4cqw;
+  border-radius: 5cqw;
+  background: rgb(255 255 255 / 0.08);
+  font-size: 4.6cqw;
+  line-height: 1.4;
+}
+.lk-ui-devices > button svg {
+  width: 10cqw;
+  height: 10cqw;
+  stroke-width: 1.2;
+  color: #b9c2cc;
+}
+.lk-ui-devices small {
+  display: flex;
+  align-items: center;
+  gap: 1.4cqw;
+  font-size: 3.3cqw;
+  color: #9ba0a8;
+}
+.lk-ui-devices small i {
+  width: 1.8cqw;
+  height: 1.8cqw;
+  border-radius: 50%;
+  background: #7fd0a5;
+}
+.lk-ui-devices b {
+  padding: 1.6cqw 4cqw;
+  border-radius: 99px;
+  background: #3f86d8;
+  color: #fff;
+  font: 400 3.8cqw/1.5 var(--sans);
+}
+
+/* ---------- 在哪儿 ---------- */
+.lk-where {
+  position: absolute;
+  z-index: 3;
+  left: var(--gutter);
+  bottom: clamp(34px, 8svh, 84px);
+  display: grid;
+  gap: clamp(16px, 2.6svh, 26px);
+}
+.lk-where p {
+  font: 300 clamp(17px, 1.32vw, 21px) / 1.6 var(--sans);
+  color: #2b2d2e;
+}
+.lk-where p span {
+  display: block;
+  animation: lk-say 0.6s var(--ease);
+}
+.lk-stops {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  width: max-content;
+  min-width: 0;
+  margin: 0 0 0 -4px;
+  padding: 4px;
+  border: 0;
+  border-radius: 99px;
+  background: rgb(255 255 255 / 0.46);
+  backdrop-filter: blur(16px) saturate(1.3);
+  box-shadow: 0 0 0 1px rgb(30 40 50 / 0.06);
+}
+.lk-stops button {
+  position: relative;
+  z-index: 1;
+  min-width: 68px;
+  height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 99px;
+  background: none;
+  font-size: 13px;
+  color: #3b4043;
+}
+.lk-stops button[aria-pressed='true'] {
+  color: #1e1d1b;
+}
+.lk-stops > i {
+  position: absolute;
+  inset: 4px auto 4px 4px;
+  width: calc((100% - 8px) / var(--n));
+  border-radius: 99px;
+  background: #fff;
+  box-shadow: 0 1px 5px rgb(30 40 50 / 0.16);
+  transform: translateX(calc(var(--t) * 100%));
+}
+.lk-journey .mx-sample {
+  right: 20px;
+  bottom: 20px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.55);
+  color: #3b4043;
+}
+@keyframes lk-wait {
+  to {
+    opacity: 0.3;
+  }
+}
+@keyframes lk-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes lk-up {
+  from {
+    opacity: 0;
+    translate: 0 6%;
+  }
+}
+@keyframes lk-say {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .lk-held {
+    left: calc(68% - var(--w) / 2);
+  }
+}
+@media (max-width: 900px) {
+  .lk-open {
+    height: clamp(700px, 100svh, 900px);
+  }
+  .lk-open .mx-title {
+    top: calc(var(--header) + 14px);
+    right: var(--gutter);
+    gap: 14px;
+  }
+  .lk-journey {
+    --h: clamp(380px, 53svh, 560px);
+  }
+  .lk-journey::after {
+    inset: 0 0 58%;
+    background: linear-gradient(rgb(250 249 246 / 0.6), transparent);
+  }
+  .lk-held {
+    left: calc(50% - var(--w) / 2);
+    top: auto;
+    bottom: 124px;
+  }
+  .lk-still {
+    object-position: 81% 50%;
+  }
+  .lk-where {
+    left: 12px;
+    right: 12px;
+    bottom: 16px;
+    gap: 10px;
+    text-align: center;
+  }
+  .lk-where p {
+    font-size: 15px;
+  }
+  .lk-stops {
+    width: min(100%, 460px);
+    margin: 0 auto;
+  }
+  .lk-stops button {
+    min-width: 0;
+    height: 40px;
+    padding: 0;
+  }
+  .lk-journey .mx-sample {
+    right: 12px;
+    bottom: auto;
+    top: calc(var(--header) + 8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lk-journey * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
