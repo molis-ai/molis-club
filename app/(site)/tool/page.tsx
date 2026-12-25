@@ -1,9 +1,24 @@
 import { pageMetadata } from '../../../lib/site';
 import { products } from '../../../content/site/products';
-import { productHref } from '../../_site/routes';
-import { Flow } from './flow';
-import { SelectionBar } from './selection';
-import { Stack } from './stack';
+import {
+  toolDesk,
+  toolEnd,
+  toolHero,
+  toolMark,
+  toolPlug,
+  toolResume,
+} from '../../../content/site/tool';
+import { contactHref, productHref } from '../../_site/routes';
+import { Btn } from '../../_site/ui';
+import { Errand } from './errand';
+import { Ladder } from './ladder';
+import { Lens } from './lens';
+import { Letter } from './letter';
+import { Night } from './night';
+import { Painting } from './painting';
+import { Plug } from './plug';
+import { Resume } from './resume';
+import { Things } from './things';
 import './tool.css';
 
 const tool = products.tool;
@@ -14,20 +29,102 @@ export const metadata = pageMetadata(
   productHref.tool,
 );
 
-// Molis Tool（2026-11-02 改成 Work 页第三轮的形态）。
-// 一块 Mac 屏幕从头到尾不离场，屏幕上过完周五一天；四屏按读者的问题排：是什么（首屏翻译一句）→ 怎么用（镜头在屏幕里走四拍：
-// 清理一句、从 PDF 取几页、整理成日程收进「接续」、回来接着做）→ 为什么不用我现在的（以前那四步，现在从内容开始：表格、排序、插件）→ 怎么开始（一封信）。
-// 大屏是 flow.tsx（舞台钉住、镜头推拉）；窄屏、矮屏、没有 JS 是 stack.tsx（同样几拍上下排）。两套都在服务端出好，CSS 只显示一套。
-// 屏幕里的画面在 screen.tsx，照 Molis Tool 桌面端的真实界面画；名字、时间、数字都是示意。
-// 这一页本身就是 Tool：任意选中一段字，光标旁出现动作条（selection.tsx）；第三屏的插件开关访客可以亲手拨（plug.tsx）。
-
+// Molis Tool（2026-12-25 按同系列的统一风格重做，方案和取舍见 specs/tool-rebuild/）。
+// 一幅画、一封信、一个取景框走完全页：
+// 首屏停在哪，哪里就画完（painting.tsx、easel.ts）；整页的字、表、画都能停上去用（lens.tsx）；
+// 第二幕从一个词扩到整张桌面（ladder.tsx）；第三幕一封信做到回信，量光标走了多远（errand.tsx）。
 export default function ToolPage() {
   return (
-    <SelectionBar>
-      <div className="tl">
-        <Flow />
-        <Stack />
-      </div>
-    </SelectionBar>
+    <Lens>
+      <section className="tl-hero tl-in" aria-labelledby="tl-title">
+        <h1 id="tl-title" data-read>
+          {toolHero.name}
+          <span>{toolHero.line}</span>
+        </h1>
+        <p className="tl-go">
+          <Btn href={contactHref('tool')}>{toolHero.go}</Btn>
+          <span>{toolHero.state}</span>
+        </p>
+        <div className="tl-stage" data-rest="1">
+          <Things ids={[1, 2, 3, 4, 11]} />
+          <div className="tl-clip">
+            <Painting
+              name="table"
+              alt={toolHero.painting}
+              start={[1]}
+              keep
+              eager
+            />
+            <Letter />
+          </div>
+          <span className="tl-note">{toolMark.sketch}</span>
+        </div>
+      </section>
+      <Ladder />
+      <Errand />
+      <section className="tl-act tl-desk tl-in" aria-labelledby="tl-desk">
+        <h2 id="tl-desk" data-read>
+          {toolDesk.title}
+          <span>{toolDesk.more}</span>
+        </h2>
+        <div className="tl-stage" data-rest="7" data-tour="7 5 6 4 12">
+          <Things ids={[7, 5, 6, 4, 12]} />
+          <div className="tl-clip">
+            <div className="tl-world">
+              <Painting
+                name="bench"
+                alt={toolDesk.painting}
+                start={[4, 5, 6, 7, 12]}
+                keep
+              />
+            </div>
+          </div>
+          <span className="tl-note">{toolMark.sketch}</span>
+        </div>
+      </section>
+      <section className="tl-act tl-in" aria-labelledby="tl-resume">
+        <div className="tl-pair">
+          <div className="tl-words">
+            <h2 id="tl-resume" data-read>
+              {toolResume.title}
+              <span>{toolResume.more}</span>
+            </h2>
+          </div>
+          <Resume />
+        </div>
+      </section>
+      <section className="tl-act tl-in" aria-labelledby="tl-plug">
+        <div className="tl-pair tl-plug">
+          <Plug>
+            <h2 id="tl-plug" data-read>
+              {toolPlug.title}
+              <span>{toolPlug.more}</span>
+            </h2>
+          </Plug>
+        </div>
+      </section>
+      <section className="tl-end tl-in" aria-labelledby="tl-end">
+        <dl>
+          {toolEnd.facts.map(([name, fact], i) => (
+            <div key={name}>
+              <dt>{name}</dt>
+              <dd data-read data-follow={i === 0 || undefined}>
+                {fact}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <h2 id="tl-end" data-read>
+          {toolEnd.title}
+        </h2>
+        <Btn href={contactHref('tool')}>{toolHero.go}</Btn>
+        <p data-read>{toolEnd.note}</p>
+        <div className="tl-stage">
+          <div className="tl-clip">
+            <Night alt={toolEnd.painting} />
+          </div>
+        </div>
+      </section>
+    </Lens>
   );
 }

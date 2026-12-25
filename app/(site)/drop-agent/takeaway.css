@@ -1,0 +1,483 @@
+/* ---------- 一份结果，画成一张纸 ---------- */
+.dp-doc {
+  position: relative;
+  display: block;
+  aspect-ratio: 0.848;
+  overflow: hidden;
+  container-type: inline-size;
+  background: #fffefb;
+  color: #1e1d1b;
+  text-align: left;
+  box-shadow:
+    0 1px 1px rgb(var(--cast) / 0.14),
+    0 10px 22px rgb(var(--cast) / 0.16);
+}
+.dp-doc > * {
+  display: block;
+  margin-inline: 9cqi;
+}
+.dp-doc > i {
+  margin: 8cqi 9cqi 6cqi;
+  font: 500 5cqi/1.4 var(--latin);
+  letter-spacing: 0.06em;
+  color: var(--slate);
+}
+.dp-doc > b {
+  margin-bottom: 4cqi;
+  font: 400 10.5cqi/1.35 var(--sans);
+}
+.dp-doc > :is(span, p) {
+  margin-bottom: 3.4cqi;
+  font: 400 6.7cqi/1.75 var(--sans);
+}
+.dp-doc > p {
+  margin-top: 10cqi;
+}
+.dp-doc > code {
+  font: 400 5cqi/1.75 var(--mono);
+  white-space: pre-wrap;
+}
+
+/* ---------- 第四屏：傍晚。画架上已经是中文版，同一份正往信里去 ---------- */
+.dp-stage {
+  user-select: none;
+  -webkit-user-select: none;
+}
+.dp-dock {
+  --list: 186px;
+  --pad: 26px;
+  position: absolute;
+  left: calc(40 * var(--u));
+  bottom: calc(36 * var(--u));
+  display: grid;
+  grid-template: 46px 1fr / var(--list) 1fr;
+  width: calc(490 * var(--u));
+  height: max(calc(236 * var(--u)), 218px);
+  border-radius: 11px;
+  background: var(--side);
+  font-size: 13px;
+  box-shadow: var(--win);
+}
+.dp-dock .dp-view {
+  padding-block: 24px;
+}
+.dp-dock .dp-view > * {
+  max-width: none;
+  animation: none;
+}
+.dp-dock .dp-view h2 {
+  font-size: 19px;
+}
+
+/* 那一行结果：手靠近先起来一点，看得出能拿。 */
+.dp-take {
+  width: 100%;
+  height: 36px;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: grab;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1.15, 0.36, 1),
+    background-color 0.2s,
+    box-shadow 0.28s;
+}
+.dp-take:active {
+  cursor: grabbing;
+}
+.dp-take:is(:hover, :focus-visible),
+.dp-stage:has(.dp-guide[data-on='true']) .dp-take {
+  background: var(--panel);
+  transform: translateY(-2px);
+  box-shadow:
+    0 8px 18px rgb(var(--cast) / 0.2),
+    0 0 0 1px rgb(var(--cast) / 0.08);
+}
+.dp-take:focus-visible {
+  outline: 2px solid var(--mist);
+  outline-offset: 2px;
+}
+/* 演完还没人碰，它自己再掂两下。 */
+.dp-take[data-invite='true']:not(:hover, :focus-visible) {
+  animation: dp-heft 5.2s 2s 2 ease-in-out;
+}
+@keyframes dp-heft {
+  12%,
+  18% {
+    background: var(--panel);
+    transform: translateY(-4px) rotate(-1.2deg);
+    box-shadow:
+      0 10px 20px rgb(var(--cast) / 0.22),
+      0 0 0 1px rgb(var(--cast) / 0.08);
+  }
+  30% {
+    transform: none;
+  }
+}
+
+/* 邮件 */
+.dp-mail {
+  position: absolute;
+  right: calc(40 * var(--u));
+  top: calc(40 * var(--u));
+  bottom: calc(36 * var(--u));
+  width: calc(570 * var(--u));
+  overflow: hidden;
+  border-radius: 11px;
+  background: var(--panel);
+  font-size: 14px;
+  line-height: 1.75;
+  box-shadow: var(--win);
+  transition: box-shadow 0.24s;
+}
+.dp-stage[data-over='true'] .dp-mail {
+  box-shadow:
+    var(--win),
+    0 0 0 2px var(--mist);
+}
+.dp-mail-top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  height: 54px;
+  padding: 0 14px 0 18px;
+  background: var(--side);
+}
+.dp-mail-top > span {
+  display: flex;
+  gap: 7px;
+}
+.dp-mail-top > span i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #d9dade;
+}
+.dp-mail-top strong {
+  margin: 0 auto 0 10px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.dp-mail-top button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  font: 400 13px/1 var(--sans);
+  cursor: pointer;
+  transition:
+    background-color 0.3s,
+    color 0.3s;
+}
+.dp-mail-top button:not(.dp-send):hover {
+  background: #e9eaee;
+}
+.dp-mail-top svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.6;
+}
+/* 缺附件时发不出去。补上了，它才亮。 */
+.dp-mail-top .dp-send {
+  padding: 0 16px;
+  background: var(--mist);
+  color: #fff;
+}
+.dp-mail-top .dp-send:active {
+  transform: scale(0.97);
+}
+.dp-mail-top .dp-send:disabled {
+  background: #e4e5ea;
+  color: #7c7f8b;
+  cursor: default;
+  transform: none;
+}
+.dp-mail dl {
+  margin: 0;
+  padding: 6px 28px 0;
+}
+.dp-mail dl > div {
+  display: flex;
+  gap: 18px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--edge);
+}
+.dp-mail dt {
+  width: 46px;
+  color: var(--soft);
+}
+.dp-mail dd {
+  margin: 0;
+}
+.dp-letter {
+  padding: 26px 28px;
+  font-size: 16px;
+}
+.dp-letter p + p {
+  margin-top: 6px;
+}
+.dp-letter u {
+  display: inline-block;
+  width: 1.5px;
+  height: 19px;
+  margin-left: 3px;
+  vertical-align: -4px;
+  background: var(--mist);
+  animation: dp-blink 1.1s steps(1) infinite;
+}
+@keyframes dp-blink {
+  50% {
+    opacity: 0;
+  }
+}
+/* 空着的附件位。纸一拎起来，它先亮。 */
+.dp-slot {
+  width: 214px;
+  height: 58px;
+  margin-top: 26px;
+  border-radius: 9px;
+  outline: 1.5px dashed rgb(var(--cast) / 0.24);
+  outline-offset: -1px;
+  font-size: 14px;
+  transition:
+    background-color 0.24s,
+    outline-color 0.24s;
+}
+.dp-slot > span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 100%;
+  padding: 0 18px;
+  color: var(--soft);
+}
+.dp-slot > span svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.6;
+}
+.dp-stage[data-held='true'] .dp-slot[data-full='false'] {
+  outline-color: var(--mist);
+  background: rgb(var(--cast) / 0.04);
+}
+.dp-stage[data-held='true'][data-over='true'] .dp-slot[data-full='false'] {
+  background: rgb(var(--cast) / 0.09);
+}
+.dp-slot[data-full='true'] {
+  outline-color: transparent;
+}
+.dp-slot a {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  height: 100%;
+  padding: 0 16px;
+  border-radius: 9px;
+  background: #e9ebf3;
+  color: var(--text);
+  text-decoration: none;
+  animation: dp-pin 0.36s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+.dp-slot a:is(:hover, :focus-visible) {
+  background: #dfe2ee;
+}
+.dp-slot a i {
+  display: grid;
+  place-items: end center;
+  width: 28px;
+  height: 36px;
+  padding-bottom: 5px;
+  border-radius: 3px;
+  background: #fffefb;
+  color: var(--slate);
+  font: 500 9px/1 var(--latin);
+  box-shadow: 0 2px 5px rgb(var(--cast) / 0.2);
+}
+@keyframes dp-pin {
+  from {
+    transform: scale(0.95);
+  }
+}
+
+/* 手里的拖动签，样子照产品的。到了能放的地方，角上多一个加号。 */
+.dp-tag-carried {
+  --lift: 0;
+  position: absolute;
+  z-index: 6;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  visibility: hidden;
+  pointer-events: none;
+  will-change: transform;
+}
+.dp-tag-carried[data-on='true'] {
+  visibility: visible;
+}
+.dp-tag-carried > span {
+  position: absolute;
+  left: 8px;
+  top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 13px 0 10px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: var(--panel);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: calc(var(--lift) * 1.6);
+  scale: calc(0.84 + 0.16 * var(--lift));
+  transform-origin: 0 0;
+  box-shadow: 0 8px 18px rgb(0 0 0 / 0.17);
+}
+.dp-tag-carried i {
+  padding: 4px 6px;
+  border-radius: 4px;
+  background: var(--side);
+  color: var(--soft);
+  font: 600 10px/1 var(--latin);
+}
+.dp-tag-carried svg {
+  position: absolute;
+  right: -8px;
+  top: -8px;
+  width: 18px;
+  max-width: none;
+  height: 18px;
+  padding: 2px;
+  border-radius: 50%;
+  background: #3f8f5c;
+  color: #fff;
+  stroke-width: 2.6;
+  scale: 0;
+  transition: scale 0.2s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.dp-tag-carried[data-over='true'] svg {
+  scale: 1;
+}
+
+/* 替访客走一趟的那只手。触屏上换成一枚指印。 */
+.dp-guide {
+  visibility: visible;
+  opacity: 0;
+  transition: opacity 0.24s;
+}
+.dp-guide[data-on='true'] {
+  opacity: 1;
+}
+.dp-guide svg {
+  transform-origin: 0 0;
+  transition: transform 0.14s;
+}
+.dp-guide[data-down='true'] svg {
+  transform: scale(0.84);
+}
+@media (pointer: coarse) {
+  .dp-cursor svg {
+    display: none;
+  }
+  .dp-cursor::before {
+    content: '';
+    display: block;
+    width: 34px;
+    height: 34px;
+    margin: -17px 0 0 -17px;
+    border-radius: 50%;
+    background: rgb(23 24 28 / 0.26);
+    box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.75);
+    transition: transform 0.14s;
+  }
+  .dp-guide[data-down='true']::before {
+    transform: scale(0.8);
+  }
+}
+
+@media (max-width: 1300px) {
+  .dp-dock {
+    --list: 158px;
+    --pad: 18px;
+  }
+  .dp-dock .dp-view {
+    padding-block: 16px;
+    line-height: 1.7;
+  }
+  .dp-dock .dp-view h2 {
+    margin-bottom: 6px;
+    font-size: 16px;
+  }
+  .dp-dock .dp-list p {
+    padding-block: 4px;
+  }
+  .dp-dock .dp-list p ~ p {
+    margin-top: 2px;
+  }
+  .dp-dock .dp-row {
+    padding-left: 14px;
+  }
+  .dp-mail dl > div {
+    padding-block: 7px;
+  }
+  .dp-letter {
+    padding-block: 18px;
+    font-size: 15px;
+  }
+  .dp-slot {
+    margin-top: 16px;
+  }
+}
+@media (max-width: 1080px) {
+  .dp-stage {
+    display: grid;
+    gap: 22px;
+    height: auto;
+    padding: calc(336 * var(--u)) calc(40 * var(--u)) 44px;
+  }
+  .dp-stage > :is(.dp-dock, .dp-mail) {
+    position: relative;
+    inset: auto;
+    width: auto;
+  }
+  .dp-dock {
+    --list: 186px;
+    --pad: 26px;
+    max-width: 540px;
+    height: 246px;
+  }
+  .dp-mail {
+    padding-bottom: 10px;
+  }
+}
+@media (max-width: 600px) {
+  .dp-stage {
+    gap: 16px;
+    padding: calc(236 * var(--u)) 14px 40px;
+  }
+  .dp-dock {
+    --list: 146px;
+    --pad: 14px;
+    height: auto;
+    min-height: 236px;
+  }
+  .dp-dock .dp-view p {
+    font-size: 12px;
+  }
+  .dp-mail dl,
+  .dp-letter {
+    padding-inline: 18px;
+  }
+}
