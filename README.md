@@ -16,11 +16,10 @@ Molis AI 官网的代码仓库。Molis AI 是一间围绕工作、生活与体�
 | Work Harness 评测 | `/work-harness` |
 | 社区与方法目录 | `/community`、`/community/methods` |
 | 艺术家 Skill | 列表 `/community/methods?type=artists`，详情如 `/community/methods/artists/monet-impressionism` |
-| 关于与团队 | `/about`，团队在 `/about#people` |
-| 文章与沿途 | `/essays`、`/along-the-way` |
+| 关于（含文章、沿途） | `/about`，文章在 `/about#essays`，沿途在 `/about#along`；文章正文如 `/essays/hidden-work` |
 | 联系、登录、账号、隐私说明 | `/contact`、`/login`、`/account`、`/privacy` |
 
-产品次序取自 `content/site/catalog.ts`，站内地址集中在 `app/_site/routes.ts`。旧版 `/tool` 仍可访问，`/life`、`/story`、`/world` 都回到首页工作台 `/#products`。旧团队地址 `/team` 跳到 `/about#people`。访问 `/community/methods/artists` 会打开按艺术家 Skill 筛选的方法目录。
+产品次序取自 `content/site/catalog.ts`，站内地址集中在 `app/_site/routes.ts`。旧版 `/tool` 仍可访问，`/life`、`/story`、`/world` 都回到首页工作台 `/#products`。旧团队地址 `/team` 跳到 `/about`，`/essays`、`/along-the-way` 跳到「关于」里对应的一屏。访问 `/community/methods/artists` 会打开按艺术家 Skill 筛选的方法目录。
 
 - 本站通过中央 Auth v1 注册和登录。登录后的 `/account` 可管理个人资料、登录方式和租户成员，有相应权限的用户可进入平台管理。管理订阅和席位时，从账号页进入中央账号中心。
 - 邮件、短信、Google 和 GitHub 的可用方式取决于该环境的 Auth 配置。登录页读取 Auth 返回的可用方式，隔离测试使用模拟服务。旧 Better Auth 登录入口已关闭，旧账号与业务数据的处理见[切换记录](docs/ACCOUNT-CUTOVER.md)。

@@ -16,11 +16,6 @@ const matrix = [
   'content/site/matrix.ts',
   'content/site/catalog.ts',
 ];
-const resources = [
-  'content/site/resources.ts',
-  'content/site/catalog.ts',
-  `${site}/docs/reading.css`,
-];
 const pages = {
   '/': [
     `${site}/page.tsx`,
@@ -83,7 +78,11 @@ const pages = {
     'content/site/catalog.ts',
     'content/site/matrix.ts',
   ],
-  '/changelog': [`${site}/changelog`, ...resources],
+  '/changelog': [
+    `${site}/changelog`,
+    'content/site/resources.ts',
+    'content/site/catalog.ts',
+  ],
   '/community': [`${site}/community`, 'content/site/community.ts'],
   '/community/methods': [
     `${site}/community/methods/page.tsx`,
@@ -95,17 +94,22 @@ const pages = {
     'content/knowledge.ts',
     'content/artists.ts',
   ],
-  // 「关于」是一整页（C1）：团队、来路、文章的去处都在这里，/team 已跳到 /about#people
+  // 「关于」是一整页：文章列表（三本书）和沿途（54 张卡片）都在这里
   '/about': [
     `${site}/about`,
+    `${site}/essays/book.tsx`,
+    `${site}/essays/book.css`,
     'content/site/about.ts',
-    'content/site/catalog.ts',
     'content/site/studio.ts',
-    'content/site/team.ts',
+    'content/site/along.ts',
+    'content/site/essays.ts',
   ],
-  '/essays': [`${site}/essays/page.tsx`, 'content/stories.json'],
-  '/essays/*': [`${site}/essays`, 'content/stories.json'],
-  '/along-the-way': [`${site}/along-the-way`, 'content/site/along.ts'],
+  '/essays/*': [
+    `${site}/essays`,
+    'content/stories.json',
+    'content/site/essays.ts',
+    'content/site/hidden-work.ts',
+  ],
   '/contact': [
     `${site}/contact`,
     'content/site/contact.ts',
@@ -113,9 +117,21 @@ const pages = {
     'app/_site/contact-form.tsx',
   ],
   '/privacy': [`${site}/privacy`, 'content/site/privacy.ts'],
-  '/login': [`${site}/login`, 'content/site/auth.ts'],
+  '/login': [
+    `${site}/login`,
+    'content/site/auth.ts',
+    'app/_site/auth.css',
+    'app/_site/login-dialog.tsx',
+  ],
   '/account': [`${site}/account`, 'content/site/auth.ts'],
-  '*': ['app/_site/site.css', 'app/_site/chrome.tsx', 'content/site/nav.ts'],
+  '*': [
+    'app/_site/site.css',
+    'app/_site/chrome.tsx',
+    'app/_site/shell',
+    'app/not-found.tsx',
+    'app/_site/lost-page.tsx',
+    'content/site/nav.ts',
+  ],
 };
 
 // 列的文件被删或改名时，Git 查不到它，这一页的日期会悄悄停在旧的一天：先停下来，改上面的清单
