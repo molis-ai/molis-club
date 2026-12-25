@@ -78,6 +78,8 @@ export const topics: Record<
   life: { intent: 'follow', product: 'life' },
   story: { intent: 'follow', product: 'story' },
   world: { intent: 'follow', product: 'world' },
+  // 新写：评测页「聊聊评测」过来，归到「其他」
+  harness: { intent: 'other', idea: '我想聊聊 Work Harness Benchmark。' },
   feedback: { intent: 'feedback' },
   creator: { intent: 'share' },
   // 沿用：社区「做了一个？分享给我们」预填用了什么，接着写做了什么、贴链接
@@ -129,7 +131,46 @@ export const form = {
   },
 };
 
-/** 联系页（新写）：左边门洞，右边表单 */
+/**
+ * 联系页的纸条（负责人 2026-12-25 看过草图后同意，新写）：同一张表换成写纸条的样子。
+ * 五枚章是上面五种来意的叫法，id、role 和 topic 都不变；发送键就叫「发送」。
+ */
+export const letter = {
+  to: '致 Molis AI：',
+  stamps: {
+    enterprise: '聊合作',
+    follow: '关注某件产品',
+    share: '分享作品',
+    feedback: '反馈',
+    other: '打个招呼',
+  } satisfies Record<Intent, string>,
+  reply: '回信寄到',
+  send: '发送',
+  /** 等得久了再补一句 */
+  slow: '网有点慢，还在发。写的都在，不会丢。',
+  /** 没写全：只差一样时说这一样，差几样就一起列出来 */
+  lack: {
+    intent: { name: '来意', text: form.pickIntent },
+    product: { name: '哪一件', text: form.pickProduct },
+    idea: { name: '想说的事', text: '还没写想说的事。' },
+    name: { name: '称呼', text: '还没写称呼。' },
+    email: { name: '邮箱', text: '还没留邮箱。' },
+    consent: { name: '同意联系', text: '还没勾选同意联系。' },
+  },
+  wrong: {
+    idea: '想说的事再多写几个字。',
+    email: '这个邮箱地址好像不对。',
+  },
+  lacks: (names: string[]) => `还差${names.join('、')}。`,
+  /** 发不出去：断网、没等到回音、服务端没说原因（说了就用它的原话） */
+  offline: '网断了，这次没发出去。写的都在，连上后再按一次。',
+  lost: '网不通，没等到回音。写的都在，再按一次就好，不会重复。',
+  failed: '这次没能发出去。写的都在，可以再按一次。',
+  receipt: '回执',
+  from: '落款',
+};
+
+/** 联系页（新写）：左边门洞，右边纸条 */
 export const contactPage = {
   title: '联系',
   description:
