@@ -1,0 +1,723 @@
+/* 02 出场 ·「一方日光」。类名前缀 m-hwa-。
+   三种呈现共用一棵 DOM：默认是静态（服务端输出、无脚本、减少动态），
+   [data-mode='scroll'] 是桌面的滚动电影，≤860px 是手机短版。 */
+
+.m-hwa {
+  position: relative;
+  /* 暗处的桌面和光：本章自己的几档暖色 */
+  --m-hwa-ground: #dbd3c4;
+  --m-hwa-phone-ground: #e3dccd;
+  --m-hwa-warm: 255 244 222;
+  --m-hwa-umber: 70 52 28;
+  /* 旧地址 /#products 落在出场的第一帧 */
+  scroll-margin-top: var(--header);
+}
+
+/* ---------- 静态呈现：标题、那句话、落定的项目首页 ---------- */
+.m-hwa-stage {
+  position: relative;
+  padding: clamp(96px, 14vh, 160px) var(--gutter) clamp(40px, 6vh, 72px);
+}
+.m-hwa-head {
+  text-align: center;
+}
+.m-hwa-head h2 {
+  margin: 0;
+  font-size: clamp(40px, 4.4vw, 60px);
+  font-weight: 300;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+}
+.m-hwa-head p {
+  margin: 8px 0 0;
+  color: var(--ink-2);
+  font-size: var(--t-lead);
+}
+.m-hwa-say {
+  margin: clamp(28px, 5vh, 52px) 0 clamp(20px, 3.4vh, 40px);
+  text-align: center;
+  font-size: clamp(22px, 2.3vw, 32px);
+  font-weight: 300;
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+}
+.m-hwa-fit {
+  position: relative;
+  width: min(1440px, 100%);
+  margin-inline: auto;
+  aspect-ratio: 1440 / 860;
+  container-type: inline-size;
+}
+.m-hwa-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1440px;
+  height: 860px;
+  transform-origin: 0 0;
+  /* tan(atan2(a, b)) 得到两个长度的比值 */
+  transform: scale(tan(atan2(100cqw, 1440px)));
+}
+.m-hwa-lightwrap {
+  position: absolute;
+  inset: 0;
+}
+.m-hwa-light {
+  position: absolute;
+  left: 80px;
+  top: 50px;
+  width: 1280px;
+  height: 760px;
+  border-radius: 18px;
+  transform-origin: 50% 50%;
+}
+/* 出场时首页正文和封面标题各自的显隐，由光这一层的变量控制 */
+.m-hwa-light .m-hw-win-body > * {
+  opacity: var(--hw-ui, 1);
+}
+.m-hwa-light [data-slot='title'] {
+  opacity: var(--hw-title, 1);
+}
+.m-hwa-light[data-ui='off'] .m-hw-win {
+  visibility: hidden;
+}
+.m-hwa-foot {
+  position: absolute;
+  left: 80px;
+  right: 80px;
+  top: 816px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: baseline;
+}
+.m-hwa-foot-line {
+  grid-column: 2;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.8;
+}
+.m-hwa-foot .m-hw-note {
+  grid-column: 3;
+  margin: 0;
+}
+/* 光、影、碎片和打出来的那句话只属于滚动电影 */
+.m-hwa:not([data-mode='scroll']) :is(.m-hwa-glow, .m-hwa-shadows, .m-hwa-intent),
+.m-hwa:not([data-mode='scroll']) .m-hwa-canvas > .m-hwa-f {
+  display: none;
+}
+.m-hwa-phone {
+  display: none;
+}
+
+/* ---------- 光里的东西：暖色、窗棂影、树影 ---------- */
+.m-hwa-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(90% 120% at 18% 10%, #fffefb 0%, rgb(255 254 251 / 0) 62%),
+    linear-gradient(128deg, #fffaf0 0%, #fff3df 58%, #fdebd2 100%);
+}
+.m-hwa-shadows,
+.m-hwa-plight {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+.m-hwa-mull {
+  position: absolute;
+  background: rgb(var(--m-hwa-umber) / 0.17);
+  filter: blur(5px);
+}
+.m-hwa-mull[data-axis='v'] {
+  left: 57%;
+  top: -4%;
+  width: 3%;
+  height: 108%;
+}
+.m-hwa-mull[data-axis='h'] {
+  left: -4%;
+  top: 45.5%;
+  width: 108%;
+  height: 4.4%;
+}
+.m-hwa-leaves {
+  position: absolute;
+  inset: 0;
+  filter: blur(8px);
+}
+.m-hwa-leaves i {
+  position: absolute;
+  border-radius: 60% 40% 55% 45%;
+  background: rgb(var(--m-hwa-umber) / 0.16);
+  animation: m-hwa-sway 7s ease-in-out infinite alternate;
+}
+.m-hwa-leaves i:nth-child(1) { left: 62%; top: 6%; width: 150px; height: 70px; --r: -24deg; }
+.m-hwa-leaves i:nth-child(2) { left: 74%; top: 16%; width: 120px; height: 56px; --r: 18deg; animation-delay: -1.2s; }
+.m-hwa-leaves i:nth-child(3) { left: 66%; top: 28%; width: 96px; height: 44px; --r: -40deg; animation-delay: -2.1s; }
+.m-hwa-leaves i:nth-child(4) { left: 82%; top: 4%; width: 110px; height: 60px; --r: 34deg; animation-delay: -0.6s; }
+.m-hwa-leaves i:nth-child(5) { left: 88%; top: 24%; width: 130px; height: 52px; --r: -12deg; animation-delay: -1.8s; }
+.m-hwa-leaves i:nth-child(6) { left: 72%; top: 42%; width: 80px; height: 36px; --r: 26deg; animation-delay: -2.6s; }
+.m-hwa-leaves i:nth-child(7) { left: 91%; top: 44%; width: 90px; height: 40px; --r: -30deg; animation-delay: -0.9s; }
+.m-hwa-leaves i:nth-child(8) { left: 8%; top: 70%; width: 120px; height: 50px; --r: 16deg; animation-delay: -1.5s; }
+.m-hwa-leaves i:nth-child(9) { left: 16%; top: 84%; width: 90px; height: 40px; --r: -22deg; animation-delay: -2.3s; }
+@keyframes m-hwa-sway {
+  from {
+    transform: translate(-7px, 3px) rotate(var(--r, 0deg));
+  }
+  to {
+    transform: translate(9px, -4px) rotate(calc(var(--r, 0deg) + 5deg));
+  }
+}
+.m-hwa-stage:not([data-on]) .m-hwa-shadows .m-hwa-leaves i {
+  animation-play-state: paused;
+}
+
+/* ---------- 散在桌上的东西 ---------- */
+.m-hwa-f {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 12px;
+  background: var(--white);
+  color: var(--ink-2);
+  font-size: 11.5px;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.m-hwa-f p {
+  margin: 0;
+}
+.m-hwa-f b {
+  font-weight: 500;
+  color: var(--ink);
+}
+.m-hwa-ft {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--mute);
+  font-size: 10.5px;
+}
+.m-hwa-ft i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--faint);
+}
+.m-hwa-q {
+  margin-top: 7px;
+  padding: 6px 9px;
+  border-radius: 9px;
+  background: var(--paper-2);
+  color: var(--ink);
+}
+.m-hwa-f p.m-hwa-q {
+  margin-top: 7px;
+}
+/* 成本表 */
+.m-hwa-f-sheet {
+  width: 176px;
+  padding: 10px 12px;
+}
+.m-hwa-grid {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  margin-top: 7px;
+  border: 1px solid var(--hair);
+  border-radius: 6px;
+  overflow: hidden;
+  font-size: 10px;
+}
+.m-hwa-grid span {
+  padding: 3px 6px;
+  border-right: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+}
+.m-hwa-grid span:nth-child(3n) {
+  border-right: 0;
+}
+.m-hwa-grid span:nth-last-child(-n + 3) {
+  border-bottom: 0;
+}
+.m-hwa-grid .m-hwa-hl {
+  background: var(--accent-wash);
+  color: var(--accent-ink);
+}
+/* AI 对话窗 */
+.m-hwa-f-ai,
+.m-hwa-f-stray {
+  width: 190px;
+  padding: 10px 12px;
+}
+.m-hwa-a {
+  display: flex;
+  gap: 4px;
+}
+.m-hwa-f p.m-hwa-a {
+  margin-top: 7px;
+}
+.m-hwa-a i {
+  height: 5px;
+  border-radius: 3px;
+  background: var(--faint);
+}
+.m-hwa-a i:first-child {
+  width: 58%;
+}
+.m-hwa-a i:last-child {
+  width: 26%;
+}
+/* 打样照片 */
+.m-hwa-f-photo {
+  width: 184px;
+  padding: 7px 7px 9px;
+}
+.m-hwa-ph {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 9px;
+  height: 96px;
+  border-radius: 7px;
+  background: linear-gradient(160deg, #e9dfd0, #d6c7b2);
+}
+.m-hwa-ph i {
+  width: 38px;
+  height: 50px;
+  margin-bottom: 14px;
+  border-radius: 3px;
+  box-shadow: 4px 6px 10px rgb(60 40 20 / 0.22);
+}
+.m-hwa-ph i:nth-child(1) {
+  background: #f1e9dc;
+}
+.m-hwa-ph i:nth-child(2) {
+  background: #dccbb2;
+}
+.m-hwa-ph i:nth-child(3) {
+  background: #c9d3dc;
+}
+.m-hwa-f-photo > p {
+  margin: 6px 4px 0;
+}
+/* 便签 */
+.m-hwa-f-note {
+  width: 132px;
+  padding: 14px 14px 18px;
+  border-radius: 3px;
+  background: #fbf1cf;
+  color: #5c4a1e;
+  font-size: 14px;
+}
+/* 文件 */
+.m-hwa-f-file {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 178px;
+  padding: 10px 12px;
+}
+.m-hwa-f-file svg {
+  flex: none;
+  color: var(--rose);
+}
+/* 群聊 */
+.m-hwa-f-chat {
+  display: flex;
+  gap: 8px;
+  width: 214px;
+  padding: 10px 12px;
+}
+.m-hwa-f-chat .m-hwa-ft {
+  color: var(--ink);
+  font-size: 11.5px;
+}
+.m-hwa-f-chat .m-hwa-q {
+  margin-top: 4px;
+  border-radius: 3px 10px 10px 10px;
+}
+/* 日历 */
+.m-hwa-f-cal {
+  width: 92px;
+  overflow: hidden;
+  text-align: center;
+}
+.m-hwa-cal-m {
+  padding: 3px 0;
+  background: var(--rose);
+  color: #fff;
+  font-size: 10px;
+}
+.m-hwa-cal-d {
+  color: var(--ink);
+  font-size: 34px;
+  font-weight: 300;
+  line-height: 1.25;
+}
+.m-hwa-cal-e {
+  padding-bottom: 7px;
+  color: var(--mute);
+  font-size: 10px;
+}
+/* 人 */
+.m-hwa-f-person {
+  width: 64px;
+  background: none;
+  text-align: center;
+}
+.m-hwa-f-person img {
+  display: block;
+  margin: 0 auto;
+  box-shadow: 0 0 0 3px var(--white);
+}
+.m-hwa-name {
+  display: block;
+  margin: 6px -30px 0;
+  color: var(--ink-2);
+  font-size: 11px;
+  white-space: nowrap;
+}
+/* 工具 */
+.m-hwa-f-tool {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 13px 8px 10px;
+  border-radius: 11px;
+  color: var(--ink);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.m-hwa-f-tool svg {
+  color: var(--accent-ink);
+}
+/* 留在光外的 */
+.m-hwa-f-stray {
+  width: 150px;
+  background: #f4f1ea;
+  color: var(--soft);
+}
+.m-hwa-f-stray:has(.m-hwa-q) {
+  width: 190px;
+}
+.m-hwa-f-stray .m-hwa-q {
+  background: #ebe7de;
+  color: var(--mute);
+}
+
+/* 打出来的那句念头 */
+.m-hwa-intent {
+  position: absolute;
+  left: 0;
+  top: 0;
+  margin: 0;
+  font-size: 46px;
+  font-weight: 300;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+.m-hwa-caret {
+  display: inline-block;
+  width: 0.5em;
+  height: 2px;
+  margin-left: 4px;
+  background: var(--accent);
+  animation: m-hwa-blink 1.1s steps(2, jump-none) infinite;
+}
+@keyframes m-hwa-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* 脚本还没接管之前（能跑脚本、不要求减少动态、桌面宽度）：先把滚动段的高度占住，
+   下面各章的位置不会在水合后跳一下，也不闪一下落定画面。万一脚本一直没接管，几秒后静态版自己显出来。 */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 861px) {
+  .m-hwa[data-mode='static'] .m-hwa-track {
+    min-height: 540vh;
+  }
+  .m-hwa[data-mode='static'] .m-hwa-stage {
+    animation: m-hwa-late 0.4s 6s both;
+  }
+  @keyframes m-hwa-late {
+    from {
+      visibility: hidden;
+      opacity: 0;
+    }
+  }
+}
+
+/* ---------- 桌面的滚动电影 ---------- */
+@media (min-width: 861px) {
+  .m-hwa[data-mode='scroll'] .m-hwa-track {
+    height: 540vh;
+  }
+  .m-hwa[data-mode='scroll'] .m-hwa-stage {
+    position: sticky;
+    top: var(--header);
+    height: calc(100vh - var(--header));
+    height: calc(100svh - var(--header));
+    padding: 0;
+    overflow: hidden;
+    container-type: size;
+    background-color: var(--m-hwa-ground);
+  }
+  /* 暗处也有一点空间感：四角更暗，像房间里没被照到的桌面 */
+  .m-hwa[data-mode='scroll'] .m-hwa-stage::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(
+      120% 90% at 46% 44%,
+      transparent 34%,
+      rgb(var(--m-hwa-umber) / 0.17) 100%
+    );
+    opacity: var(--m-hwa-shade, 1);
+  }
+  /* 和上一屏天空的交界：顶上留一道很快散掉的暮色 */
+  .m-hwa[data-mode='scroll'] .m-hwa-track::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 1;
+    height: min(26vh, 220px);
+    pointer-events: none;
+    background: linear-gradient(rgb(62 70 84 / 0.2), rgb(62 70 84 / 0.06) 46%, transparent);
+  }
+  .m-hwa[data-mode='scroll'] .m-hwa-track {
+    position: relative;
+  }
+  .m-hwa[data-mode='scroll'] :is(.m-hwa-head, .m-hwa-canvas) {
+    --s: min(tan(atan2(100cqw, 1440px)), tan(atan2(100cqh, 860px)));
+  }
+  .m-hwa[data-mode='scroll'] .m-hwa-head {
+    position: absolute;
+    inset: calc(24px * var(--s)) 0 auto;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .m-hwa[data-mode='scroll'] .m-hwa-head h2 {
+    font-size: calc(58px * var(--s));
+  }
+  .m-hwa[data-mode='scroll'] .m-hwa-head p {
+    margin-top: calc(6px * var(--s));
+    font-size: calc(17px * var(--s));
+  }
+  /* 那句话在画面里是逐帧摆位的装饰字；给读屏留一份不可见的正文 */
+  .m-hwa[data-mode='scroll'] .m-hwa-say {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .m-hwa[data-mode='scroll'] .m-hwa-fit {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    aspect-ratio: auto;
+    container-type: normal;
+  }
+  .m-hwa[data-mode='scroll'] .m-hwa-canvas {
+    left: 50%;
+    top: 50%;
+    transform-origin: 50% 50%;
+    transform: translate(-50%, -50%) scale(var(--s));
+  }
+  /* 第一帧画出来之前先不露面，免得静态版闪一下 */
+  .m-hwa[data-mode='scroll'] .m-hwa-stage:not([data-ready]) .m-hwa-canvas {
+    visibility: hidden;
+  }
+  .m-hwa[data-mode='scroll'] .m-hwa-foot {
+    opacity: 0;
+  }
+}
+
+/* ---------- 手机：一块随进入视口展开的窗光，接文档流里的项目首页 ---------- */
+@media (max-width: 860px) {
+  .m-hwa-stage {
+    padding: 72px var(--gutter) 36px;
+  }
+  .m-hwa-head h2 {
+    font-size: clamp(38px, 11vw, 48px);
+  }
+  .m-hwa-head p {
+    font-size: 15px;
+  }
+  .m-hwa-say {
+    display: none;
+  }
+  .m-hwa-fit {
+    width: auto;
+    aspect-ratio: auto;
+    container-type: normal;
+  }
+  .m-hwa-canvas,
+  .m-hwa-lightwrap,
+  .m-hwa-light {
+    position: relative;
+    inset: auto;
+    left: auto;
+    top: auto;
+    width: auto;
+    height: auto;
+    transform: none;
+  }
+  .m-hwa-foot {
+    position: static;
+    display: block;
+    margin-top: 18px;
+    text-align: center;
+  }
+  .m-hwa-foot-line {
+    font-size: 14.5px;
+  }
+  .m-hwa-foot .m-hw-note {
+    margin-top: 8px;
+    text-align: center;
+  }
+
+  .m-hwa-phone {
+    display: block;
+    position: relative;
+    max-width: 460px;
+    height: 368px;
+    margin: 28px auto 20px;
+    border-radius: 22px;
+    background: var(--m-hwa-phone-ground);
+    overflow: hidden;
+  }
+  .m-hwa-phone::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(120% 90% at 50% 46%, transparent 40%, rgb(var(--m-hwa-umber) / 0.12) 100%);
+  }
+  .m-hwa-plight {
+    inset: 12px;
+    border-radius: 14px;
+    background:
+      radial-gradient(90% 120% at 18% 10%, #fffefb 0%, rgb(255 254 251 / 0) 62%),
+      linear-gradient(128deg, #fffaf0 0%, #fff3df 58%, #fdebd2 100%);
+    box-shadow: 0 0 46px 8px rgb(var(--m-hwa-warm) / 0.7);
+    transition:
+      transform 1.5s var(--ease),
+      filter 1.5s var(--ease);
+  }
+  .m-hwa-plight .m-hwa-mull {
+    background: rgb(var(--m-hwa-umber) / 0.1);
+    filter: blur(4px);
+  }
+  .m-hwa-plight .m-hwa-leaves {
+    opacity: 0.6;
+    transform: scale(0.6);
+    transform-origin: 100% 0;
+  }
+  .m-hwa-psay {
+    position: absolute;
+    inset: 46% 0 auto;
+    z-index: 1;
+    margin: 0;
+    transform: translateY(-50%);
+    text-align: center;
+    font-size: clamp(22px, 6.6vw, 27px);
+    font-weight: 300;
+    line-height: 1.3;
+    letter-spacing: 0.04em;
+    transition: opacity 0.9s var(--ease) 0.2s;
+  }
+  .m-hwa-pf {
+    z-index: 1;
+    left: var(--x);
+    right: var(--rx);
+    top: var(--y);
+    bottom: var(--by);
+    box-shadow: 3px 6px 16px rgb(60 40 20 / 0.1);
+    transform: scale(var(--sc, 0.84));
+    transform-origin: var(--o, 0 0);
+    transition:
+      transform 1.3s var(--ease) var(--d, 0s),
+      opacity 1.3s var(--ease) var(--d, 0s),
+      filter 1.3s var(--ease) var(--d, 0s);
+  }
+  .m-hwa-pf[data-pf='p-lin'] {
+    --x: 26px;
+    --rx: auto;
+    --y: 30px;
+    --by: auto;
+    --sc: 0.86;
+    --d: 0.15s;
+    --pre: translate(-30px, -22px) scale(0.98);
+    box-shadow: none;
+  }
+  .m-hwa-pf[data-pf='chat'] {
+    --x: auto;
+    --rx: 18px;
+    --y: 26px;
+    --by: auto;
+    --o: 100% 0;
+    --sc: 0.86;
+    --d: 0.05s;
+    --pre: translate(26px, -26px) rotate(5deg) scale(0.92);
+  }
+  .m-hwa-pf[data-pf='tool-pricing'] {
+    --x: auto;
+    --rx: 30px;
+    --y: auto;
+    --by: 128px;
+    --o: 100% 100%;
+    --sc: 0.9;
+    --d: 0.32s;
+    --pre: translate(34px, 8px) rotate(-6deg) scale(0.94);
+  }
+  .m-hwa-pf[data-pf='sheet'] {
+    --x: 18px;
+    --rx: auto;
+    --y: auto;
+    --by: 24px;
+    --o: 0 100%;
+    --sc: 0.86;
+    --d: 0.22s;
+    --pre: translate(-28px, 26px) rotate(-8deg) scale(0.94);
+  }
+  .m-hwa-pf[data-pf='ai-price'] {
+    --x: auto;
+    --rx: 18px;
+    --y: auto;
+    --by: 28px;
+    --o: 100% 100%;
+    --sc: 0.84;
+    --d: 0.4s;
+    --pre: translate(30px, 30px) rotate(6deg) scale(0.92);
+  }
+  /* 还没进视口：光小而斜，东西散在暗处 */
+  .m-hwa-phone[data-pre] .m-hwa-plight {
+    transform: rotate(-8deg) skewX(-18deg) scale(0.6, 0.46);
+    filter: blur(5px);
+  }
+  .m-hwa-phone[data-pre] .m-hwa-pf {
+    transform: var(--pre);
+    opacity: 0.62;
+    filter: blur(1.4px) saturate(0.55) brightness(0.95);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m-hwa-leaves i,
+  .m-hwa-caret {
+    animation: none;
+  }
+}

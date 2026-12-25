@@ -147,10 +147,15 @@ const homeMain = mainOf(home);
 const hero = homeMain.split('</section>')[0];
 assert.match(hero, /home-sky\.mp4/);
 assert(!hero.includes('class="m-keys"'), '首屏去掉左下角中文');
+// 旧地址 /#products 落在 Molis Work 段的开头；段尾一句话之后才是结尾
 const homePlot = [
   'Molis AI',
-  '重新定义',
   'id="products"',
+  '重新定义',
+  'data-chapter="ripple"',
+  'data-chapter="builder"',
+  'data-chapter="gallery"',
+  'data-chapter="assistant"',
   '人和 AI 共用的沉浸式工作空间',
   'We build WarmHumanware',
   'Beyond Software',
@@ -161,13 +166,19 @@ for (const phrase of homePlot) {
   assert(at > last, `home: ${phrase}`);
   last = at;
 }
-for (const text of ['插件 Builder', '从 IM 到工作', '个人助理', '界面示意'])
+for (const text of [
+  '秋季礼盒上市',
+  '从 IM 到工作',
+  '插件 Builder',
+  '缺一个工具，就把它说出来。',
+  '个人助理',
+  '界面示意',
+])
   assert(homeMain.includes(text), `home demo: ${text}`);
-assert.equal(
-  count(homeMain, /class="m-work-window/g),
-  1,
-  'home: one shared workbench',
-);
+// 各章的演示共用首页自己的工作台外壳（app/_site/home/work/kit.tsx）；不写脚本也有内容
+assert(count(homeMain, /class="m-hw-win[ "]/g) >= 3, 'home: workbench demos rendered');
+assert.equal(count(homeMain, /data-chapter="/g), 5, 'home: five chapters');
+assert(!homeMain.includes('Nova 3.0'), 'home: old launch story removed');
 assert.match(homeMain, /aria-label="了解 Molis Work"/);
 assert(!homeMain.includes('让口味相近的人'), 'home: old closing title removed');
 assert(

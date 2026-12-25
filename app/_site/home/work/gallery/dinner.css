@@ -1,0 +1,506 @@
+/* 画廊 · 家宴菜单 */
+
+.m-hwg-dinner-thumb {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.m-hwg-dinner {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 508px;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.m-hwg-dinner ul,
+.m-hwg-dinner ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------- 左：一桌菜 ---------- */
+.m-hwg-dinner-table {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 14px 0 14px 14px;
+  padding: 18px 20px 16px;
+  border-radius: 14px;
+  background:
+    radial-gradient(80% 60% at 50% 30%, #fbf8f1 0%, rgb(251 248 241 / 0) 72%),
+    linear-gradient(#f5efe4, #ede5d6);
+}
+.m-hwg-dinner-table header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+.m-hwg-dinner-table h4 {
+  display: grid;
+  margin: 0;
+  font-size: 24px;
+  font-weight: 300;
+  line-height: 1.3;
+}
+.m-hwg-dinner-table h4 span {
+  color: var(--mute);
+  font-size: 12.5px;
+  font-weight: 400;
+}
+.m-hwg-dinner-table header ul {
+  display: flex;
+  gap: 8px;
+}
+.m-hwg-dinner-table header li {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.72);
+  color: var(--mute);
+  font-size: 12.5px;
+  line-height: 30px;
+  white-space: nowrap;
+}
+.m-hwg-dinner-table header li b {
+  color: var(--ink);
+  font-weight: 500;
+}
+.m-hwg-dinner-table header li span {
+  color: var(--sage);
+}
+.m-hwg-dinner-table header li[data-low] span {
+  color: var(--rose);
+}
+.m-hwg-dinner-dishes {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: 1fr;
+  gap: 10px;
+}
+.m-hwg-dinner-dishes > li {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px 12px 9px 10px;
+  border-radius: 14px;
+  background: var(--white);
+  box-shadow: 0 1px 2px rgb(var(--shade) / 0.06);
+}
+.m-hwg-dinner-now {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  animation: m-hwg-dinner-in 0.45s var(--ease) both;
+}
+@keyframes m-hwg-dinner-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px) scale(0.98);
+  }
+}
+.m-hwg-dinner-plate {
+  flex: none;
+  width: 78px;
+  height: 78px;
+  filter: drop-shadow(0 4px 6px rgb(var(--shade) / 0.14));
+}
+.m-hwg-dinner-now p {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  margin: 0;
+}
+.m-hwg-dinner-now small {
+  color: var(--soft);
+  font-size: 11.5px;
+}
+.m-hwg-dinner-now b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.m-hwg-dinner i[data-kind] {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  font-size: 10.5px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1;
+}
+.m-hwg-dinner i[data-kind='spicy'] {
+  background: var(--rose-wash);
+  color: var(--rose);
+}
+.m-hwg-dinner i[data-kind='veg'] {
+  background: var(--sage-wash);
+  color: var(--sage);
+}
+.m-hwg-dinner-now em {
+  color: var(--rose);
+  font-size: 12px;
+  font-style: normal;
+}
+.m-hwg-dinner-swap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding-left: 2px;
+}
+.m-hwg-dinner-swap span {
+  flex: none;
+  color: var(--soft);
+  font-size: 11.5px;
+}
+.m-hw .m-hwg-dinner-swap button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--paper-2);
+  color: var(--ink-2);
+  font-size: 12px;
+  white-space: nowrap;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.m-hw .m-hwg-dinner-swap button:hover {
+  background: var(--paper-3);
+  color: var(--ink);
+}
+.m-hwg-dinner-swap button i[data-kind] {
+  width: 6px;
+  height: 6px;
+  background: var(--rose);
+}
+
+/* ---------- 右：清单、时间、AI ---------- */
+.m-hwg-dinner-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 24px 28px 18px 30px;
+}
+.m-hwg-dinner-side h5 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0 0 8px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--hair);
+  font-size: 13px;
+  font-weight: 500;
+}
+.m-hwg-dinner-side h5 span {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  color: var(--mute);
+  font-size: 12px;
+  font-weight: 400;
+}
+.m-hwg-dinner-side h5 b {
+  color: var(--ink);
+  font-size: 26px;
+  font-weight: 300;
+  line-height: 1;
+}
+.m-hwg-dinner-side h5 em {
+  color: var(--sage);
+  font-style: normal;
+}
+.m-hwg-dinner-side h5 em[data-up] {
+  color: var(--accent-ink);
+}
+.m-hwg-dinner-side h5 .m-hwg-dinner-key {
+  gap: 12px;
+  margin: 0 auto 0 14px;
+  color: var(--soft);
+  font-size: 11.5px;
+}
+.m-hwg-dinner-key i {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-style: normal;
+}
+.m-hwg-dinner-key i::before {
+  content: '';
+  width: 14px;
+  height: 8px;
+  border-radius: 2.5px;
+  background: var(--gold);
+  opacity: 0.6;
+}
+.m-hwg-dinner-key i[data-k='0']::before {
+  background: repeating-linear-gradient(-45deg, var(--faint) 0 1.5px, transparent 1.5px 4px);
+  box-shadow: inset 0 0 0 1px var(--faint);
+  opacity: 1;
+}
+.m-hwg-dinner-key i[data-k='2']::before {
+  background: var(--accent);
+  opacity: 1;
+}
+.m-hwg-dinner-list {
+  columns: 3;
+  column-gap: 20px;
+  height: 189px;
+  column-fill: auto;
+  font-size: 12.5px;
+}
+.m-hwg-dinner-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  height: 21px;
+  break-inside: avoid;
+}
+.m-hwg-dinner-list i {
+  margin-left: auto;
+  color: var(--mute);
+  font-style: normal;
+  white-space: nowrap;
+}
+.m-hwg-dinner-list em {
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--accent-wash);
+  color: var(--accent-ink);
+  font-size: 10.5px;
+  font-style: normal;
+  line-height: 16px;
+  white-space: nowrap;
+  animation: m-hwg-dinner-in 0.4s var(--ease) both;
+}
+.m-hwg-dinner-list li[data-more] span {
+  color: var(--accent-ink);
+}
+.m-hwg-dinner-rest {
+  display: grid;
+  gap: 1px;
+  min-height: 39px;
+  margin: 6px 0 0;
+  color: var(--soft);
+  font-size: 11.5px;
+}
+.m-hwg-dinner-rest span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.m-hwg-dinner-clock {
+  position: relative;
+  --label: 7.4em;
+}
+.m-hwg-dinner-grid,
+.m-hwg-dinner-axis {
+  position: absolute;
+  left: var(--label);
+  right: 0;
+}
+.m-hwg-dinner-grid {
+  top: 0;
+  bottom: 16px;
+}
+.m-hwg-dinner-grid i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--hair);
+}
+.m-hwg-dinner-clock li {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--label) minmax(0, 1fr);
+  align-items: center;
+  height: 18px;
+  font-size: 11.5px;
+}
+.m-hwg-dinner-clock li span {
+  overflow: hidden;
+  color: var(--ink-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.m-hwg-dinner-clock li div {
+  position: relative;
+  height: 100%;
+}
+.m-hwg-dinner-clock li i {
+  position: absolute;
+  top: 4px;
+  height: 10px;
+  border-radius: 3px;
+  font-style: normal;
+  transition:
+    left 0.45s var(--ease),
+    width 0.45s var(--ease);
+}
+.m-hwg-dinner-prep {
+  background: repeating-linear-gradient(-45deg, var(--faint) 0 1.5px, transparent 1.5px 4px);
+  box-shadow: inset 0 0 0 1px var(--faint);
+}
+.m-hwg-dinner-cook {
+  background: var(--gold);
+  color: transparent;
+  font-size: 0;
+  opacity: 0.6;
+}
+.m-hwg-dinner-cook[data-tended] {
+  background: var(--accent);
+  opacity: 1;
+}
+.m-hwg-dinner-axis {
+  position: relative;
+  left: auto;
+  height: 16px;
+  margin: 2px 0 0 var(--label);
+  color: var(--soft);
+  font-size: 10.5px;
+}
+.m-hwg-dinner-axis span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+}
+.m-hwg-dinner-axis span:last-child {
+  transform: translateX(-100%);
+  color: var(--ink-2);
+}
+
+.m-hwg-dinner-say {
+  display: flex;
+  gap: 10px;
+  margin-top: auto;
+  min-height: 62px;
+}
+.m-hwg-dinner-say p {
+  margin: 1px 0 0;
+  color: var(--ink-2);
+}
+.m-hw .m-hwg-dinner-say .m-hw-btn {
+  height: 30px;
+  margin-top: 7px;
+  padding: 0 13px;
+  font-size: 12.5px;
+}
+
+@media (max-width: 860px) {
+  .m-hwg-dinner {
+    position: relative;
+    inset: auto;
+    display: block;
+  }
+  .m-hwg-dinner-table {
+    margin: 10px;
+    padding: 16px 0 14px;
+  }
+  .m-hwg-dinner-table header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 0 14px;
+  }
+  .m-hwg-dinner-table header ul {
+    flex-wrap: wrap;
+  }
+  /* 八道菜排成一条可以横着划的桌面，结果就在下面，换一道马上看得到 */
+  .m-hwg-dinner-dishes {
+    display: flex;
+    gap: 10px;
+    padding: 2px 14px 6px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 0 14px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .m-hwg-dinner-dishes::-webkit-scrollbar {
+    display: none;
+  }
+  .m-hwg-dinner-dishes > li {
+    flex: 0 0 min(250px, 72%);
+    justify-content: flex-start;
+    gap: 12px;
+    scroll-snap-align: start;
+  }
+  .m-hwg-dinner-plate {
+    width: 66px;
+    height: 66px;
+  }
+  .m-hwg-dinner-swap {
+    flex-wrap: wrap;
+  }
+  .m-hwg-dinner-swap span {
+    width: 100%;
+  }
+  .m-hw .m-hwg-dinner-swap button {
+    height: 40px;
+    padding: 0 14px;
+    font-size: 13px;
+  }
+  .m-hwg-dinner-side {
+    padding: 8px 16px 20px;
+  }
+  .m-hwg-dinner-say {
+    order: -1;
+    margin-top: 0;
+    min-height: 0;
+  }
+  .m-hwg-dinner-side h5 {
+    flex-wrap: wrap;
+  }
+  .m-hwg-dinner-side h5 .m-hwg-dinner-key {
+    order: 3;
+    width: 100%;
+    margin: 4px 0 0;
+  }
+  .m-hwg-dinner-key i {
+    white-space: nowrap;
+  }
+  .m-hwg-dinner-list {
+    columns: 2;
+    height: auto;
+    column-fill: balance;
+    column-gap: 18px;
+  }
+  .m-hwg-dinner-list li {
+    height: 24px;
+  }
+  .m-hwg-dinner-rest span {
+    white-space: normal;
+  }
+  .m-hwg-dinner-clock {
+    --label: 6.4em;
+  }
+  .m-hw .m-hwg-dinner-say .m-hw-btn {
+    height: 40px;
+  }
+}

@@ -3,7 +3,7 @@
 // 键是路由；以 /* 结尾的键覆盖它下面的所有子页（例如文章、方法详情）；'*' 是兜底。
 
 import { execFileSync } from 'node:child_process';
-import { existsSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -21,14 +21,17 @@ const resources = [
   'content/site/catalog.ts',
   `${site}/docs/reading.css`,
 ];
+// 首页的文案按章拆在 content/site/home*.ts 里，这里整组列入
+const homeContent = readdirSync(path.join(root, 'content/site'))
+  .filter((file) => /^home(-[\w-]+)?\.ts$/.test(file))
+  .map((file) => `content/site/${file}`);
 const pages = {
   '/': [
     `${site}/page.tsx`,
     'app/_site/home',
-    'content/site/home.ts',
-    'content/site/home-work.ts',
+    'app/_site/brand-icons.tsx',
+    ...homeContent,
     'content/site/studio.ts',
-    ...workWindow,
   ],
   '/work': [
     `${site}/work`,

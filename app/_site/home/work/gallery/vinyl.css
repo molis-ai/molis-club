@@ -1,0 +1,368 @@
+/* 画廊 · 三轨唱片 */
+
+.m-hwg-vinyl-thumb {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.m-hwg-vinyl {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 492px minmax(0, 1fr);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.m-hwg-vinyl svg text {
+  font-family: inherit;
+}
+
+/* ---------- 左：唱片 ---------- */
+.m-hwg-vinyl-deck {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin: 14px 0 14px 14px;
+  border-radius: 14px;
+  background:
+    radial-gradient(70% 60% at 46% 46%, #fbf8f1 0%, rgb(251 248 241 / 0) 72%),
+    linear-gradient(#f4efe5, #ece5d8);
+}
+.m-hwg-vinyl-record {
+  width: 404px;
+  height: 404px;
+  margin-right: 26px;
+  border-radius: 50%;
+  box-shadow:
+    0 2px 4px rgb(var(--shade) / 0.12),
+    0 28px 54px rgb(var(--shade) / 0.2);
+}
+.m-hwg-vinyl-spin {
+  transform-origin: 210px 210px;
+}
+.m-hwg-vinyl-spin[data-on] {
+  animation: m-hwg-vinyl-turn 9s linear infinite;
+}
+@keyframes m-hwg-vinyl-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.m-hwg-vinyl-sheen {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.5);
+  stroke-width: 54;
+  filter: blur(9px);
+}
+.m-hwg-vinyl-arm {
+  position: absolute;
+  right: 22px;
+  top: 54px;
+  width: 116px;
+  height: 251px;
+  overflow: visible;
+  filter: drop-shadow(4px 8px 8px rgb(var(--shade) / 0.18));
+}
+.m-hwg-vinyl-silent {
+  position: absolute;
+  left: 22px;
+  bottom: 14px;
+  margin: 0;
+  color: var(--soft);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+}
+
+/* ---------- 右：听感、波形、旋钮 ---------- */
+.m-hwg-vinyl-desk {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 26px 34px 20px 36px;
+}
+.m-hwg-vinyl-feel {
+  min-height: 2.9em;
+  margin: 0;
+  max-width: 22em;
+  font-size: 23px;
+  font-weight: 300;
+  line-height: 1.45;
+  letter-spacing: 0.02em;
+}
+.m-hwg-vinyl-wave {
+  width: 100%;
+  height: 178px;
+  border-radius: 14px;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--hair);
+}
+.m-hwg-vinyl-wave path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.m-hwg-vinyl-axis {
+  stroke: var(--hair);
+}
+.m-hwg-vinyl-part {
+  stroke-width: 1;
+  opacity: 0.6;
+}
+.m-hwg-vinyl-sum {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.m-hwg-vinyl-knobs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.m-hwg-vinyl-knob {
+  display: grid;
+  justify-items: center;
+  padding: 10px 0 8px;
+  border-radius: 14px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background 0.2s;
+}
+.m-hwg-vinyl-knob {
+  position: relative;
+}
+/* 真正的滑杆藏在旋钮上：键盘和读屏走它，指针走外层 */
+.m-hwg-vinyl-knob input {
+  position: absolute;
+  left: 50%;
+  top: 10px;
+  width: 112px;
+  height: 112px;
+  margin: 0 0 0 -56px;
+  opacity: 0;
+  pointer-events: none;
+}
+.m-hwg-vinyl-knob:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.m-hwg-vinyl-knob:hover {
+  background: var(--paper);
+}
+.m-hwg-vinyl-knob:active {
+  cursor: grabbing;
+}
+.m-hwg-vinyl-knob svg {
+  width: 112px;
+  height: 112px;
+}
+.m-hwg-vinyl-rail,
+.m-hwg-vinyl-fill,
+.m-hwg-vinyl-hand {
+  fill: none;
+  stroke-linecap: round;
+}
+.m-hwg-vinyl-rail {
+  stroke: var(--paper-3);
+  stroke-width: 5;
+}
+.m-hwg-vinyl-fill {
+  stroke-width: 5;
+}
+.m-hwg-vinyl-cap {
+  fill: var(--white);
+  stroke: var(--hair-2);
+  filter: drop-shadow(0 3px 5px rgb(var(--shade) / 0.16));
+}
+.m-hwg-vinyl-hand {
+  stroke-width: 3;
+}
+.m-hwg-vinyl-knob p {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 2px 0 0;
+}
+.m-hwg-vinyl-knob b {
+  font-weight: 500;
+}
+.m-hwg-vinyl-knob p span {
+  min-width: 1.6em;
+  color: var(--mute);
+}
+.m-hwg-vinyl-knob small {
+  color: var(--soft);
+  font-size: 11.5px;
+}
+
+.m-hwg-vinyl-foot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 22px;
+  align-items: end;
+  margin-top: auto;
+}
+.m-hwg-vinyl-energy svg {
+  display: block;
+  width: 100%;
+  height: 62px;
+}
+.m-hwg-vinyl-area {
+  fill: var(--accent-wash);
+}
+.m-hwg-vinyl-curve {
+  fill: none;
+  stroke: var(--accent-ink);
+  stroke-width: 1.3;
+  vector-effect: non-scaling-stroke;
+}
+.m-hwg-vinyl-energy p {
+  display: flex;
+  justify-content: space-between;
+  margin: 4px 0 0;
+  padding-top: 4px;
+  border-top: 1px solid var(--hair);
+  color: var(--soft);
+  font-size: 11.5px;
+}
+.m-hwg-vinyl-takes {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.m-hwg-vinyl-takes li {
+  display: grid;
+  gap: 4px;
+  width: 122px;
+  padding: 8px 8px 6px;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px var(--hair);
+  transition:
+    background 0.2s,
+    box-shadow 0.2s;
+}
+.m-hwg-vinyl-takes li[data-on] {
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--hair-2);
+}
+.m-hw .m-hwg-vinyl-take {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+}
+.m-hwg-vinyl-take svg {
+  flex: none;
+  width: 34px;
+  height: 34px;
+}
+.m-hwg-vinyl-blank {
+  fill: none;
+  stroke: var(--faint);
+  stroke-width: 10;
+  stroke-dasharray: 34 26;
+}
+.m-hwg-vinyl-take span {
+  display: grid;
+  line-height: 1.3;
+}
+.m-hwg-vinyl-take b {
+  font-weight: 500;
+}
+.m-hwg-vinyl-take small {
+  color: var(--soft);
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+.m-hw .m-hwg-vinyl-save {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 24px;
+  border-radius: 7px;
+  background: var(--paper-2);
+  color: var(--ink-2);
+  font-size: 11.5px;
+  transition: background 0.2s;
+}
+.m-hw .m-hwg-vinyl-save:hover:not(:disabled) {
+  background: var(--paper-3);
+}
+.m-hw .m-hwg-vinyl-save:disabled {
+  background: none;
+  color: var(--soft);
+}
+.m-hw .m-hwg-vinyl-save:disabled svg {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .m-hwg-vinyl {
+    position: relative;
+    inset: auto;
+    display: block;
+  }
+  .m-hwg-vinyl-deck {
+    margin: 10px;
+    padding: 26px 0 34px;
+  }
+  .m-hwg-vinyl-record {
+    width: min(250px, 66vw);
+    height: auto;
+    aspect-ratio: 1;
+    margin-right: 12px;
+  }
+  .m-hwg-vinyl-arm {
+    right: 8px;
+    top: 22px;
+    width: 76px;
+    height: 165px;
+  }
+  .m-hwg-vinyl-desk {
+    padding: 14px 16px 20px;
+  }
+  .m-hwg-vinyl-feel {
+    font-size: 19px;
+  }
+  .m-hwg-vinyl-wave {
+    height: 110px;
+  }
+  .m-hwg-vinyl-knobs {
+    gap: 4px;
+  }
+  .m-hwg-vinyl-knob svg {
+    width: 84px;
+    height: 84px;
+  }
+  .m-hwg-vinyl-foot {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .m-hwg-vinyl-feel {
+    min-height: 0;
+  }
+  .m-hwg-vinyl-takes li {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+  .m-hw .m-hwg-vinyl-take {
+    flex-direction: column;
+    gap: 4px;
+    min-height: 40px;
+    text-align: center;
+  }
+  .m-hwg-vinyl-take span {
+    justify-items: center;
+  }
+  .m-hw .m-hwg-vinyl-save {
+    height: 40px;
+  }
+}

@@ -1,68 +1,89 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  BURST_AT,
   agents,
-  assistantCase,
-  builderCase,
-  chapterIndexForProgress,
-  chapterLocal,
-  cosmosLanes,
-  fragments,
+  clamp,
   homeChapters,
-  imCase,
-  typedSlice,
+  homeWorkMeta,
+  lerp,
+  people,
+  seg,
+  story,
+  yuan,
 } from '../content/site/home-work.ts';
+import { galleryCards } from '../content/site/home-gallery.ts';
 
-void test('四段章节连续覆盖 0..1，落点全部落在各自区间内', () => {
-  assert.equal(homeChapters.length, 4);
-  assert.equal(homeChapters[0].range[0], 0);
-  assert.equal(homeChapters.at(-1)?.range[1], 1);
-  for (let i = 0; i < homeChapters.length; i++) {
-    const [start, end] = homeChapters[i].range;
-    assert.ok(start < end, `chapter ${i} range`);
-    assert.ok(
-      homeChapters[i].settle > start && homeChapters[i].settle < end,
-      `chapter ${i} settle inside range`,
-    );
-    assert.equal(chapterIndexForProgress(homeChapters[i].settle), i);
-    if (i > 0) {
-      assert.equal(start, homeChapters[i - 1].range[1], `chapter ${i} contiguous`);
-    }
+void test('首页五章顺序固定，每章有名字和一句话', () => {
+  assert.deepEqual(
+    homeChapters.map((c) => c.id),
+    ['arrival', 'ripple', 'builder', 'gallery', 'assistant'],
+  );
+  for (const chapter of homeChapters) {
+    assert.ok(chapter.name.length > 0, `${chapter.id} 有章名`);
+    assert.ok(chapter.line.endsWith('。'), `${chapter.id} 的一句话以句号收尾`);
   }
-  const [bStart, bEnd] = homeChapters[2].range;
-  assert.ok(BURST_AT > bStart && BURST_AT < homeChapters[2].settle && homeChapters[2].settle < bEnd);
+  assert.match(homeWorkMeta.statement, /重新定义/);
+  assert.equal(homeWorkMeta.subline, '人和 AI 共用的沉浸式工作空间。');
 });
 
-void test('插件宇宙 6 条轨道共 24 座独立工作台，包含中心发布彩排台、破圈提示词且无重复 id', () => {
-  assert.equal(cosmosLanes.length, 6);
-  const cards = cosmosLanes.flat();
-  const ids = cards.map((c) => c.id);
-  assert.equal(ids.length, 24);
-  assert.equal(new Set(ids).size, 24);
-  assert.ok(cosmosLanes[3].some((c) => c.id === 'war'));
-  for (const c of cards) {
-    assert.ok(c.tag.length > 0, `card ${c.id} has tag`);
-    assert.ok(c.prompt.length > 8, `card ${c.id} has creation prompt`);
+void test('故事事实前后一致：日期、人数、成本和毛利线', () => {
+  const day = (text) => Number(text.match(/\/(\d+)/)[1]);
+  assert.equal(day(story.launch) - day(story.today), story.daysLeft);
+  assert.equal(Object.keys(people).length, 5);
+  assert.equal(people.me.name, '我');
+  for (const agent of Object.values(agents)) {
+    assert.ok(!agent.name.includes('Molis'), `${agent.name} 不带品牌前缀`);
   }
-  assert.equal(builderCase.uiAgents.length, 3);
-  assert.equal(builderCase.tracks.length, 4);
+  // 建议价下的毛利高于我定的线
+  const net = story.suggestedPrice * (1 - story.platformFee) - story.unitCost - story.shipping;
+  assert.ok(net / story.suggestedPrice > story.marginLine);
+  assert.equal(story.rippleCount, 8);
+  assert.equal(story.corp.boxes, 200);
 });
 
-void test('影响面 7 件自动推进加 1 件人类拍板，窗内角色不带多余品牌前缀', () => {
-  assert.equal(imCase.impact.length, 8);
-  assert.equal(imCase.impact.filter((n) => 'decision' in n).length, 1);
-  for (const a of Object.values(agents)) {
-    assert.ok(!a.name.includes('Molis'), `agent ${a.name} should not prefix Molis`);
+void test('对外文字里不出现仓库名', () => {
+  const all = JSON.stringify({ homeChapters, homeWorkMeta, people, agents, story, galleryCards });
+  assert.ok(!/molis-club/i.test(all));
+});
+
+void test('画廊八件插件各不相同，每件都有当初说的那句话', () => {
+  assert.equal(galleryCards.length, 8);
+  assert.equal(new Set(galleryCards.map((c) => c.id)).size, 8);
+  assert.equal(new Set(galleryCards.map((c) => c.name)).size, 8);
+  for (const card of galleryCards) {
+    assert.ok(card.prompt.length > 16, `${card.id} 的那句话够具体`);
+    assert.ok(!/点击|拖动试试|试试/.test(card.prompt), `${card.id} 不写操作教学`);
   }
-  assert.equal(fragments.length, 15);
-  assert.equal(builderCase.syncCells.length, 8);
-  assert.equal(assistantCase.watch.length, 3);
-  assert.equal(assistantCase.timeline.length, 3);
-  assert.equal(assistantCase.memoryLearn.scopes.length, 2);
-  assert.equal(assistantCase.gate.options.length, 3);
-  assert.equal(chapterLocal(homeChapters[1].range[0], 1), 0);
-  assert.equal(chapterLocal(homeChapters[1].range[1], 1), 1);
-  assert.equal(typedSlice(imCase.command, 0), '');
-  assert.equal(typedSlice(imCase.command, 1), imCase.command);
+});
+
+void test('进度与金额的小工具', () => {
+  assert.equal(clamp(1.4), 1);
+  assert.equal(clamp(-0.2), 0);
+  assert.equal(lerp(10, 20, 0.5), 15);
+  assert.equal(seg(0.5, 0.25, 0.75), 0.5);
+  assert.equal(seg(0.1, 0.25, 0.75), 0);
+  assert.equal(yuan(29078), '¥29,078');
+  assert.equal(yuan(58.4, 1), '¥58.4');
+});
+
+void test('各章讲的是同一件事：群里的八处、夜里的回信、定制单的预算对得上', async () => {
+  const { rippleCase } = await import('../content/site/home-ripple.ts');
+  const { nightActs, nightCopy } = await import('../content/site/home-assistant.ts');
+  const { BUDGET, BASE_QTY } = await import('../content/site/home-builder.ts');
+  const { marginOf } = await import('../content/site/home-project.ts');
+
+  // 群聊里牵连的处数就是故事里的八处，其中有夜里要回头核对的「预售页」
+  assert.equal(rippleCase.items.length, story.rippleCount);
+  assert.ok(rippleCase.items.some((item) => item.name.includes('预售页')));
+  const night = JSON.stringify([nightActs, nightCopy]);
+  assert.ok(night.includes('预售页'), '个人助理回头核对的是预售页');
+  assert.ok(night.includes(story.corp.promise), '回信里的到货日和故事一致');
+
+  // 下午那张企业定制单：盒数和预算三章共用
+  assert.equal(BUDGET, story.corp.budget);
+  assert.equal(BASE_QTY, story.corp.boxes);
+  assert.ok(night.includes(`${story.corp.boxes} 盒`));
+
+  // 首页建议的定价在我定的毛利线之上
+  assert.ok(marginOf(story.suggestedPrice) > story.marginLine);
 });

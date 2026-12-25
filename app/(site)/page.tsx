@@ -1,11 +1,9 @@
 import { pageMetadata } from '../../lib/site';
 import { Closing } from '../_site/home/closing';
 import { HomeTop } from '../_site/home/top';
-import { HomeWorkStage } from '../_site/home/work-stage';
+import { HomeWork } from '../_site/home/work';
 import '../_site/home/r8.css';
 import '../_site/home/home.css';
-import '../_site/home/work-stage.css';
-import '../_site/home/home-work-overhaul.css';
 
 export const metadata = pageMetadata(
   '技术，回到人的尺度',
@@ -17,7 +15,7 @@ export default function Home() {
   return (
     <div className="m-home">
       <HomeTop />
-      <HomeWorkStage />
+      <HomeWork />
       <Closing />
     </div>
   );

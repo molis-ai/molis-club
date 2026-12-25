@@ -1,0 +1,454 @@
+/* 画廊 · 海边汇合图 */
+
+.m-hwg-meetup-thumb {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.m-hwg-meetup-thumb text,
+.m-hwg-meetup-map text {
+  font-family: inherit;
+}
+
+/* ---------- 地图的画法（缩略和展开共用） ---------- */
+.m-hwg-meetup-land {
+  fill: #f7f2e7;
+}
+.m-hwg-meetup-green {
+  fill: #e9ecda;
+}
+.m-hwg-meetup-sea {
+  fill: #d6e6e4;
+}
+.m-hwg-meetup-sand {
+  fill: none;
+  stroke: #f0e3c8;
+  stroke-width: 13;
+  stroke-linecap: round;
+}
+.m-hwg-meetup-shore {
+  fill: none;
+  stroke: #b4c9c5;
+  stroke-width: 1.3;
+}
+.m-hwg-meetup-wave {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+.m-hwg-meetup-main,
+.m-hwg-meetup-street,
+.m-hwg-meetup-rail,
+.m-hwg-meetup-path {
+  fill: none;
+  stroke-linecap: round;
+}
+.m-hwg-meetup-main {
+  stroke: #e4dccb;
+  stroke-width: 6;
+}
+.m-hwg-meetup-street {
+  stroke: #e9e2d2;
+  stroke-width: 3.4;
+}
+.m-hwg-meetup-rail {
+  stroke: #b9ae9a;
+  stroke-width: 1.6;
+  stroke-dasharray: 7 5;
+}
+.m-hwg-meetup-path {
+  stroke: #cdb893;
+  stroke-width: 2.4;
+  stroke-dasharray: 0.1 6;
+}
+.m-hwg-meetup-route {
+  fill: none;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  animation: m-hwg-meetup-draw 0.75s var(--ease) both;
+}
+@keyframes m-hwg-meetup-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.m-hwg-meetup-dot {
+  fill: #fff;
+  stroke: var(--ink-2);
+  stroke-width: 1.6;
+}
+.m-hwg-meetup-spot text {
+  fill: var(--ink-2);
+  font-size: 13px;
+  paint-order: stroke;
+  stroke: rgb(247 242 231 / 0.9);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.m-hwg-meetup-spot[data-on] text {
+  fill: var(--ink);
+  font-weight: 500;
+}
+.m-hwg-meetup-rec {
+  fill: var(--accent-ink);
+  font-size: 11px;
+  font-weight: 400;
+}
+.m-hwg-meetup-from text {
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.m-hwg-meetup-from .m-hwg-meetup-fromname {
+  fill: var(--mute);
+  font-size: 12px;
+  font-weight: 400;
+  paint-order: stroke;
+  stroke: rgb(247 242 231 / 0.9);
+  stroke-width: 4px;
+}
+.m-hwg-meetup-scale path {
+  fill: none;
+  stroke: var(--soft);
+  stroke-width: 1.1;
+}
+.m-hwg-meetup-scale text {
+  fill: var(--soft);
+  font-size: 11px;
+}
+.m-hwg-meetup-pin {
+  transition: transform 0.4s var(--ease);
+}
+.m-hwg-meetup-pin[data-dragging] {
+  transition: none;
+}
+.m-hwg-meetup-pin > path {
+  fill: var(--accent);
+  stroke: #fff;
+  stroke-width: 1.6;
+  filter: drop-shadow(0 3px 4px rgb(var(--shade) / 0.3));
+  transform-origin: 0 0;
+  transition: transform 0.2s var(--ease);
+}
+.m-hwg-meetup-pin[data-dragging] > path,
+.m-hwg-meetup-pin[data-dragging] > circle {
+  transform: translateY(-6px) scale(1.12);
+}
+.m-hwg-meetup-grab {
+  fill: transparent;
+  cursor: grab;
+  touch-action: none;
+}
+.m-hwg-meetup-pin[data-dragging] .m-hwg-meetup-grab {
+  cursor: grabbing;
+  transform: none;
+}
+
+/* 缩略图里线和标记都放大一档 */
+.m-hwg-meetup-thumb .m-hwg-meetup-route {
+  stroke-width: 6.5;
+}
+.m-hwg-meetup-thumb .m-hwg-meetup-dot {
+  r: 8px;
+  stroke-width: 2.4;
+}
+.m-hwg-meetup-thumb .m-hwg-meetup-from circle {
+  r: 19px;
+  stroke-width: 3.4;
+}
+.m-hwg-meetup-thumb .m-hwg-meetup-from text {
+  font-size: 19px;
+  transform: translateY(2.5px);
+}
+.m-hwg-meetup-thumb .m-hwg-meetup-pin > path,
+.m-hwg-meetup-thumb .m-hwg-meetup-pin > circle,
+.m-hwg-meetup-thumb .m-hwg-meetup-pin > ellipse {
+  transform: scale(1.7);
+}
+
+/* ---------- 展开 ---------- */
+.m-hwg-meetup {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 372px;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.m-hwg-meetup-map {
+  margin: 14px 0 14px 14px;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px var(--hair);
+}
+.m-hwg-meetup-map svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.m-hwg-meetup-map .m-hwg-meetup-spot {
+  cursor: pointer;
+}
+.m-hwg-meetup-map .m-hwg-meetup-spot:hover .m-hwg-meetup-dot {
+  stroke: var(--accent-ink);
+  stroke-width: 2.2;
+}
+
+.m-hwg-meetup-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: 26px 30px 20px;
+}
+.m-hwg-meetup-side h4 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  font-size: 27px;
+  font-weight: 300;
+  line-height: 1.25;
+}
+.m-hwg-meetup-side h4 em {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent-wash);
+  color: var(--accent-ink);
+  font-size: 11.5px;
+  font-style: normal;
+  font-weight: 400;
+}
+.m-hwg-meetup-side header p {
+  margin: 4px 0 0;
+  color: var(--mute);
+}
+.m-hwg-meetup-people {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.m-hwg-meetup-people li {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+  border-top: 1px solid var(--hair);
+}
+.m-hwg-meetup-people i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.m-hwg-meetup-people div b {
+  display: block;
+  font-weight: 500;
+}
+.m-hwg-meetup-people div span {
+  color: var(--mute);
+  font-size: 12px;
+}
+.m-hwg-meetup-people p {
+  margin: 0;
+  text-align: right;
+}
+.m-hwg-meetup-people p b {
+  display: block;
+  font-size: 19px;
+  font-weight: 300;
+  line-height: 1.3;
+}
+.m-hwg-meetup-people p span {
+  color: var(--soft);
+  font-size: 11.5px;
+}
+.m-hwg-meetup-sum {
+  display: grid;
+  grid-template-columns: 0.8fr 1fr 1.3fr;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--hair);
+}
+.m-hwg-meetup-sum dt {
+  color: var(--mute);
+  font-size: 11.5px;
+}
+.m-hwg-meetup-sum dd {
+  margin: 1px 0 0;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.m-hwg-meetup-say {
+  display: flex;
+  gap: 10px;
+  min-height: 74px;
+}
+.m-hwg-meetup-say p {
+  margin: 1px 0 0;
+  color: var(--ink-2);
+}
+.m-hw .m-hwg-meetup-say .m-hw-btn {
+  height: 30px;
+  margin-top: 8px;
+  padding: 0 13px;
+  font-size: 12.5px;
+}
+.m-hwg-meetup-picks {
+  display: grid;
+  gap: 2px;
+  margin: auto 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.m-hwg-meetup-picks legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.m-hwg-meetup-picks label {
+  position: relative;
+  display: grid;
+  grid-template-columns: 5.2em minmax(0, 1fr) 4.2em;
+  align-items: center;
+  gap: 10px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 9px;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.m-hwg-meetup-picks label:hover {
+  background: var(--paper);
+}
+.m-hwg-meetup-picks label[data-on] {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+.m-hwg-meetup-picks input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.m-hwg-meetup-picks label:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.m-hwg-meetup-picks i {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--paper-3);
+  overflow: hidden;
+}
+.m-hwg-meetup-picks i b {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--soft);
+}
+.m-hwg-meetup-picks label[data-on] i b {
+  background: var(--accent);
+}
+.m-hwg-meetup-picks small {
+  color: var(--mute);
+  font-size: 11.5px;
+  text-align: right;
+}
+
+@media (max-width: 860px) {
+  .m-hwg-meetup {
+    position: relative;
+    inset: auto;
+    display: block;
+  }
+  .m-hwg-meetup-map {
+    margin: 10px;
+    aspect-ratio: 800 / 600;
+  }
+  /* 地图整体缩到四成多，字和标记按画布单位放大，落到屏幕上仍是 12px 上下 */
+  .m-hwg-meetup-map .m-hwg-meetup-spot text {
+    font-size: 27px;
+    stroke-width: 7px;
+    transform: translate(8px, 10px);
+  }
+  .m-hwg-meetup-map .m-hwg-meetup-from .m-hwg-meetup-fromname {
+    font-size: 25px;
+    stroke-width: 7px;
+    transform: translate(-10px, 5px);
+  }
+  .m-hwg-meetup-map .m-hwg-meetup-when,
+  .m-hwg-meetup-map .m-hwg-meetup-scale {
+    display: none;
+  }
+  .m-hwg-meetup-map .m-hwg-meetup-rec {
+    font-size: 21px;
+  }
+  .m-hwg-meetup-map .m-hwg-meetup-route {
+    stroke-width: 6;
+  }
+  .m-hwg-meetup-map .m-hwg-meetup-dot {
+    r: 9px;
+    stroke-width: 2.6;
+  }
+  .m-hwg-meetup-map .m-hwg-meetup-from circle {
+    r: 21px;
+    stroke-width: 3.4;
+  }
+  .m-hwg-meetup-map .m-hwg-meetup-from text {
+    font-size: 21px;
+    transform: translateY(3px);
+  }
+  .m-hwg-meetup-map .m-hwg-meetup-pin > path,
+  .m-hwg-meetup-map .m-hwg-meetup-pin > circle:not(.m-hwg-meetup-grab),
+  .m-hwg-meetup-map .m-hwg-meetup-pin > ellipse {
+    transform: scale(1.8);
+  }
+  .m-hwg-meetup-map .m-hwg-meetup-grab {
+    r: 72px;
+  }
+  .m-hwg-meetup-map .m-hwg-meetup-spot > circle:first-child {
+    r: 44px;
+  }
+  .m-hwg-meetup-side {
+    padding: 14px 16px 18px;
+  }
+  .m-hwg-meetup-side h4 {
+    font-size: 23px;
+  }
+  .m-hwg-meetup-sum {
+    grid-template-columns: 1fr 1fr;
+  }
+  .m-hwg-meetup-sum div:last-child {
+    grid-column: 1 / -1;
+  }
+  .m-hw .m-hwg-meetup-say .m-hw-btn {
+    height: 40px;
+  }
+  .m-hwg-meetup-picks {
+    margin-top: 4px;
+  }
+  .m-hwg-meetup-picks label {
+    height: 44px;
+  }
+}
