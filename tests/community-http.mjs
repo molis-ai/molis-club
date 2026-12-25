@@ -115,9 +115,8 @@ for (const skill of artistSkills) {
 
 const essay = await page('/essays/human-scale');
 assert.match(essay, /一骏/);
-assert(
-  essay.includes('href="/essays/idealism"') || essay.includes('href="/essays"'),
-);
+assert(essay.includes('href="/essays/idealism"'), 'essay: the next one');
+assert(essay.includes('href="/about#essays"'), 'essay: back to the desk');
 for (const match of essay.matchAll(/href="#([^"]+)"/g))
   if (match[1] !== 'main')
     assert(essay.includes(`id="${match[1]}"`), `TOC anchor ${match[1]}`);

@@ -1,0 +1,368 @@
+/* =====================================================================
+   第一屏「你们是谁」（hero.tsx）：Molis 图库「光-03 · 天光落下的地方」满幅，压暗，地上的叶影缓缓地动。
+   照片原图坐标 1536 × 1024：门口那个人头顶 y=462、脚底 y=674，墙角（竖排字从这里开始）x=322。
+   --s 是照片一个像素在屏上多大，--ix / --iy 是照片左上角的位置；字、两根细线、右边那段话都从这几个数算出来，
+   所以屏宽怎么变、照片怎么裁，字始终和那个人等高。
+   ===================================================================== */
+.an-hero {
+  /* 三段：字标退场 → 字缩到人那么高 → 细线与右边的话 */
+  --out: clamp(0, (var(--pin, 0) - 0.02) / 0.13, 1);
+  --x: clamp(0, (var(--pin, 0) - 0.1) / 0.5, 1);
+  --t: calc(var(--x) * var(--x) * (3 - 2 * var(--x)));
+  --in: clamp(0, (var(--pin, 0) - 0.09) / 0.09, 1);
+  --line: clamp(0, (var(--pin, 0) - 0.6) / 0.1, 1);
+  --aim: clamp(0, (var(--pin, 0) - 0.66) / 0.12, 1);
+  position: relative;
+  height: 270svh;
+}
+.an-hero-stick {
+  position: sticky;
+  top: 0;
+  isolation: isolate;
+  container-type: size;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: #8a837a;
+}
+.an-hero-stick > * {
+  --s: max(100cqw / 1536, 100cqh / 1024);
+  /* 横向：宽屏按原来的取景；竖屏往左挪，把门口那个人留在画面里 */
+  --ix: max((100cqw - 1536 * var(--s)) * 0.52, -70 * var(--s));
+  /* 纵向：按原来的取景，但脚底至少离屏底 56px */
+  --iy: max(
+    100cqh - 1024 * var(--s),
+    min((100cqh - 1024 * var(--s)) * 0.22, 100cqh - 56px - 674 * var(--s))
+  );
+  --head: calc(var(--iy) + 462 * var(--s));
+  --feet: calc(var(--iy) + 674 * var(--s));
+  --tall: calc(212 * var(--s));
+}
+.an-hero-plate {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: var(--avg);
+  /* 极慢地往屋里走近一点；字和细线也在这一层里，跟着一起走 */
+  transform-origin: 52% 62%;
+  animation: an-push 40s linear both;
+}
+@keyframes an-push {
+  from {
+    scale: 1;
+  }
+  to {
+    scale: 1.05;
+  }
+}
+.an-hero-plate img,
+.an-hero-leaves {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: var(--ix) var(--iy);
+}
+.an-hero-leaves {
+  opacity: 0;
+  transition: opacity 1.4s var(--ease);
+}
+.an-hero-leaves[data-on] {
+  opacity: 1;
+}
+/* 压暗：盖在照片和叶影上面、字下面 */
+.an-hero-shade {
+  position: absolute;
+  inset: 0;
+  background: rgb(28 26 24 / 0.45);
+}
+.an-hero-stick::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(rgb(28 26 24 / 0.32), rgb(28 26 24 / 0) 16%);
+  pointer-events: none;
+}
+
+/* ---------- 字标、一句话、画外音 ---------- */
+.an-hero-body {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto auto;
+  justify-items: center;
+  width: 100%;
+  max-width: calc(var(--wrap) + 2 * var(--gutter));
+  height: 100%;
+  margin: 0 auto;
+  padding: calc(var(--header) + clamp(90px, 22svh, 280px)) var(--gutter)
+    clamp(28px, 6vh, 64px);
+  opacity: calc(1 - var(--out));
+  translate: 0 calc(var(--out) * -48px);
+}
+.an-hero-body > .tw {
+  display: contents;
+}
+.an-mark {
+  grid-row: 1;
+  margin: 0;
+  font: 300 clamp(56px, 9.5vw, 156px) / 0.86 var(--sans);
+  letter-spacing: -0.02em;
+  color: #fff;
+  white-space: nowrap;
+  animation: an-rise 1.6s var(--ease) 0.25s backwards;
+}
+@keyframes an-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+.an-sub {
+  grid-row: 2;
+  max-width: 100%;
+  margin-top: clamp(20px, 3.4vh, 36px);
+  font: 300 clamp(16px, 1.45vw, 21px) / 1.7 var(--sans);
+  letter-spacing: 0.08em;
+  font-feature-settings: 'palt' 1;
+  color: rgb(255 255 255 / 0.94);
+  text-align: center;
+  text-shadow: 0 1px 22px rgb(28 26 24 / 0.3);
+  text-wrap: balance;
+}
+.an-voice {
+  justify-self: end;
+  max-width: 100%;
+  font: 300 clamp(12.5px, 0.95vw, 14px) / 1.9 var(--sans);
+  letter-spacing: 0.06em;
+  color: rgb(255 255 255 / 0.94);
+  text-align: right;
+  text-shadow: 0 1px 18px rgb(28 26 24 / 0.35);
+}
+.an-voice-a {
+  grid-row: 4;
+}
+.an-voice-b {
+  grid-row: 5;
+}
+/* 右下角再压暗一点：小字下面是地面和光斑的一角 */
+.an-hero-body::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  width: min(70vw, 900px);
+  height: min(46svh, 420px);
+  background: radial-gradient(
+    closest-side at 100% 100%,
+    rgb(28 26 24 / 0.5),
+    rgb(28 26 24 / 0)
+  );
+  pointer-events: none;
+}
+
+/* ---------- 技术，回到人的尺度 ---------- */
+.an-scale {
+  position: absolute;
+  inset: 0;
+  color: #fff;
+  opacity: var(--in);
+}
+.an-scale-word {
+  /* 第二列六个字的墨迹（字面上下留白不一样，按量出来的数补）正好从头顶到脚底 */
+  --f: calc(var(--tall) / 5.682);
+  --k: pow(15, 1 - var(--t));
+  position: absolute;
+  left: calc(var(--ix) + 322 * var(--s));
+  top: calc(var(--head) - 0.099 * var(--f));
+  display: block;
+  height: calc(6 * var(--f));
+  font: 300 var(--f) / 1.32 var(--sans);
+  letter-spacing: 0;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  text-spacing-trim: space-all;
+  /* 脚底不动，字从屋子正中往门口那个人身边缩回去 */
+  transform-origin: 50% 96.3%;
+  transform: translateX(
+      calc(
+        (50cqw - var(--ix) - 322 * var(--s) - 1.32 * var(--f)) * (1 - var(--t))
+      )
+    )
+    scale(var(--k));
+}
+.an-scale-word > span {
+  display: block;
+}
+/* 两根细线：从人的头顶、脚底量到字的头、脚 */
+.an-gauge {
+  position: absolute;
+  left: calc(var(--ix) + 198 * var(--s));
+  width: calc(116 * var(--s));
+  height: 1px;
+  background: rgb(255 255 255 / 0.78);
+  transform: scaleX(var(--line));
+  transform-origin: 0 50%;
+}
+.an-gauge-head {
+  top: var(--head);
+}
+.an-gauge-feet {
+  top: var(--feet);
+}
+
+/* ---------- 右边那段话：和人一样高，头一行对着头顶，末一行对着脚底 ---------- */
+.an-aim {
+  position: absolute;
+  top: var(--head);
+  left: max(43cqw, var(--ix) + 470 * var(--s));
+  right: var(--gutter);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: var(--tall);
+  color: #fff;
+  opacity: var(--aim);
+  translate: 0 calc((1 - var(--aim)) * 18px);
+}
+.an-aim-big {
+  margin-top: -0.42em;
+  font: 300 clamp(22px, 2.8cqw, 46px) / 1.75 var(--sans);
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 30px rgb(28 26 24 / 0.35);
+}
+.an-aim-own {
+  margin-bottom: -0.45em;
+  font: 300 clamp(14px, 1.12cqw, 18px) / 1.9 var(--sans);
+  letter-spacing: 0.06em;
+  color: rgb(255 255 255 / 0.9);
+  text-shadow: 0 1px 20px rgb(28 26 24 / 0.4);
+}
+
+/* 暂停键：左下角（右下是画外音）；.m-pause 用了 all: unset，这里多一层选择器把位置写回来 */
+.an-hero .an-hero-pause {
+  position: absolute;
+  /* 压在字标那一层上面，不然点不到 */
+  z-index: 2;
+  left: var(--gutter);
+  bottom: clamp(20px, 4vh, 40px);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.45);
+}
+.an-hero .an-hero-pause:hover {
+  color: #fff;
+  background: rgb(255 255 255 / 0.14);
+}
+
+/* ---------- 竖屏：话放到脚下；门外那棵树很亮，字标后面多压暗一层 ---------- */
+@media (max-aspect-ratio: 1/1) {
+  .an-hero-stick::after {
+    background: linear-gradient(
+      rgb(28 26 24 / 0.42),
+      rgb(28 26 24 / 0.26) 34%,
+      rgb(28 26 24 / 0) 56%
+    );
+  }
+  .an-hero {
+    height: 240svh;
+  }
+  .an-aim {
+    top: calc(var(--feet) + clamp(28px, 5cqh, 64px));
+    left: var(--gutter);
+    height: auto;
+    gap: 14px;
+  }
+  .an-aim-big {
+    margin: 0;
+    font-size: clamp(21px, 5.6cqw, 40px);
+    line-height: 1.7;
+  }
+  .an-aim-own {
+    margin: 0;
+    font-size: clamp(13.5px, 3.5cqw, 18px);
+  }
+  .an-hero-body {
+    padding-top: calc(var(--header) + clamp(40px, 11svh, 140px));
+  }
+}
+
+/* ---------- 减少动态、打印、没有 JS：不钉住，直接是字和人等高的那一刻 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .an-hero {
+    --out: 0;
+    --t: 1;
+    --in: 1;
+    --line: 1;
+    --aim: 1;
+    height: 100vh;
+    height: 100svh;
+  }
+  .an-hero-plate,
+  .an-mark {
+    animation: none;
+  }
+}
+html:not(.js) .an-hero {
+  --out: 0;
+  --t: 1;
+  --in: 1;
+  --line: 1;
+  --aim: 1;
+  height: 100vh;
+  height: 100svh;
+}
+@media (prefers-reduced-motion: reduce) {
+  .an-hero-body {
+    padding-top: calc(var(--header) + clamp(28px, 7svh, 90px));
+  }
+  .an-mark {
+    font-size: clamp(52px, 7vw, 116px);
+  }
+  .an-sub {
+    margin-top: clamp(12px, 2.2vh, 24px);
+  }
+}
+html:not(.js) .an-hero-body {
+  padding-top: calc(var(--header) + clamp(28px, 7svh, 90px));
+}
+html:not(.js) .an-mark {
+  font-size: clamp(52px, 7vw, 116px);
+}
+html:not(.js) .an-sub {
+  margin-top: clamp(12px, 2.2vh, 24px);
+}
+@media print {
+  .an-hero {
+    --out: 0;
+    height: auto;
+  }
+  .an-hero-stick {
+    position: static;
+    container-type: normal;
+    height: auto;
+    background: none;
+  }
+  .an-hero-plate,
+  .an-hero-stick::after,
+  .an-hero-pause {
+    display: none !important;
+  }
+  .an-hero-body,
+  .an-aim {
+    position: static;
+    display: block;
+    height: auto;
+    padding: 0 0 12pt;
+    opacity: 1;
+    color: #000;
+  }
+  .an-hero-body *,
+  .an-aim * {
+    color: #000 !important;
+    text-shadow: none;
+    text-align: left;
+  }
+}

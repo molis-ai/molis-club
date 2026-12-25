@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import media from '../../_site/media.json';
-import { aboutNext, painters } from '../../../content/site/about';
+import { makers } from '../../../content/site/about';
 import { useReducedMotion, useVisible } from '../../_site/motion';
 import { Phrases, type Vars } from '../../_site/ui';
 import { useMakersStage } from './makers-pin';
@@ -32,10 +32,10 @@ export function MakersPainting() {
 
   // 第一次看到整幅：上色，推近，看一会儿，拉回
   useEffect(() => {
-    if (pinned || mode !== 'waiting' || !visible || reduced) return;
+    if (mode !== 'waiting' || !visible || reduced) return;
     const timer = window.setTimeout(() => setMode('color'), WAIT);
     return () => window.clearTimeout(timer);
-  }, [pinned, mode, visible, reduced]);
+  }, [mode, visible, reduced]);
 
   useEffect(() => {
     if (pinned || mode !== 'color') return;
@@ -79,7 +79,7 @@ export function MakersPainting() {
         type="button"
         className="mk-paint"
         aria-pressed={shownNear}
-        aria-label={aboutNext.makers.near}
+        aria-label={makers.near}
         onClick={toggle}
       >
         <span className="mk-canvas">
@@ -92,7 +92,7 @@ export function MakersPainting() {
                 src={image.src}
                 width={image.width}
                 height={image.height}
-                alt={index ? '' : painters.painting.alt}
+                alt={index ? '' : makers.painting.alt}
                 aria-hidden={index ? true : undefined}
                 loading="lazy"
                 decoding="async"
@@ -115,18 +115,18 @@ export function MakersPainting() {
       <figcaption className="mk-art-text">
         <span className="mk-art-name">
           {/* 「达·芬奇《吉内薇拉·德·班琪》，」「约 1474–1478」各自不断开，美术馆另起一行 */}
-          {painters.painting.name.split('，').map((part, index, all) => (
+          {makers.painting.name.split('，').map((part, index, all) => (
             <span key={part} className="mk-art-bit">
               {part}
               {index < all.length - 1 ? '，' : ''}
             </span>
           ))}
-          <span className="mk-art-where">{painters.painting.where}</span>
+          <span className="mk-art-where">{makers.painting.where}</span>
         </span>
         <span className="mk-story">
-          <Phrases text={aboutNext.makers.allusion} />
+          <Phrases text={makers.allusion} />
           <span className="mk-found">
-            <Phrases text={aboutNext.makers.found} />
+            <Phrases text={makers.found} />
           </span>
         </span>
       </figcaption>

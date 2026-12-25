@@ -1,160 +1,10 @@
 /* =====================================================================
-   展厅 03「文章」· 主题：问。月白的墙（--wall-read，在 exhibit.css 里换墙）。
-   列表页是一间展厅：开场、为什么写、两篇各一屏左右交替；字阶与另外三间一样（ex-h1 / ex-h2 / ex-note / ex-text）。
-   文章页仍是阅读版式（约 35 个汉字一行、行距 2），顶上挂同一块展厅名牌，标题用展厅的字阶；
-   一条细细的阅读进度线，可以干净地打印。
+   文章正文页：阅读版式，约 35 个汉字一行、行距 2。扉页左边是从桌上翻开的那本书；
+   日光是纸，灯下是暖黑的夜里一盏灯（lamp.tsx）；可以干净地打印。
    ===================================================================== */
-
-/* ---------- 开场：字在左，书架之间的窗在右 ---------- */
-.es-open {
-  align-items: end;
-}
-.es-open-text {
-  grid-column: 1 / span 5;
-  padding-bottom: 4px;
-}
-.es-open-work {
-  grid-column: 8 / -1;
-}
-
-/* ---------- 为什么写：长桌在左，字在右 ---------- */
-.es-why {
-  align-items: center;
-}
-.es-why-work {
-  grid-column: 1 / span 5;
-}
-.es-why-text {
-  grid-column: 7 / span 5;
-}
-.es-why-rest {
-  max-width: 30em;
-  margin-top: clamp(14px, 2.6vh, 24px);
-}
-
-/* ---------- 两篇：展品与字左右交替 ---------- */
-.es-piece {
-  align-items: center;
-}
-.es-piece-work {
-  grid-column: 1 / span 5;
-  grid-row: 1;
-}
-.es-piece-text {
-  grid-column: 7 / -1;
-  grid-row: 1;
-}
-.es-piece[data-side='right'] .es-piece-work {
-  grid-column: 8 / -1;
-}
-.es-piece[data-side='right'] .es-piece-text {
-  grid-column: 1 / span 6;
-}
-.es-title a {
-  padding-bottom: 2px;
-  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px
-    no-repeat;
-  transition: background-size 0.6s var(--ease);
-}
-.es-title a:hover {
-  background-size: 100% 1px;
-}
-.es-sub {
-  margin-top: 6px;
-}
-.es-byline {
-  display: flex;
-  flex-wrap: wrap;
-  margin-top: clamp(12px, 2vh, 18px);
-  font-size: var(--t-small);
-  letter-spacing: 0.06em;
-  color: var(--mute);
-}
-.es-byline span:first-child {
-  color: var(--ink);
-}
-.es-byline span + span::before {
-  content: '·';
-  margin-inline: 12px;
-  color: var(--faint);
-}
-/* 本篇目录：两栏，点哪一节直接读到那一节 */
-.es-toc {
-  margin-top: clamp(16px, 3vh, 28px);
-  padding-top: 12px;
-  border-top: 1px solid var(--hair-2);
-}
-.es-toc-label {
-  margin-bottom: 6px;
-  font: 500 var(--t-label) / 1.6 var(--sans);
-  letter-spacing: 0.16em;
-  color: var(--mute);
-}
-.es-toc ol {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 28px;
-  counter-reset: es-toc;
-}
-.es-toc li {
-  counter-increment: es-toc;
-}
-.es-toc a {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  padding: 3px 0;
-  font-size: var(--t-ui);
-  line-height: 1.7;
-  letter-spacing: 0.03em;
-  color: var(--ink-2);
-}
-.es-toc a::before {
-  content: counter(es-toc, decimal-leading-zero);
-  min-width: 1.6em;
-  font: italic 400 12px/1.7 var(--latin);
-  color: var(--accent-ink);
-}
-.es-toc a:hover {
-  color: var(--ink);
-}
-.es-piece-text .m-actions {
-  margin-top: clamp(18px, 3.4vh, 32px);
-}
-
-@media (max-width: 900px) {
-  .es-open-text,
-  .es-open-work,
-  .es-why-work,
-  .es-why-text,
-  .es-piece-work,
-  .es-piece-text,
-  .es-piece[data-side='right'] .es-piece-work,
-  .es-piece[data-side='right'] .es-piece-text {
-    grid-column: 1 / -1;
-    grid-row: auto;
-  }
-  .es-open,
-  .es-why,
-  .es-piece {
-    row-gap: 28px;
-  }
-  .es-open-work {
-    order: -1;
-  }
-}
-@media (max-width: 560px) {
-  .es-toc ol {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-/* 文章页结尾「接着读」下的摘句 */
-.m-essay-excerpt {
-  max-width: 34em;
-  font-size: var(--t-lead);
-  line-height: 1.95;
-  color: var(--ink-2);
+.m-essay {
+  position: relative;
+  background: linear-gradient(180deg, #f4ecdd, rgb(244 236 221 / 0) 720px);
 }
 
 /* ---------- 文章页：顶栏下的阅读进度线（没有 JS 时不出现） ---------- */
@@ -187,15 +37,21 @@
   row-gap: 22px;
 }
 .m-essay-head > * {
-  grid-column: 3 / -1;
+  grid-column: 4 / span 8;
 }
-/* 顶上挂同一块展厅名牌，位置与另外几间的开场一样 */
 .m-top.m-essay-head {
-  padding-top: calc(var(--header) + clamp(16px, 3.4vh, 36px));
+  align-content: end;
+  min-height: min(64svh, 620px);
+  padding-top: calc(var(--header) + clamp(40px, 8vh, 96px));
 }
-.m-essay-head > .ex-meta {
-  grid-column: 1 / -1;
-  margin-bottom: clamp(20px, 5vh, 56px);
+.m-essay-book {
+  grid-column: 1 / span 3;
+  grid-row: 1 / span 3;
+  align-self: end;
+}
+.m-essay-book .bk {
+  --bw: min(196px, 15vw);
+  --lean: -2deg;
 }
 .m-essay-kicker {
   display: flex;
@@ -219,8 +75,8 @@
 }
 .m-essay-main {
   display: block;
-  font: 300 var(--t-h1) / 1.2 var(--sans);
-  letter-spacing: 0.06em;
+  font: 300 clamp(38px, 5.2vw, 82px) / 1.2 var(--sans);
+  letter-spacing: 0.05em;
 }
 .m-essay-sub {
   display: block;
@@ -233,8 +89,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px 0;
-  padding-top: 18px;
-  border-top: 1px solid var(--ink);
+  padding-top: 6px;
   font-size: var(--t-small);
   letter-spacing: 0.06em;
   color: var(--mute);
@@ -260,7 +115,7 @@
   grid-row: 1;
   align-self: start;
   position: sticky;
-  top: calc(var(--header) + 40px);
+  top: calc(var(--header) + 48px);
   display: grid;
   gap: 12px;
 }
@@ -304,7 +159,8 @@
 }
 
 .m-essay-body {
-  grid-column: 3 / span 8;
+  position: relative;
+  grid-column: 4 / span 8;
   grid-row: 1;
   max-width: var(--read);
   font-size: var(--t-read);
@@ -403,29 +259,215 @@
   content: none;
 }
 
-/* ---------- 文章页：接着读 ---------- */
+/* ---------- 文末：桌上挨着的两本，和回去的路 ---------- */
 .m-essay-end {
-  padding-bottom: var(--section-bottom);
-}
-.m-essay-next {
   display: grid;
-  justify-items: start;
-  gap: 14px;
-  margin-left: calc((100% - 11 * var(--col-gap)) / 6 + 2 * var(--col-gap));
-  padding-top: 24px;
-  border-top: 1px solid var(--ink);
+  justify-items: center;
+  gap: clamp(40px, 7vh, 72px);
+  padding-block: clamp(24px, 5vh, 56px) var(--section-bottom);
 }
-.m-essay-nextlink .m-essay-main {
-  font: 300 var(--t-h2) / 1.45 var(--sans);
-  letter-spacing: 0.04em;
+.es-besides {
+  display: flex;
+  justify-content: space-between;
+  gap: clamp(32px, 6vw, 96px);
+  width: min(100%, 62rem);
 }
-.m-essay-nextlink .m-essay-sub {
-  margin-top: 0.4em;
+.es-beside {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 28px;
 }
-.m-essay-nextlink:hover .m-essay-main {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.18em;
+.es-beside .bk {
+  --bw: 118px;
+}
+.es-beside[data-way='prev'] .bk {
+  --lean: -2.4deg;
+}
+.es-beside[data-way='next'] {
+  margin-left: auto;
+}
+.es-beside[data-way='next'] .bk {
+  order: 2;
+  --lean: 2deg;
+}
+.es-beside[data-way='next'] .es-beside-words {
+  text-align: right;
+}
+.es-beside-words {
+  display: grid;
+  gap: 8px;
+}
+.es-beside-way {
+  font-size: var(--t-small);
+  letter-spacing: 0.06em;
+  color: var(--mute);
+}
+.es-beside .m-essay-main {
+  font: 300 clamp(22px, 2.1vw, 32px) / 1.4 var(--sans);
+  letter-spacing: 0.05em;
+}
+.es-beside .m-essay-sub {
+  margin-top: 4px;
+  font-size: 14px;
+}
+
+/* ---------- 灯绳和打印：从顶栏下面垂下来，跟着页面走 ---------- */
+.es-tools {
+  display: none;
+}
+.js .es-tools {
+  position: fixed;
+  top: var(--header);
+  right: max(6px, var(--gutter) - 12px);
+  z-index: 40;
+  display: grid;
+  justify-items: center;
+}
+.es-cord,
+.es-print {
+  all: unset;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  box-sizing: border-box;
+  width: 44px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.es-cord {
+  /* 上面多出一截藏在顶栏后面，拉下来时绳子不会断 */
+  margin-top: -40px;
+  padding-top: 40px;
+  height: 184px;
+}
+.es-cord-line {
+  position: absolute;
+  top: 0;
+  bottom: 24px;
+  left: 50%;
+  width: 2px;
+  margin-left: -1px;
+  background: linear-gradient(90deg, #d8804c, #f0a578);
+}
+.es-cord-line::after {
+  content: '';
+  position: absolute;
+  bottom: -18px;
+  left: 50%;
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  border: 3px solid var(--accent);
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 5px 9px -4px rgb(120 60 20 / 0.5);
+  transition: scale 0.35s var(--ease);
+}
+.es-cord:hover .es-cord-line::after {
+  scale: 1.18;
+}
+.es-cord-word {
+  position: absolute;
+  right: 40px;
+  bottom: 5px;
+  font: 400 12.5px / 1.6 var(--sans);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  color: var(--ink-2);
+}
+.es-print {
+  place-items: center;
+  height: 44px;
+  margin-top: 6px;
+  border-radius: 50%;
+  color: var(--mute);
+  transition: color 0.3s var(--ease);
+}
+.es-print:hover {
+  color: var(--ink);
+}
+.es-cord:focus-visible,
+.es-print:focus-visible {
+  outline: 1.5px solid var(--ink);
+  outline-offset: -4px;
+  border-radius: 12px;
+}
+.es-glow {
+  display: none;
+}
+
+/* ---------- 灯下：整页的令牌换一套，顶栏、页尾一起暗下来 ---------- */
+.m:has(.m-essay[data-light='lamp']) {
+  --paper: #16130f;
+  --paper-2: #221d17;
+  --white: #1d1914;
+  --ink: #f1e8d8;
+  --ink-2: #cdc2af;
+  --mute: #a79d8c;
+  --faint: #51483b;
+  --hair: rgb(241 232 216 / 0.12);
+  --hair-2: rgb(241 232 216 / 0.2);
+  --accent-ink: #f0a578;
+}
+.m,
+.m-essay,
+.m-essay-body > * {
+  transition:
+    background-color 0.9s var(--ease),
+    color 0.7s var(--ease);
+}
+.m-essay[data-light='lamp'] {
+  background: linear-gradient(180deg, #1f1911, rgb(31 25 17 / 0) 720px);
+}
+.m:has(.m-essay[data-light='lamp']) .m-header {
+  background: rgb(22 19 15 / 0.97);
+  border-color: rgb(241 232 216 / 0.12);
+}
+.m:has(.m-essay[data-light='lamp']) .m-menu-sheet,
+.m:has(.m-essay[data-light='lamp']) .m-header details > div {
+  color-scheme: dark;
+}
+.m-essay[data-light='lamp'] .m-essay-body > :not([data-lit], .es-glow) {
+  color: #a79d8c;
+}
+.m-essay[data-light='lamp'] .m-essay-body > [data-lit] {
+  position: relative;
+  z-index: 1;
+  color: #f8f0e1;
+}
+.m-essay[data-light='lamp'] .es-glow {
+  --y: 0px;
+  --h: 200px;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 0;
+  display: block;
+  width: min(1180px, 100vw);
+  height: calc(var(--h) + 460px);
+  margin: 0;
+  background:
+    radial-gradient(
+      46% 42% at 50% 50%,
+      rgb(255 211 145 / 0.17),
+      rgb(255 211 145 / 0.06) 58%,
+      transparent
+    ),
+    radial-gradient(50% 50% at 50% 50%, rgb(94 62 24 / 0.34), transparent);
+  transform: translate(-50%, calc(var(--y) - 50%));
+  transition:
+    transform 0.9s var(--ease),
+    height 0.9s var(--ease);
+  pointer-events: none;
+}
+.m-essay[data-light='lamp'] .bk {
+  filter: brightness(0.78) saturate(0.9);
+}
+.m-essay[data-light='lamp'] .es-cord-line::after {
+  background: #ffe3b8;
+  box-shadow: 0 0 22px 5px rgb(255 205 130 / 0.45);
 }
 
 @media (max-width: 1100px) {
@@ -433,7 +475,7 @@
     display: none;
   }
   .m-essay-body {
-    grid-column: 3 / -1;
+    grid-column: 4 / -1;
   }
 }
 @media (max-width: 900px) {
@@ -441,24 +483,94 @@
   .m-essay-body {
     grid-column: 1 / -1;
   }
-  .m-essay-next {
+  .m-top.m-essay-head {
+    min-height: 0;
+    padding-top: calc(var(--header) + 28px);
+  }
+  .m-essay-book {
+    grid-row: auto;
+  }
+  .m-essay-book .bk {
+    --bw: 104px;
+  }
+  .m-essay-head > .m-essay-kicker {
+    margin-top: 12px;
+  }
+  .es-besides {
+    flex-direction: column;
+    gap: 36px;
+  }
+  .es-beside[data-way='next'] {
     margin-left: 0;
+  }
+  .es-beside[data-way='next'] .bk {
+    order: 0;
+  }
+  .es-beside[data-way='next'] .es-beside-words {
+    text-align: left;
+  }
+  .es-beside .bk {
+    --bw: 96px;
+  }
+  /* 灯绳缩进页边的空白里，不压着字 */
+  .js .es-tools {
+    right: -12px;
+  }
+  .es-cord {
+    height: 132px;
+  }
+  .es-cord-line::after {
+    width: 14px;
+    height: 14px;
+    bottom: -14px;
+    margin-left: -7px;
+    border-width: 2.5px;
+  }
+  .es-cord-word,
+  .es-print {
+    display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .es-title a,
-  .m-essay-toc a {
+  .m,
+  .m-essay,
+  .m-essay-body > *,
+  .m-essay-toc a,
+  .m-essay[data-light='lamp'] .es-glow {
     transition: none;
   }
 }
 
 /* ---------- 打印：只留标题与正文（署名跟着标题），链接后写出地址 ---------- */
 @media print {
+  @page {
+    margin: 22mm 20mm;
+  }
   .m:has(.m-essay) .m-footer,
-  .m-essay .ex-meta,
-  .m-essay-progress {
+  .m:has(.m-essay) .m-header,
+  .m-essay-progress,
+  .m-essay .es-glow {
     display: none !important;
+  }
+  /* 开着灯也印成白纸黑字 */
+  .m:has(.m-essay[data-light='lamp']) {
+    --paper: #fff;
+    --ink: #000;
+    --ink-2: #333;
+    --mute: #555;
+    --accent-ink: #a4552f;
+  }
+  .m-essay,
+  .m-essay[data-light='lamp'] {
+    background: none;
+  }
+  .m-essay[data-light='lamp'] .m-essay-body > *,
+  .m-essay[data-light='lamp'] .m-essay-body > :not([data-lit], .es-glow) {
+    color: #000;
+  }
+  .m-top.m-essay-head {
+    min-height: 0;
   }
   .m-essay-head,
   .m-essay-layout {
@@ -484,6 +596,7 @@
   }
   .m-essay-body h2,
   .m-essay-body h3 {
+    break-inside: avoid;
     break-after: avoid;
   }
   .m-essay-body p,

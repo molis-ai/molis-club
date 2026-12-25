@@ -1,6 +1,6 @@
 import { knowledge } from '../../content/knowledge';
 import { artistSkills } from '../../content/artists';
-import stories from '../../content/stories.json';
+import { essays } from '../../content/site/essays';
 import { publiclyIndexable, siteUrl } from '../../lib/site';
 
 // 新站的页面清单。私有试用期间不公开任何可收录的地址（publiclyIndexable 为 false 时为空）。
@@ -18,9 +18,7 @@ export function GET() {
           (skill) => `/community/methods/artists/${skill.slug}`,
         ),
         '/about',
-        '/essays',
-        ...stories.map((story) => `/essays/${story.slug}`),
-        '/along-the-way',
+        ...essays.map((story) => `/essays/${story.slug}`),
         '/contact',
         '/privacy',
       ]

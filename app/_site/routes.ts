@@ -16,10 +16,11 @@ export const HARNESS = '/work-harness';
 export const COMMUNITY = '/community';
 export const METHODS = '/community/methods';
 export const ABOUT = '/about';
-/** 团队收进了「关于」一整页（C1）：/team 已退役，指到「我们是谁」那一屏 */
-export const TEAM = '/about#people';
-export const ESSAYS = '/essays';
-export const ALONG = '/along-the-way';
+/** 「关于」不再单列团队：/team 已退役，指到这一页 */
+export const TEAM = '/about';
+/** 文章列表、沿途并进了「关于」，各是一屏；文章正文仍在 /essays/<slug> */
+export const ESSAYS = '/about#essays';
+export const ALONG = '/about#along';
 export const CONTACT = '/contact';
 export const LOGIN = '/login';
 export const ACCOUNT = '/account';
@@ -41,7 +42,7 @@ export const catalogHref: Record<CatalogId, string> = {
   'drop-agent': DROP_AGENT,
 };
 
-export const essayHref = (slug: string) => `${ESSAYS}/${slug}`;
+export const essayHref = (slug: string) => `/essays/${slug}`;
 export const methodHref = (slug: string) => `${METHODS}/${slug}`;
 export const artistHref = (slug: string) => `${METHODS}/artists/${slug}`;
 
