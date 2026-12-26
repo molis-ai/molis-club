@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
+import { BrandLogo } from '../../_site/brand-icons';
 import { LoginScene } from '../../_site/login-scene';
 import '../../_site/home/r8.css';
 import '../../_site/home/home.css';
+import { NeedsScript } from './auth-fields';
 import { LoginForm } from './login-form';
 import '../../_site/auth.css';
 
@@ -15,10 +17,13 @@ export const metadata: Metadata = {
 export default function LoginPage() {
   return (
     <LoginScene>
-        <p className="m-kicker" lang="en">
+        <p className="m-kicker m-auth-brand" lang="en">
+          <BrandLogo size={26} />
           Molis AI
         </p>
-        <Suspense>
+        <Suspense
+          fallback={<NeedsScript>登录需要启用 JavaScript。</NeedsScript>}
+        >
           <LoginForm />
         </Suspense>
     </LoginScene>

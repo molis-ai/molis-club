@@ -1,0 +1,257 @@
+/* =====================================================================
+   页尾：口号与四栏目录、一条「本页最近修改 / 回到顶部」、横贯屏幕的 Molis AI。
+   三档：完整（默认）、short（没有大字）、line（只留一条）。选档见 footer.tsx。
+   ===================================================================== */
+.m-footer {
+  /* 大字填什么只改这一行，可以换成 url('/site/….webp') 50% 36% / cover */
+  --mark-fill: linear-gradient(var(--ink), var(--ink));
+  /* 大字的笔画和首页标题一样细（首页是 300 字重、约 170px 高，笔画约 9px）。
+     字大了，同样粗细的笔画要用更轻的字重；Jost 是可变字体，直接取中间值 */
+  --mark-weight: 153;
+  container-type: inline-size;
+  position: relative;
+  z-index: 3;
+  overflow: hidden;
+  padding-top: 56px;
+  border-top: 1px solid var(--hair);
+  background: var(--paper);
+  color: var(--ink);
+}
+.m-footer-in {
+  padding-inline: var(--gutter);
+}
+.m-footer-top {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  align-items: start;
+  gap: 32px;
+}
+.m-footer-brand {
+  display: none;
+  font: 300 30px/1 var(--latin);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.m-footer-lead p {
+  font: 300 26px/1.5 var(--sans);
+  letter-spacing: 0.06em;
+}
+.m-footer-cols {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: space-between;
+  gap: 32px;
+}
+.m-footer-cols h2 {
+  margin-bottom: 12px;
+  font: 500 var(--t-label) / 1.4 var(--sans);
+  letter-spacing: 0.16em;
+  color: var(--mute);
+}
+.m-footer-cols li {
+  min-height: 31px;
+  font-size: 13.5px;
+  line-height: 2;
+}
+.m-footer-cols a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px
+    no-repeat;
+  transition: background-size 0.55s var(--ease);
+}
+.m-footer-cols a:hover {
+  background-size: 100% 1px;
+}
+.m-footer-base {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 44px;
+  padding-block: 16px;
+  border-top: 1px solid var(--hair);
+  font-size: 12.5px;
+  line-height: 1.8;
+  color: var(--mute);
+}
+.m-footer-up {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  transition: color 0.3s var(--ease);
+}
+.m-footer-up span {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--hair-2);
+  color: var(--ink);
+  transition:
+    background-color 0.3s var(--ease),
+    box-shadow 0.3s var(--ease);
+}
+.m-footer-up svg {
+  transition: translate 0.45s var(--ease);
+}
+.m-footer-up:hover {
+  color: var(--ink);
+}
+.m-footer-up:hover span {
+  background: var(--paper-2);
+  box-shadow: inset 0 0 0 1px var(--mute);
+}
+.m-footer-up:hover svg {
+  translate: 0 -2px;
+}
+.m .m-footer-up:focus-visible {
+  border-radius: var(--r-pill);
+}
+
+/* 大字：墨迹的左右边正好压在版心两侧（0.056 是 M 左边的空白，0.35 是 1 ÷ 整行墨迹宽），
+   下沿被屏幕底边裁掉 */
+.m-footer-mark {
+  display: block;
+  height: 0.7em;
+  margin-top: 26px;
+  padding-left: calc(var(--gutter) - 0.056em);
+  overflow: hidden;
+  background: var(--mark-fill);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  font: 300 calc((100cqw - 2 * var(--gutter)) * 0.35) / 1.02 var(--latin);
+  font-variation-settings: 'wght' var(--mark-weight);
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  user-select: none;
+}
+.m .m-footer-mark:focus-visible {
+  outline-offset: -6px;
+}
+.m-footer-mark[data-rise='wait'] {
+  opacity: 0;
+  translate: 0 24px;
+}
+.m-footer-mark[data-rise='in'] {
+  transition:
+    opacity 0.9s var(--ease),
+    translate 0.9s var(--ease);
+}
+@media (min-width: 1800px) {
+  .m-footer {
+    --mark-weight: 135;
+  }
+}
+@media (max-width: 460px) {
+  .m-footer {
+    --mark-weight: 180;
+  }
+}
+
+/* ---------- 短页：没有大字，字标缩进左上角 ---------- */
+.m-footer[data-size] {
+  padding-top: 40px;
+}
+.m-footer[data-size] .m-footer-mark {
+  display: none;
+}
+.m-footer[data-size] .m-footer-brand {
+  display: block;
+}
+.m-footer[data-size] .m-footer-lead p {
+  margin-top: 14px;
+  font-size: 20px;
+}
+.m-footer[data-size] .m-footer-base {
+  margin-top: 28px;
+}
+
+@media (max-width: 900px) {
+  .m-footer-top {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 640px) {
+  .m-footer-cols {
+    grid-template-columns: 1fr 1fr;
+    justify-content: normal;
+    gap: 28px 16px;
+  }
+}
+
+/* ---------- 只留一条：字标、几个常用去处、日期 ----------
+   和上面两档是同一份目录，只把不常用的收起来。
+   404 看不出地址，认页面自己的 .m-notfound；账号页登录以后出现 .m-account-foot，就回到上面那一档。 */
+.m:has(.m-notfound) .m-footer,
+.m:not(:has(.m-account-foot)) .m-footer[data-size='line'] {
+  /* 内容不满一屏时也贴着屏幕底边（.m 至少一屏高） */
+  position: sticky;
+  top: 100vh;
+  padding-top: 0;
+  & .m-footer-in {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 32px;
+    padding-block: 22px;
+  }
+  & .m-footer-top,
+  & .m-footer-cols,
+  & .m-footer-cols ul {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 22px;
+  }
+  & .m-footer-cols > div {
+    display: contents;
+  }
+  & .m-footer-brand {
+    display: block;
+    margin-right: 10px;
+    font-size: 26px;
+  }
+  & .m-footer-lead p,
+  & .m-footer-cols h2,
+  & .m-footer-cols li:not([data-quick]),
+  & .m-footer-cols > div:not(:has([data-quick])),
+  & .m-footer-up,
+  & .m-footer-mark {
+    display: none;
+  }
+  & .m-footer-cols li {
+    min-height: 0;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  & .m-footer-base {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    white-space: nowrap;
+  }
+  @media (max-width: 960px) {
+    & .m-footer-in,
+    & .m-footer-top {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m-footer :is(a, span, svg) {
+    transition: none;
+  }
+}
+@media print {
+  .m-footer-cols,
+  .m-footer-mark,
+  .m-footer-up {
+    display: none !important;
+  }
+}

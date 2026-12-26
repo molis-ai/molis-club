@@ -1,5 +1,8 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { ArrowLeft, RotateCw } from 'lucide-react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Wrong } from '../login/auth-fields';
+import { RowsSkeleton } from './account-parts';
 import { accountErrorText } from '../../_site/central-account-client';
 import type { TenantClient, TenantMutation } from './account-tenants';
 import { PlatformTenants } from './platform-tenants';
@@ -13,9 +16,13 @@ export type PlatformProps = {
 export function AccountPlatform({
   client,
   back,
+  identity,
+  foot,
 }: {
   client: TenantClient;
   back: () => void;
+  identity: ReactNode;
+  foot: ReactNode;
 }) {
   const [capabilities, setCapabilities] = useState<string[]>([]),
     [view, setView] = useState('tenants'),
@@ -82,56 +89,76 @@ export function AccountPlatform({
   };
   const props = { client, capabilities, busy, mutate };
   return (
-    <section className="m-account-section" aria-label="平台管理">
-      <h3>平台管理</h3>
-      <div className="m-account-actions">
-        <button className="m-link" disabled={busy} onClick={back}>
-          返回账号
-        </button>
-        {[
-          ['tenants', '租户管理', 'TENANT_'],
-          ['audit', '操作记录', 'AUDIT_READ'],
-        ]
-          .filter(([, , prefix]) =>
-            capabilities.some((c) => c.startsWith(prefix)),
-          )
-          .map(([id, label]) => (
+    <section className="m-account-split" aria-label="平台管理">
+      <aside className="m-account-id">
+        {identity}
+        <div className="m-account-scope">
+          <header>
+            <h3>平台管理</h3>
             <button
-              key={id}
-              className="m-link"
+              className="m-account-refresh"
+              title="刷新平台状态"
               disabled={busy || loading}
-              aria-pressed={view === id}
               onClick={() => {
-                setView(id);
-                setError('');
-                setMessage('');
+                setLoading(true);
+                setRevision((v) => v + 1);
               }}
             >
-              {label}
+              <RotateCw
+                size={14}
+                strokeWidth={1.7}
+                aria-hidden="true"
+                data-turning={loading || undefined}
+              />
+              <span className="sr-only">刷新平台状态</span>
             </button>
-          ))}
-        <button
-          className="m-link"
-          disabled={busy || loading}
-          onClick={() => {
-            setLoading(true);
-            setRevision((v) => v + 1);
-          }}
-        >
-          刷新平台状态
-        </button>
+          </header>
+        </div>
+        <div className="m-account-links">
+          {[
+            ['tenants', '租户管理', 'TENANT_'],
+            ['audit', '操作记录', 'AUDIT_READ'],
+          ]
+            .filter(([, , prefix]) =>
+              capabilities.some((c) => c.startsWith(prefix)),
+            )
+            .map(([id, label]) => (
+              <button
+                key={id}
+                disabled={busy || loading}
+                aria-pressed={view === id}
+                onClick={() => {
+                  setView(id);
+                  setError('');
+                  setMessage('');
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          <button className="m-account-back" disabled={busy} onClick={back}>
+            <ArrowLeft size={14} strokeWidth={1.7} aria-hidden="true" />
+            返回账号
+          </button>
+        </div>
+      </aside>
+      <div className="m-account-main">
+        <div className="m-account-news">
+          <Wrong>{error}</Wrong>
+          <output className="m-auth-ok">{message}</output>
+        </div>
+        {loading ? (
+          <section className="m-account-section">
+            <output className="sr-only">正在读取平台状态…</output>
+            <RowsSkeleton />
+          </section>
+        ) : view === 'tenants' ? (
+          <PlatformTenants key={revision} {...props} />
+        ) : (
+          <PlatformAudit key={revision} {...props} />
+        )}
+        {foot}
       </div>
-      <p role="alert" className="m-auth-error">
-        {error}
-      </p>
-      <output className="m-auth-ok">{message}</output>
-      {loading ? (
-        <p>正在读取平台状态…</p>
-      ) : view === 'tenants' ? (
-        <PlatformTenants key={revision} {...props} />
-      ) : (
-        <PlatformAudit key={revision} {...props} />
-      )}
     </section>
   );
 }

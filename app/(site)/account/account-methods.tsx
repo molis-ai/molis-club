@@ -14,6 +14,8 @@ import type {
 } from '../../../lib/account/contracts/types';
 import { AccountVerification } from './account-verification';
 import { AccountAccessHelp } from '../../_site/account-access-help';
+import { PasswordField, Wrong } from '../login/auth-fields';
+import { MethodMark } from './account-parts';
 
 const names: Record<LoginMethodType, string> = {
   EMAIL: '邮箱',
@@ -256,19 +258,62 @@ export function AccountMethods({
         password: '设置或修改密码',
       }[flow.action.kind]
     : '';
+  // ---- 以下只管呈现：走到第几步，焦点跟到哪里 ----
+  const steps = !flow
+    ? []
+    : flow.action.kind === 'password'
+      ? ['验证当前账号', '设一个新密码']
+      : flow.action.kind === 'unlink'
+        ? ['验证当前账号', '确认']
+        : ['验证当前账号', '验证新的登录方式', '确认'];
+  const step = !flow
+    ? 0
+    : flow.phase === 'confirm'
+      ? steps.length - 1
+      : flow.phase === 'identity'
+        ? 1
+        : 0;
+  const heading = useRef<HTMLHeadingElement>(null),
+    panel = useRef<HTMLDivElement>(null),
+    place = useRef('');
+  const at = flow ? `${flow.phase}:${flow.tx?.handle ?? ''}` : '';
+  useEffect(() => {
+    if (place.current === at) return;
+    place.current = at;
+    (at
+      ? panel.current?.querySelector<HTMLElement>('select, input, .m-btn')
+      : heading.current
+    )?.focus({ preventScroll: true });
+  }, [at]);
+  const types = ['EMAIL', 'PHONE', 'GOOGLE', 'GITHUB'] as const;
+  const bound = (type: LoginMethodType) =>
+    methods.loginMethods.some((method) => method.type === type);
   return (
     <section className="m-account-section" aria-labelledby="methods-title">
-      <h2 id="methods-title">登录方式与密码</h2>
-      <p className="m-auth-error" role="alert">
-        {error}
-      </p>
+      <h2 id="methods-title" ref={heading} tabIndex={-1}>
+        登录方式与密码
+      </h2>
+      <Wrong>{error}</Wrong>
       <output className="m-auth-ok">{message}</output>
       {flow ? (
-        <div className="m-auth-form" aria-busy={busy}>
-          <h3>
-            {actionName}
-            {flow.action.type ? names[flow.action.type] : ''}
-          </h3>
+        <div className="m-account-flow" aria-busy={busy} ref={panel}>
+          <header>
+            <h3>
+              {actionName}
+              {flow.action.type ? names[flow.action.type] : ''}
+            </h3>
+            <ol className="m-account-steps">
+              {steps.map((name, index) => (
+                <li
+                  key={name}
+                  aria-current={index === step ? 'step' : undefined}
+                  data-done={index < step || undefined}
+                >
+                  {name}
+                </li>
+              ))}
+            </ol>
+          </header>
           {flow.phase === 'choose' ? (
             <form className="m-auth-form" onSubmit={reauthenticate}>
               <label className="m-field">
@@ -310,28 +355,22 @@ export function AccountMethods({
             <form className="m-auth-form" onSubmit={commit}>
               {flow.action.kind === 'password' ? (
                 <>
-                  <label className="m-field">
-                    <span>新密码（至少 12 位）</span>
-                    <input
-                      name="password"
-                      type="password"
-                      autoComplete="new-password"
-                      minLength={12}
-                      maxLength={128}
-                      required
-                    />
-                  </label>
-                  <label className="m-field">
-                    <span>再次输入新密码</span>
-                    <input
-                      name="confirm"
-                      type="password"
-                      autoComplete="new-password"
-                      minLength={12}
-                      maxLength={128}
-                      required
-                    />
-                  </label>
+                  <PasswordField
+                    label="新密码（至少 12 位）"
+                    name="password"
+                    autoComplete="new-password"
+                    minLength={12}
+                    maxLength={128}
+                    required
+                  />
+                  <PasswordField
+                    label="再次输入新密码"
+                    name="confirm"
+                    autoComplete="new-password"
+                    minLength={12}
+                    maxLength={128}
+                    required
+                  />
                   <p className="m-auth-note">
                     修改后保留当前登录，退出其他所有产品和设备。
                   </p>
@@ -350,7 +389,7 @@ export function AccountMethods({
           )}
           <button
             type="button"
-            className="m-link"
+            className="m-auth-text"
             disabled={busy}
             onClick={() => {
               discard();
@@ -362,14 +401,20 @@ export function AccountMethods({
           </button>
         </div>
       ) : (
-        <>
+        <div className="m-account-rows">
           <ul className="m-account-methods">
             {methods.loginMethods.map((method) => (
-              <li key={method.bindingId}>
+              <li key={method.bindingId} className="m-account-row">
+                <strong>
+                  <MethodMark type={method.type} />
+                  {names[method.type]}
+                </strong>
                 <div>
-                  <strong>{names[method.type]}</strong>
                   <p>{method.maskedLabel}</p>
-                  <span className="m-auth-note">
+                  <span
+                    className="m-account-dot"
+                    data-on={method.usableForLogin || undefined}
+                  >
                     {method.usableForLogin
                       ? '可用于登录'
                       : method.verified
@@ -377,9 +422,10 @@ export function AccountMethods({
                         : '尚未验证'}
                   </span>
                 </div>
-                <div className="m-account-out">
+                <div className="m-account-actions">
                   <button
                     className="m-link"
+                    aria-label={`换绑${names[method.type]} ${method.maskedLabel}`}
                     onClick={() =>
                       choose({
                         kind: 'replace',
@@ -393,6 +439,7 @@ export function AccountMethods({
                   </button>
                   <button
                     className="m-link"
+                    aria-label={`解绑${names[method.type]} ${method.maskedLabel}`}
                     onClick={() =>
                       choose({
                         kind: 'unlink',
@@ -408,24 +455,37 @@ export function AccountMethods({
               </li>
             ))}
           </ul>
-          <div className="m-account-out">
-            {(['EMAIL', 'PHONE', 'GOOGLE', 'GITHUB'] as const).map((type) => (
+          <div className="m-account-row">
+            <strong>
+              <MethodMark type="PASSWORD" />
+              密码
+            </strong>
+            <p className="m-auth-note">至少 12 位</p>
+            <div className="m-account-actions">
               <button
-                key={type}
                 className="m-link"
-                onClick={() => choose({ kind: 'bind', type })}
+                onClick={() => choose({ kind: 'password' })}
               >
-                绑定{names[type]}
+                设置或修改密码
               </button>
-            ))}
+            </div>
           </div>
-          <button
-            className="m-btn m-btn-line"
-            onClick={() => choose({ kind: 'password' })}
-          >
-            设置或修改密码
-          </button>
-        </>
+          {/* 还没绑的排在前面；已经有一个的也能再绑，和原来一样 */}
+          <div className="m-account-row m-account-add">
+            {[...types]
+              .sort((a, b) => Number(bound(a)) - Number(bound(b)))
+              .map((type) => (
+                <button
+                  key={type}
+                  className="m-link"
+                  data-bound={bound(type) || undefined}
+                  onClick={() => choose({ kind: 'bind', type })}
+                >
+                  绑定{names[type]}
+                </button>
+              ))}
+          </div>
+        </div>
       )}
       <AccountAccessHelp />
     </section>

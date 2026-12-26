@@ -1,9 +1,8 @@
 import { matrix } from '../matrix';
-import { links, section, shot, type Manual } from './types';
+import { at, links, section, shot, type Manual } from './types';
 
 const { primary: download, secondary: web, more: guide } = matrix.link;
 export const link: Manual = {
-  edition: 'Mac 端 0.5.7',
   sources: [download, ['打开网页版', web[1]], guide],
   credit:
     '截图来自 Molis Link 官方使用指南。设备名、设备号和文件仅作示意，请使用你自己 Mac 上的信息。',
@@ -29,6 +28,7 @@ export const link: Manual = {
           shot(
             'link-mac-settings',
             '「屏幕录制」让手机看到画面，「辅助功能」让它能点按和打字。两行都应显示「已允许」。',
+            { boxes: [[20.9, 16.1, 76.5, 16.9]], end: true },
           ),
           '系统要求重启应用时，在菜单栏选「退出并停止服务」，重新打开后再检查这两项。',
         ),
@@ -39,6 +39,13 @@ export const link: Manual = {
           shot(
             'link-mac-home',
             '「扫码连接」在本机设备号右边。图中号码仅为示意。',
+            {
+              boxes: [
+                [22.8, 19.2, 18.9, 10.6],
+                [84.1, 21.7, 11.4, 7.8],
+              ],
+              end: true,
+            },
           ),
           {
             note: '二维码和完整连接链接都能用来发起连接。只在自己的设备之间使用，不要截屏发到群里。',
@@ -51,6 +58,7 @@ export const link: Manual = {
           shot(
             'link-mobile-devices',
             '手机的「设备」页。右上角是扫码和添加设备，设备名右侧可以重新连接。',
+            at([76.4, 11.6, 17.8, 13], [69.6, 47.4, 17.8, 21.6]),
           ),
           '看到 Mac 桌面后，在空白位置轻点一下，再试试双指滚动。确认 Mac 能跟着操作，第一次连接就成功了。',
           links(
@@ -88,6 +96,7 @@ export const link: Manual = {
           shot(
             'link-mobile-add',
             '同一个面板底部也可以选「扫码连接」或「使用连接链接」。',
+            at([22.6, 85.6, 54.6, 8.6]),
           ),
           '如果两台设备都在身边，也可以在 Mac 的「扫码连接」里复制连接链接，在手机上点「使用连接链接」，粘贴完整内容。',
         ),
@@ -112,6 +121,7 @@ export const link: Manual = {
           shot(
             'link-mobile-actions',
             '从「操作」可以进入手势练习、操控方式和键盘设置。',
+            at([4.2, 42.8, 91.6, 12], [4.2, 58, 91.6, 24.9]),
           ),
         ),
         section(
@@ -121,6 +131,7 @@ export const link: Manual = {
           shot(
             'link-gestures',
             '页面上方会标出当前模式。双指捏合只改变手机看到的画面大小。',
+            at([3.4, 29.6, 93.2, 13.4], [3.4, 87.4, 93.2, 10.8]),
           ),
         ),
         section(
@@ -145,6 +156,7 @@ export const link: Manual = {
           shot(
             'link-files-browse',
             '顶部可以切换「下载」和「桌面」。图中当前目录是「下载」，请先切到需要的目录。',
+            at([1.5, 21.2, 16.6, 8.3]),
           ),
         ),
         section(
@@ -154,13 +166,18 @@ export const link: Manual = {
           shot(
             'link-files-upload',
             '图中开关已打开。只想保存到文件夹时，先把它关掉。',
+            at([91.6, 56.8, 7, 8.4]),
           ),
         ),
         section(
           'check',
           '确认落点，取回文件',
           '打开「传输记录」。找方向为「上传到 Mac」的一行，检查完成状态、实际文件名和目录。同名文件可能会另存。',
-          shot('link-files-history', '先看传输方向，再核对保存位置。'),
+          shot(
+            'link-files-history',
+            '先看传输方向，再核对保存位置。',
+            at([1.5, 76.1, 8.3, 6.5], [35.5, 76.1, 10.7, 6.5]),
+          ),
           '想反向下载时，回到「Mac 文件」，点开文件并选「保存到本机」或「下载到本机」。在手机浏览器的下载列表中找它。',
         ),
       ],
@@ -179,6 +196,7 @@ export const link: Manual = {
           shot(
             'link-mac-guest',
             '第一个时间限制对方最晚什么时候接入，第二个时间限制接通后能用多久。',
+            at([4.4, 37.2, 90.8, 17.2], [4.4, 56.6, 90.8, 17.2]),
           ),
         ),
         section(
@@ -194,6 +212,7 @@ export const link: Manual = {
           shot(
             'link-mac-access',
             '「当前连接」管理正在访问的设备。「已授权」管理可以再次连接的设备。',
+            at([21.6, 12.6, 8.2, 6.2], [37.2, 12.6, 6.8, 6.2]),
           ),
         ),
       ],

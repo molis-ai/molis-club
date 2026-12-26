@@ -50,3 +50,74 @@ export const privacy = {
     },
   ],
 };
+
+type Quote = {
+  /** 第几节（从 1 起） */
+  from: number;
+  /** 从那一节正文里原样摘出的字，一个不改；tests/privacy-table.test.mjs 逐条核对 */
+  text: string;
+};
+
+/**
+ * 标题下的对照表：三列就是标题里的三个问题，每格只摘正文里的原话。
+ * 正文改了，这里要跟着改，否则测试不过。
+ */
+export const privacyTable: {
+  columns: [string, string, string];
+  rows: { name: string; section: number; cells: [Quote[], Quote[], Quote[]] }[];
+} = {
+  columns: ['收下什么', '放在哪', '谁看得见'],
+  rows: [
+    {
+      name: '联系表单',
+      section: 1,
+      cells: [
+        [
+          {
+            from: 1,
+            text: '称呼、邮箱、想聊的方向和内容，以及你是从哪个入口过来的',
+          },
+        ],
+        [{ from: 1, text: '团队的私密收件箱' }],
+        [{ from: 1, text: '不公开展示，也不用于广告' }],
+      ],
+    },
+    {
+      name: '账号',
+      section: 2,
+      cells: [
+        [
+          { from: 2, text: '昵称、头像、已绑定的登录标识和经过哈希处理的密码' },
+          { from: 2, text: '维持登录所需的会话' },
+          { from: 2, text: '租户成员、角色、订阅和席位分配记录' },
+        ],
+        [
+          { from: 4, text: '统一账号由 Molis 中央账号服务管理' },
+          { from: 4, text: '当前账号联调仅使用隔离环境中的合成数据' },
+          { from: 4, text: '保持登录所需的 Cookie 存在你的浏览器里' },
+        ],
+        [
+          { from: 4, text: '我们不出售这些资料，也不使用广告追踪工具' },
+          { from: 2, text: '未开放租户内业务内容共享' },
+        ],
+      ],
+    },
+    {
+      name: '早期留言',
+      section: 3,
+      cells: [
+        [{ from: 3, text: '反馈和显示名' }],
+        [
+          {
+            from: 4,
+            text: '网站资料由本站所用的 Sites 与 Cloudflare 基础设施存储和处理',
+          },
+        ],
+        [
+          { from: 3, text: '对访问本站的人可见' },
+          { from: 3, text: '新站的页面不再展示这些留言' },
+        ],
+      ],
+    },
+  ],
+};

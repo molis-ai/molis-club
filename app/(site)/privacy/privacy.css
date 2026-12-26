@@ -1,23 +1,16 @@
 /* =====================================================================
-   隐私说明：阅读版式。标题偏中，正文一栏约 40rem、行距 2，节号用 Jost 细斜体挂在左两栏。
+   隐私说明：标题问三件事，对照表先答完；正文一栏约 40rem、行距 2，左边是跟着读的各节索引。
    ===================================================================== */
 
-.m-privacy-head,
-.m-privacy-body section {
+.m-privacy-head {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--col-gap);
-}
-.m-privacy-head {
   row-gap: 18px;
-  padding-bottom: clamp(40px, 7vh, 80px);
+  padding-bottom: clamp(32px, 5vh, 52px);
 }
-.m-privacy-head .m-head-meta {
-  grid-row: 1 / span 2;
-}
-.m-privacy-head h1,
-.m-privacy-lead {
-  grid-column: 3 / span 8;
+.m-privacy-head > * {
+  grid-column: 1 / span 10;
 }
 .m-privacy-head h1 {
   font: 300 var(--t-h1) / 1.32 var(--sans);
@@ -30,10 +23,96 @@
   color: var(--ink-2);
 }
 
+/* ---------- 对照表 ---------- */
+.m-privacy-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--white);
+  box-shadow:
+    0 0 0 1px var(--hair),
+    0 30px 60px -48px rgb(var(--shade) / 0.5);
+}
+.m-privacy-table :is(th, td) {
+  padding: 24px clamp(16px, 2vw, 32px);
+  text-align: left;
+  vertical-align: top;
+  font-weight: 400;
+}
+.m-privacy-table thead :is(th, td) {
+  padding-block: 18px 16px;
+  background: var(--paper-2);
+  font: 400 var(--t-h3) / 1.5 var(--sans);
+  letter-spacing: 0.04em;
+}
+.m-privacy-table thead th:first-child {
+  width: 19%;
+}
+.m-privacy-table tbody tr + tr > * {
+  border-top: 1px solid var(--hair);
+}
+.m-privacy-table tbody th {
+  font: 400 17px/1.6 var(--sans);
+}
+.m-privacy-table tbody th a {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+.m-privacy-table tbody th span {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin-block: -5px;
+  border-radius: 12px;
+  background: var(--paper-2);
+  color: var(--ink-2);
+  transition:
+    background-color 0.3s var(--ease),
+    color 0.3s var(--ease);
+}
+.m-privacy-table tbody th a:hover span {
+  background: var(--ink);
+  color: var(--paper);
+}
+.m-privacy-table tbody td p {
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--ink-2);
+}
+.m-privacy-table tbody td p + p {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--hair-2);
+}
+
+/* ---------- 正文 ---------- */
 .m-privacy-body {
-  padding-bottom: var(--section-bottom);
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--col-gap);
+  padding-block: clamp(48px, 9vh, 96px) var(--section-bottom);
+}
+.m-privacy-index {
+  position: sticky;
+  top: calc(var(--header) + 28px);
+  grid-column: 1 / span 3;
+  align-self: start;
+  max-width: 250px;
+  margin-top: clamp(18px, 3vh, 34px);
+  margin-left: -14px;
+}
+.m-privacy-body > div {
+  grid-column: 4 / span 8;
 }
 .m-privacy-body section {
+  display: grid;
+  grid-template-columns: 72px minmax(0, var(--read));
   padding-block: clamp(28px, 5vh, 48px);
   border-top: 1px solid var(--hair);
 }
@@ -41,44 +120,102 @@
   border-top-color: var(--ink);
 }
 .m-privacy-body section > * {
-  grid-column: 3 / span 8;
-  max-width: var(--read);
+  grid-column: 2;
 }
 .m-privacy-body h2 {
   margin-bottom: 0.7em;
   font: 400 var(--t-h3) / 1.6 var(--sans);
   letter-spacing: 0.04em;
 }
-/* 节号在左两栏，和小标题同一行 */
+/* 节号挂在正文左边，和小标题同一行 */
 .m-privacy-body section > .m-privacy-no {
-  grid-column: 1 / span 2;
+  grid-column: 1;
   grid-row: 1;
   padding-top: 0.45em;
   font: italic 400 14px/1.6 var(--latin);
   letter-spacing: 0;
   color: var(--accent-ink);
 }
-.m-privacy-body p {
+.m-privacy-body section p {
   font-size: var(--t-read);
   line-height: 2;
   color: var(--ink);
 }
-.m-privacy-body p + p {
+.m-privacy-body section p + p {
   margin-top: 0.9em;
 }
 
-@media (max-width: 900px) {
-  .m-privacy-head .m-head-meta,
-  .m-privacy-head h1,
-  .m-privacy-lead,
-  .m-privacy-body section > * {
+@media (max-width: 1000px) {
+  .m-privacy-index {
+    display: none;
+  }
+  .m-privacy-body > div {
     grid-column: 1 / -1;
   }
-  .m-privacy-head .m-head-meta {
+}
+/* 窄屏：一项一张，三个问题竖着答 */
+@media (max-width: 760px) {
+  .m-privacy-head > * {
+    grid-column: 1 / -1;
+  }
+  .m-privacy-table,
+  .m-privacy-table tbody,
+  .m-privacy-table tr,
+  .m-privacy-table tbody :is(th, td) {
+    display: block;
+  }
+  .m-privacy-table {
+    overflow: visible;
+    background: none;
+    box-shadow: none;
+  }
+  .m-privacy-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .m-privacy-table tbody {
+    display: grid;
+    gap: 14px;
+  }
+  .m-privacy-table tbody tr {
+    padding: 20px;
+    border-radius: 20px;
+    background: var(--white);
+    box-shadow: 0 0 0 1px var(--hair);
+  }
+  .m-privacy-table tbody tr > :is(th, td) {
+    padding: 0;
+    border: 0;
+  }
+  .m-privacy-table tbody tr > td {
+    display: grid;
+    grid-template-columns: 5.2em minmax(0, 1fr);
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--hair);
+  }
+  .m-privacy-table tbody td::before {
+    content: attr(data-label);
+    grid-row: 1 / span 4;
+    font-size: 13px;
+    line-height: 27px;
+    color: var(--mute);
+  }
+  .m-privacy-table tbody td p {
+    grid-column: 2;
+  }
+  .m-privacy-body section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .m-privacy-body section > *,
+  .m-privacy-body section > .m-privacy-no {
+    grid-column: 1;
     grid-row: auto;
   }
   .m-privacy-body section > .m-privacy-no {
-    grid-row: auto;
     padding-top: 0;
   }
 }
@@ -88,6 +225,7 @@
     border-top-color: #000;
   }
   .m-privacy-head,
+  .m-privacy-body,
   .m-privacy-body section {
     display: block;
   }
@@ -97,7 +235,26 @@
   .m-privacy-head h1 {
     font-size: 22pt;
   }
-  .m-privacy-body p {
+  .m-privacy-table {
+    border-radius: 0;
+    border-block: 1px solid #000;
+    box-shadow: none;
+    break-inside: avoid;
+  }
+  .m-privacy-table :is(th, td),
+  .m-privacy-table thead :is(th, td) {
+    padding: 7pt 8pt;
+    background: none;
+  }
+  .m-privacy-table tbody th span {
+    display: none;
+  }
+  .m-privacy-table tbody td p {
+    font-size: 9.5pt;
+    line-height: 1.6;
+    color: #000;
+  }
+  .m-privacy-body section p {
     font-size: 11pt;
     line-height: 1.9;
     color: #000;

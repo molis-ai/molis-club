@@ -1,290 +1,420 @@
-// Molis Tool 页（2026-11-02 改成 Work 页第三轮的形态）：一块 Mac 屏幕从头到尾不离场，屏幕上过完周五一天（早上、午后、傍晚）。
-// 四屏按读者的问题排：是什么（首屏翻译一句）→ 怎么用（4.2 开头那三件小事，做完收进「接续」，回来接着做）
-// → 为什么不用我现在的（以前要换应用、搬材料；现在从你正在处理的内容开始）→ 怎么开始（一封信）。
-// 标了「原句」的取自 docs/studio-intro.md 4.2（toolQuoted 由 tests/site-copy.test.mjs 逐句核对）；
-// 屏幕里的网页、笔记、报价、邮件、文件、时间都是示例数据，界面都是示意。
+// Molis Tool 页（2026-12-25 按同系列的统一风格重做，方案见 specs/tool-rebuild/）。
+// 动作名取自 molis-tool 的 plugins/*/capability.mjs；「裁切」「压缩」沿用统一原型的叫法。
+// 信、花苗、价钱、人名都是虚构的。需要 AI 的动作用写好的结果，页面上标「示意」；
+// 统计、合计、裁切、压缩、CSV 在访客的浏览器里真的算。
 
 import { products } from './products';
 
-const tool = products.tool;
-const [small, chain, later] = tool.sections;
-/** 4.2 开头那句原句，按分号拆成三件事（拼回去一字不差） */
-const [readText, getPdf, seeEvent] = tool.opening[0]
-  .replace(/。$/, '')
-  .split('；');
-/** 4.2 第三段原句的两句：前一句是第三屏的标题，后一句贴在第三屏第一拍旁边 */
-const [startFrom, findNext] = tool.opening[2].split(/(?<=。)/);
-
-/** Mac 桌面的壁纸：莫奈的伦敦，早上、午后、傍晚三张（负责人 2026-10-24 选） */
-export type Wall = 'morning' | 'noon' | 'dusk';
-
-export type ToolBeatId = 'u1' | 'u2' | 'u3' | 'u4' | 'c1' | 'c2' | 'c3';
-
 export const toolHero = {
-  form: tool.form,
-  stage: tool.stage,
-  title: tool.headline,
-  what: tool.what,
+  name: products.tool.name,
+  line: '光标在哪里，软件就在哪里。',
   go: '关注 Molis Tool 的进展',
-  /** 首屏右边：整页都能选中（键盘、触屏用按钮代选） */
-  hint: '这一页上的任意一句话，都可以选中。',
-  pick: '选中上面这句',
-  label:
-    '界面示意：一块 Mac 屏幕。在网页上选中一句英文，选区末端出现翻译、解释、记下三个动作；点翻译，译文和出处出现在旁边。往下是同一块屏幕上的一天：清理一段文字、从 PDF 里取出几页、把活动整理成日程草稿收进「接续」，再把三行报价整理成表格、排序，最后装上一个插件。',
+  state: '还在开发，没有公开的安装包。',
+  /** 画里的东西，编号和 public/site/tool/*-map.png 对应 */
+  things: {
+    1: '花和水罐',
+    2: '茶杯',
+    3: '几本书',
+    4: '一封信',
+    5: '一张明信片',
+    6: '账本',
+    7: '录音机',
+    8: '花苗',
+    9: '剪刀',
+    10: '洒水壶',
+    11: '眼镜',
+    12: '平板',
+    13: '台灯',
+  } as Record<number, string>,
+  painting: '一幅油画：窗边的桌子上有花、茶杯、书和一封信，窗外是花园。',
+  touch: '画里的东西',
 };
 
-/** 怎么用：三件小事各一拍，第四拍是收进「接续」的东西回来还在 */
-export const toolUse = {
-  /** 原句 */
-  title: small.title,
-  notes: {
-    u1: readText,
-    u2: getPdf,
-    u3: seeEvent,
-    /** 原句 */
-    u4: later.title,
-  } satisfies Partial<Record<ToolBeatId, string>>,
-  /** 原句：日程草稿还在打磨，挂在那一拍的标注下面 */
-  wip: chain.paragraphs[1],
-};
-
-/** 为什么不用我现在的：以前那条路（换应用、搬材料、找功能、带回来），和现在从内容开始的三拍 */
-export const toolWhy = {
-  /** 原句 */
-  title: startFrom,
-  before: {
-    label: '以前',
-    /** 把三行报价变成表格，以前要走的四步（和下面那句原句是同一件事） */
-    steps: [
-      { app: 'sheet', text: '打开「表格」' },
-      { app: 'notes', text: '复制三行，贴进表格' },
-      { app: 'sheet', text: '在「数据」里找「分列…」' },
-      { app: 'notes', text: '把表格贴回笔记' },
-    ] as { app: 'sheet' | 'notes'; text: string }[],
-    /** 原句 */
-    text: tool.opening[1],
-  },
-  notes: {
-    /** 原句 */
-    c1: findNext,
-    /** 原句 */
-    c2: chain.title,
-    /** Folio 版，出自 molis-tool 插件协议 */
-    c3: '登记一次，处处可用。',
-  } satisfies Partial<Record<ToolBeatId, string>>,
-  /** 原句：收尾那一行 */
-  coda: later.paragraphs[1],
-};
-
-/** 第三屏最后一拍：访客能亲手拨的插件开关（关上以后各处入口一起收起，做好的字幕还在） */
-export const toolPlug = {
-  name: '生成字幕',
-  spec: '音频、视频 → 带时间的文字 · 本机',
-  you: '你',
-};
-
-/** 怎么开始：一封信 */
-export const toolEnd = {
-  /** 原句 */
-  belief: tool.fit,
-  /** 原句 */
-  text: tool.progress[1],
-  work: '看看 Molis Work',
-  ask: {
-    from: '来自 Molis 团队',
-    question: '还在开发中，要不要先关注进展？',
-  },
-  /** 原句 */
-  own: small.paragraphs[1],
-};
-
-/** 屏幕里的东西：都是示例数据 */
-export const toolDesk = {
-  foot: '界面示意 · 示例数据',
-  wip: '正在打磨',
-  apps: {
-    browser: '浏览器',
-    notes: '笔记',
-    finder: '文件',
-    mail: '邮件',
-  },
-  menus: {
-    browser: ['文件', '编辑', '显示', '历史记录', '书签'],
-    notes: ['文件', '编辑', '格式', '显示', '窗口'],
-    finder: ['文件', '编辑', '显示', '前往', '窗口'],
-    mail: ['文件', '编辑', '显示', '邮箱', '信息'],
-  },
-  /** 首屏：早上读一篇英文网页，划出一句，翻译出现在旁边 */
-  page: {
-    url: 'notes.example.com/switching-cost',
-    heading: 'Why switching tasks is tiring',
-    intro: 'Researchers have a name for it.',
-    select: 'Attention residue: part of your mind stays on the last task',
-    rest: ' even after you move on.',
-    more: 'It fades with time, but every switch adds a little more. A day of small detours leaves less room for the work in front of you.',
-    heading2: 'What helps',
-    text2:
-      'Finish small things where they start. Keep the rest within reach, so picking it up later costs less.',
-    chips: ['翻译', '解释', '记下'],
-    card: '翻译',
-    result: '注意力残留：一部分心思还停在上一件事上，哪怕你已经换到下一件。',
-    source: 'notes.example.com · 第 2 段',
-    copy: '复制',
-  },
-  notes: {
-    list: [
-      ['周会', '09:10'],
-      ['三家报价', '08:52'],
-      ['读书摘记', '周一'],
-    ],
-    meet: {
-      title: '周会',
-      meta: '10月23日 周五 09:10',
-      before: '从群里转来的通知：',
-      /** 格式乱掉的一句：片段之间多出来的空格，清理时收拢 */
-      messy: ['会议改到', '周四', '下午三点，', '地点：', '二楼小会议室'],
-      after: '记得带上季度的数字。',
-      chips: ['清理格式', '翻译', '复制纯文本'],
-      done: '已清理 · 本机',
-    },
-    quote: {
-      title: '三家报价',
-      meta: '10月23日 周五 08:52',
-      lines: ['甲：2.40 元 × 5000', '乙：2.15 元 × 5000', '丙：2.60 元 × 3000'],
-      chips: ['整理成表格', '复制纯文本'],
-      head: ['供应商', '单价（元）', '数量'],
-      rows: [
-        ['甲', '2.40', '5000'],
-        ['乙', '2.15', '5000'],
-        ['丙', '2.60', '3000'],
-      ],
-      /** 排序以后每一行挪几格（按单价从低到高：乙、甲、丙） */
-      moves: [1, -1, 0],
-      next: ['按单价排序', '导出 CSV'],
-      done: '已排序 · 本机',
-    },
-  },
-  finder: {
-    folder: '下载',
-    files: [
-      { name: '报价.pdf', kind: 'PDF' },
-      { name: '封面.png', kind: 'PNG' },
-      { name: '合同.docx', kind: 'DOCX' },
-      { name: '访谈.m4a', kind: 'M4A' },
-    ],
-    pdf: {
-      chips: ['取出几页', '压缩'],
-      card: '取出几页',
-      /** 报价.pdf 的六页：每页一个小标题（缩略图里的样子） */
-      pages: ['报价单', '一、印刷', '二、装订', '三、运输', '付款方式', '附：纸样'],
-      picked: [1, 2, 3],
-      range: '第 2–4 页 · 3 页',
-      cancel: '取消',
-      save: '另存一份',
-      copy: '报价（第 2–4 页）.pdf',
-      done: '已另存 · 原件不动',
-    },
-    srt: '访谈.srt',
-    audioChips: ['转换格式'],
-  },
-  mail: {
-    from: '滨江社区',
-    subject: '秋日市集，这周日开市',
-    to: '收件人：我',
-    hello: '大家好：',
-    select: '10 月 25 日（周日）下午两点',
-    rest: '，秋日市集在滨江公园东门草坪开市。',
-    tail: '带上自己的杯子；有手作、旧书和一支乐队。',
-    chips: ['整理成日程', '翻译'],
-    card: '日程草稿',
-    fields: [
-      ['标题', '秋日市集'],
-      ['时间', '10/25 周日 14:00'],
-      ['地点', '滨江公园东门草坪'],
-    ],
-    cancel: '取消',
-    stow: '收进接续',
-  },
-  later: {
-    title: '接续',
-    tabs: ['全部', '需要你', '进行中', '可取', '草稿', '材料'],
-    rows: [
-      { name: '秋日市集 · 日程草稿', meta: '来自邮件 · 18:40', state: '等你确认' },
-      { name: '会议改到周四下午三点…', meta: '来自笔记 · 09:12', state: '已清理' },
-      { name: '报价（第 2–4 页）.pdf', meta: '来自文件 · 14:30', state: '副本' },
-    ],
-    confirm: '确认',
-    edit: '改一下',
-    /** 访客在这一页用过动作条的话，排在最上面（只在当前标签页的内存里） */
-    mine: '刚才',
-    mineFrom: '来自这一页',
-  },
-  /** ⌥⌘空格 叫出的命令条 */
-  command: {
-    keys: '⌥⌘ Space',
-    query: '字幕',
-    hit: '访谈.m4a → 带时间的文字',
-    where: '本机',
-  },
-};
-
-/** 页面上用到的 4.2 原句（tests/site-copy.test.mjs 逐句核对） */
-export const toolQuoted = [
-  toolHero.title,
-  toolHero.what,
-  readText,
-  getPdf,
-  seeEvent,
-  toolUse.title,
-  toolUse.notes.u4,
-  toolUse.wip,
-  toolWhy.title,
-  toolWhy.before.text,
-  toolWhy.notes.c1,
-  toolWhy.notes.c2,
-  toolWhy.coda,
-  toolEnd.belief,
-  toolEnd.text,
-  toolEnd.own,
-];
-
-export const selectTry = {
-  label: '对选中的文字可以做的事（示意）',
-  actions: {
-    calendar: '整理成日程',
-    translate: '翻译',
-    table: '整理成表格',
-    clean: '清理格式',
-    count: '数一数',
-    plain: '复制纯文本',
-  },
+export const toolMark = {
+  sketch: '示意',
   local: '本机',
-  ai: 'AI',
-  close: '收起',
-  idle: '本机的动作是真的，标 AI 的是示意。',
-  results: {
-    count: (n: number) => `这段有 ${n} 个字。`,
-    clean: (text: string) => `清理后：${text}`,
-    plain: '已复制为纯文本，格式都去掉了。',
-    plainFailed: '浏览器没让复制，选中的文字还在。',
-    table: (rows: number) =>
-      `整理成了一张 ${rows} 行的表，可以接着比较或导出。`,
-    tableEmpty: '没找到能对齐的数字，这段先不整理成表。',
-    calendar: (when: string) =>
-      `示意：整理出一份日程草稿（时间：${when}），加入日历前由你确认。`,
-    translate:
-      '示意：在 Molis Tool 里，这里会用你配置的 AI 服务翻译，结果带着来源回到原处。',
-    translateSample: '示意：带上自己的杯子。有手作、旧书和一支乐队。',
-  },
 };
 
-/** 当前进展：摘自 4.2「当前进展」原句。页面上只用最后一句（收尾那封信）；「已有 / 还没有」负责人 2026-10-24 拿掉了 */
-export const toolProgress = {
-  have: [
-    'Molis Tool 已有 Mac 开发版本，以及文字、文件、PDF、表格等本机处理能力。',
+/** 贯穿全页的那封信：英文原文，和写好的译文 */
+export const letter = {
+  app: '邮件',
+  subject: ['Saturday swap: what to bring', '周六花苗交换会：带些什么'],
+  from: 'Nora',
+  time: '今天 09:12',
+  hello: ['Hi Lin,', '林，你好：'],
+  paragraphs: [
+    [
+      [
+        'Could you bring the seedlings to the plant swap on Saturday at ten?',
+        '周六十点的交换会，你能把花苗带来吗？',
+      ],
+      [
+        'The south gate opens at nine, so there is time to unload.',
+        '南门九点就开，来得及卸货。',
+      ],
+    ],
+    [
+      [
+        'Here is what people asked for so far:',
+        '到现在为止，大家想要的有这些：',
+      ],
+    ],
   ],
-  notYet: [
-    '跨应用交互、真实 AI 和系统服务仍在整合与验证，尚未公开提供安装包。',
-    '它按独立产品推进，也计划成为 Molis Work 的基础能力，具体接入范围与时间尚未确定。',
+  rows: [
+    { en: 'Tomato', zh: '番茄', pots: 12, price: 4.5 },
+    { en: 'Basil', zh: '罗勒', pots: 8, price: 3 },
+    { en: 'Mint', zh: '薄荷', pots: 6, price: 2.5 },
+    { en: 'Strawberry', zh: '草莓', pots: 10, price: 5 },
   ],
+  closing: [
+    'Let me know the total, and whether you need a hand carrying them.',
+    '告诉我一共多少钱，搬的时候要不要人搭把手。',
+  ],
+} as const;
+
+/** 停在一个词上时的译文 */
+export const words: Record<string, string> = {
+  saturday: '周六',
+  swap: '交换；交换会',
+  what: '什么',
+  to: '去；到',
+  bring: '带来',
+  hi: '你好',
+  could: '能不能',
+  you: '你',
+  the: '这、那（特指）',
+  seedlings: '花苗，幼苗',
+  plant: '植物',
+  on: '在……那天',
+  at: '在',
+  ten: '十点',
+  south: '南面的',
+  gate: '大门',
+  opens: '打开',
+  nine: '九点',
+  so: '所以',
+  there: '（表示有）',
+  is: '是',
+  time: '时间',
+  unload: '卸货',
+  here: '这里',
+  people: '大家',
+  asked: '要了；请求',
+  for: '为了',
+  far: '远；so far 到目前为止',
+  tomato: '番茄',
+  basil: '罗勒',
+  mint: '薄荷',
+  strawberry: '草莓',
+  let: '让',
+  me: '我',
+  know: '知道',
+  total: '总数',
+  and: '和',
+  whether: '是否',
+  need: '需要',
+  a: '一个',
+  hand: '帮手；手',
+  carrying: '搬运',
+  them: '它们',
+};
+
+export const toolReach = {
+  title: '它认得出你指的是什么。',
+  more: '从一个词到整张桌面，一级一级往外扩。',
+  /** 范围阶梯，从小到大 */
+  rungs: ['1 个词', '1 句英文', '这一段', '整封邮件', '整张桌面'],
+  /** 这一段里能摘出来的事 */
+  found: [
+    ['要做', '周六十点，把花苗带到交换会'],
+    ['留意', '南门九点就开，来得及卸货'],
+  ],
+  range: '范围',
+  wider: '扩大',
+  tighter: '缩小',
+  label:
+    '界面示意：桌上开着一封英文信。取景框从一个词扩到一句、一段、整封信，最后框住整张桌面，每一级能做的事都不一样。',
+};
+
+export const toolErrand = {
+  title: '一封信，从读到写好回信。',
+  more: '上一步的结果就是下一步的材料，原来那封信一个字没动。',
+  /** 做完以后，标题换成量出来的数 */
+  walked: (px: number) => `从读信到写好回信，光标只走了 ${px} 像素。`,
+  stayed: '从读信到写好回信，没有离开过这封信。',
+  tapped: (times: number) => `从读信到写好回信，只点了 ${times} 下。`,
+  whole: '整封邮件',
+  next: '接下来',
+  steps: {
+    translate: { title: '翻译', act: '翻译' },
+    table: { title: '提取文档表格', act: '提取文档表格' },
+    sum: { title: '合计表格数值', act: '合计表格数值' },
+    reply: { title: '起草回复', act: '起草回复' },
+    english: { title: '翻译', act: '翻译成英文' },
+    put: { title: '', act: '放进回复' },
+  },
+  columns: ['花苗', '盆', '单价', '小计'],
+  total: '合计',
+  csv: '存为 CSV',
+  csvName: '花苗交换会.csv',
+  copy: '复制',
+  copied: '已复制',
+  reply: (pots: number, sum: string) => ({
+    zh: ['Nora，你好：', `周六十点我过来，${pots} 盆都带上，一共 ${sum} 元。`],
+    en: [
+      'Hi Nora,',
+      `See you on Saturday at ten. I will bring all ${pots} pots, ${sum} in total.`,
+    ],
+  }),
+  /** 回信里留给人定的那一句 */
+  hands: [
+    {
+      zh: '搬的时候，想请一个人搭把手。',
+      en: 'I could use a hand carrying them.',
+    },
+    {
+      zh: '搬得动，不用人帮忙。',
+      en: 'I can carry them myself, no help needed.',
+    },
+  ],
+  pick: '换一句',
+  replyTo: '回复 Nora',
+  sent: '还没有发送',
+  label:
+    '界面示意：同一封英文信，依次翻译、提取表格、合计、起草回复、译成英文，最后放进回复框。每一步的结果都留着，可以点回去。',
+};
+
+/** 第四幕：同一张桌子上的五样东西 */
+export const toolDesk = {
+  title: '换一样东西，换一组动作。',
+  more: '信、账本、明信片、录音和网页，都摊在同一张桌子上。',
+  painting:
+    '俯看同一张桌子：信、账本、明信片、录音机和开着网页的平板，摊在晨光里。',
+};
+
+/** 停在这几样东西上，读到的是里面的内容 */
+export const toolGoods = {
+  4: { kind: '文字', name: '一封信' },
+  5: { kind: '图片', name: '明信片' },
+  6: { kind: '表格', name: '账本' },
+  7: { kind: '录音', name: '窗外' },
+  12: { kind: '网页', name: '剩余名额' },
+} as const;
+
+export const goods = {
+  decide: {
+    lines: [
+      ['定了', '周六十点交换会，南门九点开'],
+      ['要做', '带四样花苗，一共 36 盆'],
+      ['要回', '一共多少钱，要不要人帮忙搬'],
+    ],
+    note: '原信没有写的，不替你补。',
+  },
+  crop: {
+    drag: '四个角都能拖',
+    corners: ['左上角', '右上角', '左下角', '右下角'],
+    pixels: '像素',
+  },
+  compress: { quality: '画质' },
+  ledger: {
+    head: ['月份', '花掉', '收回'],
+    rows: [
+      ['四月', 86, 40],
+      ['五月', 52.5, 138],
+      ['六月', 31, 164.5],
+      ['七月', 18, 96],
+      ['八月', 24, 72],
+    ] as [string, number, number][],
+    picked: (cells: number) => `选中 ${cells} 格`,
+    sum: '合计',
+    average: '平均',
+    chart: '每月收回（元）',
+    label: '账本。拖过几格，就算那几格；方向键移动，按住 Shift 扩选。',
+  },
+  clip: {
+    play: '播放',
+    stop: '停下',
+    from: '起点',
+    to: '终点',
+    seconds: '秒',
+    label: '波形',
+  },
+  watch: {
+    site: 'plant-swap.example',
+    now: '剩余名额',
+    count: 12,
+    when: ['剩余名额少于', '时提醒我'],
+    every: '每 30 分钟看一次，只读这一块。',
+    fewer: '减一个',
+    more: '加一个',
+    start: '开始关注',
+    on: '关注中',
+    pause: '暂停',
+  },
+} as const;
+
+/** 第五幕：收起来，回头再接 */
+export const toolResume = {
+  title: '先收起来，有事它叫你。',
+  more: '刚才做过的，也都在菜单栏里留着。',
+  painting: '窗边的几盆花苗，旁边是录音机和洒水壶。',
+  bar: {
+    app: '备忘录',
+    browser: '浏览器',
+    menus: ['文件', '编辑', '格式', '显示'],
+    /** 每看一次，过去半小时 */
+    clocks: ['10:54', '11:24', '11:54', '12:24', '12:54', '13:24', '13:54'],
+    day: '周四',
+    open: '打开接续',
+    close: '收起接续',
+  },
+  note: {
+    title: '周六带去',
+    label: '便签，可以接着写',
+    text: '番茄 12 盆，罗勒 8 盆，\n薄荷 6 盆，草莓 10 盆。\n纸箱要三个，',
+  },
+  /** 被看着的那个网页 */
+  page: {
+    title: '周六花苗交换会 · 报名',
+    line: '南门进。九点布置，十点开始换。',
+    count: '剩余名额',
+  },
+  asked: (below: number) => `少于 ${below} 位时提醒我`,
+  panel: {
+    title: '接续',
+    recent: '刚才',
+    go: '回到网页',
+    later: '稍后',
+    back: '回到那里',
+  },
+  /** 余位一格一格往下掉 */
+  counts: [12, 9, 7, 5, 3, 1, 0] as number[],
+  now: (n: number) => `剩余名额 ${n}`,
+  hit: (n: number) => `只剩 ${n} 位了`,
+  why: (below: number, was: number) =>
+    `你说过，少于 ${below} 位就叫你。原来有 ${was} 位`,
+} as const;
+
+/** 第六幕：装上「计算与换算」，三个软件里一起多出来。动作名取自能力包 */
+export const toolPlug = {
+  title: '开关一开，邮件、网页、便签都会算。',
+  more: '伦敦的时间、英寸、算式，当场换算好。关掉就一起收走。',
+  painting: '傍晚的同一张桌子，桌上有一盏台灯。',
+  name: '计算与换算',
+  mail: {
+    app: '邮件',
+    from: 'Nora',
+    before: 'Quick call on ',
+    sum: 'Thu 20 May, 14:00 London time',
+    after: '?',
+    act: '换算时区',
+  },
+  web: {
+    app: 'crate-shop.example',
+    title: 'Wooden crate',
+    before: 'Inside width ',
+    sum: '18 in',
+    act: '换算单位',
+  },
+  note: {
+    app: '便签',
+    before: '一共 ',
+    sum: '12 × 4.5 + 8 × 3 + 6 × 2.5 + 10 × 5',
+    after: ' 元',
+    act: '计算算式',
+  },
+  /** 没装的时候，那里本来就有的 */
+  had: { bar: '翻译', menu: ['拷贝', '查询'] },
+  beijing: (time: string) => `北京时间 5 月 20 日 周四 ${time}`,
+} as const;
+
+/** 信里那张清单的译文 */
+export const listZh = letter.rows
+  .map((row) => `${row.zh} ${row.pots} 盆，每盆 ${row.price} 元`)
+  .join('；');
+
+/** 写好的译文：整句、整封，和页面自己的标题 */
+export function translationOf(text: string): string | null {
+  const own = ownWords[text];
+  if (own) return own;
+  if (/^[a-z]+$/i.test(text)) return words[text.toLowerCase()] ?? null;
+  const all = [
+    [...letter.subject],
+    [...letter.hello],
+    ...letter.paragraphs.flatMap((lines) => lines.map((line) => [...line])),
+    [letter.rows.at(-1)!.en, `${listZh}。`],
+    [...letter.closing],
+  ];
+  const said = all.filter(([en]) => text.includes(en!));
+  if (said.length) return said.map(([, zh]) => zh).join('');
+  // 只选了半句，就译它所在的那一句
+  return all.find(([en]) => text.length > 5 && en!.includes(text))?.[1] ?? null;
+}
+
+export const toolEnd = {
+  title: '停在哪，就在哪做完。',
+  painting: '夜里，桌上的灯还亮着，窗外的花园暗下来了。',
+  facts: [
+    ['现在', '有 Mac 开发版本，还没有公开提供安装包'],
+    ['开发版里能用的', '文字、文件、PDF、表格，都在本机处理'],
+    ['还在试的', '跨应用使用，接上真实的 AI 和系统服务'],
+    [
+      '往后',
+      '先单独做好，也计划成为 Molis Work 的基础能力。接哪些、什么时候接，还没有定',
+    ],
+  ],
+  note: '页面上的界面是设计稿，内容是虚构的。标「本机」的，当场在你的浏览器里算；标「示意」的，是写好的样子。',
+};
+
+/** 动作条、卡片上的字 */
+export const toolBar = {
+  region: '对这一块可以做的事（示意）',
+  piece: '图片的一块',
+  table: '表格 · 4 行 3 列',
+  word: '1 个词',
+  picked: '选中',
+  english: '1 句英文',
+  sentence: (n: number) => `1 句 · ${n} 字`,
+  chars: (n: number) => `${n} 字`,
+  close: '收起',
+  back: '看上一份',
+  forward: '看下一份',
+  save: '存储…',
+  copy: '复制',
+  copied: '已复制',
+  copyFailed: '没能复制',
+  put: '放回原处',
+  undo: '撤销',
+  original: '画',
+  actions: {
+    translate: '翻译',
+    tally: '统计文字',
+    tidy: '整理空白',
+    crop: '裁切',
+    compress: '压缩',
+    convert: '转换图片',
+    explain: '解释词句',
+    table: '提取文档表格',
+    sum: '合计表格数值',
+    csv: '生成 CSV 副本',
+    decide: '提取决定与待办',
+    chart: '绘制图表',
+    clip: '截取音频片段',
+    watch: '关注这块',
+    calc: '计算算式',
+    reply: '起草回复',
+  },
+  tally: ['字符', '非空白字符', '词', '行'],
+};
+
+/** 页面自己的标题，也能翻译、能放回原处 */
+export const ownWords: Record<string, string> = {
+  [toolHero.line]: 'Where the cursor is, the software is.',
+  [toolReach.title]: 'It knows what you are pointing at.',
+  [toolReach.more]: 'From one word to the whole desk, one step at a time.',
+  [toolErrand.title]: 'One letter, from reading to reply.',
+  [toolDesk.title]: 'Another thing, another set of actions.',
+  [toolResume.title]: 'Put it away. It calls you when it matters.',
+  [toolPlug.title]: 'One switch, and mail, web and notes can all do the math.',
+  [toolEnd.title]: 'Where you stop is where it gets done.',
 };

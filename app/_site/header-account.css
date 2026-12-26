@@ -31,9 +31,10 @@
 .m-header-account-menu summary::-webkit-details-marker {
   display: none;
 }
-.m-header-account-menu summary:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
+.m-header .m-header-account-menu summary:focus-visible {
+  outline: 1.5px solid currentColor;
+  outline-offset: -3px;
+  border-radius: 50%;
 }
 .m-header-account-menu img,
 .m-header-account-initial {
@@ -50,13 +51,45 @@
   font-size: 14px;
 }
 .m-header-account-panel.m-drop-panel {
+  top: calc(100% + 12px);
   left: auto;
   right: 0;
   translate: none;
-  width: 184px;
-  min-width: 0;
+  width: 192px;
   max-width: calc(100vw - 32px);
   padding: 8px;
+  transform-origin: calc(100% - 22px) 0;
+  animation: m-account-open 0.26s var(--ease) both;
+}
+/* 小角和两个下拉的一样，指着头像 */
+.m-header-account-panel.m-drop-panel::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  right: 15px;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--white);
+  box-shadow: -1px -1px 0 rgb(27 26 24 / 0.06);
+  transform: rotate(45deg);
+}
+.m-header-account-menu[data-away] .m-header-account-panel {
+  opacity: 0;
+  scale: 0.97;
+  translate: 0 -8px;
+  animation: none;
+  transition:
+    opacity 0.14s ease-in,
+    scale 0.14s ease-in,
+    translate 0.14s ease-in;
+}
+@keyframes m-account-open {
+  from {
+    opacity: 0;
+    scale: 0.97;
+    translate: 0 -8px;
+  }
 }
 .m-header-account-panel.m-drop-panel a,
 .m-header-account-panel.m-drop-panel button {
@@ -68,12 +101,12 @@
   padding: 10px 12px;
   text-align: left;
   border: 0;
-  border-radius: var(--r-inset);
+  border-radius: 13px;
   background: transparent;
   color: var(--ink);
   font: 400 14px/1.5 var(--sans);
   cursor: pointer;
-  transition: background-color 0.25s;
+  transition: background-color 0.2s linear;
 }
 .m-header-account-panel.m-drop-panel a:hover,
 .m-header-account-panel.m-drop-panel button:hover {
@@ -89,4 +122,17 @@
   padding: 8px 12px;
   font-size: 12px;
   color: var(--mute);
+}
+@media (max-width: 960px) {
+  /* 没登录时这里没有东西，登录入口在菜单底部。弹窗仍挂在这个容器里，不能 display: none */
+  .m-header-account:not(:has(.m-header-account-menu)) {
+    flex-basis: 0;
+    width: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .m-header-account-panel.m-drop-panel {
+    animation: none;
+    transition: none;
+  }
 }

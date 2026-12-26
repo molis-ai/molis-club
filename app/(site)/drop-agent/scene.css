@@ -1,0 +1,188 @@
+/* ---------- 画和舞台 ----------
+   五屏的底图都是同一间画室，见 specs/drop-agent-rebuild/unify。每张画有自己的单位尺寸，宽是 --n。
+   原件和副本的位置写成 --x --y --w，和 painter/views.json 里的数字一一对应，改一处要改两处。 */
+@property --u {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 1px;
+}
+.dp {
+  --desk-ink: #474a59;
+  --mist: #66709e;
+  --slate: #5f78b0;
+  --blue: #4f7da3;
+  --ochre: #9a7434;
+  --plum: #8a68a9;
+  --clay: #a8694f;
+  --panel: #fcfcfb;
+  --side: #f5f5f4;
+  --edge: #e8e8e6;
+  --text: #292a2e;
+  --soft: #6c6d75;
+  --cast: 40 32 24;
+  --win:
+    0 0 0 0.5px rgb(40 32 20 / 0.28), 0 30px 70px rgb(28 22 14 / 0.34),
+    0 8px 20px rgb(28 22 14 / 0.18);
+}
+.dp [data-tone='slate'] {
+  color: var(--slate);
+}
+.dp [data-tone='blue'] {
+  color: var(--blue);
+}
+.dp [data-tone='ochre'] {
+  color: var(--ochre);
+}
+.dp [data-tone='plum'] {
+  color: var(--plum);
+}
+.dp [data-tone='clay'] {
+  color: var(--clay);
+}
+.dp > section {
+  padding-top: 112px;
+}
+.dp .mx-act {
+  font-size: clamp(23px, 1.81vw, 26px);
+}
+.dp-hold {
+  container-type: inline-size;
+  margin-top: 26px;
+}
+.dp-scene {
+  --n: 1300;
+  --u: calc(100cqw / var(--n));
+  position: relative;
+  overflow: hidden;
+  height: calc(620 * var(--u));
+  border-radius: 8px;
+  background: var(--ground) var(--art) top / 100% auto no-repeat;
+  color: var(--text);
+}
+.dp-scene .mx-sample {
+  right: 16px;
+  bottom: 13px;
+  letter-spacing: 0.06em;
+  color: #fff;
+  text-shadow: 0 1px 5px rgb(0 0 0 / 0.5);
+}
+.dp-desk {
+  --art: url('/site/drop-agent/morning.webp');
+  --ground: #8c7867;
+}
+.dp-turn {
+  --art: url('/site/drop-agent/forenoon.webp');
+  --ground: #968472;
+}
+.dp-trio {
+  --art: url('/site/drop-agent/noon.webp');
+  --ground: #968472;
+}
+.dp-stage {
+  --art: url('/site/drop-agent/dusk.webp');
+  --ground: #8d5f4f;
+}
+.dp-night {
+  --art: url('/site/drop-agent/night.webp');
+  --ground: #4b4a63;
+  height: calc(560 * var(--u));
+}
+
+/* 放进画里的纸。盖上画里同一块白纸的光，窗影就落在它身上。 */
+.dp-spot {
+  position: absolute;
+  left: calc(var(--x) * var(--u));
+  top: calc(var(--y) * var(--u));
+  width: calc(var(--w) * var(--u));
+}
+.dp-original .dp-paper,
+.dp-one .dp-paper,
+.dp-two .dp-sheet,
+.dp-lay {
+  position: relative;
+  isolation: isolate;
+}
+.dp-original .dp-paper,
+.dp-one .dp-paper,
+.dp-two .dp-paper {
+  box-shadow: none;
+}
+.dp-original .dp-paper::after,
+.dp-one .dp-paper::after,
+.dp-two .dp-sheet::after,
+.dp-lay::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  margin: 0;
+  background: var(--art) calc(-1 * var(--x) * var(--u))
+    calc(-1 * var(--y) * var(--u)) / calc(var(--n) * var(--u)) auto no-repeat;
+  mix-blend-mode: multiply;
+  opacity: var(--dim, 0.72);
+  pointer-events: none;
+}
+/* 小纸签，像美术馆墙上的展签 */
+.dp-name,
+.dp-seals,
+.dp-tag,
+.dp-under > button,
+.dp-turned > p {
+  background: #fbf8f1;
+  color: #35363c;
+  box-shadow:
+    0 1px 2px rgb(28 22 14 / 0.25),
+    0 6px 14px rgb(28 22 14 / 0.14);
+}
+
+@media (max-width: 1080px) {
+  .dp > section {
+    padding-top: 88px;
+  }
+  .dp-scene {
+    --n: 900;
+  }
+  .dp-desk {
+    --art: url('/site/drop-agent/morning-m.webp');
+  }
+  .dp-turn {
+    --art: url('/site/drop-agent/forenoon-m.webp');
+  }
+  .dp-trio {
+    --art: url('/site/drop-agent/noon-m.webp');
+  }
+  .dp-stage {
+    --art: url('/site/drop-agent/dusk-m.webp');
+  }
+  .dp-night {
+    --n: 1300;
+  }
+}
+@media (max-width: 600px) {
+  .dp > section {
+    padding-top: 72px;
+  }
+  .dp-hold {
+    margin-top: 20px;
+  }
+  .dp-scene {
+    --n: 358;
+  }
+  .dp-desk {
+    --art: url('/site/drop-agent/morning-s.webp');
+  }
+  .dp-turn {
+    --art: url('/site/drop-agent/forenoon-s.webp');
+  }
+  .dp-trio {
+    --art: url('/site/drop-agent/noon-s.webp');
+  }
+  .dp-stage {
+    --art: url('/site/drop-agent/dusk-s.webp');
+  }
+  .dp-night {
+    --n: 358;
+    --art: url('/site/drop-agent/night-s.webp');
+    height: calc(420 * var(--u));
+  }
+}

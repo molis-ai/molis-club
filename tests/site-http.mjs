@@ -31,26 +31,28 @@ const resources = {
   '/changelog': '更新日志',
   '/docs': '产品文档',
   '/about': '关于我们',
-  '/community': '社区',
 };
 const destinations = [
   '/',
   ...Object.keys(productPages),
+  '/tool',
   '/enterprise',
   '/pricing',
-  ...Object.keys(resources),
   '/work-harness',
+  ...Object.keys(resources),
+];
+// 资源下拉里直达四本手册，手机菜单和页尾没有
+const handbooks = [
+  '/docs#work',
+  '/docs#cli',
+  '/docs#molis-link',
+  '/docs#drop-agent',
 ];
 const pages = [
   ...destinations,
-  '/tool',
-  '/community/methods',
-  '/community/methods/stagger',
-  '/community/methods/artists/monet-impressionism',
-  '/essays',
+  '/essays/hidden-work',
   '/essays/human-scale',
   '/essays/idealism',
-  '/along-the-way',
   '/contact',
   '/login',
   '/account',
@@ -62,15 +64,8 @@ for (const path of pages) {
   assert.equal(count(page, /<h1[\s>]/g), 1, `${path}: exactly one h1`);
   assert.match(page, /<meta name="robots" content="noindex, nofollow"/, path);
   assert.match(page, /<html lang="zh-CN"/, path);
-  // 顶栏提供登录弹窗入口；页尾目录里有文章、沿途。
-  for (const href of [
-    '/enterprise',
-    '/community',
-    '/about',
-    '/essays',
-    '/along-the-way',
-    '/contact',
-  ])
+  // 顶栏提供登录弹窗入口。社区与方法目录已下线，文章、沿途并进了「关于」。
+  for (const href of ['/enterprise', '/about', '/contact'])
     assert(
       page.includes(`href="${href}"`),
       `${path}: header/footer link ${href}`,
@@ -96,10 +91,27 @@ for (const path of pages) {
     );
     if (name !== '页尾导航')
       assert.deepEqual(
-        hrefs.filter((href) => !href.startsWith('/account')),
+        hrefs.filter(
+          (href) =>
+            !href.startsWith('/account') &&
+            !href.startsWith('/docs#') &&
+            href !== '/contact',
+        ),
         destinations,
         `${path}: ${name} order`,
       );
+    assert.deepEqual(
+      hrefs.filter((href) => href.startsWith('/docs#')),
+      name === '主导航' ? handbooks : [],
+      `${path}: ${name} handbooks`,
+    );
+    for (const href of [
+      '/community',
+      '/community/methods',
+      '/essays',
+      '/along-the-way',
+    ])
+      assert(!hrefs.includes(href), `${path}: ${name} keeps ${href} out`);
     for (const [href, label] of Object.entries({
       ...productPages,
       ...resources,
@@ -109,9 +121,16 @@ for (const path of pages) {
         `${path}: ${name} ${label}`,
       );
     }
-    for (const href of ['/tool', '/life', '/story', '/world'])
+    for (const href of ['/life', '/story', '/world'])
       assert(!hrefs.includes(href), `${path}: ${name} old product ${href}`);
   }
+  // 手机菜单底部固定「登录」和「聊一聊」
+  const dock = page.match(/<div class="m-menu-dock">([\s\S]*?)<\/div>/)?.[1];
+  assert.match(
+    dock ?? '',
+    /href="\/account[^"]*"[^>]*>登录<[\s\S]*href="\/contact"[^>]*>聊一聊</,
+    `${path}: menu dock`,
+  );
   // 「关于」是一整页：顶栏不下拉，不再链到退役的「认识我们」，也没有展厅名牌与「下一个展厅」。
   // 「关于」的《黑客与画家》把整张样式表当画面摆出来（里面有各种类名），查结构时先拿掉它和脚本
   const markup = page
@@ -181,13 +200,13 @@ assert(
 );
 assert(!home.includes('这些产品怎样联系'), 'no product relations on home');
 assert(!home.includes('目前如何了解与体验'), 'home: removed access overview');
-// 「想法」从首页直接进入文章页。
+// 「想法」从首页直接到「关于」桌上的三本书。
 const closing = homeMain.slice(last);
-for (const path of ['/enterprise', '/essays', '/about'])
+for (const path of ['/enterprise', '/about#essays', '/about'])
   assert(closing.includes(`href="${path}"`), `home closing links ${path}`);
 assert.match(
   closing,
-  /<a\b(?=[^>]*href="\/essays")(?=[^>]*aria-label="想法")[^>]*>/,
+  /<a\b(?=[^>]*href="\/about#essays")(?=[^>]*aria-label="想法")[^>]*>/,
 );
 assert(!closing.includes('href="/community"'), 'home: no community card');
 assert(!home.includes('home-painting'), 'painting moved to community');
@@ -280,22 +299,33 @@ for (const text of [
 ])
   assert(pricing.includes(text), `pricing: ${text}`);
 const harness = mainOf(await html('/work-harness'));
-assert.equal(count(harness, /name="wh-approval"/g), 2);
-assert.equal(count(harness, /name="wh-evidence"/g), 4);
-assert.equal(count(harness, /name="wh-handover"/g), 3);
 assert.equal(count(harness, /先查送达记录/g), 2);
 for (const text of [
   'Work Harness Benchmark',
-  '多人协作',
+  '只看最后那份文件',
   '评测标准',
+  '评测体系建设中',
   '我们想推出',
-  '场景示意',
-  '交接示意',
-  '交互示意',
+  '成品检查',
+  '一票否决',
   '接待组共享名单',
   '晚班接手时',
+  'Track A',
+  'Track B',
+  '留题',
+  '合格件数',
+  '尚未开放',
+  '待获准披露',
+  '场景示意',
+  '交互示意',
+  '空表位',
+  '无数据',
+  '不代表实际工具接口',
+  'href="/contact?topic=harness"',
 ])
   assert(harness.includes(text), `work-harness: ${text}`);
+// 未加载脚本时，四处岔口各自的稳妥做法都写在页面上
+assert.equal(count(harness, /稳妥做法：/g), 4);
 assert.doesNotMatch(
   harness,
   /probe-v|core-v|双端校准|实测记录|正式参测|产品排名/,
@@ -307,35 +337,67 @@ for (const path of Object.keys(productPages)) {
   assert(docs.includes(`href="${path}"`), `docs: product link ${path}`);
 }
 assert(docs.includes('molis-work plugin dev tide'), 'docs: plugin example');
+// 封面和四本手册全文都在服务器返回的页面里；顶栏的短地址不靠脚本也能落到第一课
+for (const text of [
+  '四本手册，跟着界面做一遍',
+  'id="link"',
+  'id="drop"',
+  '把一份场地清单带进新项目',
+  '在终端里跑通「潮汐笔记」',
+  '在手机上打开自己的 Mac 桌面',
+  '把一份 PDF 变成可以编辑的文字',
+])
+  assert(docs.includes(text), `docs: ${text}`);
+assert.equal(count(docs, /class="hb-lesson"/g), 20, 'docs: lessons');
+// 44 张截图在正文里各出现一次大图，都带替代文字和尺寸
+assert.equal(count(docs, /class="hb-figure"/g), 44, 'docs: screenshots');
+assert.doesNotMatch(docs, /桌面端开发中|源码版 · |Mac 端 0\.5\.7/, 'docs: 不标版本');
 const changelog = mainOf(await html('/changelog'));
 for (const text of [
-  '主线开发',
-  '公开版本',
+  '可以下载',
+  '开发中',
   '/releases/tag/v0.2.0',
-  'href="/docs#cli"',
+  '/molis-ai/molis-work/commit/',
+  'id="drag-to-split"',
+  'href="/changelog?p=cli"',
+  'href="/docs#cli-run"',
 ])
   assert(changelog.includes(text), `changelog: ${text}`);
+// 给访客看的话里没有工程内部的说法；能下载的和开发中的各在自己那一栏
+for (const text of ['主线', '合入', 'GoalBoard'])
+  assert(!changelog.includes(text), `changelog: no ${text}`);
+// 带产品参数的地址不靠脚本也只列这件产品
+const cliLog = mainOf(await html('/changelog?p=cli'));
+assert(cliLog.includes('id="plugin-dev"'), 'changelog: cli entries');
+for (const id of ['drag-to-split', 'drop-agent-0.2.0'])
+  assert(!cliLog.includes(`id="${id}"`), `changelog: cli hides ${id}`);
+const dropLog = mainOf(await html('/changelog?p=drop-agent'));
+assert(dropLog.includes('id="drop-agent-0.2.0"'), 'changelog: drop agent');
+assert(!dropLog.includes('/molis-work/commit/'), 'changelog: drop agent only');
 
 // 旧地址：全部转到新页面里对应的位置
 for (const [from, to] of [
   ['/products', '/#products'],
   ['/solutions', '/enterprise'],
-  ['/wiki', '/community/methods'],
-  ['/wiki/stagger', '/community/methods/stagger'],
-  [
-    '/wiki/artists/monet-impressionism',
-    '/community/methods/artists/monet-impressionism',
-  ],
-  ['/perspectives', '/essays'],
-  ['/journal', '/essays'],
+  ['/wiki', '/about#along'],
+  ['/wiki/stagger', '/about#along'],
+  ['/wiki/artists/monet-impressionism', '/about#along'],
+  ['/community', '/about#along'],
+  ['/community/methods', '/about#along'],
+  ['/community/methods/artists/monet-impressionism', '/about#along'],
+  ['/essays', '/about#essays'],
+  ['/perspectives', '/about#essays'],
+  ['/journal', '/about#essays'],
   ['/story/human-scale', '/essays/human-scale'],
   ['/studio', '/about'],
-  ['/team', '/about#people'],
-  ['/creators', '/about#people'],
-  ['/community/adeptify', '/about#people'],
-  ['/community/yijun', '/about#yijun'],
+  ['/team', '/about'],
+  ['/creators', '/about'],
+  ['/community/adeptify', '/about'],
+  ['/community/yijun', '/about'],
   ['/join', '/contact'],
-  ['/works/niulai', '/along-the-way'],
+  ['/along-the-way', '/about#along'],
+  ['/works', '/about#along'],
+  ['/works/niulai', '/about#along'],
   ['/atelier', '/'],
   ['/atelier/studio/work', '/'],
   ['/edition-c', '/'],
@@ -380,16 +442,34 @@ assert.match(
 for (const path of [
   '/not-a-page',
   '/essays/not-an-essay',
-  '/community/methods/not-a-method',
-  '/community/methods/artists/not-an-artist',
 ]) {
   const response = await fetch(`${origin}${path}`);
   assert.equal(response.status, 404, path);
 }
+const lost = mainOf(await (await fetch(`${origin}/not-a-page`)).text());
+assert.match(lost, /这一页还在沿途上/);
+// 没有脚本也有三个去处；访客输入的地址只在浏览器里显示，服务端不回显
+for (const href of ['/docs', '/changelog', '/'])
+  assert(lost.includes(`href="${href}"`), `404: ${href}`);
+assert(!lost.includes('not-a-page'));
+
+// 登录：脚本接管之前按不动（否则没有 JavaScript 时密码会进地址栏），并说明原因
+const loginPage = await html('/login');
 assert.match(
-  await (await fetch(`${origin}/not-a-page`)).text(),
-  /这一页还在沿途上/,
+  loginPage,
+  /<button(?=[^>]*\bm-auth-submit\b)(?=[^>]*\bdisabled\b)[^>]*>/,
 );
+assert.match(loginPage, /登录需要启用 JavaScript/);
+
+// 隐私说明：对照表的三个问题、五节正文与索引都在服务端输出里
+const privacyPage = mainOf(await html('/privacy'));
+assert.equal(count(privacyPage, /<th scope="row"/g), 3);
+for (const question of ['收下什么', '放在哪', '谁看得见'])
+  assert(privacyPage.includes(`<th scope="col">${question}</th>`), question);
+for (let section = 1; section <= 5; section++) {
+  assert(privacyPage.includes(`id="privacy-${section}"`));
+  assert(privacyPage.includes(`href="#privacy-${section}"`));
+}
 
 // 私有试用：不公开收录
 assert.equal(await html('/robots.txt'), 'User-agent: *\nDisallow: /\n');
@@ -397,272 +477,187 @@ assert(!(await html('/sitemap.xml')).includes('<loc>'));
 
 // 常驻约束：不放引导与过渡句；负责人要求删掉的整段不再回来（评审 2026-10-16、负责人 2026-10-18）
 for (const [path, text] of [
-  ['/community', '往下：四件作品，各自连着做法'],
   ['/enterprise', '先说说，你们卡在哪'],
   // 负责人 2026-10-19：「都看看」、5.4 收尾那句与它下面的「聊聊企业合作」那一屏删去（旧版 ?study=current 里还有）
   ['/enterprise', '都看看'],
   ['/enterprise', '具体合作从团队眼前的问题出发'],
-  ['/about', '认识每一个人'],
   ['/essays/human-scale', '接着读'],
   ['/about', '我们怎样要求自己'],
   ['/about', '这些信念怎样落到产品里'],
 ])
   assert(!(await html(path)).includes(text), `${path}: no「${text}」`);
 
-// 「关于」是一整页（C1，负责人 2026-10-18 看过样张后切成默认）。旧的展厅版暂留 /about?study=current 对照，
-// 只有带参数时出现比较条
+// 「关于」（负责人 2026-12-25 批准的六屏）：你们是谁、为什么做、怎么做事、做出过什么、在想什么、怎么找到你们。
+// 文章列表和沿途并在这一页，各成一屏；页面不出现任何成员的姓名和形象；旧的 ?study=、?makers= 对照版已删
 {
-  const old = await html('/about?study=current');
-  assert.match(
-    old,
-    /<title>我们相信什么 · Molis AI<\/title>/,
-    'about: old version',
-  );
-  assert(old.includes('m-review-bar'), 'about current: review bar');
-  assert((await html('/about?study=one')).includes('m-review-bar'));
-  const one = await html('/about');
-  assert(!one.includes('m-review-bar'), '/about: no review bar by default');
-  // 第二版（负责人 2026-10-19）：上一版留在 ?study=previous 对照，?study=next 是带比较条的第二版
-  {
-    const previous = await html('/about?study=previous');
-    assert(previous.includes('m-review-bar'), 'about previous: review bar');
-    assert(
-      previous.includes('class="hp-sheet"'),
-      'about previous: the zoom pair of the previous version',
-    );
-    assert((await html('/about?study=next')).includes('m-review-bar'));
-  }
-  const text = one
+  const about = await html('/about');
+  const main = mainOf(about);
+  const text = main
     .replace(/<script[\s\S]*?<\/script>/g, '')
     .replace(/<style[\s\S]*?<\/style>/g, '')
     .replace(/<[^>]+>/g, '');
-  assert.equal(count(one, /<h1[\s>]/g), 1, 'about one: one h1');
-  // 首屏（负责人 2026-10-19）：正中是 Molis AI，右下角两行画外音
+  assert.match(about, /<title>关于 · Molis AI<\/title>/, 'about: title');
   assert.match(
-    one,
+    main,
     /<h1[^>]*>[\s\S]*?Molis AI[\s\S]*?<\/h1>/,
-    'about one: Molis AI is the h1',
+    'about: Molis AI is the h1',
   );
-  assert.match(one, /<title>关于 · Molis AI<\/title>/, 'about one: title');
-  // 首屏是满幅大图（图库「光-03」），顶栏压在图上（data-tone="light"），主线用打字机打出来；叶影那层画布
-  assert(one.includes('/site/about-light-'), 'about one: the hero image');
-  assert(
-    one.includes('class="an-hero-leaves"'),
-    'about one: the moving leaf shadows',
-  );
-  assert(one.includes('class="tw"'), 'about one: typewriter');
-  // 顺序（负责人 2026-10-20 选了「方案二 · 读一个故事」，2026-10-22 第四版删去「我们相信什么」）：
-  // 首屏 → 当想法更容易变成现实（摊开）→ 一扇窗，一天 → 绘图桌 → 联创团队 → 来路 → 《黑客与画家》→ 一句邀请，四个去处
+  assert.equal(count(main, /<h1[\s>]/g), 1, 'about: one h1');
   let at = 0;
   for (const line of [
+    // 1 你们是谁：竖排那句读屏读到的是完整一句
+    '技术，回到人的尺度。',
     'Molis AI',
-    // 大字 Molis AI 下面接底稿 1.1 的后半句
     '是一间围绕工作、生活与体验研发 AI 产品的工作室。',
     '愿每个人，都有余地。',
     '把事情做好之后，还能去生活、去体验、去创造。',
-    '当想法更容易变成现实',
-    '在整理 Molis 的介绍时，一骏曾打算把仓库摊开，让作品自己说话。',
-    '对于一个小团队，这意味着可以走进更多以前难以涉足的地方。',
-    '当越来越多想法能够被做出来，选择做什么、为什么做，反而变得更重要。',
-    '我们想在产品里寻找这些答案。',
-    '从怎样工作，走向怎样生活',
-    '我们希望，技术带来的能力，能变成人手里的选择',
-    '工作是其中一条清晰的线索。',
-    '另一条线索伸向工作之外。',
-    '从这些探索，看向更远的构想',
-    'Molis World 是沿着这个问题生出的构想。',
-    '它们共同构成 Molis 正在发生的故事',
-    '联创团队',
-    // 旧版团队页的导语，把产品接到人
-    '做这些产品的，是下面这群人。',
-    '王一骏',
-    '发起人',
-    '前美团 · 字节 · 滴滴 · LinkedIn',
-    '靳曲',
-    '从同事，到共同创造的伙伴',
-    '我们曾是美团的同事。',
-    'Molis 则给了我们一个共同探索的空间',
-    // 《黑客与画家》一屏的开头是负责人写的一句过渡（2026-10-22）；底稿 1.3 那句跟着四张手稿，书名在过渡句里说过了
-    '我们希望带着《黑客与画家》里说的那种匠人精神去创造。',
-    '没人细看的地方，也一样认真。',
-    '达·芬奇《吉内薇拉·德·班琪》',
-    // 典故：书里写到的就是这一幅（上面那句已有书名，这里只说「书里」）
-    'Paul Graham 在书里写到这幅画',
-    // 指纹那句的短版、1.3 只留后半句（负责人 2026-10-23 缩成三拍）
-    '1991 年修复时，人们在那里发现了他的指纹。',
+    '我们想帮大家把活干得更好，',
+    '也希望大家把日子过得更好。',
+    // 2 为什么做
+    '为什么我拥有了这么多能干的 AI，自己依然这么忙？',
+    '查资料',
+    '认出要做的事',
+    '记住谁在做什么',
+    '示意',
+    '让工作环境，围绕着我们想做的事逐渐形成。',
+    '我们追求效率，归根结底，是想让人拥有不必事事追求效率的自由。',
+    '做成的事，越来越多。',
+    '重要的事，自己做主。',
+    // 3 怎么做事
+    '写代码、做设计、讲故事，都是同一种创造。',
     '先起稿，再一遍遍修改，直到经得起真实使用。',
+    '达·芬奇《吉内薇拉·德·班琪》',
+    'Paul Graham 在《黑客与画家》里写到这幅画',
+    '1991 年修复时，人们在那里发现了他的指纹。',
+    '没人细看的地方，也一样认真。',
     '产品设计',
-    '写代码',
-    '拍视频',
     '写故事',
-    // 结尾「树下」（负责人 2026-10-24）：打字机打出一句英文，一行空白（Your turn.）带去聊一聊，另外三张卡
+    '一个动作有点别扭，一句提醒来早了些',
+    'AI 生成影像',
+    '第 1 稿',
+    '第 4 稿',
+    '定稿',
+    // 4 做出过什么
+    '把 Molis 的仓库摊开，会看见许多不同的名字。',
+    'mage-helper',
+    'Cabinet of Everything',
+    // 5 在想什么
+    '选择做什么、为什么做，反而变得更重要。',
+    '隐形的工作',
+    '人的尺度',
+    '落地主义',
+    // 6 怎么找到你们
     'Same taste? Stay a while.',
-    '聊一聊',
-    '我们的产品',
+    '带去聊一聊',
+    '看看产品',
     '企业合作',
-    '社区',
+    'Work Harness 评测',
+    '始终好奇，持续创造。',
   ]) {
     const next = text.indexOf(line, at);
-    assert(next >= 0, `about one: 「${line}」 in order`);
+    assert(next >= 0, `about: 「${line}」 in order`);
     at = next;
   }
-  // 只有王一骏写身份，其余人不写「联合创始人」
-  assert.equal(count(one, /class="cr-founder"/g), 1, 'about one: one founder');
-  assert(!text.includes('联合创始人'), 'about one: no co-founder labels');
-  // 原句只出现一次
-  for (const line of [
-    '这些经历构成了我们的来路。',
-    '我们想在产品里寻找这些答案。',
-    '工作是其中一条清晰的线索。',
-    '我们曾是美团的同事。',
-  ])
-    assert.equal(text.split(line).length - 1, 1, `about one: 「${line}」 once`);
-  // 正文沿着摄影展的故事介绍四个产品，同时保留早期 Tool 入口。
-  const aboutMain = mainOf(one);
-  let previousLink = -1;
-  for (const href of Object.keys(productPages)) {
-    const next = aboutMain.indexOf(`href="${href}"`, previousLink + 1);
-    assert(next > previousLink, `about: product link ${href}`);
-    previousLink = next;
-  }
-  for (const href of [
-    '/along-the-way',
-    '/essays/human-scale',
-    '/essays/idealism',
-    '/tool',
-    '/#products',
-    '/enterprise',
-    '/community',
-    '/contact',
-  ])
-    assert(one.includes(`href="${href}"`), `about one: link ${href}`);
-  // 沿途：摊开右上角那行小字；两篇文章：挂在作者一骏的卡上（负责人 2026-10-23）
-  assert(
-    /href="\/along-the-way" class="sp-credit-link" aria-label="看沿途"/.test(
-      one,
-    ),
-    'about one: spread credit links to along-the-way',
-  );
-  const writes = one.match(/<p class="cr-writes">[\s\S]*?<\/p>/)?.[0] ?? '';
-  for (const href of ['/essays/human-scale', '/essays/idealism'])
-    assert(
-      writes.includes(`href="${href}"`),
-      `about one: yijun writes ${href}`,
-    );
-  assert.equal(
-    count(one, /class="cr-writes"/g),
-    1,
-    'about one: essays only on yijun',
-  );
-  assert(!one.includes('og-links'), 'about one: origin cards removed');
-  // Life、Story、World 先不开放（负责人 2026-10-18）：正文里不链，第一次说到的那段下面写「探索中，敬请期待」
-  assert(
-    !/class="m-inline" href="\/(life|story|world)"/.test(one),
-    'about one: no inline links to products that are not open yet',
-  );
-  for (const name of ['Molis Life', 'Molis Story', 'Molis World'])
-    assert(
-      new RegExp(
-        `${name}</span><span class="m-status"[^>]*>探索中，敬请期待`,
-      ).test(one),
-      `about one: ${name} is marked 探索中，敬请期待`,
-    );
-  // 不再是展厅：没有名牌、平面图、墙色与「下一个展厅」
-  assert(!text.includes('展厅'), 'about one: no room names');
-  // 《黑客与画家》：那句话就是这一屏的标题，书名在画面上只出现一次；画可以点着推近，右边四格
-  assert.match(
-    one,
-    /<h2 class="mk-title" id="makers-title">/,
-    'about one: the sentence is the heading',
-  );
-  assert.equal(
-    text.split('《黑客与画家》').length - 1,
-    1,
-    'about one: book title once',
-  );
-  assert(
-    /class="mk-paint"[^>]*aria-pressed="false"/.test(one),
-    'about one: the painting zooms on click',
-  );
-  assert.equal(count(one, /class="mk-sheet"/g), 4, 'about one: four crafts');
+  for (const id of ['why', 'makers', 'along', 'essays', 'stay'])
+    assert(main.includes(`id="${id}"`), `about: anchor #${id}`);
+
+  // 首屏：照片、叶影画布、打字机
+  assert(main.includes('/site/about-light-'), 'about: the hero image');
+  assert(main.includes('class="an-hero-leaves"'), 'about: moving leaf shadows');
+  assert(main.includes('class="tw"'), 'about: typewriter');
+  // 画的三层、四张手稿、三只开关
   for (const layer of ['whole', 'near', 'edge'])
+    assert(main.includes(`/site/ginevra-${layer}-`), `about: layer ${layer}`);
+  assert.equal(count(main, /class="mk-sheet"/g), 4, 'about: four sketches');
+  assert.equal(count(main, /role="switch"/g), 3, 'about: three switches');
+  // 54 件都在，没有 JS 也能展开；公开仓库的链接保留
+  assert.equal(count(main, /<details class="dk-card"/g), 54, 'about: 54 cards');
+  assert.equal(count(main, /<dt>它关心的问题<\/dt>/g), 54, 'about: each asks');
+  assert(
+    /href="https:\/\/github\.com\/molis-ai\/Jelly"/.test(main),
+    'about: public repository links',
+  );
+  // 三本书各是一个链接，去各自的正文页
+  assert.deepEqual(
+    [...main.matchAll(/<a\b(?=[^>]*class="bk-unit")[^>]*href="([^"]+)"/g)].map(
+      (match) => match[1],
+    ),
+    ['/essays/hidden-work', '/essays/human-scale', '/essays/idealism'],
+    'about: three books',
+  );
+  // 三个去处；纸条没有 name，写的话不进地址栏
+  for (const href of ['/#products', '/enterprise', '/work-harness', '/contact'])
+    assert(main.includes(`href="${href}"`), `about: link ${href}`);
+  const say = main.match(/<form class="te-say"[\s\S]*?<\/form>/)?.[0] ?? '';
+  assert(
+    say.includes('action="/contact"') && !/<input[^>]*name=/.test(say),
+    'about: the note keeps words out of the url',
+  );
+
+  // 不出现成员的姓名、形象和那段来路；按负责人定的，这几句也不上这一页
+  for (const name of [
+    '一骏',
+    '徐晶',
+    '谢俊',
+    '杨鹏飞',
+    '庄昊哲',
+    '赵壮实',
+    '隋欣怡',
+    '靳曲',
+    '美团',
+    '联创团队',
+    '来来来',
+    '见过这棵树',
+  ])
+    assert(!text.includes(name), `about: no「${name}」`);
+  assert(
+    !/\/site\/(face|art)-/.test(main),
+    'about: no portraits or team illustrations',
+  );
+  // 不写引导字
+  for (const hint of ['往下滑', '试试看', '点我', '点击'])
+    assert(!text.includes(hint), `about: no hint 「${hint}」`);
+  // 旧的对照参数不再有第二版
+  for (const query of ['study=current', 'study=previous', 'makers=trio'])
     assert(
-      one.includes(`/site/ginevra-${layer}-`),
-      `about one: painting layer ${layer}`,
+      !(await html(`/about?${query}`)).includes('m-review-bar'),
+      `about: ?${query} is gone`,
     );
-  // 上一版里《黑客与画家》两版对照照旧：?makers=trio 是原版三种媒介，带比较条
-  {
-    const trioPage = await html('/about?makers=trio');
-    assert(
-      trioPage.includes('ab-say-step'),
-      'about makers=trio: the sentence drives the three windows',
-    );
-    assert(
-      !trioPage.includes('class="hp-sheet"'),
-      'about makers=trio: no zoom pair',
-    );
-    assert(!one.includes('ab-trio'), '/about: no old trio');
-    for (const name of ['trio', 'painters'])
-      assert(
-        trioPage.includes(`href="/about?makers=${name}#makers"`),
-        `about makers=trio: review link ${name}`,
+}
+
+// 文章正文页：三篇首尾相接，返回都指到「关于」桌上的书；署名未定的那篇写工作室
+{
+  const order = ['hidden-work', 'human-scale', 'idealism'];
+  for (const [index, slug] of order.entries()) {
+    const essay = await html(`/essays/${slug}`);
+    const main = mainOf(essay);
+    assert(main.includes('href="/about#essays"'), `${slug}: back to the desk`);
+    assert(main.includes('id="essay-toc"'), `${slug}: contents`);
+    for (const [, id] of main.matchAll(/href="#([^"]+)"/g))
+      assert(essay.includes(`id="${id}"`), `${slug}: contents anchor #${id}`);
+    assert(main.includes('m-essay-progress'), `${slug}: progress`);
+    assert(/aria-pressed="false"[^>]*aria-label="灯下"/.test(main), slug);
+    for (const [way, other] of [
+      ['prev', order[index - 1]],
+      ['next', order[index + 1]],
+    ]) {
+      const link = main.match(
+        new RegExp(`<a[^>]*data-way="${way}"[^>]*>`),
+      )?.[0];
+      assert.equal(
+        link?.match(/href="([^"]+)"/)?.[1],
+        other && `/essays/${other}`,
+        `${slug}: ${way}`,
       );
-    assert(trioPage.includes('m-review-bar'), 'about makers: review bar');
+    }
   }
-  // 「我们相信什么」一屏负责人 2026-10-22 删去（原句仍在 content/site/studio.ts）
-  assert(
-    !text.includes('有自己的判断，也有把它做成的本事。'),
-    'about one: no beliefs screen',
-  );
-  // 第四版（负责人 2026-10-22）：摊开、一扇窗、绘图桌；人的那一厅（群像、一排肖像、来路）；结尾一张画
-  for (const cls of [
-    'class="sp"',
-    'class="dy"',
-    'class="wd"',
-    'class="an-hall"',
-    'class="cr-row"',
-  ])
-    assert(one.includes(cls), `about one: ${cls}`);
-  assert.equal(count(one, /class="cr-pc"/g), 8, 'about one: eight portraits');
-  // 摊开的就是沿途那些真实的尝试，留下的是并进 Work、Tool、Story 的那几件
-  assert.equal(
-    count(one, /class="sp-it"/g),
-    count(await html('/along-the-way'), /class="al-row"/g),
-    'about one: every try along the way is spread out',
-  );
-  assert(count(one, /data-keep="(work|tool|story)"/g) > 0, 'about one: kept');
-  for (const name of ['boat', 'sun', 'house'])
-    assert(one.includes(`/site/art-${name}-`), `about one: team art ${name}`);
-  // 结尾回到光里：叶影、英文标题（「树下，总有空位」不再出现）、输入行（没有 name，写的话不进地址栏）
-  assert(!text.includes('树下，总有空位'), 'about one: no tree-seat line');
-  assert(
-    /<h2 class="te-title" id="doors-title" lang="en">/.test(one),
-    'about one: end title is the english invitation',
-  );
-  assert(one.includes('class="te-light"'), 'about one: end leaves');
-  assert(
-    /<form class="te-say" action="\/contact"/.test(one) &&
-      !/<form class="te-say"[\s\S]*?<input[^>]*name=/.test(
-        one.match(/<form class="te-say"[\s\S]*?<\/form>/)?.[0] ?? '',
-      ),
-    'about one: end say line keeps words out of the url',
-  );
-  assert(
-    !one.includes('/site/film-s') && !one.includes('/site/lib-'),
-    'about one: no film stills or library images',
-  );
-  // 八个人带锚点（旧地址 /team 跳到 #people，/community/yijun 跳到 #yijun）；故事三章的锚点照旧
-  for (const id of [
-    'people',
-    'yijun',
-    'jinqu',
-    'makers',
-    'origin',
-    'change',
-    'products',
-    'further',
-  ])
-    assert(one.includes(`id="${id}"`), `about one: anchor #${id}`);
+  const hidden = await html('/essays/hidden-work');
+  const text = mainOf(hidden).replace(/<[^>]+>/g, '');
+  assert.match(hidden, /<title>隐形的工作：我们为什么做 Molis Work · Molis AI</);
+  assert.match(text, /来来来，我给你看个东西/, 'hidden-work: the full text');
+  assert.match(text, /然后，他就可以开始了。/, 'hidden-work: to the last line');
+  assert(!text.includes('一骏'), 'hidden-work: byline is not decided yet');
+  assert(!hidden.includes('"@type":"Person"'), 'hidden-work: no person author');
 }
 
 // 联系页：只有验收过的一版，不带评审控件，旧版对照已删（E1，负责人 2026-10-18）
@@ -675,11 +670,34 @@ for (const path of ['/contact', '/contact?study=current']) {
   );
 }
 
-// 行动入口不用下划线文字：卡片里只留圆形箭头，读屏名写清去处（E3）
-assert.match(
-  await html('/community/methods'),
-  /class="m-go"[^>]*aria-label="看方法：/,
-);
+// 联系页写成一张纸条（负责人 2026-12-25）：字段一个不少，没有 JS 也读得到处理方式；企业页里还是原来那张表
+{
+  const note = mainOf(await html('/contact'));
+  for (const name of ['intent', 'idea', 'name', 'email', 'consent'])
+    assert(note.includes(`name="${name}"`), `contact: field ${name}`);
+  assert.equal(count(note, /name="intent"/g), 5, 'contact: five intents');
+  assert.match(
+    note,
+    /<button class="m-lt-seal" type="submit"[^>]*disabled[^>]*><span>发送<\/span>/,
+    'contact: the seal says 发送 and waits for JavaScript',
+  );
+  for (const text of [
+    '门开着，',
+    '表单内容存入团队私密收件箱，不公开展示，目前不会自动回信。',
+    '只收你填写的称呼、邮箱、来意和内容，以及你从哪个入口过来。',
+    '只用来了解你的想法、联系你；不出售，也不用于广告。',
+    '同意 Molis AI 用这些信息联系我。',
+    '这张表需要开启 JavaScript 才能发送',
+  ])
+    assert(note.includes(text), `contact: ${text}`);
+  assert(note.includes('href="/privacy"'), 'contact: privacy link');
+  assert(!note.includes('收到了'), 'contact: no receipt before sending');
+  const embedded = mainOf(await html('/enterprise'));
+  assert(
+    embedded.includes('发给我们') && !embedded.includes('m-lt'),
+    'enterprise: the plain form stays as it was',
+  );
+}
 
 console.log(
   'PASS: every page of the rebuilt site, one h1 each, header/footer, honest stages and labels, legacy redirects, 404 and private indexing.',
