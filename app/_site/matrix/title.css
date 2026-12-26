@@ -1,0 +1,43 @@
+.mx-title h1 {
+  font: 300 clamp(30px, 3.5vw, 54px) / 1.28 var(--sans);
+  letter-spacing: 0.01em;
+}
+.mx-title h1 > span {
+  display: block;
+}
+.mx-title h1 > span:first-child {
+  letter-spacing: -0.02em;
+}
+.mx-title h1 > span + span {
+  color: var(--mx-quiet, var(--mute));
+}
+.mx-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+/* 每一幕的标题 */
+.mx-act {
+  font: 300 clamp(23px, 2.35vw, 37px) / 1.42 var(--sans);
+  letter-spacing: 0.01em;
+}
+.mx-act > span {
+  display: block;
+}
+.mx-act > span + span {
+  color: var(--mx-quiet, var(--mute));
+}
+/* 每块模拟界面都带这一枚。位置由各页摆。 */
+.mx-sample {
+  position: absolute;
+  z-index: 3;
+  font: 400 var(--t-label) / 1.5 var(--sans);
+  letter-spacing: 0.1em;
+  color: var(--mx-quiet, var(--mute));
+  pointer-events: none;
+}
+@media (max-width: 720px) {
+  .mx-actions .m-btn {
+    padding-inline: 18px;
+  }
+}

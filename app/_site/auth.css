@@ -1,96 +1,187 @@
-/* 登录 / 注册与账号：白纸中间一张卡片。字段与勾选的样子也给其他表单参考。 */
+/* 登录 / 注册：登录页是天空前的一张磨砂卡，从顶栏弹出来的是一张不透明的纸面卡，里面是同一份表单。
+   字段、勾选、报错与安静状态的样子也给账号页用（账号页自己的版式在 app/(site)/account/account.css）。
+   这份样式随顶栏进到每一页，只放登录要用的和账号页的底子。 */
 
 .m-auth {
+  --wrong: #a13a2a;
   display: grid;
   place-items: start center;
   min-height: 80svh;
   padding-inline: var(--gutter);
   padding-bottom: var(--section-bottom);
 }
-.m-auth-card {
-  display: grid;
-  gap: 22px;
-  width: min(100%, 26rem);
-  padding: clamp(28px, 4vw, 44px);
-  border-radius: var(--r-card);
-  background: var(--white);
-  box-shadow: 0 0 0 1px var(--hair);
+.m-auth-dialog {
+  --wrong: #a13a2a;
 }
-.m-auth-head {
-  display: grid;
-  gap: 8px;
+.m-auth-card {
+  position: relative;
+  width: min(100%, 26.5rem);
+  min-width: 0;
 }
 .m-auth-head h1,
 .m-auth-head h2,
 .m-auth-done h1 {
   font: 300 var(--t-h2) / 1.3 var(--sans);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
 }
-.m-auth-head p {
-  color: var(--ink-2);
-}
-.m-auth-done {
-  display: grid;
-  justify-items: start;
-  gap: 14px;
-}
-.m-auth-note,
-.m-auth-foot {
+.m-auth-note {
   font-size: 13px;
   line-height: 1.75;
   color: var(--mute);
 }
-.m-auth-foot {
-  padding-top: 14px;
-  border-top: 1px solid var(--hair);
-}
-.m-auth-social {
-  display: grid;
-  gap: 10px;
-}
-.m-auth-or {
-  font-size: 12.5px;
-  color: var(--mute);
-  text-align: center;
-}
 .m-auth-form {
   display: grid;
-  gap: 16px;
+  gap: 18px;
+  min-width: 0;
 }
+
+/* ---------- 一栏：标签、右端的小动作、输入框、框下的提示 ---------- */
 .m-field {
   display: grid;
-  gap: 6px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 12px;
+  min-width: 0;
 }
-.m-field > span {
-  font: 500 var(--t-label) / 1.4 var(--sans);
-  letter-spacing: 0.14em;
-  color: var(--mute);
+.m-field > label,
+.m-field > span:first-child {
+  grid-area: 1 / 1;
+  font: 400 12.5px/1.5 var(--sans);
+  letter-spacing: 0.06em;
+  color: var(--ink-2);
 }
-.m-field input,
-.m-field textarea,
-.m-field select {
+.m-field > .m-auth-box,
+.m-field > .m-auth-code,
+.m-field > .m-auth-caps,
+.m-field > select,
+.m-field > input {
+  grid-column: 1 / -1;
+}
+.m-field > .m-auth-box {
+  grid-row: 2;
+}
+.m-auth-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 52px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.94);
+  box-shadow: inset 0 0 0 1px rgb(30 29 27 / 0.13);
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition: box-shadow 0.24s var(--ease);
+}
+.m-auth-box:hover {
+  box-shadow: inset 0 0 0 1px rgb(30 29 27 / 0.3);
+}
+.m-auth-box input {
+  flex: 1;
   width: 100%;
-  min-height: 44px;
-  padding: 10px 2px;
+  min-width: 0;
+  height: 100%;
+  padding: 0 16px;
   border: 0;
-  border-bottom: 1px solid var(--hair-2);
-  border-radius: 0;
+  border-radius: 14px;
   background: transparent;
-  font-size: 16px;
-  line-height: 1.6;
+  font: 400 16px/1.4 var(--sans);
+  letter-spacing: 0.01em;
   color: var(--ink);
-  transition: border-color 0.3s;
 }
-.m-field input:focus,
-.m-field textarea:focus {
-  border-color: var(--ink);
+.m .m-auth-box input:focus,
+.m .m-auth-box input:focus-visible {
   outline: none;
 }
-.m-field input:focus-visible,
-.m-field textarea:focus-visible {
-  outline: 1.5px solid var(--ink);
-  outline-offset: 4px;
+.m-auth-box:has(input:focus) {
+  box-shadow:
+    inset 0 0 0 1.5px var(--ink),
+    0 0 0 4px rgb(30 29 27 / 0.09);
 }
+.m-auth-box:has([aria-invalid='true']) {
+  box-shadow:
+    inset 0 0 0 1.5px var(--wrong),
+    0 0 0 4px rgb(161 58 42 / 0.1);
+}
+.m-auth-box input:autofill {
+  box-shadow: inset 0 0 0 60px #fff;
+  -webkit-text-fill-color: var(--ink);
+}
+.m-auth-box:has(input:autofill)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inherit;
+  pointer-events: none;
+}
+@media (forced-colors: active) {
+  .m-auth-box:has(input:focus) {
+    outline-color: Highlight;
+  }
+}
+.m-auth-eye {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--mute);
+  transition: color 0.2s;
+}
+.m-auth-eye:hover {
+  color: var(--ink);
+}
+.m .m-auth-eye:focus-visible {
+  outline-offset: -5px;
+  border-radius: 50%;
+}
+.m-auth-caps {
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--accent-ink);
+}
+
+/* 文字按钮：灰字加一道发丝线 */
+.m-auth-text {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px
+      no-repeat,
+    linear-gradient(rgb(30 29 27 / 0.22), rgb(30 29 27 / 0.22)) 0 100% / 100%
+      1px no-repeat;
+  font: 400 12.5px/1.6 var(--sans);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: var(--mute);
+  transition:
+    color 0.2s,
+    background-size 0.45s var(--ease);
+}
+.m-auth-text:hover:enabled {
+  color: var(--ink);
+  background-size:
+    100% 1px,
+    100% 1px;
+}
+.m-auth-text:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.m-auth-forgot {
+  grid-area: 1 / 2;
+}
+/* 手指够得着：字小，可点的范围不小 */
+.m-auth-text::after {
+  content: '';
+  position: absolute;
+  inset: -12px -10px;
+}
+
 .m-check {
   display: flex;
   align-items: flex-start;
@@ -100,224 +191,562 @@
   color: var(--ink-2);
 }
 .m-check input {
-  margin-top: 4px;
-  accent-color: var(--ink);
+  appearance: none;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin: 2.5px 0 0;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.94);
+  box-shadow: inset 0 0 0 1px rgb(30 29 27 / 0.32);
+  cursor: pointer;
+  transition:
+    background-color 0.2s var(--ease),
+    box-shadow 0.2s var(--ease);
 }
-.m-auth-submit {
-  width: 100%;
+.m-check input::before {
+  content: '';
+  width: 9px;
+  height: 5px;
+  margin-top: -2px;
+  border: solid var(--paper);
+  border-width: 0 0 1.6px 1.6px;
+  transform: rotate(-45deg) scale(0.4);
+  opacity: 0;
+  transition:
+    transform 0.25s var(--ease),
+    opacity 0.15s;
 }
-.m-auth-error:not(:empty) {
-  font-size: 13.5px;
-  color: #a33a2c;
+.m-check input:checked {
+  background: var(--ink);
+  box-shadow: none;
 }
-.m-auth-ok:not(:empty) {
-  font-size: 13.5px;
-  color: var(--ink-2);
+.m-check input:checked::before {
+  transform: rotate(-45deg);
+  opacity: 1;
 }
-.m-auth-switch {
+.m .m-check input:focus-visible {
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+@media (forced-colors: active) {
+  .m-check input {
+    appearance: auto;
+  }
+  .m-check input::before {
+    content: none;
+  }
+}
+
+/* ---------- 报错与通知 ---------- */
+.m-auth-error:empty,
+.m-auth-ok:empty {
+  display: none;
+}
+.m-auth-error {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
-  font-size: 14px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--wrong);
+  animation: m-auth-in 0.24s var(--ease);
+}
+.m-auth-error svg {
+  flex: none;
+  margin-top: 3px;
+}
+.m-auth-ok {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-2);
+  animation: m-auth-in 0.24s var(--ease);
+}
+.m-auth-ok::before {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-top: 7.5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+@keyframes m-auth-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* ---------- 安静的状态：读取失败、没有内容 ---------- */
+.m-auth-state {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  text-align: center;
+}
+.m-auth-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
   color: var(--ink-2);
 }
-.m-account-email {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
+.m-auth-ring > * {
+  grid-area: 1 / 1;
 }
-.m-account-part {
-  display: grid;
-  gap: 12px;
-  padding-top: 18px;
-  border-top: 1px solid var(--hair);
+.m-auth-ring > svg:first-child {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
 }
-.m-account-part h2 {
-  font: 400 16px/1.5 var(--sans);
+.m-auth-ring circle {
+  fill: none;
+  stroke: rgb(30 29 27 / 0.22);
+  stroke-width: 1.5;
 }
-.m-account-out {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 24px;
+.m-auth-ring > svg:first-child circle {
+  stroke-dasharray: 1;
+  animation: m-auth-ring 0.6s var(--ease);
 }
-
-.m-auth-modes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 20px;
-  margin-bottom: 28px;
+@keyframes m-auth-ring {
+  from {
+    stroke-dashoffset: 1;
+  }
 }
-.m-auth-modes [aria-pressed='true'] {
-  color: var(--ink);
-  font-weight: 500;
+.m-auth-state[aria-busy='true'] .m-auth-ring > :last-child,
+.m-auth-spin {
+  animation: m-auth-spin 0.9s linear infinite;
 }
-.m-auth-social {
-  margin-top: 28px;
+@keyframes m-auth-spin {
+  to {
+    transform: rotate(1turn);
+  }
 }
-
-.m-account-card {
-  width: min(100%, 42rem);
-}
-.m-account-section {
-  display: grid;
-  gap: 18px;
-  padding-top: 24px;
-}
-.m-account-section h2 {
-  font: 400 var(--t-h3) / 1.4 var(--sans);
-}
-.m-account-avatar {
-  border-radius: 50%;
-  object-fit: cover;
-}
-.m-account-methods {
-  display: grid;
-  gap: 24px;
-  padding: 0;
-  list-style: none;
-}
-.m-account-methods li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.m-account-methods p {
-  overflow-wrap: anywhere;
-}
-.m-account-section input[type='file'] {
-  max-width: 100%;
-  font-size: 13px;
+.m-auth-state p {
+  max-width: 24em;
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--ink-2);
+  text-wrap: pretty;
 }
 
-.m .m-account-fields {
-  display: grid;
-  gap: 1rem;
-  padding: 0;
-  margin: 0;
-  border: 0;
-  min-width: 0;
-}
-.m .m-account-actions {
-  display: flex;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
-.m .m-account-methods li > div {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-/* 登录页收拢重复留白，账号设置继续使用原来的卡片间距。 */
-.m-auth-login.m-top {
-  padding-top: calc(var(--header) + 24px);
-  padding-bottom: 24px;
-}
+/* ---------- 卡片 ---------- */
 .m-auth-login .m-auth-card {
-  gap: 16px;
-  padding: 24px;
+  padding: 24px 30px 30px;
+  border-radius: 28px;
 }
-.m-auth-login .m-auth-social {
-  margin-top: 0;
-  padding-top: 16px;
-  border-top: 1px solid var(--hair-2);
+.m-kicker.m-auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
 }
-.m-auth-login .m-auth-error:empty,
-.m-auth-login .m-auth-ok:empty {
+.m-auth-brand img {
+  width: 26px;
+  height: 26px;
+}
+.m-auth-login .m-auth-head {
+  margin: 12px 0 20px;
+}
+/* 旧标题只在样式里淡出，正文里始终只有现在这一句 */
+.m-auth-title {
+  position: relative;
+  display: inline-block;
+}
+.m-auth-title[data-was] {
+  color: transparent;
+  animation: m-auth-title-hold 0.38s var(--ease) both;
+}
+.m-auth-title[data-was]::before {
+  content: attr(data-was) / '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: max-content;
+  color: var(--ink);
+  opacity: 0;
+  animation: m-auth-title-out 0.16s linear;
+}
+@keyframes m-auth-title-out {
+  from {
+    opacity: 1;
+  }
+}
+@keyframes m-auth-title-hold {
+  0%,
+  42% {
+    color: transparent;
+    transform: translateY(6px);
+  }
+  100% {
+    color: var(--ink);
+    transform: none;
+  }
+}
+.m-auth-stage {
+  min-width: 0;
+}
+.m-auth-stage[hidden] {
   display: none;
 }
 
-.m-auth-account-links {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 28px;
-}
-.m-auth-account-links .m-link {
+/* 分段：一块白片滑到选中的那一项下面 */
+.m-auth-modes {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  min-width: 0;
+  margin: 0 0 20px;
+  padding: 4px;
   border: 0;
-  border-radius: 0;
-  box-shadow: none;
+  border-radius: 14px;
+  background: rgb(30 29 27 / 0.07);
+}
+.m-auth-modes i {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / var(--n));
+  border-radius: 10.5px;
+  background: #fff;
+  box-shadow:
+    0 1px 2px rgb(var(--shade) / 0.14),
+    0 6px 14px -8px rgb(var(--shade) / 0.4);
+  transform: translateX(calc(var(--at) * 100%));
+  transition: transform 0.28s var(--ease);
+}
+.m-auth-modes button {
+  position: relative;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 10.5px;
   background: transparent;
-  padding-inline: 0;
-  color: #5067bd;
+  font: 400 13.5px/1 var(--sans);
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+  transition: color 0.2s;
 }
-.m-auth-account-links .m-link:hover:enabled {
-  color: #354b9d;
-}
-
-.m-auth-login .m-auth-modes {
-  gap: 24px;
-  margin-bottom: 0;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--hair-2);
-}
-.m-auth-login .m-auth-modes .m-link {
-  padding: 6px 0;
-  border-radius: 0;
-  box-shadow: none;
-  border-bottom: 2px solid transparent;
-  background: transparent;
-  color: var(--mute);
-}
-.m-auth-login .m-auth-modes .m-link[aria-pressed='true'] {
-  border-bottom-color: var(--ink);
+.m-auth-modes button:hover,
+.m-auth-modes [aria-pressed='true'] {
   color: var(--ink);
 }
+.m-auth-modes [aria-pressed='true'] {
+  font-weight: 500;
+}
+.m .m-auth-modes button:focus-visible {
+  outline-offset: -3px;
+  border-radius: 10.5px;
+}
 
+/* 六格验证码：真正的输入框透明地铺在格子上 */
+.m-auth-sent {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
 .m-auth-recipient {
-  display: block;
-  padding: 10px 12px;
-  border-radius: 8px;
-  background: var(--paper);
+  min-width: 0;
+  font-size: 13.5px;
   color: var(--ink-2);
   overflow-wrap: anywhere;
 }
+.m-auth-recipient b {
+  font-weight: 500;
+  color: var(--ink);
+}
+.m-auth-sent .m-auth-text {
+  flex: none;
+}
+.m-auth-code {
+  position: relative;
+}
+/* 登录卡的标题已经写着「输入验证码」，这一栏的名字只留给读屏 */
+.m-auth-login .m-field:has(.m-auth-code) > label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.m-auth-code input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  caret-color: transparent;
+  font: 400 26px/1 var(--latin);
+  cursor: text;
+}
+.m-auth-code input::selection {
+  background: transparent;
+  color: transparent;
+}
+.m-auth-code input:autofill {
+  transition: background-color 9999s;
+}
+.m .m-auth-code input:focus,
+.m .m-auth-code input:focus-visible {
+  outline: none;
+}
+.m-auth-cells {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+.m-auth-cells > span {
+  display: grid;
+  place-items: center;
+  height: 62px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.94);
+  box-shadow: inset 0 0 0 1px rgb(30 29 27 / 0.13);
+  font: 400 26px/1 var(--latin);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  transition: box-shadow 0.2s var(--ease);
+}
+.m-auth-cells > span:nth-child(3) {
+  margin-right: 4px;
+}
+.m-auth-cells > span:nth-child(4) {
+  margin-left: 4px;
+}
+.m-auth-code input:focus + .m-auth-cells > [data-at] {
+  box-shadow:
+    inset 0 0 0 1.5px var(--ink),
+    0 0 0 4px rgb(30 29 27 / 0.09);
+}
+.m-auth-code input:focus + .m-auth-cells > [data-at]:empty::after {
+  content: '';
+  width: 1.5px;
+  height: 26px;
+  background: var(--ink);
+  animation: m-auth-caret 1.1s steps(1) infinite;
+}
+@keyframes m-auth-caret {
+  50% {
+    opacity: 0;
+  }
+}
+.m-auth-code[data-wrong] .m-auth-cells > span {
+  box-shadow: inset 0 0 0 1.5px var(--wrong);
+}
+.m-auth-code[data-wrong] input:focus + .m-auth-cells > [data-at] {
+  box-shadow:
+    inset 0 0 0 1.5px var(--wrong),
+    0 0 0 4px rgb(161 58 42 / 0.12);
+}
+@media (forced-colors: active) {
+  .m-auth-cells > span {
+    border: 1px solid;
+  }
+  .m-auth-code input:focus + .m-auth-cells > [data-at] {
+    outline: 2px solid Highlight;
+  }
+}
+.m-auth-resend {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: 400 13px/1.5 var(--sans);
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
+.m-auth-resend:enabled {
+  text-decoration: underline;
+  text-decoration-color: rgb(30 29 27 / 0.28);
+  text-underline-offset: 5px;
+  text-decoration-thickness: 1px;
+}
+.m-auth-resend:enabled:hover {
+  text-decoration-color: currentColor;
+}
+.m-auth-resend:disabled {
+  cursor: default;
+  color: var(--mute);
+}
+.m-auth-resend svg {
+  transform: rotate(-90deg);
+}
+.m-auth-resend circle {
+  fill: none;
+  stroke: rgb(30 29 27 / 0.14);
+  stroke-width: 2.4;
+}
+.m-auth-resend circle + circle {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  transition: stroke-dashoffset 1s linear;
+}
 
-.m-auth-login .m-field input {
-  padding: 10px 12px;
-  border: 1px solid var(--hair-2);
-  border-radius: 8px;
-  background: var(--white);
+/* 提交、返回、第三方 */
+.m-btn:is(.m-auth-submit, .m-auth-again, .m-auth-retry) {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 4px;
+  font-size: 15px;
+  letter-spacing: 0.18em;
+  text-indent: 0.18em;
 }
-.m-auth-login .m-field input:focus {
-  border-color: var(--ink);
+.m-btn.m-auth-submit:has(.m-auth-spin) {
+  letter-spacing: 0.06em;
+  text-indent: 0;
 }
-.m-auth-login .m-field input:focus-visible {
-  outline: 1.5px solid var(--ink);
-  outline-offset: 2px;
+.m-auth-spin {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.6px solid rgb(251 250 247 / 0.3);
+  border-top-color: var(--paper);
 }
-
-/* Reserve the same content area for password, phone, registration and code steps.
-   The social buttons and page footer stay anchored while the active fields change. */
-.m-auth-login .m-auth-stage {
+.m-auth-form:has(input[name='code']:invalid) .m-auth-submit:enabled {
+  opacity: 0.5;
+}
+/* 这次验证已经作废：原来的按钮让位给「重新开始」 */
+[data-terminal] .m-auth-submit,
+[data-terminal] .m-auth-resend {
+  display: none;
+}
+.m-auth-account-links {
   display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-height: 288px;
+  justify-content: center;
 }
-.m-auth-login .m-auth-stage > .m-auth-form {
+.m-auth-or {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin: 20px 0 14px;
+  font-size: 12px;
+  line-height: 1.5;
+  letter-spacing: 0.1em;
+  color: var(--mute);
+}
+.m-auth-or::before,
+.m-auth-or::after {
+  content: '';
   flex: 1;
+  height: 1px;
+  background: rgb(30 29 27 / 0.13);
 }
-.m-auth-login .m-auth-stage .m-auth-submit {
-  margin-top: auto;
-}
-.m-auth-login .m-auth-stage > .m-auth-form:has(.m-auth-recipient),
-.m-auth-login .m-auth-stage > .m-auth-form:has(.m-check) {
+.m-auth-social {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 10px;
 }
+.m-auth-social button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.62);
+  box-shadow: inset 0 0 0 1px rgb(30 29 27 / 0.14);
+  font: 500 14.5px/1 var(--sans);
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  transition:
+    background-color 0.25s var(--ease),
+    box-shadow 0.25s var(--ease);
+}
+.m-auth-social button:hover:enabled {
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgb(30 29 27 / 0.42);
+}
+.m-auth-social button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.m .m-auth-social button:focus-visible {
+  outline-offset: 3px;
+  border-radius: 14px;
+}
+.m-auth-social + .m-auth-error {
+  margin-top: 12px;
+}
 
-/* Login stays on the first-screen sky; the existing route transition remains in the template. */
+/* 读取失败时标题只留给读屏，卡片里就一枚圆环、一句话、一颗按钮 */
+.m-auth-login .m-auth-head[data-quiet] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.m-auth-login .m-auth-state {
+  padding-top: 26px;
+}
+.m-auth-login .m-btn.m-auth-retry {
+  margin-top: 12px;
+}
+.m-auth-done {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  padding-top: 14px;
+}
+
+.m-auth-close {
+  position: absolute;
+  z-index: 1;
+  top: 22px;
+  right: 20px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition:
+    color 0.18s ease,
+    background-color 0.18s ease;
+}
+.m-auth-close:hover {
+  color: var(--ink);
+  background: rgb(30 29 27 / 0.06);
+}
+.m .m-auth-close:focus-visible {
+  outline-offset: -4px;
+  border-radius: 50%;
+}
+
+/* ---------- 登录页：天空前的磨砂卡。卡片顶端定住，内容变了只向下长 ---------- */
 .m-auth-sky {
   position: relative;
   isolation: isolate;
   min-height: 100svh;
-  place-items: center;
-  padding-top: calc(var(--header) + 12px);
-  padding-bottom: 60px;
+  padding-top: clamp(calc(var(--header) + 16px), 16.6svh, 150px);
+  padding-bottom: 96px;
 }
 .m-auth-sky-media {
   position: absolute;
@@ -326,75 +755,181 @@
   overflow: hidden;
   pointer-events: none;
 }
-.m-auth-sky .m-auth-card,
-.m-auth-dialog .m-auth-card {
-  --mute: #535f68;
-  background: rgb(232 240 244 / 0.86);
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.28);
+.m-auth-sky .m-auth-card {
+  --mute: #565f65;
+  background: linear-gradient(
+    rgb(250 251 251 / 0.88),
+    rgb(246 248 249 / 0.8)
+  );
+  backdrop-filter: blur(28px) saturate(1.25);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.6),
+    0 40px 80px -40px rgb(10 30 40 / 0.55),
+    0 2px 10px -2px rgb(10 30 40 / 0.2);
 }
 .m-auth-sky .m-auth-card:has([data-login-complete]) {
   display: none;
-}
-.m-auth-sky .m-field input,
-.m-auth-dialog .m-field input {
-  background: rgb(250 252 253 / 0.94);
-}
-.m-auth-sky .m-auth-account-links .m-link,
-.m-auth-dialog .m-auth-account-links .m-link {
-  color: #4057a1;
 }
 .m-auth-sky .m-real-foot {
   opacity: 1;
   animation: none;
 }
-.m-auth-sky .m-auth-card :focus-visible {
-  outline-color: var(--ink);
-}
+
+/* ---------- 从顶栏弹出来：不透明的纸面卡，后面的页面压暗、虚掉 ---------- */
 .m-auth-dialog {
   position: fixed;
   inset: 0;
-  margin: auto;
-  width: min(26rem, calc(100% - 32px));
-  max-height: calc(100dvh - 32px);
-  padding: 1px;
+  top: clamp(16px, calc((var(--vvh, 100dvh) - 640px) / 2), 150px);
+  bottom: auto;
+  margin: 0 auto;
+  width: min(26.5rem, calc(100% - 28px));
+  max-height: calc(var(--vvh, 100dvh) - 32px);
+  padding: 0;
   border: 0;
-  border-radius: var(--r-card);
-  background: transparent;
+  border-radius: 28px;
+  background: var(--paper);
   color: var(--ink);
   text-shadow: none;
+  letter-spacing: 0.02em;
+  text-align: left;
+  white-space: normal;
+  overflow-y: auto;
   overscroll-behavior: contain;
+  box-shadow:
+    0 0 0 1px rgb(27 26 24 / 0.08),
+    0 50px 90px -40px rgb(40 30 20 / 0.6);
+  transform-origin: 100% 0;
+  animation: m-auth-open 0.26s var(--ease);
+}
+.m-auth-dialog .m-auth-card {
+  width: 100%;
+}
+.m-auth-dialog .m-auth-box,
+.m-auth-dialog .m-auth-cells > span,
+.m-auth-dialog .m-auth-social button {
+  background: #fff;
 }
 .m-auth-dialog::backdrop {
-  background: rgb(10 23 32 / 0.22);
+  background: rgb(30 29 27 / 0.32);
+  backdrop-filter: blur(5px) saturate(0.9);
+  animation: m-auth-dim 0.26s ease-out;
+}
+@keyframes m-auth-open {
+  from {
+    opacity: 0;
+    transform: translate(28px, -20px) scale(0.95);
+  }
+}
+@keyframes m-auth-dim {
+  from {
+    opacity: 0;
+  }
 }
 .m:has(.m-auth-dialog[open]) .m-real-copy {
   visibility: hidden;
 }
-@media (prefers-reduced-motion: reduce) {
-  .m-auth-sky .m-sky {
-    animation: none;
+
+/* ---------- 手机：卡片靠近拇指，标题同样定住 ---------- */
+@media (max-width: 560px) {
+  .m-auth-login .m-auth-card {
+    padding: 18px 22px 24px;
+  }
+  .m-auth-close {
+    top: 16px;
+    right: 12px;
+  }
+  .m-auth-sky {
+    grid-template-rows: auto auto;
+    align-content: start;
+    padding: calc(var(--header) + 12px) 14px 14px;
+  }
+  /* 暂停键和三个词挪到卡片上面，不被盖住 */
+  .m-auth-sky .m-real-foot {
+    position: static;
+    order: -1;
+    justify-self: start;
+    padding-inline: 4px;
+  }
+  .m-auth-sky .m-auth-card {
+    margin-top: max(16px, calc(100svh - var(--header) - 12px - 32px - 632px));
+  }
+  .m-auth-dialog {
+    top: clamp(14px, calc(var(--vvh, 100dvh) - 646px), 40vh);
+    max-height: calc(var(--vvh, 100dvh) - 28px);
+  }
+  .m-auth-cells {
+    gap: 6px;
+  }
+  .m-auth-cells > span {
+    height: 56px;
+  }
+}
+/* 够宽时暂停键在卡片左边，不用给它留出下面那一条：报错多一行也不把它推出首屏 */
+@media (min-width: 1100px) {
+  .m-auth-sky {
+    padding-bottom: 28px;
+  }
+}
+/* 一屏放不下时收紧一点，提交按钮尽量留在第一屏 */
+@media (max-height: 720px) and (min-width: 561px) {
+  .m-auth-sky {
+    padding-top: calc(var(--header) + 12px);
   }
 }
 
-/* Close stays outside the form flow so switching steps does not move it. */
-.m-auth-login .m-auth-card { position: relative; }
-.m-auth-close {
-  border: 0;
-  padding: 0;
-  background: transparent;
-  cursor: pointer;
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  color: var(--mute);
-  transition: color .18s ease, background-color .18s ease;
+@media (prefers-reduced-motion: reduce) {
+  .m-auth-sky .m-sky,
+  .m-auth-dialog,
+  .m-auth-dialog::backdrop,
+  .m-auth-error,
+  .m-auth-ok,
+  .m-auth-title[data-was],
+  .m-auth-title[data-was]::before,
+  .m-auth-ring > svg:first-child circle {
+    animation: none;
+  }
+  .m-auth-title[data-was] {
+    color: inherit;
+  }
+  .m-auth-modes i,
+  .m-auth-resend circle + circle,
+  .m-check input::before {
+    transition: none;
+  }
 }
-.m-auth-close:hover {
-  color: var(--ink);
-  background: rgb(255 255 255 / .35);
+
+/* ---------- 账号页的底子：没有载入账号页自己的样式时也不溢出、不挤在一起。
+   写成零优先级，两份样式谁先谁后都由账号页那份说了算 ---------- */
+:where(.m-account-section, .m-account-methods) {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+:where(.m-account-methods li) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+:where(.m-account-methods li > *) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+:where(.m-account-fields) {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+:where(.m-account-actions) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+:where(.m-account-avatar) {
+  border-radius: 50%;
+  object-fit: cover;
 }

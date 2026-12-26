@@ -143,28 +143,6 @@ const images = [
     quality: 76,
   },
   // 其余各页
-  // 社区（负责人 2026-10-22 选定）：改回白房子，三张都从团队插画图库 molis-ai/molis-library 的
-  // image-library/team/illustrations 取，按 manifest.json 核过 SHA-256，原图 PNG 存成 q90 的 JPEG 放在 public/images/team-art/；
-  // 挂法同「关于」：四周淡进墙里。首屏 W01-01「开窗，开始创造」（sha256 8294347d…66c8）；
-  // 方法目录 W04-01「翻开，另一片天地」（5dc3e9ed…c196）；「再带点什么回来」W02-01「把想法种出来」（81e14af8…876d）
-  {
-    key: 'art-window',
-    src: 'public/images/team-art/open-window-studio.jpg',
-    widths: [960, 1672],
-    quality: 80,
-  },
-  {
-    key: 'art-book',
-    src: 'public/images/team-art/world-inside-a-book.jpg',
-    widths: [720, 1280],
-    quality: 80,
-  },
-  {
-    key: 'art-greenhouse',
-    src: 'public/images/team-art/greenhouse-of-ideas.jpg',
-    widths: [720, 1280],
-    quality: 80,
-  },
   // 「关于」首屏（负责人 2026-10-19 从 Molis 官方图库 molis-ai/molis-image-library 选的「光-03 · 天光落下的地方」）：
   // 原图是 3072×2048 的 PNG（4.9 MB，sha256 f1e99778…），存成 q90 的 JPEG 放在 public/images/library/；
   // 地上的叶影另由 scripts/about-light-shade.mjs 分出来，页面上用 WebGL 让它慢慢动
@@ -225,56 +203,6 @@ const images = [
     key: 'sketch-story',
     src: 'public/images/makers/story.jpg',
     widths: [720, 1280],
-    quality: 80,
-  },
-  // 联创团队的头像（负责人 2026-10-20 用 outputs/team-avatar-prompts.md 的「B 彩铅淡彩手稿」一组重新生成，
-  // 八张同一种纸、笔触和圆形色块，1024×1024）：存成 q90 的 JPEG 放在 public/images/team/<id>.jpg；页面上最大约 500px 宽
-  {
-    key: 'face-yijun',
-    src: 'public/images/team/yijun.jpg',
-    widths: [320, 640, 1024],
-    quality: 80,
-  },
-  {
-    key: 'face-xujing',
-    src: 'public/images/team/xujing.jpg',
-    widths: [320, 640, 1024],
-    quality: 80,
-  },
-  {
-    key: 'face-xiejun',
-    src: 'public/images/team/xiejun.jpg',
-    widths: [320, 640, 1024],
-    quality: 80,
-  },
-  {
-    key: 'face-pengfei',
-    src: 'public/images/team/pengfei.jpg',
-    widths: [320, 640, 1024],
-    quality: 80,
-  },
-  {
-    key: 'face-haozhe',
-    src: 'public/images/team/haozhe.jpg',
-    widths: [320, 640, 1024],
-    quality: 80,
-  },
-  {
-    key: 'face-zhuangshi',
-    src: 'public/images/team/zhuangshi.jpg',
-    widths: [320, 640, 1024],
-    quality: 80,
-  },
-  {
-    key: 'face-xinyi',
-    src: 'public/images/team/xinyi.jpg',
-    widths: [320, 640, 1024],
-    quality: 80,
-  },
-  {
-    key: 'face-jinqu',
-    src: 'public/images/team/jinqu.jpg',
-    widths: [320, 640, 1024],
     quality: 80,
   },
   {
@@ -414,25 +342,6 @@ const images = [
     widths: [600, 1024],
     quality: 78,
   },
-  // 社区里艺术家 Skill 的 AI 创作试样（原图留给评审页，这里另出压缩版）
-  {
-    key: 'artist-monet-impressionism',
-    src: 'public/images/artists/monet-pond.jpg',
-    widths: [720, 1440],
-    quality: 76,
-  },
-  {
-    key: 'artist-dali-surrealism',
-    src: 'public/images/artists/dali-forest.jpg',
-    widths: [720, 1440],
-    quality: 76,
-  },
-  {
-    key: 'artist-wes-anderson-poster',
-    src: 'public/images/artists/wes-lake.jpg',
-    widths: [720, 1440],
-    quality: 76,
-  },
   // 首页二屏星轨与工作台协作者及专属副手插画头像（几何水粉拼贴风格，仅出头像所需 160 / 320 两档 WebP）
   ...['me', 'lin', 'zhou', 'su', 'chen', 'assistant'].map((id) => ({
     key: `home-avatar-${id}`,
@@ -461,8 +370,6 @@ const videos = [
     rate: 1,
     posterTime: 0,
   },
-  // 名字沿用 home-painting，画面现在挂在社区结尾（负责人 2026-10-22，D2）
-  { key: 'home-painting', rate: 0.8 },
   { key: 'story-sky', rate: 0.35 },
   { key: 'about-painting', rate: 0.8 },
   { key: 'about-coast', rate: 0.6 },

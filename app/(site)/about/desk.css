@@ -1,0 +1,657 @@
+/* =====================================================================
+   第四、五屏：一张桌子（desk.tsx、books.tsx）。浅色的木头，窗光和叶影从右上角落下来，两屏之间没有接缝。
+   ===================================================================== */
+.dk {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background-color: #ebe1ce;
+  background-image:
+    linear-gradient(180deg, #f8f5ef, rgb(248 245 239 / 0) 200px),
+    radial-gradient(
+      1100px 900px at 86% 4%,
+      rgb(255 248 230 / 0.85),
+      rgb(255 248 230 / 0) 70%
+    ),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='1000'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0007 .034' numOctaves='4' seed='21' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .36 0 0 0 0 .19 .55 .3 0 0 -.33'/%3E%3C/filter%3E%3Cfilter id='f' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .62' numOctaves='2' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .3 0 0 0 0 .15 0 0 0 .3 -.06'/%3E%3C/filter%3E%3Crect width='1600' height='1000' filter='url(%23g)'/%3E%3Crect width='1600' height='1000' filter='url(%23f)' opacity='.6'/%3E%3C/svg%3E");
+  background-size:
+    auto,
+    auto,
+    1600px 1000px;
+}
+/* 叶影：和首屏、结尾同一阵风；外层把上下边化开，里面的枝条只动 transform */
+.dk-shade {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 3;
+  width: min(1200px, 100%);
+  height: 900px;
+  overflow: hidden;
+  opacity: 0.09;
+  mix-blend-mode: multiply;
+  mask: linear-gradient(transparent, #000 220px, #000 80%, transparent);
+  pointer-events: none;
+}
+.dk-shade[data-low] {
+  top: auto;
+  bottom: 0;
+  opacity: 0.075;
+}
+.dk-shade svg {
+  position: absolute;
+  top: -4%;
+  right: -5%;
+  width: 106%;
+  height: 106%;
+  max-width: none;
+  filter: blur(9px);
+  transform-origin: 100% 0;
+  animation: dk-sway 12s ease-in-out infinite alternate;
+}
+.dk-shade[data-low] svg {
+  right: -16%;
+  animation-duration: 15s;
+}
+.dk-shade path {
+  fill: rgb(66 46 18);
+}
+.dk-shade .bo-twig {
+  fill: none;
+  stroke: rgb(66 46 18);
+  stroke-width: 3;
+}
+@keyframes dk-sway {
+  from {
+    transform: rotate(-1.2deg);
+  }
+  to {
+    transform: rotate(1.3deg) translate(-12px, 6px);
+  }
+}
+
+/* ---------- 左边：字和去处 ---------- */
+.dk-along {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(17rem, 25rem) minmax(0, 1fr);
+  column-gap: clamp(24px, 3.4vw, 60px);
+  align-items: center;
+  width: 100%;
+  max-width: calc(var(--wrap) + 2 * var(--gutter));
+  min-height: 100svh;
+  margin-inline: auto;
+  padding: calc(var(--header) + clamp(28px, 5vh, 56px)) var(--gutter)
+    clamp(28px, 4vh, 48px);
+}
+/* 带着 #along、#essays 过来时，这一屏正好铺满（盖过 globals.css 给带 id 的区块留的 30px） */
+#along.dk-along,
+#essays.dk-books {
+  scroll-margin-top: calc(-16px - var(--header));
+}
+.dk-copy {
+  position: relative;
+  z-index: 4;
+  align-self: start;
+  padding-top: clamp(12px, 5vh, 56px);
+}
+.dk-title {
+  font: 300 clamp(25px, 2.3vw, 36px) / 1.6 var(--sans);
+  letter-spacing: 0.03em;
+}
+.dk-title > span {
+  display: block;
+}
+.dk-lead {
+  max-width: 24em;
+  margin-top: clamp(14px, 2.4vh, 24px);
+  font: 400 clamp(14.5px, 1.1vw, 16.5px) / 2 var(--sans);
+  color: var(--ink-2);
+}
+.dk-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  margin: clamp(20px, 3.6vh, 36px) 0 0;
+  padding: 0;
+  border: 0;
+}
+.dk-filter button {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: rgb(255 253 247 / 0.72);
+  box-shadow:
+    0 0 0 0.5px rgb(84 60 24 / 0.2),
+    0 6px 10px -8px rgb(84 60 24 / 0.5);
+  font: 400 13px / 1 var(--sans);
+  letter-spacing: 0.03em;
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background 0.3s var(--ease),
+    color 0.3s var(--ease);
+}
+.dk-filter button:hover {
+  background: #fffefb;
+}
+.dk-filter button span {
+  color: var(--mute);
+}
+.dk-filter button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.dk-filter button[aria-pressed='true'] span {
+  color: #cfc8ba;
+}
+.dk-filter button:focus-visible {
+  outline: 1.5px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* ---------- 桌上的卡片 ---------- */
+.dk-table {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+}
+.dk-pan {
+  container-type: inline-size;
+}
+.dk-cards {
+  /* 一张卡多大：九列，彼此压着一点边 */
+  --w: clamp(74px, 10.9cqw, 112px);
+  --h: calc(var(--w) * 1.2);
+  --fw: 100cqw;
+  --fh: clamp(520px, 100svh - var(--header) - 100px, 880px);
+  --step-x: calc(var(--w) * 1.14);
+  --step-y: calc(var(--h) * 1.12);
+  --grow: 1;
+  position: relative;
+  height: var(--fh);
+}
+.dk-cards[data-big] {
+  --grow: 1.24;
+}
+.dk-cards > li {
+  --dx: 0px;
+  --dy: 0px;
+  --swing: 0deg;
+  --px: calc(var(--x) * (var(--fw) - var(--w)));
+  --py: calc(var(--y) * (var(--fh) - var(--h)));
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: var(--z);
+  width: var(--w);
+  height: var(--h);
+  transform: translate(calc(var(--px) + var(--dx)), calc(var(--py) + var(--dy)))
+    rotate(calc(var(--turn) + var(--swing)));
+  transition:
+    transform 0.75s var(--ease) var(--late, 0ms),
+    opacity 0.5s var(--ease);
+}
+.dk-cards > li[data-in] {
+  transform: translate(
+      calc(
+        (var(--fw) - var(--w)) / 2 + var(--gx) * var(--step-x) * var(--grow) +
+          var(--dx)
+      ),
+      calc(
+        (var(--fh) - var(--h)) / 2 + var(--gy) * var(--step-y) * var(--grow) +
+          var(--dy)
+      )
+    )
+    rotate(var(--swing)) scale(var(--grow));
+}
+.dk-cards > li[data-off] {
+  z-index: 0;
+  opacity: 0.17;
+  pointer-events: none;
+}
+.dk-cards > li[data-held] {
+  transition: transform 0.08s linear;
+}
+.dk-cards > li:hover,
+.dk-cards > li:focus-within {
+  z-index: 90;
+}
+.dk-card {
+  height: 100%;
+}
+.dk-front {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  padding: calc(var(--w, 98px) * 0.1) calc(var(--w, 98px) * 0.09)
+    calc(var(--w, 98px) * 0.085);
+  border-radius: 4px;
+  background: linear-gradient(172deg, #fffefb, #faf6ed);
+  box-shadow:
+    0 0 0 0.5px rgb(84 60 24 / 0.16),
+    0 1px 1px rgb(84 60 24 / 0.2),
+    0 10px 14px -9px rgb(70 48 16 / 0.55);
+  color: var(--ink);
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    translate 0.4s var(--ease),
+    box-shadow 0.4s var(--ease);
+}
+.dk-front::-webkit-details-marker {
+  display: none;
+}
+.dk-cards > li:hover .dk-front,
+.dk-cards .dk-front:focus-visible {
+  translate: 0 -7px;
+  box-shadow:
+    0 0 0 0.5px rgb(84 60 24 / 0.16),
+    0 2px 2px rgb(84 60 24 / 0.12),
+    0 26px 24px -14px rgb(70 48 16 / 0.6);
+}
+.dk-cards .dk-front:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 3px;
+}
+.dk-cards > li[data-held] .dk-front {
+  translate: 0 -10px;
+  cursor: grabbing;
+  box-shadow:
+    0 0 0 0.5px rgb(84 60 24 / 0.16),
+    0 34px 28px -14px rgb(70 48 16 / 0.55);
+}
+.dk .gl {
+  width: 40%;
+  height: auto;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dk .gl .gl-dot {
+  fill: var(--accent);
+  stroke: none;
+}
+.dk .gl .gl-paper {
+  fill: #fdfaf3;
+}
+.dk-name {
+  font: 400 max(9.5px, var(--w, 98px) * 0.109) / 1.3 var(--sans);
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+.dk-here {
+  position: absolute;
+  top: calc(var(--w, 98px) * 0.12);
+  right: calc(var(--w, 98px) * 0.08);
+  padding: 0 5px;
+  border-radius: 3px;
+  background: var(--accent);
+  color: #3a1e0c;
+  font: 400 max(8.5px, var(--w, 98px) * 0.092) / 1.7 var(--sans);
+  letter-spacing: 0.04em;
+}
+/* 停在设计里的画成虚线，归档的纸旧一点 */
+.dk [data-flow='design'] .dk-front .gl,
+.dk .dk-front[data-flow='design'] .gl {
+  stroke-dasharray: 2.2 1.9;
+}
+.dk [data-flow='archived'] .dk-front,
+.dk .dk-front[data-flow='archived'] {
+  background: linear-gradient(172deg, #efe6d5, #e8dcc6);
+  color: #6f6552;
+}
+.dk [data-flow='archived'] .dk-front .gl,
+.dk .dk-front[data-flow='archived'] .gl {
+  stroke: #7d725d;
+}
+/* 拿起来以后，桌上留一块没晒到光的浅印子 */
+.dk-cards > li::before {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  border-radius: 4px;
+  background: rgb(255 250 238 / 0.34);
+  box-shadow: inset 0 0 0 1px rgb(120 88 40 / 0.14);
+  opacity: 0;
+  transition: opacity 0.3s var(--ease);
+}
+.dk-cards > li:is([data-lifted], [data-away])::before {
+  opacity: 1;
+}
+.dk-cards > li:is([data-lifted], [data-away]) .dk-card {
+  opacity: 0;
+}
+
+/* ---------- 拿到眼前的那张 ---------- */
+.dk-stand {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.dk-sheet {
+  grid-area: 1 / 1;
+  position: relative;
+  inset: auto;
+  overflow: visible;
+  width: min(372px, 88%);
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  transform: rotate(1.2deg);
+  transform-style: preserve-3d;
+  pointer-events: auto;
+  touch-action: pan-y;
+  outline: none;
+}
+.dk-sheet[data-ghost] {
+  pointer-events: none;
+}
+.dk-obverse,
+.dk-reverse {
+  border-radius: 7px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.dk-obverse {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotateY(180deg);
+}
+/* 正面按桌上那张的尺寸排好，再放大到这张纸的大小，起飞那一刻和原来的卡片重合 */
+.dk-obverse .dk-front {
+  --w: var(--cw, 98px);
+  width: var(--cw, 100%);
+  height: var(--ch, 100%);
+  transform: scale(var(--fx, 1), var(--fy, 1));
+  transform-origin: 0 0;
+}
+.dk-reverse {
+  position: relative;
+  min-height: 430px;
+  padding: 34px 34px 62px;
+  background: linear-gradient(172deg, #fffefb, #fbf7ee);
+  box-shadow:
+    0 0 0 0.5px rgb(84 60 24 / 0.14),
+    0 2px 3px rgb(84 60 24 / 0.12),
+    0 60px 60px -34px rgb(70 48 16 / 0.62),
+    0 22px 30px -20px rgb(70 48 16 / 0.35);
+}
+.dk-reverse .gl {
+  width: 84px;
+  margin-left: -8px;
+  stroke-width: 1;
+}
+.dk-reading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  margin-top: 14px;
+  font: 300 27px / 1.35 var(--sans);
+  letter-spacing: 0;
+}
+.dk-reading small {
+  font: 400 13px / 1.6 var(--sans);
+  letter-spacing: 0.04em;
+  color: var(--mute);
+}
+.dk-plain {
+  margin-top: 12px;
+  font: 400 15px / 1.85 var(--sans);
+}
+.dk-facts {
+  display: grid;
+  gap: 12px;
+  margin: 18px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid rgb(84 60 24 / 0.16);
+  font: 400 13px / 1.8 var(--sans);
+}
+.dk-facts dt {
+  color: var(--mute);
+}
+.dk-where {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin-top: 16px;
+  font: 400 12.5px / 1.8 var(--sans);
+  color: var(--ink-2);
+}
+.dk-flow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.dk-flow::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.dk-flow:is(
+    [data-flow='rest'],
+    [data-flow='design'],
+    [data-flow='archived']
+  )::before {
+  background: none;
+  box-shadow: inset 0 0 0 1.2px var(--mute);
+}
+.dk-where a {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 4px;
+}
+.dk-x,
+.dk-turn button {
+  all: unset;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: background 0.3s var(--ease);
+}
+.dk-x {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+.dk-turn {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+}
+.dk-x:hover,
+.dk-turn button:hover {
+  background: rgb(84 60 24 / 0.09);
+}
+.dk-x:focus-visible,
+.dk-turn button:focus-visible {
+  outline: 1.5px solid var(--ink);
+  outline-offset: -3px;
+}
+.dk-under {
+  display: none;
+}
+
+/* ---------- 窄屏：字在上，桌子横着划 ---------- */
+@media (max-width: 900px) {
+  /* 书那一屏在窄屏留白小，落位时让出顶栏的高度 */
+  #essays.dk-books {
+    scroll-margin-top: -40px;
+  }
+  .dk-along {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 22px;
+    padding-top: calc(var(--header) + 26px);
+  }
+  .dk-copy {
+    padding-top: 0;
+  }
+  .dk-title {
+    font-size: clamp(23px, 6vw, 32px);
+    line-height: 1.5;
+  }
+  .dk-along .dk-title > span {
+    display: inline;
+  }
+  .dk-lead {
+    max-width: none;
+    margin-top: 10px;
+    font-size: 14px;
+    line-height: 1.85;
+  }
+  .dk-filter {
+    flex-wrap: nowrap;
+    margin: 16px calc(-1 * var(--gutter)) 0;
+    padding: 4px var(--gutter);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .dk-filter button {
+    flex: none;
+  }
+  .dk-pan {
+    container-type: normal;
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 10px var(--gutter) 18px;
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .dk-cards {
+    --w: 86px;
+    --fw: 1010px;
+    --fh: clamp(430px, 100svh - var(--header) - 292px, 620px);
+    --step-x: calc(var(--w) * 1.1);
+    width: var(--fw);
+  }
+  .dk-cards[data-big] {
+    --grow: 1;
+  }
+  .dk-cards > li {
+    --px: calc(var(--mx) * (var(--fw) - var(--w)));
+    --py: calc(var(--my) * (var(--fh) - var(--h)));
+  }
+  /* 收拢到屏幕看得见的左边 */
+  .dk-cards > li[data-in] {
+    transform: translate(
+        calc(
+          max(
+              100vw / 2 - var(--gutter) - var(--w) / 2,
+              (var(--cols) - 1) / 2 * var(--step-x)
+            ) +
+            var(--ngx) * var(--step-x)
+        ),
+        calc((var(--fh) - var(--h)) / 2 + var(--ngy) * var(--step-y))
+      )
+      rotate(0deg);
+  }
+  .dk-sheet {
+    width: min(340px, 94%);
+  }
+  .dk-reverse {
+    min-height: 400px;
+    padding: 24px 24px 58px;
+  }
+  .dk-reverse .gl {
+    width: 68px;
+  }
+  .dk-reading {
+    margin-top: 8px;
+    font-size: 23px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dk-shade svg {
+    animation: none;
+  }
+  .dk-cards > li,
+  .dk-front {
+    transition: none;
+  }
+}
+
+/* ---------- 没有 JS：卡片排成几列，点开在原地展开 ---------- */
+html:not(.js) .dk-along {
+  grid-template-columns: minmax(0, 1fr);
+}
+html:not(.js) .dk-filter {
+  display: none;
+}
+html:not(.js) .dk-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 14px;
+  align-items: start;
+  width: auto;
+  height: auto;
+  margin-top: 28px;
+}
+html:not(.js) .dk-cards > li {
+  position: static;
+  width: auto;
+  height: auto;
+  transform: none;
+}
+/* 印子是按桌上的位置摆的，这里用不上；留着会盖住整片卡片，点不到 */
+html:not(.js) .dk-cards > li::before {
+  display: none;
+}
+html:not(.js) .dk-front {
+  height: 112px;
+}
+html:not(.js) .dk-front .gl {
+  width: 40px;
+}
+html:not(.js) .dk-card[open] {
+  border-radius: 4px;
+  background: #fbf7ee;
+}
+html:not(.js) .dk-under {
+  display: block;
+  padding: 4px 14px 16px;
+}
+@media print {
+  .dk {
+    background: none;
+  }
+  .dk-shade {
+    display: none;
+  }
+}

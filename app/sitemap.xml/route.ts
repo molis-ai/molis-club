@@ -1,6 +1,4 @@
-import { knowledge } from '../../content/knowledge';
-import { artistSkills } from '../../content/artists';
-import stories from '../../content/stories.json';
+import { essays } from '../../content/site/essays';
 import { publiclyIndexable, siteUrl } from '../../lib/site';
 
 // 新站的页面清单。私有试用期间不公开任何可收录的地址（publiclyIndexable 为 false 时为空）。
@@ -9,18 +7,17 @@ export function GET() {
     ? [
         '/',
         '/work',
+        '/cli',
+        '/molis-link',
+        '/drop-agent',
         '/tool',
         '/enterprise',
-        '/community',
-        '/community/methods',
-        ...knowledge.map((entry) => `/community/methods/${entry.slug}`),
-        ...artistSkills.map(
-          (skill) => `/community/methods/artists/${skill.slug}`,
-        ),
+        '/pricing',
+        '/work-harness',
+        '/docs',
+        '/changelog',
         '/about',
-        '/essays',
-        ...stories.map((story) => `/essays/${story.slug}`),
-        '/along-the-way',
+        ...essays.map((story) => `/essays/${story.slug}`),
         '/contact',
         '/privacy',
       ]

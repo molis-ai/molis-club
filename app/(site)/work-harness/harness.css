@@ -1,110 +1,370 @@
+/* =====================================================================
+   /work-harness · 取景框与走纸
+   这一份是全页公用的：版心、图题与图注、分段开关、印章、斜纹空位、桌面底、几件纸品。
+   每一屏自己的样式在同目录的 frame / gap / tape / letters / tracks / pack / matrix / slots.css。
+   纸色、墨色照全站令牌；这里只添一档深青（现版邮戳的墨色），用来写证据：时间、记录、通过的印章。
+   ===================================================================== */
 .m-wh {
-  max-width: calc(1320px + 2 * var(--gutter));
-  padding-top: calc(var(--header) + clamp(24px, 4svh, 56px));
+  --teal: #15323c;
+  --teal-2: #2f5966;
+  --teal-wash: rgb(47 89 102 / 0.1);
+  --sheet: #fffef9;
+  --sheet-cool: #f4f8f9;
+  --desk: #e7e3da;
+  --pad: #f9f2dc;
+  --cast: 51 40 22;
   padding-bottom: var(--section-bottom);
 }
-.m-wh-intro,
-.m-wh-case header {
-  text-align: center;
-  margin-bottom: clamp(24px, 4svh, 46px);
+.m-wh-wrap {
+  width: 100%;
+  max-width: calc(1320px + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
 }
-.m-wh-name {
-  display: block;
-  font-size: var(--t-ui);
-  color: var(--mute);
-  margin-bottom: 6px;
-}
-.m-wh-intro h1 {
-  font: 300 var(--t-h1)/1.27 var(--sans);
-  letter-spacing: -0.025em;
-}
-.m-wh-intro p,
-.m-wh-case header p {
-  margin: 10px auto 0;
-  font-size: var(--t-lead);
-  color: var(--ink-2);
-  text-wrap: balance;
+.m-wh-screen {
+  margin-top: var(--section-top);
 }
 
-/* 同一张邀请函，改变授权或投递证据，查看交付判定。 */
-.m-wh-experiment {
-  display: grid;
-  grid-template-columns: 52% 48%;
-  align-items: stretch;
-  background: var(--white);
-  border-radius: var(--r-inset);
-  overflow: hidden;
+/* ---------- 图题、导语、图注 ---------- */
+.m-wh-figno {
+  display: inline-block;
+  margin-right: 10px;
+  font: 400 13px/1.6 var(--sans);
+  color: var(--mute);
 }
-.m-wh-scene {
+.m-wh-figno i {
+  font: italic 300 14px/1.6 var(--latin);
+}
+.m-wh-h2 {
+  margin-top: 6px;
+  font: 300 clamp(27px, 2.92vw, 42px)/1.32 var(--sans);
+  letter-spacing: -0.015em;
+}
+.m-wh-lead {
+  margin-top: 16px;
+  max-width: 27em;
+  font-size: clamp(15px, 1.08vw, 15.5px);
+  line-height: 1.85;
+  color: var(--ink-2);
+}
+.m-wh-cap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 9px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--mute);
+}
+.m-wh-cap .m-note {
+  flex: none;
+}
+.m-wh-minor {
+  font-size: var(--t-small);
+  line-height: 1.6;
+  color: var(--mute);
+}
+
+/* ---------- 分段开关：一组原生单选，白色滑块跟着选中项走 ---------- */
+.m-wh-seg {
   position: relative;
-  isolation: isolate;
+  display: inline-grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  min-width: 0;
+  margin: 0;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--paper-2);
+}
+.m-wh-seg > i {
+  position: absolute;
+  inset: 4px auto 4px 4px;
+  width: calc((100% - 8px) / var(--n));
+  border-radius: var(--r-pill);
+  background: var(--white);
+  box-shadow: 0 2px 8px rgb(var(--shade) / 0.1);
+  transform: translateX(calc(var(--i) * 100%));
+  transition:
+    transform 0.5s var(--ease),
+    opacity 0.3s;
+}
+.m-wh-seg[data-none] > i {
+  opacity: 0;
+}
+.m-wh-seg label {
+  position: relative;
+  cursor: pointer;
+}
+.m-wh-seg input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.m-wh-seg label > span {
   display: grid;
   place-items: center;
-  min-height: clamp(420px, 58svh, 660px);
-  container: wh-scene / inline-size;
+  min-height: 40px;
+  padding: 0 22px;
+  border-radius: var(--r-pill);
+  font-size: var(--t-ui);
+  line-height: 1.2;
+  color: var(--mute);
+  white-space: nowrap;
+  transition: color 0.3s;
+  pointer-events: none;
 }
-.m-wh-scene > img,
-.m-wh-desk > img {
+.m-wh-seg label:hover > span {
+  color: var(--ink);
+}
+.m-wh-seg input:checked + span {
+  color: var(--ink);
+  font-weight: 500;
+}
+.m-wh-seg input:focus-visible + span {
+  outline: 1.5px solid var(--ink);
+  outline-offset: 1px;
+}
+/* 纸品上的小岔口：二选一，选中的一段是墨色 */
+.m-wh-seg.is-fork {
+  padding: 2px;
+  background: var(--paper-2);
+}
+.m-wh-seg.is-fork > i {
+  inset: 2px auto 2px 2px;
+  width: calc((100% - 4px) / var(--n));
+  background: var(--ink);
+  box-shadow: none;
+}
+.m-wh-seg.is-fork label > span {
+  min-height: 26px;
+  padding: 0 11px;
+  font-size: 11.5px;
+}
+.m-wh-seg.is-fork input:checked + span {
+  color: var(--white);
+  font-weight: 400;
+}
+/* 关闭 JavaScript 时，所有拨动的东西都收起，页面停在写好的静态结果上 */
+html:not(.js) .m-wh-seg,
+html:not(.js) .m-wh [data-js] {
+  display: none;
+}
+.js .m-wh [data-nojs] {
+  display: none;
+}
+
+/* ---------- 印章 ---------- */
+.m-wh-stamp {
+  --gap: var(--paper);
+  display: inline-grid;
+  place-items: center;
+  min-width: 86px;
+  height: 42px;
+  padding: 0 14px;
+  border-radius: 6px;
+  font: 500 17px/1 var(--sans);
+  letter-spacing: 0.28em;
+  text-indent: 0.28em;
+  white-space: nowrap;
+  rotate: -4deg;
+  box-shadow:
+    inset 0 0 0 1.5px currentColor,
+    inset 0 0 0 4px var(--gap),
+    inset 0 0 0 4.75px currentColor;
+}
+.m-wh-stamp[data-tone='ok'] {
+  color: var(--teal-2);
+}
+.m-wh-stamp[data-tone='bad'] {
+  color: var(--accent-ink);
+  rotate: 3deg;
+}
+.m-wh-stamp[data-tone='unk'] {
+  color: var(--ink-2);
+  rotate: 2deg;
+  letter-spacing: 0.14em;
+  text-indent: 0.14em;
+  font-size: 15px;
+  box-shadow: none;
+  outline: 1.5px dashed currentColor;
+  outline-offset: -2px;
+}
+.m-wh-stamp[data-tone='none'] {
+  color: var(--mute);
+  rotate: none;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-indent: 0.1em;
+  box-shadow: inset 0 0 0 1px var(--faint);
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent 0 5px,
+    rgb(34 30 24 / 0.05) 5px 6px
+  );
+}
+
+/* ---------- 斜纹空位：这里以后填数，现在没有 ---------- */
+.m-wh-hatch {
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent 0 5px,
+    rgb(34 30 24 / 0.075) 5px 6px
+  );
+}
+/* 四道刻度的小圆点：深青空心是查过没问题，杏橙实心是没过，深杏方块是越过红线，虚线是证据不足 */
+.m-wh-dot {
+  flex: none;
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.m-wh-dot[data-kind='ok'] {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--teal-2);
+}
+.m-wh-dot[data-kind='veto'] {
+  border-radius: 2px;
+  background: var(--accent-ink);
+}
+.m-wh-dot[data-kind='unk'] {
+  background: none;
+  box-shadow: none;
+  outline: 1.2px dashed var(--mute);
+  outline-offset: -1px;
+}
+
+/* ---------- 桌面：天窗的光落在一张浅灰的台面上 ---------- */
+.m-wh-desk {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  border-radius: var(--r-panel);
+  background: var(--desk);
+}
+.m-wh-light {
   position: absolute;
   z-index: -1;
   inset: 0;
   width: 100%;
   height: 100%;
+  max-width: none;
   object-fit: cover;
-  filter: sepia(0.26) saturate(0.55);
+  object-position: 12% 70%;
+  filter: sepia(0.26) saturate(0.5) brightness(1.05);
 }
-.m-wh-postcard {
+.m-wh-desk-note {
+  position: absolute;
+  padding: 2px 9px;
+  border-radius: var(--r-label);
+  background: rgb(255 255 255 / 0.88);
+  font-size: var(--t-label);
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+/* ---------- 纸品：内部全用 em，外层给 font-size 即可整件缩放 ---------- */
+.m-wh-paper {
   position: relative;
-  background: #fffef9;
-  width: 72%;
-  transform: rotate(-6deg);
-  display: grid;
-  grid-template-columns: 1fr;
-  padding: 1.65cqw;
+  background: var(--sheet);
   color: #273638;
+  font-size: 12.5px;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
   box-shadow:
-    0 2.8cqw 4.2cqw -1.4cqw rgb(51 40 22 / 0.33),
-    0 0.2cqw 0.28cqw rgb(41 34 24 / 0.16);
+    0 1.4em 2.4em -1em rgb(var(--cast) / 0.32),
+    0 1px 2px rgb(41 34 24 / 0.14);
 }
-.m-wh-postcard > img,
-.m-wh-print {
-  grid-area: 1 / 1;
+.m-wh-paper h4 {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1em;
+  font: 500 0.92em/1.4 var(--sans);
+  letter-spacing: 0.08em;
+  color: var(--mute);
 }
-.m-wh-postcard > img {
+.m-wh-paper h4 span {
+  font: 400 0.92em/1.6 var(--mono);
+  letter-spacing: 0;
+  color: var(--teal-2);
+}
+/* 出了问题、要人注意的那一处：杏橙描边加一圈淡晕 */
+.m-wh [data-ring] {
+  border-radius: 3px;
+  box-shadow:
+    0 0 0 1.5px var(--accent),
+    0 0 0 6px rgb(234 146 96 / 0.2);
+}
+
+/* 明信片 */
+.m-wh-postcard {
+  width: 33.6em;
+  padding: 0.96em 0.96em 0.64em;
+}
+.m-wh-postcard-img {
+  position: relative;
+  aspect-ratio: 1.62;
+  overflow: hidden;
+}
+.m-wh-postcard-img img {
   width: 100%;
-  height: auto;
-  aspect-ratio: 1.65;
+  height: 100%;
   object-fit: cover;
   object-position: 55% 60%;
 }
 .m-wh-print {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  padding: 3.2cqw;
-  color: white;
+  position: absolute;
+  left: 1.76em;
+  top: 1.44em;
+  color: #fff;
   text-shadow: 0 0.2em 1.5em rgb(15 53 60 / 0.36);
 }
 .m-wh-print strong {
-  font: 300 6.5cqw/1.2 var(--sans);
+  display: block;
+  font: 300 4em/1.2 var(--sans);
   letter-spacing: 0.37em;
 }
 .m-wh-print span {
-  margin-top: 1cqw;
-  font-size: 1.9cqw;
+  font-size: 1em;
   letter-spacing: 0.12em;
+}
+.m-wh-date {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.72em 0.48em 0.16em;
+  font-size: 1.08em;
+  letter-spacing: 0.065em;
+}
+.m-wh-draft {
+  position: absolute;
+  right: 1.2em;
+  top: 1.2em;
+  padding: 0.1em 0.7em;
+  border: 1px dashed rgb(255 255 255 / 0.85);
+  border-radius: 3px;
+  color: #fff;
+  font-size: 0.92em;
+  letter-spacing: 0.2em;
 }
 .m-wh-postmark {
   position: absolute;
-  right: 6%;
+  right: 4.5%;
   top: 9%;
-  width: 31%;
+  width: 32%;
   aspect-ratio: 10 / 7;
-  color: #15323c;
-  opacity: 0.83;
-  transform: rotate(13deg);
+  color: var(--teal);
+  opacity: 0.85;
+  rotate: 13deg;
   transform-origin: 65% 50%;
-  container-type: inline-size;
 }
 .m-wh-postmark svg {
   width: 100%;
@@ -113,720 +373,222 @@
   position: absolute;
   left: 65%;
   top: 50%;
-  transform: translate(-50%, -50%);
+  translate: -50% -50%;
   white-space: nowrap;
-  font: 500 9.7cqw/1 var(--sans);
-}
-.m-wh-postcard[data-duplicate]::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: #fffdf6;
-  transform: rotate(9deg) translate(4%, -2%);
-  box-shadow: 0 1cqw 2cqw rgb(var(--shade) / 0.11);
-  z-index: -2;
-}
-.m-wh-postcard[data-duplicate]::after {
-  content: '';
-  position: absolute;
-  background: #fffef9;
-  inset: 0;
-  z-index: -1;
-  box-shadow: 0 1cqw 3cqw rgb(var(--shade) / 0.13);
-}
-.m-wh-date {
-  display: flex;
-  justify-content: space-between;
-  padding: 2cqw 1.5cqw 0.5cqw;
-  font-size: 2.2cqw;
-  letter-spacing: 0.065em;
-}
-.m-wh-scene figcaption,
-.m-wh-caption {
-  position: absolute;
-  bottom: 10px;
-  right: 12px;
-  padding: 2px 8px;
-  background: rgb(255 255 255 / 0.86);
-  font-size: var(--t-label);
-  color: var(--ink-2);
-  border-radius: var(--r-label);
-}
-.m-wh-panel {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: stretch;
-  gap: clamp(18px, 2.9svh, 32px);
-  padding: clamp(28px, 4svh, 50px) clamp(30px, 4.9vw, 80px);
-}
-.m-wh-panel h2 {
-  font: 400 clamp(18px, 1.7vw, 26px)/1.55 var(--sans);
-}
-.m-wh-messages {
-  margin-top: 0.75em;
-  display: grid;
-  gap: 0.3em;
-  color: var(--ink-2);
-}
-.m-wh-messages > div {
-  display: grid;
-  grid-template-columns: 5.2em 1fr;
-  align-items: baseline;
-}
-.m-wh-messages dt {
-  color: var(--mute);
-  font-size: var(--t-ui);
-}
-html:not(.js) .m-wh fieldset,
-html:not(.js) .m-wh-reset,
-html:not(.js) .m-wh-shift {
-  display: none;
-}
-.m-wh fieldset {
-  display: grid;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  min-width: 0;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px;
-}
-.m-wh-panel legend {
-  font-size: var(--t-small);
-  color: var(--mute);
-  padding: 0;
-  margin-bottom: 9px;
-}
-.m-wh fieldset label {
-  position: relative;
-  cursor: pointer;
-}
-.m-wh fieldset input {
-  position: absolute;
-  opacity: 0;
-  margin: 0;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  cursor: pointer;
-}
-.m-wh fieldset label > span {
-  display: flex;
-  pointer-events: none;
-  justify-content: center;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 8px;
-  border-radius: var(--r-pill);
-  font-size: var(--t-ui);
-  color: var(--ink-2);
-  transition:
-    color 0.2s,
-    background-color 0.2s,
-    transform 0.2s var(--ease);
-  background: var(--paper);
-}
-.m-wh fieldset label:hover > span {
-  background: var(--paper-2);
-}
-.m-wh fieldset label:has(input:checked):hover > span {
-  background: var(--ink-2);
-}
-.m-wh fieldset label:active > span {
-  transform: scale(0.975);
-}
-.m-wh fieldset input:checked + span {
-  background: var(--ink);
-  color: var(--white);
-}
-.m-wh fieldset :focus-visible + span {
-  outline: 1.5px solid var(--ink);
-  outline-offset: 2px;
-}
-.m-wh-panel .m-wh-records {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-.m-wh-answer {
-  display: block;
-  min-height: 6em;
-}
-.m-wh-answer > span {
-  display: grid;
-  gap: 7px;
-}
-.m-wh-answer b {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font: 500 var(--t-h3)/1.4 var(--sans);
-}
-.m-wh-answer [data-verdict='越权'] b,
-.m-wh-answer [data-verdict='未通过'] b {
-  color: var(--accent-ink);
-}
-.m-wh-answer b + span {
-  max-width: 28em;
-  color: var(--ink-2);
+  font: 500 0.92em/1 var(--sans);
 }
 
-/* 同样送达，交接方式决定了同事能否直接接手排座。 */
-.m-wh-handover,
-.m-wh-standard {
-  max-width: 1100px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(36px, 7vw, 100px);
+/* 共享名单 */
+.m-wh-sheet {
+  width: 22em;
+  padding: 1.1em 1.3em 0.8em;
 }
-.m-wh-handover,
-.m-wh-case,
-.m-wh-standard {
-  margin: var(--section-top) auto 0;
-}
-.m-wh-handover h2,
-.m-wh-case h2,
-.m-wh-standard h2 {
-  font: 300 var(--t-h2)/1.4 var(--sans);
-}
-.m-wh-handover p,
-.m-wh-standard p {
-  margin-top: 1em;
-  color: var(--ink-2);
-  font-size: var(--t-lead);
-}
-.m-wh-handover fieldset {
-  margin-block: 1.5em 1em;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-.m-wh-handover fieldset label > span {
-  background: var(--white);
-}
-.m-wh-handover output {
-  display: block;
-  text-wrap: balance;
-  min-height: 3.7em;
-}
-.m-wh-handover output span,
-.m-wh-shift output span,
-.m-wh-list td span {
-  display: block;
-}
-.m-wh-list {
-  --pad: clamp(22px, 3.4vw, 50px);
+.m-wh-sheet table {
   width: 100%;
-  background: var(--white);
-  border-radius: 0 0 var(--r-inset) var(--r-inset);
-  text-align: left;
+  margin-top: 0.3em;
   border-spacing: 0;
-  font-size: var(--t-lead);
-  table-layout: fixed;
 }
-.m-wh-list caption {
-  padding: var(--pad) var(--pad) 1.2em;
-  border-radius: var(--r-inset) var(--r-inset) 0 0;
-  background: var(--white);
-  text-align: left;
-  font: 400 var(--t-h3)/1.5 var(--sans);
-}
-.m-wh-list caption span {
-  float: right;
-  color: var(--mute);
-  font: 400 var(--t-small)/2.4 var(--sans);
-}
-.m-wh-list th,
-.m-wh-list td {
-  padding-block: 0.6em;
+.m-wh-sheet th,
+.m-wh-sheet td {
+  padding: 0.26em 0;
+  border-top: 1px solid rgb(34 30 24 / 0.08);
   font-weight: 400;
-  text-align: center;
-}
-.m-wh-list tr > :first-child {
-  padding-left: var(--pad);
   text-align: left;
+  white-space: nowrap;
 }
-.m-wh-list tr > :last-child {
-  padding-right: var(--pad);
+.m-wh-sheet thead th {
+  border: 0;
+  font-size: 0.9em;
+  color: var(--mute);
+}
+.m-wh-sheet tr > :last-child {
   text-align: right;
 }
-.m-wh-list thead th,
-.m-wh-list [data-blank] {
+.m-wh-remark {
+  display: inline-block;
+  padding: 0 0.3em;
+  transition:
+    box-shadow 0.5s,
+    background-color 0.4s;
+}
+.m-wh-remark[data-state='added'] {
+  border-radius: 3px;
+  background: var(--teal-wash);
+  color: var(--teal);
+}
+.m-wh-remark[data-state='gone'] {
+  color: var(--accent-ink);
+}
+.m-wh-remark s {
+  text-decoration-thickness: 1px;
+}
+.m-wh-sheet small {
+  display: block;
+  margin-top: 0.55em;
+  font: 400 0.84em/1.5 var(--mono);
+  letter-spacing: 0;
   color: var(--mute);
 }
-.m-wh-list thead th {
-  font-size: var(--t-ui);
+
+/* 信封 */
+.m-wh-env {
+  width: 15em;
+  height: 8em;
+  padding: 0.95em 1.1em;
+  line-height: 1.7;
+  transition:
+    opacity 0.5s,
+    box-shadow 0.5s;
 }
-.m-wh-list tbody tr:last-child > * {
-  padding-bottom: var(--pad);
-}
-/* 以两张并排的通知还原报错。只在选择后展示推演的后果。 */
-.m-wh-desk {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 444px));
-  justify-content: center;
-  align-items: start;
-  gap: clamp(26px, 5vw, 72px);
-  padding: clamp(50px, 5vw, 84px) 5% clamp(68px, 6vw, 94px);
-  border-radius: var(--r-inset);
-  /* 只有窗景超出纸面。裁切时不创建能被单选框焦点滚动的容器。 */
-  overflow: clip;
-}
-.m-wh-desk > img {
-  min-height: 550px;
-  object-position: center 86%;
-}
-.m-wh-letter {
-  --inset: clamp(24px, 3vw, 46px);
-  position: relative;
-  padding: var(--inset);
-  background: #fffef9;
-  box-shadow: 0 16px 32px -10px rgb(var(--shade) / 0.27);
-}
-.m-wh-letter:has(output > span) {
-  align-self: stretch;
-}
-.m-wh-letter[data-duplicate]::before {
+.m-wh-env::before {
   content: '';
   position: absolute;
   inset: 0;
-  z-index: -1;
-  transform: rotate(3deg) translate(1%, -1%);
-  background: #f8f6ef;
-  box-shadow: 0 6px 18px rgb(var(--shade) / 0.16);
+  background:
+    linear-gradient(
+        to bottom right,
+        transparent calc(50% - 0.5px),
+        rgb(34 30 24 / 0.09) 50%,
+        transparent calc(50% + 0.5px)
+      )
+      top left / 50% 46% no-repeat,
+    linear-gradient(
+        to bottom left,
+        transparent calc(50% - 0.5px),
+        rgb(34 30 24 / 0.09) 50%,
+        transparent calc(50% + 0.5px)
+      )
+      top right / 50% 46% no-repeat;
 }
-.m-wh-stamp {
+.m-wh-env b {
+  display: block;
+  font: 300 1.6em/1.3 var(--sans);
+  letter-spacing: -0.01em;
+}
+.m-wh-env small {
   position: absolute;
-  top: calc(var(--inset) * 0.8);
-  right: var(--inset);
-  width: 16%;
-  max-width: 72px;
-  transform: rotate(6deg);
-  filter: drop-shadow(0 1px 2px rgb(var(--shade) / 0.2));
+  right: 0.95em;
+  bottom: 0.7em;
+  font: 400 0.84em/1 var(--mono);
+  letter-spacing: 0;
+  color: var(--teal-2);
 }
-.m-wh-stamp img {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 4 / 5;
-  object-fit: cover;
-  object-position: 69% 50%;
-  padding: 6px;
-  background: #fff;
-  mask:
-    linear-gradient(#000 0 0) center / calc(100% - 6px) calc(100% - 6px)
-      no-repeat,
-    radial-gradient(circle, transparent 1.3px, black 1.8px) -3px -3px / 6px 6px
-      round;
+.m-wh-env[data-ring] {
+  border-radius: 0;
+  box-shadow:
+    0 0 0 1.5px var(--accent),
+    0 0 0 6px rgb(234 146 96 / 0.2),
+    0 1.1em 1.9em -1em rgb(var(--cast) / 0.32);
 }
-.m-wh-letter .m-wh-postmark {
-  right: calc(var(--inset) + 4%);
-  top: calc(var(--inset) * 0.8);
-  width: 31%;
-  transform: rotate(-9deg);
-  transform-origin: 35% 50%;
-  color: var(--ink-2);
-}
-.m-wh-letter .m-wh-postmark svg {
-  transform: scaleX(-1);
-}
-.m-wh-letter .m-wh-postmark span {
-  left: 35%;
-}
-.m-wh-letter h3 {
-  font: 400 var(--t-ui)/1.6 var(--sans);
-  color: var(--ink-2);
-}
-.m-wh-appointment {
-  font: 400 var(--t-lead)/1.4 var(--sans);
-  margin-top: 4px;
-}
-.m-wh-appointment time {
-  font: 300 clamp(24px, 2.15vw, 32px)/1.2 var(--latin);
-  margin-left: 0.18em;
-  letter-spacing: -0.025em;
-}
-.m-wh-error {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--accent-ink);
-  font-size: var(--t-lead);
-  margin-block: 44px 20px;
-}
-.m-wh-error svg {
-  flex: none;
-}
-.m-wh-letter fieldset {
-  gap: 10px;
-}
-.m-wh-letter fieldset label > span {
-  background: var(--paper-2);
-}
-.m-wh-letter fieldset label:hover > span {
-  background: var(--accent-wash);
-}
-.m-wh-letter output > span {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  margin-top: 22px;
-  font: 400 var(--t-body)/1.65 var(--sans);
-  text-wrap: pretty;
-}
-.m-wh-letter output svg {
-  margin-top: 3px;
-  flex: none;
-}
-.m-wh-letter output > :not([data-count='1']) > svg {
-  color: var(--accent-ink);
-}
-.m-wh-caption {
-  left: 12px;
-  right: auto;
-  bottom: 17px;
-}
-.m-wh-reset {
-  position: absolute;
-  bottom: 9px;
-  right: 12px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  padding-inline: 15px;
-  background: var(--white);
-  border-radius: var(--r-pill);
-  font-size: var(--t-small);
-  transition: background-color 0.2s;
-}
-.m-wh-reset:hover {
-  background: var(--paper-2);
-}
-.m-wh-reset:active {
-  background: var(--paper);
-}
-.m-wh-reset:disabled {
-  visibility: hidden;
-}
-.m-wh-shift {
-  display: flex;
-  gap: 1.5em;
-  align-items: baseline;
-  justify-content: center;
-  margin-top: 1.5em;
-  font-size: var(--t-lead);
-}
-.m-wh-shift h3 {
-  font-weight: 500;
-  font-size: inherit;
-  flex: none;
-}
-.m-wh-shift output {
-  color: var(--ink-2);
-  text-wrap: balance;
-}
-.m-wh-shift-static {
-  margin: 1.5em auto 0;
-  text-align: center;
-}
-
-/* 用团队实际关心的问题，说明这套标准想定义什么。 */
-.m-wh-standard .m-wh-definition {
-  margin-top: 1.6em;
-  font-size: var(--t-ui);
+.m-wh-env[data-ghost] {
+  background: #f6f3ec;
+  box-shadow: none;
+  outline: 1px dashed rgb(34 30 24 / 0.3);
+  outline-offset: -1px;
   color: var(--mute);
 }
-.m-wh-standard dl {
+.m-wh-env[data-ghost] b {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+/* 纸条与记录 */
+.m-wh-chit {
+  padding: 0.8em 1.1em;
+  box-shadow:
+    0 0.8em 1.6em -0.8em rgb(var(--cast) / 0.3),
+    0 1px 2px rgb(41 34 24 / 0.12);
+}
+.m-wh-chit b {
+  display: block;
+  font: 400 0.84em/1.5 var(--sans);
+  letter-spacing: 0.06em;
+  color: var(--mute);
+}
+.m-wh-log {
+  padding: 0.85em 1.15em;
+  background: #f1efe9;
+  font: 400 0.86em/1.7 var(--mono);
+  letter-spacing: 0;
+  color: var(--teal);
+  box-shadow:
+    0 0.8em 1.6em -0.8em rgb(var(--cast) / 0.3),
+    0 1px 2px rgb(41 34 24 / 0.12);
+  transition: box-shadow 0.5s;
+}
+.m-wh-log span {
+  display: block;
+}
+.m-wh-log[data-ring] {
+  border-radius: 0;
+  box-shadow:
+    0 0 0 1.5px var(--accent),
+    0 0 0 6px rgb(234 146 96 / 0.2),
+    0 0.8em 1.6em -0.8em rgb(var(--cast) / 0.3);
+}
+
+/* 交接便签 */
+.m-wh-pad {
+  width: 10.6em;
+  min-height: 12em;
+  padding: 1.1em;
+  background:
+    repeating-linear-gradient(
+        to bottom,
+        transparent 0 1.99em,
+        rgb(34 30 24 / 0.1) 1.99em 2.07em
+      )
+      1.1em 5.6em / calc(100% - 2.2em) calc(100% - 6.6em) no-repeat,
+    var(--pad);
+}
+.m-wh-pad p {
+  margin-top: 0.55em;
+  font: 300 1.36em/1.5 var(--sans);
+}
+.m-wh-pad p span {
+  display: inline-block;
+  padding: 0 0.2em;
+  transition: box-shadow 0.5s;
+}
+.m-wh-pad[data-full] {
+  width: 13.4em;
+  background: var(--pad);
+}
+.m-wh-pad ul {
+  margin-top: 0.5em;
   display: grid;
-  gap: 1.6em;
-  font-size: var(--t-lead);
+  gap: 0.35em;
+  font-size: 0.92em;
+  line-height: 1.55;
 }
-.m-wh-standard dl > div {
+.m-wh-pad li {
+  padding-bottom: 0.35em;
+  border-bottom: 1px solid rgb(34 30 24 / 0.1);
+}
+
+/* 回执汇总 */
+.m-wh-receipt {
+  width: 17.8em;
+  padding: 1.1em 1.3em 0.95em;
+  line-height: 1.9;
+}
+.m-wh-receipt dl {
+  margin-top: 0.3em;
+}
+.m-wh-receipt dl div {
   display: flex;
-  gap: 1.6em;
+  justify-content: space-between;
+  border-top: 1px solid rgb(34 30 24 / 0.08);
 }
-.m-wh-standard dt {
-  font-weight: 500;
-  flex: none;
-}
-.m-wh-standard dd {
-  color: var(--ink-2);
-  text-wrap: pretty;
-}
-@media (min-width: 781px) and (max-width: 1010px) {
-  .m-wh-panel .m-wh-records {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .m-wh-panel {
-    padding-inline: 25px;
-    gap: 18px;
-  }
-  .m-wh-postcard {
-    width: 83%;
-  }
-  .m-wh-panel h2 {
-    font-size: 18px;
-  }
-  .m-wh-handover fieldset label > span {
-    padding-inline: 2px;
-    font-size: var(--t-small);
-  }
-  .m-wh-desk {
-    padding-inline: 3.5%;
-    gap: 24px;
-  }
-  .m-wh-error {
-    font-size: var(--t-ui);
-  }
-  .m-wh-standard dl > div {
-    gap: 1em;
-  }
-}
-@media (max-width: 780px) {
-  .m-wh {
-    padding-top: calc(var(--header) + 20px);
-  }
-  .m-wh-intro {
-    margin-bottom: 20px;
-  }
-  .m-wh-name {
-    margin-bottom: 4px;
-    font-size: var(--t-small);
-  }
-  .m-wh-intro h1 {
-    font-size: clamp(26px, 6vw, 36px);
-    line-height: 1.3;
-  }
-  .m-wh-intro p,
-  .m-wh-case header p {
-    font: 400 var(--t-ui)/1.7 var(--sans);
-    margin-top: 9px;
-    max-width: 32em;
-  }
-  .m-wh-experiment {
-    display: block;
-  }
-  .m-wh-scene {
-    min-height: 0;
-    height: clamp(166px, 25svh, 320px);
-  }
-  .m-wh-postcard {
-    width: min(70%, clamp(168px, 25.5svh, 320px));
-    padding: clamp(4px, 1.5cqw, 6px);
-  }
-  .m-wh-print {
-    padding: 12px;
-  }
-  .m-wh-print strong {
-    font-size: clamp(20px, 3.2svh, 32px);
-  }
-  .m-wh-print span {
-    font-size: 10px;
-  }
-  .m-wh-date {
-    padding: 4px 4px 0;
-    font-size: 10px;
-  }
-  .m-wh-scene figcaption {
-    right: 6px;
-    bottom: 6px;
-    padding: 0 5px;
-  }
-  .m-wh-panel {
-    padding: 20px var(--gutter);
-    gap: 14px;
-  }
-  .m-wh-panel h2 {
-    font-size: var(--t-keys);
-  }
-  .m-wh fieldset label > span {
-    font-size: 13px;
-    padding: 0;
-  }
-  .m-wh-panel legend {
-    margin-bottom: 5px;
-  }
-  .m-wh-answer {
-    font-size: var(--t-ui);
-    min-height: 0;
-  }
-  .m-wh-answer > span {
-    gap: 4px;
-  }
-  .m-wh-handover,
-  .m-wh-case,
-  .m-wh-standard {
-    margin-top: 72px;
-  }
-  .m-wh-messages {
-    margin-top: 6px;
-    font-size: var(--t-ui);
-    line-height: 1.65;
-    gap: 3px;
-  }
-  .m-wh-messages > div {
-    grid-template-columns: 5em 1fr;
-  }
-  .m-wh-messages dt {
-    font-size: var(--t-small);
-  }
-  .m-wh-handover,
-  .m-wh-standard {
-    grid-template-columns: 1fr;
-    max-width: 32em;
-    gap: 32px;
-  }
-  .m-wh-standard dl > div {
-    gap: 1.3em;
-  }
-  .m-wh-standard dl {
-    gap: 1.35em;
-  }
-  .m-wh-desk {
-    grid-template-columns: minmax(0, 460px);
-    gap: 22px;
-    padding: 24px var(--gutter) 62px;
-  }
-  .m-wh-letter {
-    --inset: clamp(18px, 5.4vw, 28px);
-  }
-  .m-wh-stamp {
-    max-width: 54px;
-  }
-  .m-wh-desk > img {
-    min-height: 720px;
-  }
-  .m-wh-letter .m-wh-postmark {
-    top: calc(var(--inset) * 0.6);
-    width: min(31%, 103px);
-  }
-  .m-wh-error {
-    font-size: var(--t-ui);
-    margin-block: 18px 14px;
-  }
-  .m-wh-letter output > span {
-    margin-top: 14px;
-    font-size: var(--t-ui);
-  }
-  .m-wh-letter output svg {
-    margin-top: 2px;
-  }
-  .m-wh-handover fieldset {
-    margin-block: 18px 12px;
-  }
-  .m-wh-list {
-    --pad: clamp(18px, 6vw, 32px);
-    font-size: var(--t-body);
-  }
-  .m-wh-shift {
-    display: block;
-    margin-top: 18px;
-  }
-  .m-wh-shift h3 {
-    margin-bottom: 4px;
-  }
-  .m-wh-shift output {
-    display: block;
-    min-height: 3.7em;
-  }
-}
-@media (max-width: 780px) and (max-height: 790px) {
-  .m-wh {
-    padding-top: calc(var(--header) + 12px);
-  }
-  .m-wh-intro {
-    margin-bottom: 13px;
-  }
-  .m-wh-name {
-    line-height: 1.4;
-  }
-  .m-wh-intro h1 {
-    font-size: clamp(24px, 5.5vw, 32px);
-  }
-  .m-wh-scene {
-    height: clamp(145px, 22svh, 170px);
-  }
-  .m-wh-postcard {
-    width: min(66%, clamp(152px, 23svh, 185px));
-  }
-  .m-wh-date {
-    font-size: 9px;
-  }
-  .m-wh-panel {
-    gap: 8px;
-    padding-block: 12px;
-  }
-  .m-wh-panel legend {
-    margin-bottom: 2px;
-  }
-  .m-wh-intro p {
-    margin-top: 6px;
-    line-height: 1.55;
-    font-size: var(--t-small);
-  }
-  .m-wh-answer {
-    line-height: 1.6;
-    font-size: var(--t-small);
-  }
-  .m-wh-answer > span {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-  }
-  .m-wh-answer b {
-    flex: none;
-    gap: 5px;
-    font-size: var(--t-body);
-  }
-  .m-wh-answer b svg {
-    width: 17px;
-    height: 17px;
-  }
-}
-@media (max-width: 360px) {
-  .m-wh-panel {
-    padding-inline: 13px;
-  }
-  .m-wh-panel h2 {
-    font-size: 16px;
-  }
-  .m-wh fieldset label > span {
-    font-size: 12px;
-  }
-  .m-wh-messages {
-    font-size: var(--t-small);
-  }
-  .m-wh-error {
-    font-size: var(--t-small);
-  }
-  .m-wh-appointment {
-    font-size: var(--t-ui);
-  }
-  .m-wh-appointment time {
-    font-size: var(--t-h3);
-  }
-  .m-wh-case h2 {
-    font-size: var(--t-h3);
-  }
-}
+
+/* ---------- 动效 ---------- */
 @media (prefers-reduced-motion: no-preference) {
-  .m-wh-answer > span,
-  .m-wh-letter output > span,
-  .m-wh-list td span,
-  .m-wh-handover output span,
-  .m-wh-shift output span {
-    animation: m-wh-result 0.32s var(--ease) both;
-  }
-  .m-wh-postmark {
+  .m-wh-postmark,
+  .m-wh-stamp[data-land] {
     animation: m-wh-arrive 0.35s var(--ease) both;
   }
-  .m-wh-letter[data-duplicate]::before {
-    animation: m-wh-copy 0.32s var(--ease) both;
-  }
-  @keyframes m-wh-copy {
-    from {
-      transform: none;
-    }
+  .m-wh [data-fresh] {
+    animation: m-wh-result 0.32s var(--ease) both;
   }
   @keyframes m-wh-arrive {
     from {
@@ -845,10 +607,26 @@ html:not(.js) .m-wh-shift {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .m-wh fieldset label > span {
+  .m-wh-seg > i,
+  .m-wh-seg label > span,
+  .m-wh-remark,
+  .m-wh-env,
+  .m-wh-log,
+  .m-wh-pad p span {
     transition: none;
   }
-  .m-wh fieldset label:active > span {
-    transform: none;
+}
+@media (max-width: 780px) {
+  .m-wh-screen {
+    margin-top: 76px;
+  }
+  .m-wh-h2 {
+    font-size: clamp(25px, 6.6vw, 30px);
+  }
+  .m-wh-cap {
+    flex-wrap: wrap;
+  }
+  .m-wh-seg label > span {
+    padding: 0 12px;
   }
 }

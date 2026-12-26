@@ -1,0 +1,321 @@
+/* 搜索：左边是命中的句子，右边是那一节的预览 */
+.hb-find {
+  width: min(900px, calc(100vw - 32px));
+  height: min(640px, calc(100svh - 120px));
+  margin-top: min(12svh, 104px);
+  animation: hb-open 0.12s var(--ease);
+}
+@keyframes hb-open {
+  from {
+    opacity: 0.4;
+    transform: scale(0.988);
+  }
+}
+.hb-find .hb-dialog-inner,
+.hb-find-body {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.hb-find-box {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: none;
+  height: 66px;
+  padding: 0 14px 0 22px;
+  border-bottom: 1px solid var(--hair);
+}
+.hb-find-box input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: none;
+  font-size: 19px;
+  letter-spacing: 0;
+}
+.hb-find-box input::placeholder {
+  color: var(--mute);
+}
+.hb .hb-find-box input:focus {
+  outline: 0;
+}
+.hb .hb-clear {
+  flex: none;
+  height: 32px;
+  padding-inline: 12px;
+  border-radius: var(--r-pill);
+  color: var(--mute);
+  font-size: 13px;
+}
+.hb .hb-clear:hover {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+.hb-chips {
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--hair);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.hb-chips > span {
+  flex: none;
+  margin: 0 5px 0 6px;
+  color: var(--mute);
+  font-size: 13px;
+}
+.hb .hb-chips button {
+  flex: none;
+  height: 32px;
+  padding-inline: 14px;
+  border-radius: var(--r-pill);
+  color: var(--ink-2);
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+.hb .hb-chips button:hover {
+  background: var(--paper-2);
+}
+.hb .hb-chips button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.hb .hb-chips button:disabled {
+  background: none;
+  color: #a5a097;
+  cursor: default;
+}
+.hb-found {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+  min-height: 0;
+}
+.hb-options {
+  position: relative;
+  min-height: 0;
+  padding: 6px 8px 14px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  border-right: 1px solid var(--hair);
+}
+.hb-options p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 12px 5px;
+  color: var(--mute);
+  font-size: 12.5px;
+}
+.hb-options .hb-glyph {
+  width: 16px;
+  height: 16px;
+}
+.hb-options a {
+  position: relative;
+  display: block;
+  padding: 9px 12px 10px;
+  border-radius: 12px;
+}
+.hb-options b {
+  display: block;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.hb-options a > span {
+  display: -webkit-box;
+  margin-top: 2px;
+  overflow: hidden;
+  color: var(--mute);
+  font-size: 13px;
+  line-height: 1.6;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.hb-options a > span[data-code] {
+  font: 400 12px/1.65 var(--mono);
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+.hb-find mark {
+  padding: 1px 2px;
+  border-radius: 4px;
+  background: rgb(234 146 96 / 0.32);
+  color: var(--ink);
+}
+.hb-options > .hb-glide {
+  inset: 0 8px auto;
+  height: var(--gh);
+  border-radius: 12px;
+  background: var(--white);
+  box-shadow: 0 0 0 1px var(--hair-2);
+  transform: translateY(var(--gy));
+}
+.hb-options[data-glide='on'] > .hb-glide {
+  transition:
+    transform 0.12s var(--ease),
+    height 0.12s var(--ease);
+}
+.hb-preview {
+  min-height: 0;
+  padding: 20px 22px 24px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  background: var(--white);
+}
+.hb-preview small {
+  color: var(--mute);
+  font-size: 12.5px;
+}
+.hb-preview h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 5px 0 12px;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+.hb-preview h3 i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  font: 500 12px/1 var(--latin);
+}
+.hb-preview p {
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.8;
+}
+.hb-preview ol:not(.hb-lines) {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--hair);
+}
+.hb-preview ol:not(.hb-lines) li {
+  display: flex;
+  gap: 12px;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 2.1;
+}
+.hb-preview li i {
+  color: var(--mute);
+  font: 400 12px/29px var(--latin);
+}
+.hb-preview .hb-term {
+  margin: 0 0 14px;
+  border-radius: 13px;
+  box-shadow: none;
+}
+.hb-preview .hb-lines li {
+  padding-inline: 14px 8px;
+  font-size: 12px;
+}
+.hb-preview .hb-figure {
+  margin: 14px 0 0;
+}
+.hb-preview .hb-mat {
+  padding: 8px;
+  border-radius: 12px;
+}
+.hb-preview [data-narrow] .hb-frame {
+  max-width: 220px;
+  margin-inline: auto;
+}
+.hb-preview figcaption {
+  display: none;
+}
+.hb-nothing {
+  flex: 1;
+  padding: 40px 22px;
+}
+.hb-nothing p {
+  margin-inline: 6px;
+  color: var(--ink-2);
+}
+.hb-nothing .hb-chips {
+  padding: 14px 0;
+  border: 0;
+}
+.hb .hb-nothing .hb-chips button {
+  box-shadow: inset 0 0 0 1px var(--hair-2);
+}
+.hb-keys {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 20px;
+  height: 46px;
+  padding-inline: 20px;
+  border-top: 1px solid var(--hair);
+  color: var(--mute);
+  font-size: 12.5px;
+}
+.hb-keys span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.hb-keys kbd {
+  min-width: 20px;
+  height: 20px;
+  font-size: 11px;
+}
+.hb-keys kbd + kbd {
+  margin-right: 3px;
+}
+.hb-keys span:last-child {
+  margin-left: auto;
+}
+.hb-keys [data-done] {
+  color: #2f6135;
+}
+@media (max-width: 810px) {
+  .hb-find {
+    width: 100vw;
+    height: 100svh;
+    max-height: none;
+    margin: 0;
+    border-radius: 0;
+  }
+  .hb-find-box {
+    height: 60px;
+    padding: 0 8px 0 18px;
+  }
+  .hb-find-box input {
+    font-size: 17px;
+  }
+  .hb-found {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hb-options {
+    border: 0;
+  }
+  .hb-options a {
+    padding-block: 12px;
+  }
+  .hb .hb-chips button {
+    height: 36px;
+  }
+  .hb-preview,
+  .hb-keys {
+    display: none;
+  }
+}

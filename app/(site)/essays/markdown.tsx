@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 
 // 文章正文的 Markdown 风格排版：只认文章里真的用到的几样——
 // ## / ### 小标题、> 引文、有序与无序列表、--- 分隔（之后的部分按「附注」排小一号）、
@@ -42,7 +42,7 @@ export function parseEssay(body: string) {
     } else if (part.startsWith('>')) {
       blocks.push({
         kind: 'quote',
-        text: lines.map((line) => line.replace(/^>\s?/, '')).join(''),
+        text: lines.map((line) => line.replace(/^>\s?/, '')).join('\n'),
       });
     } else if (lines.every((line) => ORDERED.test(line))) {
       blocks.push({
@@ -116,7 +116,15 @@ export function EssayBlocks({ blocks }: { blocks: Block[] }) {
       case 'quote':
         return (
           <blockquote key={index}>
-            <p>{inline(block.text)}</p>
+            <p>
+              {/* 引文里换行的地方照原文换行 */}
+              {block.text.split('\n').map((line, at) => (
+                <Fragment key={at}>
+                  {at ? <br /> : null}
+                  {inline(line)}
+                </Fragment>
+              ))}
+            </p>
           </blockquote>
         );
       case 'ol':

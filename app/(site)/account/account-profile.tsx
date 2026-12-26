@@ -1,11 +1,12 @@
 'use client';
 import { formText } from '../../../lib/forms';
-import { useState, type SubmitEvent } from 'react';
+import { useEffect, useState, type SubmitEvent } from 'react';
 import {
   accountErrorText,
   type createBrowserAccount,
 } from '../../_site/central-account-client';
 import type { UserView } from '../../../lib/account/contracts/types';
+import { Wrong } from '../login/auth-fields';
 
 export function AccountProfile({
   user,
@@ -62,48 +63,85 @@ export function AccountProfile({
       setBusy(false);
     }
   }
+  // ---- 以下只管呈现：选中的图片先看一眼，改过才把「保存资料」点亮 ----
+  const [picked, setPicked] = useState<{ file: File; url: string } | null>(
+      null,
+    ),
+    [dirty, setDirty] = useState(false);
+  useEffect(() => {
+    if (picked) return () => URL.revokeObjectURL(picked.url);
+  }, [picked]);
   return (
     <section className="m-account-section" aria-labelledby="profile-title">
       <h2 id="profile-title">个人资料</h2>
-      {user.avatarUrl ? (
-        <img
-          src={user.avatarUrl}
-          width={72}
-          height={72}
-          alt="当前头像"
-          referrerPolicy="no-referrer"
-          className="m-account-avatar"
-        />
-      ) : null}
-      <form className="m-auth-form" onSubmit={save} aria-busy={busy}>
-        <label className="m-field">
-          <span>昵称</span>
-          <input
-            name="name"
-            defaultValue={user.displayName}
-            key={user.version}
-            maxLength={80}
-            required
-            autoComplete="name"
-          />
-        </label>
-        <label className="m-field">
-          <span>头像（PNG，最多 135 KB）</span>
-          <input name="avatar" type="file" accept="image/png" />
-        </label>
-        {user.avatarUrl ? (
-          <label className="m-check">
-            <input name="remove" type="checkbox" />
-            移除头像
-          </label>
-        ) : null}
-        <p className="m-auth-error" role="alert">
-          {error}
-        </p>
-        <output className="m-auth-ok">{message}</output>
-        <button className="m-btn" disabled={busy}>
-          保存资料
-        </button>
+      <form
+        className="m-auth-form m-account-rows"
+        onSubmit={save}
+        onChange={() => setDirty(true)}
+        onReset={() => {
+          setPicked(null);
+          setDirty(false);
+        }}
+        aria-busy={busy}
+      >
+        <div className="m-account-row">
+          <label htmlFor="account-name">昵称</label>
+          <div className="m-auth-box">
+            <input
+              id="account-name"
+              name="name"
+              defaultValue={user.displayName}
+              key={user.version}
+              maxLength={80}
+              required
+              autoComplete="name"
+            />
+          </div>
+        </div>
+        <div className="m-account-row">
+          <span>头像</span>
+          <p className="m-account-picked" id="account-avatar-note">
+            {picked ? (
+              <img src={picked.url} width={36} height={36} alt="" />
+            ) : null}
+            {picked
+              ? `${picked.file.name} · ${Math.max(1, Math.round(picked.file.size / 1024))} KB`
+              : 'PNG，最多 135 KB'}
+          </p>
+          <div className="m-account-actions">
+            {user.avatarUrl ? (
+              <label className="m-check">
+                <input name="remove" type="checkbox" />
+                移除头像
+              </label>
+            ) : null}
+            <label className="m-link m-account-file">
+              选择图片
+              <input
+                id="account-avatar"
+                name="avatar"
+                type="file"
+                accept="image/png"
+                aria-describedby="account-avatar-note"
+                onChange={(event) => {
+                  const file = event.currentTarget.files?.[0];
+                  setPicked(
+                    file ? { file, url: URL.createObjectURL(file) } : null,
+                  );
+                }}
+              />
+            </label>
+          </div>
+        </div>
+        <div className="m-account-row m-account-save">
+          <div>
+            <Wrong>{error}</Wrong>
+            <output className="m-auth-ok">{message}</output>
+          </div>
+          <button className={dirty ? 'm-btn' : 'm-btn m-btn-line'} disabled={busy}>
+            保存资料
+          </button>
+        </div>
       </form>
     </section>
   );

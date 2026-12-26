@@ -1,102 +1,137 @@
-import { MatrixPage, matrixMetadata } from '../../_site/matrix/product';
-import { Photo } from '../../_site/matrix/photo';
-import '../../_site/matrix/instruments.css';
-import { Devices } from './devices';
-import { Desk, Guest, Scanner } from './moments';
+import { matrix } from '../../../content/site/matrix';
+import { matrixMetadata } from '../../_site/matrix/title';
+import { Btn, More, Phrases } from '../../_site/ui';
+import { Any } from './any';
+import { Cards } from './cards';
+import { Coastline } from './coastline';
+import { Crossing } from './crossing';
+import { Desks } from './desks';
+import { Hero } from './hero';
+import { Say } from './kit';
+import { Light } from './light';
+import { Pass } from './pass';
+import { Rest } from './rest';
+import { Trial } from './trial';
+import { Two } from './two';
+import { Visit } from './visit';
+import './coast.css';
+import './scenes.css';
 
 export const metadata = matrixMetadata('link');
 
 export default function LinkPage() {
+  const { name, line, lead, primary, secondary, more, plate, close } =
+    matrix.link;
   return (
-    <MatrixPage id="link">
-      <Devices
-        wallpaper={
-          <Photo
-            name="work-stage"
-            sizes="(max-width: 800px) 90vw, 800px"
-            eager
-          />
-        }
-        photos={(['life-shore', 'ex-cyclist', 'ex-balloon'] as const).map(
-          (id, i) => (
-            <Photo
-              key={id}
-              name={id}
-              sizes="(max-width: 650px) 75vw, 510px"
-              eager={i === 0}
-            />
-          ),
-        )}
-      />
-      <section className="m-pocket-section m-pocket-spread">
-        <Scanner
-          desk={
-            <Photo
-              name="enterprise-desk"
-              sizes="(max-width: 800px) 95vw, 615px"
-            />
-          }
-        />
-        <div className="m-pocket-copy">
-          <h2>
-            拍下两页纸，
-            <br />
-            带走一份能搜的 PDF。
-          </h2>
-          <p>
-            手机拍照，拖动四个角校正纸面。Mac
-            在本机识别文字，把几页合成一份。存回手机，或直接添进 Mac 上的邮件。
-          </p>
-        </div>
-      </section>
-      <section className="m-pocket-section">
-        <header className="m-pocket-heading">
-          <h2>下次连上，窗口各归其位。</h2>
-          <p>
-            把打开的窗口存成「工作现场」，连同手机上的缩放和视野一起记住。
-            <br />
-            在电脑上还能同时连几台 Mac，切回来时，原来的会话还在。
-          </p>
+    <article className="co-page">
+      <section className="co-wrap co-first">
+        <header>
+          <div>
+            <h1 className="co-say">
+              <span lang="en">{name}</span>{' '}
+              <span>
+                <Phrases text={line} />
+              </span>
+            </h1>
+            <p>{lead}</p>
+          </div>
+          <span className="mx-actions">
+            <Btn href={primary[1]} external>
+              {primary[0]}
+            </Btn>
+            <Btn href={secondary[1]} external line>
+              {secondary[0]}
+            </Btn>
+          </span>
         </header>
-        <Desk
-          walls={[
-            <Photo
-              key="office"
-              name="wall-noon"
-              sizes="(max-width: 1080px) 80vw, 842px"
-            />,
-            <Photo
-              key="home"
-              name="ex-dawn-field"
-              sizes="(max-width: 1080px) 80vw, 842px"
-            />,
-          ]}
-          photo={<Photo name="life-shore" sizes="410px" />}
+        <Hero />
+      </section>
+      <section className="co-wrap co-act">
+        <Say
+          title="手边是什么，就用什么。"
+          rest="手机、iPad、另一台电脑，打开浏览器，接着刚才那一行。"
         />
-        <p className="m-pocket-description">
-          无需注册。无论近控还是远控，画面、操作和文件都在设备间加密直传。
-          <br />
-          两种连接各记住一档画质，出门可以省流量，回家用 4K 看细节。
+        <Any />
+      </section>
+      <section className="co-wrap co-act">
+        <Say
+          title="文件扔过去就到，半空按住就停。"
+          rest="在手机和 Mac 之间直接走，松手接着传，不用从头来。"
+        />
+        <Pass />
+      </section>
+      <section className="co-wrap co-act">
+        <Say
+          title="从 Wi-Fi 换到 5G，点一下，画面不断。"
+          rest="新的一路先有了画面，旧的才放手。没来得及点，就停在上一帧，接上再走。"
+        />
+        <Crossing />
+        <p className="co-aside">
+          有的网络不让两台设备直连。那时它会直说连不上，不走服务器中转。
         </p>
       </section>
-      <section className="m-pocket-section m-pocket-spread">
-        <Guest
-          background={
-            <Photo name="home-close" sizes="(max-width: 800px) 95vw, 615px" />
-          }
+      <section className="co-wrap co-act">
+        <Say
+          title="公司一台，家里一台，推过去就换。"
+          rest="窗口都在你上次离开的地方。"
         />
-        <div className="m-pocket-copy">
-          <h2>
-            让朋友看一眼，
-            <br />
-            不用把密码也交出去。
-          </h2>
-          <p>
-            一次性链接默认只让对方看。发出前可以改成允许操作，分别设好链接有效期和接通后的访问时长。
-          </p>
-          <p>对方打开链接，双方核对四位数。你点头才接通，也随时可以结束。</p>
-        </div>
+        <Two />
       </section>
-    </MatrixPage>
+      <section className="co-wrap co-act">
+        <Say
+          title="发一个链接，请人来看一眼。"
+          rest="四位数对上，你点头，对方才看得见。默认只能看，动不了。"
+        />
+        <Visit />
+      </section>
+      <section className="co-wrap co-act">
+        <Cards />
+      </section>
+      <section className="co-wrap co-act">
+        <Desks />
+      </section>
+      <section className="co-wrap co-act">
+        <Say
+          title="两家公司对时间，只露能定的那一格。"
+          rest="光从两边都空着的钟点穿过来，别的安排谁也看不见。"
+        />
+        <Light />
+      </section>
+      <section className="co-wrap co-act">
+        <Trial />
+      </section>
+      <section className="co-wrap co-act">
+        <Rest />
+      </section>
+      <footer className="co-end">
+        <dl className="co-wrap co-facts">
+          {plate.map(([term, ...lines]) => (
+            <div key={term}>
+              <dt>{term}</dt>
+              <dd>
+                {lines.map((text) => (
+                  <span key={text}>{text}</span>
+                ))}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <div className="co-wrap co-last">
+          <h2>
+            <Phrases text={close.join('')} />
+          </h2>
+          <span className="mx-actions">
+            <Btn href={primary[1]} external>
+              {primary[0]}
+            </Btn>
+            <More href={more[1]} external>
+              {more[0]}
+            </More>
+          </span>
+          <p>只装 Mac 这一端。手机上不用装，扫码打开网页就行。</p>
+        </div>
+        <Coastline />
+      </footer>
+    </article>
   );
 }

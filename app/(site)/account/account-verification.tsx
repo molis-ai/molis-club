@@ -7,6 +7,7 @@ import {
   type createBrowserAccount,
 } from '../../_site/central-account-client';
 import type { ProductTransactionView } from '../../../lib/account/contracts/types';
+import { CodeField, Field, PasswordField, Resend, Wrong } from '../login/auth-fields';
 
 type Props = {
   client: ReturnType<typeof createBrowserAccount>;
@@ -151,9 +152,7 @@ export function AccountVerification({
   }
   return (
     <div className="m-auth-form">
-      <p className="m-auth-error" role="alert">
-        {error}
-      </p>
+      <Wrong>{error}</Wrong>
       {method === 'GOOGLE' || method === 'GITHUB' ? (
         <>
           {view.nextStep === 'START_PROVIDER' && !provider ? (
@@ -208,61 +207,37 @@ export function AccountVerification({
         >
           {challenge ? (
             <>
-              <label className="m-field">
-                <span>六位验证码</span>
-                <input
-                  name="code"
-                  autoComplete="one-time-code"
-                  inputMode="numeric"
-                  pattern="[0-9]{6}"
-                  maxLength={6}
-                  required
-                />
-              </label>
-              <button
-                type="button"
-                className="m-link"
-                disabled={busy || wait > 0}
+              <CodeField />
+              <Resend
+                wait={wait}
+                disabled={busy}
                 onClick={() =>
                   void run(async () => {
                     await client.resend(view.handle);
                     setWait(60);
                   })
                 }
-              >
-                重新发送{wait > 0 ? ` (${wait})` : ''}
-              </button>
+              />
             </>
           ) : (
             <>
-              <label className="m-field">
-                <span>
-                  {method === 'PHONE_OTP' ? '中国大陆手机号（+86）' : '邮箱'}
-                </span>
-                <input
-                  name="address"
-                  type={method === 'PHONE_OTP' ? 'tel' : 'email'}
-                  autoComplete={
-                    method === 'PHONE_OTP' ? 'tel-national' : 'email'
-                  }
-                  maxLength={method === 'PHONE_OTP' ? 11 : 254}
-                  pattern={
-                    method === 'PHONE_OTP' ? '1[3-9][0-9]{9}' : undefined
-                  }
+              <Field
+                label={method === 'PHONE_OTP' ? '中国大陆手机号（+86）' : '邮箱'}
+                name="address"
+                type={method === 'PHONE_OTP' ? 'tel' : 'email'}
+                autoComplete={method === 'PHONE_OTP' ? 'tel-national' : 'email'}
+                maxLength={method === 'PHONE_OTP' ? 11 : 254}
+                pattern={method === 'PHONE_OTP' ? '1[3-9][0-9]{9}' : undefined}
+                required
+              />
+              {method === 'EMAIL_PASSWORD' ? (
+                <PasswordField
+                  label="当前密码"
+                  name="password"
+                  autoComplete="current-password"
+                  maxLength={128}
                   required
                 />
-              </label>
-              {method === 'EMAIL_PASSWORD' ? (
-                <label className="m-field">
-                  <span>当前密码</span>
-                  <input
-                    name="password"
-                    type="password"
-                    autoComplete="current-password"
-                    maxLength={128}
-                    required
-                  />
-                </label>
               ) : null}
             </>
           )}

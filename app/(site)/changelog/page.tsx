@@ -1,14 +1,18 @@
 import { pageMetadata } from '../../../lib/site';
 import { CHANGELOG } from '../../_site/routes';
 import { Journal } from './journal';
-import '../docs/reading.css';
+import { pickProduct } from './weeks';
 
 export const metadata = pageMetadata(
   '更新日志',
-  '浏览 Molis 产品的公开版本和主线开发进展，查看版本说明、使用指南和源代码。',
+  '现在能下载的版本，和 Molis Work、Drop Agent 每一周正在做的事。每一条都能点开看说明，也能找到原始改动。',
   CHANGELOG,
 );
 
-export default function ChangelogPage() {
-  return <Journal />;
+export default async function ChangelogPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ p?: string | string[] }>;
+}) {
+  return <Journal product={pickProduct((await searchParams).p)} />;
 }

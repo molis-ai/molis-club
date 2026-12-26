@@ -1,0 +1,251 @@
+/* 404：左边是那句话和几条去处，右边一扇只开了一条缝的窗。
+   全站的配图都从窄缝开到完整，这一扇开到一条缝就停住。 */
+.m-notfound.m-lost {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 26.25rem);
+  align-items: center;
+  align-content: center;
+  justify-items: stretch;
+  gap: 48px clamp(40px, 6vw, 96px);
+  min-height: 86svh;
+}
+.m-lost > div {
+  min-width: 0;
+}
+.m-notfound.m-lost h1 {
+  margin: 20px 0 18px;
+  font-size: clamp(36px, 5.2vw, 78px);
+}
+.m-lost-typed {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 34px;
+  padding: 11px 16px;
+  border-radius: 12px;
+  background: var(--paper-2);
+  animation: m-lost-in 0.5s var(--ease);
+}
+.m-lost-typed:empty {
+  display: none;
+}
+/* 有脚本时先把这一行的位置占住，出现时不推动下面 */
+.js .m-lost-typed:empty {
+  display: flex;
+  min-height: 46px;
+  background: transparent;
+  animation: none;
+}
+.m-lost-typed > span {
+  flex: none;
+  font-size: 12.5px;
+  line-height: 24px;
+  letter-spacing: 0.04em;
+  color: var(--mute);
+}
+.m-lost code {
+  font: 400 14px/24px var(--mono);
+  letter-spacing: 0;
+  color: var(--ink-2);
+}
+.m-lost-typed code {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  unicode-bidi: isolate;
+}
+.m-lost-typed code b {
+  font-weight: 400;
+  color: var(--accent-ink);
+  box-shadow: 0 1.5px 0 var(--accent);
+}
+@keyframes m-lost-in {
+  from {
+    opacity: 0;
+  }
+}
+.m-lost-go {
+  display: grid;
+  max-width: 35rem;
+  margin-top: 14px;
+  border-top: 1px solid var(--hair);
+}
+.m-lost-go a {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  min-height: 60px;
+  border-bottom: 1px solid var(--hair);
+  font-size: 16px;
+  transition: border-color 0.3s;
+}
+.m-lost-go code {
+  font-size: 13.5px;
+  color: var(--mute);
+}
+.m-lost-go code b {
+  padding: 1px 0;
+  border-radius: 3px;
+  background: rgb(234 146 96 / 0.24);
+  font-weight: 400;
+  color: var(--ink);
+}
+.m-lost-go i {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--hair-2);
+  transition:
+    background-color 0.3s var(--ease),
+    color 0.3s var(--ease),
+    box-shadow 0.3s var(--ease);
+}
+.m-lost-go i svg {
+  transition: transform 0.45s var(--ease);
+}
+.m-lost-go a:hover {
+  border-color: var(--hair-2);
+}
+.m-lost-go a:hover i,
+.m-lost-go a[data-near] i {
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: none;
+}
+.m-lost-go a:hover i svg {
+  transform: translateX(2px);
+}
+.m-lost-go a[data-near] > span {
+  font-weight: 500;
+}
+.m .m-lost-go a:focus-visible {
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* ---------- 窗：两扇窗板合着，中间一道缝里是那片天 ---------- */
+.m-lost-window {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--r-panel);
+  background: var(--paper-2);
+  box-shadow: 0 40px 70px -50px rgb(var(--shade) / 0.5);
+}
+.m-lost-window img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 42%;
+  /* 只露中间一段，圆角边上不透出蓝边 */
+  clip-path: inset(0 30%);
+  filter: var(--grade);
+}
+.m-lost-window i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  transform: translateX(calc(var(--side) * var(--gap)));
+  transition: transform 0.6s var(--ease);
+}
+/* --gap 是每扇窗板让开自己宽度的多少，正好等于缝占整扇窗的比例 */
+.m-lost-window {
+  --gap: 9%;
+}
+.m-lost-window i:nth-of-type(1) {
+  --side: -1;
+  left: 0;
+  background: linear-gradient(90deg, #f4f1eb, #f8f6f1 55%, #ece8e0);
+  box-shadow:
+    inset -1px 0 0 rgb(34 30 24 / 0.2),
+    inset -18px 0 26px -20px rgb(40 30 20 / 0.34),
+    8px 0 22px rgb(20 30 40 / 0.4);
+}
+.m-lost-window i:nth-of-type(2) {
+  --side: 1;
+  right: 0;
+  background: linear-gradient(270deg, #f4f1eb, #f8f6f1 55%, #ece8e0);
+  box-shadow:
+    inset 1px 0 0 rgb(34 30 24 / 0.2),
+    inset 18px 0 26px -20px rgb(40 30 20 / 0.34),
+    -8px 0 22px rgb(20 30 40 / 0.4);
+}
+/* 窗板上的两块嵌板 */
+.m-lost-window i::before,
+.m-lost-window i::after {
+  content: '';
+  position: absolute;
+  left: 15%;
+  right: 15%;
+  border-radius: 5px;
+  box-shadow:
+    inset 0 0 0 1px rgb(34 30 24 / 0.07),
+    inset 1px 2px 5px rgb(40 30 20 / 0.07),
+    0 1px 0 rgb(255 255 255 / 0.9);
+}
+.m-lost-window i::before {
+  top: 7%;
+  height: 50%;
+}
+.m-lost-window i::after {
+  bottom: 7%;
+  height: 32%;
+}
+.m-lost-window i {
+  animation: m-lost-open 1.6s var(--ease) 0.2s backwards;
+}
+@keyframes m-lost-open {
+  from {
+    transform: none;
+  }
+}
+/* 指着窗，或者选中一条去处：缝再开一点。减少动态时停在一条缝，不跟着变 */
+@media (prefers-reduced-motion: no-preference) {
+  .m-lost-window:hover,
+  .m-lost:has(.m-lost-go a:hover) .m-lost-window,
+  .m-lost:has(.m-lost-go a:focus-visible) .m-lost-window {
+    --gap: 24%;
+  }
+}
+
+@media (max-width: 900px) {
+  .m-notfound.m-lost {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 40px;
+    padding-top: calc(var(--header) + 40px);
+  }
+  .m-lost-window {
+    aspect-ratio: 16 / 10;
+  }
+  .m-lost-window i::before {
+    top: 10%;
+    height: 46%;
+  }
+  .m-lost-window i::after {
+    bottom: 10%;
+    height: 28%;
+  }
+  .m-lost-typed {
+    margin-top: 26px;
+  }
+  .m-lost-go a {
+    grid-template-columns: 7.5rem minmax(0, 1fr) auto;
+    gap: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .m-lost-window i {
+    animation: none;
+    transition: none;
+  }
+  .m-lost-typed {
+    animation: none;
+  }
+}

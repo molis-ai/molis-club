@@ -4,6 +4,9 @@ import { accountItems } from '../../_site/tenant-account-client';
 import { accountErrorText } from '../../_site/central-account-client';
 import type { PlatformTenantView } from '../../../lib/account/contracts/types';
 import type { PlatformProps } from './account-platform';
+import { Building2, Plus } from 'lucide-react';
+import { Field, QuietState, Wrong } from '../login/auth-fields';
+import { RowsSkeleton } from './account-parts';
 export function PlatformTenants({
   client,
   capabilities,
@@ -30,14 +33,24 @@ export function PlatformTenants({
     };
   }, [client, capabilities]);
   return (
-    <>
-      <h4>租户管理</h4>
-      <p role="alert" className="m-auth-error">
-        {error}
-      </p>
+    <section className="m-account-section">
+      <header className="m-account-title">
+        <h4>租户管理</h4>
+        {!editing && capabilities.includes('TENANT_CREATE') ? (
+          <button
+            className="m-link"
+            disabled={busy}
+            onClick={() => setEditing('create')}
+          >
+            <Plus size={14} strokeWidth={1.7} aria-hidden="true" />
+            创建并分配租户
+          </button>
+        ) : null}
+      </header>
+      <Wrong>{error}</Wrong>
       {editing ? (
         <form
-          className="m-auth-form"
+          className="m-auth-form m-account-flow"
           onSubmit={(e) => {
             e.preventDefault();
             const data = new FormData(e.currentTarget),
@@ -76,33 +89,37 @@ export function PlatformTenants({
           </h4>
           {editing === 'create' ? (
             <>
-              <label className="m-field">
-                租户名称
-                <input name="name" maxLength={100} required disabled={busy} />
-              </label>
-              <label className="m-field">
-                所有者账号 ID
-                <input
-                  name="ownerUserId"
-                  maxLength={128}
-                  required
-                  disabled={busy}
-                />
-              </label>
+              <Field
+                label="租户名称"
+                name="name"
+                maxLength={100}
+                required
+                disabled={busy}
+              />
+              <Field
+                label="所有者账号 ID"
+                name="ownerUserId"
+                maxLength={128}
+                required
+                disabled={busy}
+              />
             </>
           ) : (
             <p>{editing.name} · 停用后成员无法访问，记录保留，订阅继续计时。</p>
           )}
-          <label className="m-field">
-            操作原因
-            <input name="reason" maxLength={500} required disabled={busy} />
-          </label>
+          <Field
+            label="操作原因"
+            name="reason"
+            maxLength={500}
+            required
+            disabled={busy}
+          />
           <div className="m-account-actions">
             <button className="m-btn" disabled={busy}>
               确认租户操作
             </button>
             <button
-              className="m-link"
+              className="m-auth-text"
               type="button"
               disabled={busy}
               onClick={() => setEditing(null)}
@@ -111,55 +128,62 @@ export function PlatformTenants({
             </button>
           </div>
         </form>
-      ) : (
-        <>
-          {capabilities.includes('TENANT_CREATE') ? (
-            <button
-              className="m-link"
-              disabled={busy}
-              onClick={() => setEditing('create')}
-            >
-              创建并分配租户
-            </button>
-          ) : null}
-          {capabilities.includes('TENANT_READ') ? (
-            rows ? (
-              <ul className="m-account-methods">
-                {!rows.length ? (
-                  <li>暂无租户。</li>
-                ) : (
-                  rows.map((t) => (
-                    <li key={t.tenantId}>
-                      <div>
-                        <strong>{t.name}</strong>
-                        <p>{t.tenantId}</p>
-                        <p>
-                          所有者：{t.ownerUserId} ·{' '}
-                          {t.status === 'ACTIVE' ? '正常启用' : '已停用'}
-                        </p>
-                      </div>
-                      {capabilities.includes('TENANT_STATUS') ? (
-                        <button
-                          className="m-link"
-                          disabled={busy}
-                          onClick={() => setEditing(t)}
-                        >
-                          {t.status === 'ACTIVE' ? '停用租户' : '恢复租户'}
-                        </button>
-                      ) : null}
-                    </li>
-                  ))
-                )}
-              </ul>
-            ) : !error ? (
-              <p>正在读取租户…</p>
-            ) : null
+      ) : capabilities.includes('TENANT_READ') ? (
+        rows ? (
+          rows.length ? (
+            <ul className="m-account-rows m-account-tenants">
+              {rows.map((t) => (
+                <li key={t.tenantId} className="m-account-row">
+                  <div>
+                    <strong>{t.name}</strong>
+                    <code>{t.tenantId}</code>
+                  </div>
+                  <div>
+                    <span
+                      className="m-account-dot"
+                      data-on={t.status === 'ACTIVE' || undefined}
+                    >
+                      {t.status === 'ACTIVE' ? '正常启用' : '已停用'}
+                    </span>
+                    <small>
+                      所有者：<code>{t.ownerUserId}</code>
+                    </small>
+                  </div>
+                  {capabilities.includes('TENANT_STATUS') ? (
+                    <div className="m-account-actions">
+                      <button
+                        className={
+                          t.status === 'ACTIVE'
+                            ? 'm-link m-account-danger'
+                            : 'm-link'
+                        }
+                        disabled={busy}
+                        onClick={() => setEditing(t)}
+                      >
+                        {t.status === 'ACTIVE' ? '停用租户' : '恢复租户'}
+                      </button>
+                    </div>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
           ) : (
-            <p>没有租户查看权限。</p>
-          )}
-        </>
+            <div className="m-account-empty">
+              <QuietState icon={<Building2 size={20} strokeWidth={1.5} />}>
+                <p>暂无租户。</p>
+              </QuietState>
+            </div>
+          )
+        ) : !error ? (
+          <>
+            <output className="sr-only">正在读取租户…</output>
+            <RowsSkeleton />
+          </>
+        ) : null
+      ) : (
+        <p>没有租户查看权限。</p>
       )}
-    </>
+    </section>
   );
 }
 

@@ -1,12 +1,17 @@
-/* 目录、正文、本文目录共用一组对齐线。换章时只动正文。 */
+/* 产品文档的骨架：手册条、三栏、步骤轨和目录。封面、截图、命令、搜索各有自己的样式文件。 */
 .hb {
-  --bar: 64px;
-  --rail: clamp(194px, 17vw, 234px);
-  --side: clamp(178px, 15vw, 220px);
-  --gap: clamp(36px, 4.35vw, 68px);
+  --bar: 62px;
+  --rail: clamp(200px, 16.3vw, 234px);
+  --side: clamp(212px, 17.4vw, 250px);
+  --gap: clamp(34px, 4.3vw, 62px);
   --below: calc(var(--header) + var(--bar));
+  --indent: 58px;
+  /* 终端面，取自手册里真实终端截图的底色 */
+  --term: #191d24;
+  --term-line: rgb(255 255 255 / 0.08);
+  --term-ink: #ece9e1;
+  --term-mute: #a3a8b1;
   padding-top: var(--header);
-  padding-bottom: var(--section-bottom);
 }
 .hb-size {
   width: min(calc(100% - 2 * var(--gutter)), 1320px);
@@ -22,13 +27,49 @@
 }
 .hb svg {
   flex: none;
+  fill: none;
+  stroke: currentColor;
   stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .hb :is(a, button) {
   transition:
     color 0.18s var(--ease),
-    background-color 0.18s var(--ease);
+    background-color 0.18s var(--ease),
+    box-shadow 0.18s var(--ease);
 }
+.hb-glyph {
+  width: 18px;
+  height: 18px;
+}
+.hb kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding-inline: 5px;
+  border-radius: 6px;
+  background: var(--white);
+  box-shadow:
+    0 0 0 1px var(--hair-2),
+    0 1px 0 1px var(--hair);
+  color: var(--ink-2);
+  font: 500 11.5px/1 var(--mono);
+  letter-spacing: 0;
+}
+
+/* ---------- 一块会滑动的底：位置由 glide.ts 写进来 ---------- */
+.hb-glide {
+  position: absolute;
+  display: none;
+  pointer-events: none;
+}
+[data-glide] > .hb-glide {
+  display: block;
+}
+
+/* ---------- 手册条 ---------- */
 .hb-bar {
   position: sticky;
   top: var(--header);
@@ -36,358 +77,508 @@
   background: var(--paper);
   border-block: 1px solid var(--hair);
 }
-.hb-bar .hb-size,
-.hb-book {
+.hb-bar .hb-size {
   display: grid;
   grid-template-columns: var(--rail) minmax(0, 1fr) var(--side);
   gap: var(--gap);
-}
-.hb-bar .hb-size {
-  min-height: calc(var(--bar) - 2px);
   align-items: center;
+  min-height: calc(var(--bar) - 2px);
 }
-.hb-bar h1,
-.hb-products,
+.hb-bar h1 {
+  font-size: 18px;
+  font-weight: 500;
+}
+.hb-bar h1 a,
+.hb-products a,
 .hb-search-button,
 .hb-menu-button {
   display: flex;
   gap: 10px;
   align-items: center;
 }
-.hb-bar h1 {
-  font-size: var(--t-keys);
-  font-weight: 500;
+.hb-bar h1 a {
+  width: fit-content;
 }
 .hb-products {
-  gap: clamp(18px, 2.15vw, 34px);
+  position: relative;
 }
 .hb-bar .hb-products {
-  height: 100%;
-}
-.hb-bar .hb-products a {
   display: flex;
-  position: relative;
+  gap: clamp(16px, 2.1vw, 30px);
   height: 100%;
-  align-items: center;
-  color: var(--mute);
-  white-space: nowrap;
-  font: 400 var(--t-body)/1.45 var(--latin);
-  letter-spacing: 0;
 }
-.hb-bar .hb-products a:hover,
-.hb-bar .hb-products a[aria-current] {
+.hb-products a {
+  gap: 8px;
+  color: var(--mute);
+  font: 400 15px/1.4 var(--latin);
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.hb-products a:is(:hover, [aria-current]) {
   color: var(--ink);
 }
-.hb-bar .hb-products a[aria-current]::after {
-  content: '';
-  position: absolute;
+/* 当前项加粗，宽度事先留好，切换时旁边的字不动 */
+.hb [data-name] {
+  display: inline-grid;
+}
+.hb [data-name]::after {
+  content: attr(data-name);
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 500;
+}
+[aria-current] > [data-name] {
+  font-weight: 500;
+}
+.hb-bar .hb-products > .hb-glide {
+  left: 0;
   bottom: -1px;
-  inset-inline: 0;
+  width: var(--gw);
   height: 2px;
-  background: var(--accent-ink);
+  border-radius: 2px;
+  background: var(--ink);
+  transform: translateX(var(--gx));
+}
+.hb-bar .hb-products[data-glide='on'] > .hb-glide {
+  transition:
+    transform 0.3s var(--ease),
+    width 0.3s var(--ease);
 }
 .hb .hb-search-button {
-  justify-self: end;
   width: 100%;
   height: 38px;
-  padding-inline: 13px;
+  padding-inline: 13px 9px;
   border-radius: var(--r-inset);
+  background: var(--paper-2);
   color: var(--mute);
   font-size: var(--t-ui);
-  background: var(--paper-2);
+  white-space: nowrap;
 }
 .hb .hb-search-button:hover {
   color: var(--ink);
-  background: var(--hair);
+  background: #ebe8e1;
 }
 .hb-search-button kbd {
   margin-left: auto;
-  font: 400 var(--t-small)/1.2 var(--sans);
+}
+.hb:not([data-reading]) .hb-search-button {
+  visibility: hidden;
 }
 .hb-menu-button {
   display: none;
 }
+
+/* ---------- 三栏 ---------- */
 .hb-books {
-  margin-top: clamp(36px, 5.5vh, 62px);
+  padding-block: clamp(34px, 5vh, 52px) var(--section-bottom);
 }
 .hb-book {
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+  column-gap: var(--gap);
   align-items: start;
+}
+.hb-sheet {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--side);
+  gap: var(--gap);
+  align-items: start;
+}
+.hb-book > .hb-chapters {
+  grid-row: 1 / span 12;
+}
+.hb-book > .hb-chapters,
+.hb-sheet > .hb-steps {
+  position: sticky;
+  top: calc(var(--below) + 34px);
+  max-height: calc(100svh - var(--below) - 54px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 2px;
+  margin: -2px;
 }
 .hb-chapters,
 .hb-steps {
   font-size: var(--t-ui);
   line-height: 1.5;
 }
-.hb-book > .hb-chapters,
-.hb-steps {
-  position: sticky;
-  top: calc(var(--below) + 34px);
-  max-height: calc(100svh - var(--below) - 56px);
-  overflow: auto;
-  scrollbar-width: thin;
-  overscroll-behavior: contain;
-  padding: 4px 6px 14px;
-  margin-inline: -6px;
-}
 .hb-chapters p,
-.hb-steps p {
-  font-size: var(--t-small);
+.hb-steps > p {
   color: var(--mute);
-  margin-bottom: 9px;
+  font-size: 12.5px;
+  letter-spacing: 0.04em;
+  margin: 0 0 8px 12px;
 }
-.hb-chapters > div + div p {
-  margin-top: 26px;
+.hb-chapters > div + div > p {
+  margin-top: 24px;
 }
-.hb-chapters a,
-.hb-steps a {
+.hb-chapters a {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 9px 0;
+  min-height: 38px;
+  padding: 7px 12px 7px 26px;
+  border-radius: 10px;
   color: var(--ink-2);
 }
-.hb-chapters a:hover,
-.hb-steps a:hover,
-.hb-steps a[aria-current] {
-  color: var(--accent-ink);
-}
-.hb-chapters a[aria-current] {
-  padding-left: 15px;
-  color: var(--accent-ink);
-  font-weight: 500;
-}
-.hb-chapters a[aria-current]::before {
+.hb-chapters a::before {
   content: '';
   position: absolute;
-  left: 0;
+  left: 12px;
   width: 6px;
   height: 6px;
   border-radius: 50%;
+}
+.hb-chapters a[data-done]::before {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.hb-chapters a:hover {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+.hb-chapters a[aria-current] {
+  background: var(--white);
+  box-shadow: 0 0 0 1px var(--hair);
+  color: var(--ink);
+}
+.hb-chapters a[aria-current]::before {
   background: var(--accent);
 }
 .hb-related {
   border-top: 1px solid var(--hair);
-  margin-top: 24px;
-  padding-top: 14px;
+  margin-top: 22px;
+  padding-top: 12px;
 }
-.hb-related a {
+.hb-chapters .hb-related a {
+  gap: 6px;
+  min-height: 34px;
+  padding: 5px 12px;
   color: var(--mute);
   font-size: var(--t-small);
-  padding-block: 7px;
+}
+.hb-chapters .hb-related a:hover {
+  background: none;
+  color: var(--accent-ink);
+}
+
+/* ---------- 本文目录：每一项带着那一步的截图 ---------- */
+.hb-steps > div {
+  position: relative;
 }
 .hb-steps a {
-  font-size: var(--t-small);
+  position: relative;
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  padding: 7px 8px;
+  border-radius: 12px;
   color: var(--mute);
-  padding: 8px 0 8px 14px;
-  border-left: 1px solid var(--hair);
+  font-size: var(--t-small);
+  line-height: 1.45;
 }
+.hb-steps small {
+  display: block;
+  margin-bottom: 1px;
+  color: var(--mute);
+  font: 400 11.5px/1.3 var(--latin);
+}
+.hb-steps a:hover,
 .hb-steps a[aria-current] {
-  border-color: var(--accent-ink);
+  color: var(--ink);
 }
-.hb-steps p {
-  color: var(--ink-2);
+.hb-steps a[aria-current] small {
+  color: var(--accent-ink);
 }
-.hb-text {
+.hb-steps > div > .hb-glide,
+.hb-steps > div:not([data-glide]) > a[aria-current] {
+  border-radius: 12px;
+  background: var(--white);
+  box-shadow: 0 0 0 1px var(--hair);
+}
+.hb-steps > div > .hb-glide {
+  inset: 0 0 auto;
+  height: var(--gh);
+  transform: translateY(var(--gy));
+}
+.hb-steps > [data-glide='on'] > .hb-glide {
+  transition:
+    transform 0.28s var(--ease),
+    height 0.28s var(--ease);
+}
+.hb-thumb {
+  display: grid;
+  place-items: center;
+  width: 74px;
+  height: 47px;
+  border-radius: 6px;
+  background: var(--paper-2);
+  box-shadow: 0 0 0 1px var(--hair);
+  color: var(--mute);
+  font: 500 14px/1 var(--latin);
+  transition: box-shadow 0.2s var(--ease);
+}
+.hb-thumb[data-picture] {
+  background-image: url('./thumbs.webp');
+  background-size: 600% 800%;
+}
+.hb-thumb[data-shell] {
+  background: var(--term);
+  color: var(--term-mute);
+}
+.hb-steps a[aria-current] .hb-thumb {
+  box-shadow: 0 0 0 1.5px var(--accent);
+}
+
+/* ---------- 正文 ---------- */
+.hb-lesson {
+  position: relative;
   min-width: 0;
 }
 .hb-lesson,
-.hb-lesson section {
-  scroll-margin-top: calc(var(--bar) + 20px);
+.hb-lesson section,
+.hb-alias {
+  scroll-margin-top: calc(var(--bar) + 18px);
   outline: 0;
+}
+.hb-alias {
+  position: absolute;
+  top: 0;
 }
 .hb .hb-lesson:focus,
-.hb .hb-lesson section:focus {
+.hb .hb-lesson section:focus,
+.hb .hb-cover h2:focus {
   outline: 0;
 }
-.hb-lesson header {
-  margin-bottom: 38px;
+.hb-lesson > header {
+  margin-bottom: 44px;
 }
-.hb-edition {
-  display: flex;
-  gap: 11px;
-  align-items: center;
-  flex-wrap: wrap;
-  color: var(--mute);
-  font-size: var(--t-small);
-  line-height: 1.65;
-}
-.hb-edition span {
-  display: inline-flex;
-  gap: 11px;
-  align-items: center;
-}
-.hb-edition span::before {
-  content: '';
-  width: 3px;
-  height: 3px;
-  background: var(--mute);
-  border-radius: 50%;
+/* 手册名在手册条上，只有四本顺着排开时才需要写出来 */
+.hb-of {
+  display: none;
 }
 .hb-lesson h2 {
-  margin: 14px 0 18px;
-  font-size: var(--t-h2);
-  letter-spacing: -0.025em;
-  line-height: 1.32;
+  margin-bottom: 16px;
+  font-size: clamp(28px, 2.65vw, 38px);
   font-weight: 400;
+  line-height: 1.32;
+  letter-spacing: -0.02em;
 }
 .hb-lead {
-  font-size: var(--t-lead);
   color: var(--ink-2);
+  font-size: 17.5px;
   line-height: 1.85;
 }
-.hb-lesson section + section {
-  margin-top: clamp(44px, 6.2vh, 68px);
-}
 .hb-lesson h3 {
-  display: flex;
-  align-items: baseline;
-  gap: 11px;
-  font-size: var(--t-h3);
+  position: relative;
+  font-size: 22px;
   font-weight: 500;
-  line-height: 1.45;
+  line-height: 32px;
   letter-spacing: 0;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
-.hb-no {
-  color: var(--accent-ink);
-  font: 400 1em/1.4 var(--latin);
-  font-variant-numeric: tabular-nums;
+.hb-lesson h3 a {
+  position: relative;
+  border-radius: 6px;
 }
 .hb-lesson h3 svg {
-  opacity: 0;
-  display: inline-block;
-  vertical-align: middle;
-  margin-left: 9px;
+  position: absolute;
+  right: -27px;
+  bottom: 4px;
   color: var(--mute);
+  opacity: 0;
   transition: opacity 0.15s;
 }
 .hb-lesson h3 a:is(:hover, :focus-visible) svg {
   opacity: 1;
 }
-.hb-lesson section > p {
-  color: var(--ink-2);
-  font-size: var(--t-lead);
-  line-height: 1.9;
-  overflow-wrap: anywhere;
-  letter-spacing: 0.018em;
+.hb-landed a {
+  animation: hb-landed 1.2s var(--ease);
 }
-.hb-lesson strong {
+@keyframes hb-landed {
+  0%,
+  45% {
+    background: rgb(234 146 96 / 0.3);
+    box-shadow: 0 0 0 6px rgb(234 146 96 / 0.3);
+  }
+}
+.hb-blocks > p {
+  color: var(--ink-2);
+  font-size: 17px;
+  line-height: 1.9;
+  letter-spacing: 0.018em;
+  overflow-wrap: anywhere;
+}
+.hb-blocks > * + * {
+  margin-top: 12px;
+}
+.hb strong {
   color: var(--ink);
   font-weight: 500;
 }
-.hb-lesson section > * + * {
-  margin-top: 14px;
+.hb :is(p, figcaption) code {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--paper-2);
+  color: var(--ink);
+  font: 400 0.86em/1.5 var(--mono);
+  letter-spacing: 0;
+  box-decoration-break: clone;
 }
-.hb-lesson section > .hb-note {
+.hb-blocks > .hb-note {
+  margin-block: 18px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--accent-wash);
   font-size: var(--t-body);
-  padding-left: 16px;
-  border-left: 2px solid var(--accent);
-  margin-block: 22px;
+  line-height: 1.75;
 }
+
+/* 步骤轨：读过的一段是橙色，正在读的这一步随滚动从上往下填 */
+.hb-lesson[data-stepped] section {
+  position: relative;
+  padding: 0 0 54px var(--indent);
+}
+.hb-lesson[data-stepped] section:last-of-type {
+  padding-bottom: 14px;
+}
+.hb-lesson[data-stepped] section::before,
+.hb-lesson[data-stepped] section::after {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 34px;
+  bottom: -2px;
+  width: 2px;
+  background: var(--faint);
+}
+.hb-lesson[data-stepped] section::after {
+  background: var(--accent);
+  transform: scaleY(var(--fill, 0));
+  transform-origin: 0 0;
+}
+.hb-lesson[data-stepped] section[data-state='done']::after {
+  transform: none;
+}
+.hb-lesson[data-stepped] section[data-state='next']::after {
+  transform: scaleY(0);
+}
+.hb-lesson[data-stepped] section:last-of-type::before,
+.hb-lesson[data-stepped] section:last-of-type::after {
+  bottom: 0;
+}
+.hb-no {
+  position: absolute;
+  left: calc(-1 * var(--indent));
+  top: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1.5px var(--hair-2);
+  color: var(--mute);
+  font: 500 14px/1 var(--latin);
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color 0.25s var(--ease),
+    color 0.25s var(--ease);
+}
+[data-state='done'] .hb-no {
+  background: #fbeee5;
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  color: var(--accent-ink);
+}
+[data-state='now'] .hb-no,
+.hb-lesson[data-stepped] section:first-of-type:not([data-state]) .hb-no {
+  background: var(--ink);
+  box-shadow: none;
+  color: var(--paper);
+}
+/* 常见问题不分先后，用细线隔开 */
+.hb-lesson:not([data-stepped]) section {
+  padding-block: 34px;
+  border-top: 1px solid var(--hair);
+}
+
+/* ---------- 文字链接与练习材料 ---------- */
 .hb-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px 22px;
-  margin-top: 14px;
+  gap: 10px;
 }
-.hb-links a,
-.hb-page-links small {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+.hb-blocks > .hb-links {
+  margin-top: 18px;
 }
 .hb-links a {
-  color: var(--accent-ink);
-  font-size: var(--t-body);
-  line-height: 1.65;
-  padding-block: 3px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 8px 16px;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px var(--hair-2);
+  font-size: var(--t-ui);
+  line-height: 1.5;
 }
 .hb-links a:hover {
-  color: var(--ink);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.hb-figure {
-  margin-block: 22px 26px;
-}
-.hb-figure .hb-zoom {
-  position: relative;
-  display: block;
-  cursor: zoom-in;
   background: var(--white);
-  border-radius: var(--r-inset);
-  overflow: hidden;
-  box-shadow:
-    0 0 0 1px var(--hair),
-    0 5px 18px rgb(var(--shade) / 0.035);
-  transition: box-shadow 0.28s var(--ease);
+  box-shadow: inset 0 0 0 1px var(--ink);
 }
-.hb-zoom:hover {
-  box-shadow:
-    0 0 0 1px var(--hair-2),
-    0 8px 24px rgb(var(--shade) / 0.07);
+.hb-lesson > header .hb-links {
+  margin-top: 22px;
 }
-.hb-zoom img {
-  width: 100%;
-  height: auto;
+.hb-links .hb-file {
+  gap: 11px;
+  padding: 6px 14px 6px 6px;
+  background: var(--white);
 }
-.hb-zoom span {
-  position: absolute;
-  right: 9px;
-  top: 9px;
+.hb-file i {
   display: grid;
   place-items: center;
-  width: 29px;
-  height: 29px;
-  border-radius: var(--r-pill);
-  border: 1px solid var(--hair);
-  background: var(--paper);
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: var(--paper-2);
   color: var(--ink-2);
-  opacity: 0;
-  transition: opacity 0.2s;
+  font: 500 10px/1 var(--mono);
+  letter-spacing: 0;
 }
-.hb-zoom:is(:hover, :focus-visible) span {
-  opacity: 1;
+.hb-lesson > footer {
+  margin-top: 44px;
 }
-.hb-figure figcaption {
-  margin-top: 10px;
-  color: var(--mute);
-  font-size: var(--t-small);
-  line-height: 1.7;
-  text-align: center;
-}
-.hb-figure[data-small] .hb-zoom {
-  max-width: 310px;
-  margin-inline: auto;
-}
-.hb-figure figcaption svg {
-  display: none;
-}
-.hb-lesson footer {
-  margin-top: 46px;
+.hb-lesson[data-stepped] > footer {
+  padding-left: var(--indent);
 }
 .hb-credit {
-  font-size: var(--t-small);
+  margin-bottom: 14px;
   color: var(--mute);
-}
-.hb-lesson footer .hb-links a {
-  font-size: var(--t-ui);
+  font-size: var(--t-small);
 }
 .hb-page-links {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
-  margin-top: 26px;
-  border-top: 1px solid var(--hair-2);
-  padding-top: 24px;
+  gap: 14px;
+  margin-top: 34px;
 }
 .hb-page-links a {
   display: grid;
   align-content: start;
   gap: 4px;
-  font-size: var(--t-lead);
+  padding: 16px 20px 18px;
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 1px var(--hair-2);
+  font-size: 16.5px;
   line-height: 1.6;
+}
+.hb-page-links a:hover {
+  background: var(--white);
+  box-shadow: inset 0 0 0 1px var(--ink);
 }
 .hb-page-links a:last-child {
   grid-column: 2;
@@ -395,69 +586,30 @@
   text-align: right;
 }
 .hb-page-links small {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   color: var(--mute);
   font-size: var(--t-small);
-}
-.hb-page-links a:hover {
-  color: var(--accent-ink);
 }
 
-/* 可复制的命令和提问保留原始换行。 */
-.hb-copy {
-  display: flow-root;
-  color: var(--ink-2);
-  border-radius: var(--r-inset);
-  background: var(--paper-2);
-  padding: 16px 18px;
-  margin-block: 20px;
-  font-size: var(--t-body);
-}
-.hb-copy code {
-  display: block;
-  font: inherit;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  user-select: all;
-}
-.hb-copy button {
-  float: right;
-  display: flex;
-  gap: 5px;
-  padding: 4px;
-  align-items: center;
-  margin: 0 0 4px 12px;
-  color: var(--mute);
-  font-size: var(--t-small);
-  line-height: 1.5;
-}
-.hb-copy button:hover {
-  color: var(--ink);
-}
-.hb-command code {
-  font:
-    400 var(--t-ui)/1.8 Menlo,
-    Consolas,
-    monospace;
-  letter-spacing: 0;
-}
+/* ---------- 对话框与目录面板 ---------- */
 html:has(.hb-dialog[open]) {
   overflow: hidden;
 }
 .hb-dialog {
-  padding: 0;
-  margin: auto;
-  width: min(620px, calc(100vw - 30px));
   max-width: none;
-  max-height: min(84svh, 880px);
-  border: none;
-  border-radius: var(--r-inset);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
   background: var(--paper);
   color: var(--ink);
-  box-shadow: 0 22px 70px rgb(var(--shade)/0.18);
+  box-shadow: 0 30px 80px -20px rgb(var(--shade) / 0.4);
   overscroll-behavior: contain;
 }
 .hb-dialog::backdrop {
-  background: rgb(var(--shade)/0.38);
+  background: rgb(30 29 27 / 0.42);
 }
 .hb .hb-round {
   display: grid;
@@ -465,356 +617,340 @@ html:has(.hb-dialog[open]) {
   flex: none;
   width: 38px;
   height: 38px;
-  border-radius: var(--r-pill);
+  border-radius: 50%;
   color: var(--ink-2);
 }
 .hb .hb-round:hover {
   background: var(--hair);
 }
-.hb-find {
-  margin-top: min(13svh, 130px);
-}
-.hb-find-box,
-.hb-picture-head,
-.hb-menu-heading {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 11px 15px 11px 22px;
-  border-bottom: 1px solid var(--hair);
-}
-.hb-find-box input {
-  flex: 1;
-  min-width: 0;
-  font-size: 16px;
-  border: 0;
+.hb .hb-round:disabled {
+  opacity: 0.3;
   background: none;
+  cursor: default;
 }
-.hb .hb-find-box input:focus {
-  outline: 0;
+.hb-contents {
+  width: min(520px, 100vw);
+  max-height: min(84svh, 720px);
+  margin-bottom: 0;
+  border-radius: 22px 22px 0 0;
+  animation: hb-rise 0.28s var(--ease);
 }
-.hb-find-box:focus-within {
-  border-color: var(--accent);
+@keyframes hb-rise {
+  from {
+    transform: translateY(36px);
+  }
 }
-.hb-search-heading,
-.hb-find p {
-  display: block;
-  margin: 13px 22px 8px;
-  font-size: var(--t-small);
-  color: var(--mute);
-}
-.hb-find p {
-  font-size: var(--t-body);
-  margin-bottom: 28px;
-}
-.hb-options {
-  max-height: min(54svh, 530px);
-  padding: 0 10px 12px;
-  overflow: auto;
-  overscroll-behavior: contain;
-}
-.hb-options a {
+.hb-menu-heading {
+  position: sticky;
+  top: 0;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 8px;
-  font-size: var(--t-body);
-  line-height: 1.6;
-}
-.hb-options small {
-  display: block;
-  color: var(--mute);
-  font-size: var(--t-small);
-}
-.hb-options a:is(:hover, :focus),
-.hb-find:has(input:focus) .hb-options:not(:hover) a:first-child {
-  background: var(--accent-wash);
-}
-.hb-options a span span,
-.hb-options a svg {
-  color: var(--mute);
-}
-.hb-picture {
-  width: fit-content;
-  max-width: 95vw;
-  max-height: 94svh;
-}
-.hb-picture::backdrop {
-  background: rgb(18 17 16 / 0.75);
-}
-.hb-picture .hb-dialog-inner {
-  display: flex;
-  flex-direction: column;
-  max-height: 94svh;
-}
-.hb-picture-head {
-  gap: 6px;
-  padding-block: 8px;
-}
-.hb-picture-head p {
-  flex: 1;
-  font-size: var(--t-ui);
-  line-height: 1.55;
-}
-.hb-canvas {
-  min-height: 0;
-  overflow: auto;
-  overscroll-behavior: contain;
-  background: var(--white);
-}
-.hb .hb-canvas button {
-  display: block;
-  width: max-content;
-  margin: auto;
-  cursor: zoom-in;
-}
-.hb .hb-canvas[data-zoom] button {
-  cursor: zoom-out;
-}
-.hb-canvas img {
-  display: block;
-  margin: auto;
-  max-height: calc(94svh - 66px);
-  max-width: 95vw;
-  width: auto;
-  height: auto;
-}
-.hb-canvas[data-zoom] img {
-  max-width: none;
-  max-height: none;
-}
-.hb-menu-heading {
-  justify-content: space-between;
-}
-.hb-contents .hb-products {
-  display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 4px;
-  padding: 12px 20px;
+  padding: 12px 12px 12px 24px;
   border-bottom: 1px solid var(--hair);
+  background: var(--paper);
+  font-weight: 500;
 }
-.hb-contents .hb-products a {
-  font-size: var(--t-body);
-  padding: 6px 0;
-  letter-spacing: 0;
+.hb-menu-heading a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
 }
-.hb-contents .hb-products [aria-current] {
-  color: var(--accent-ink);
+.hb-contents :is(.hb-steps, .hb-chapters) {
+  padding: 16px 14px;
 }
-.hb-contents .hb-chapters {
-  padding: 20px 22px;
+.hb-contents .hb-dialog-inner > nav + nav {
+  border-top: 1px solid var(--hair);
+}
+.hb-contents .hb-steps > p {
+  display: none;
 }
 .hb-contents .hb-chapters a {
   min-height: 44px;
+  font-size: var(--t-body);
 }
-
-/* 服务器返回完整文档。脚本加载前和无脚本浏览均由锚点选章。 */
-@supports selector(:has(:target)) {
-  .hb:not([data-ready]) .hb-books:has(:target) .hb-book:not(:has(:target)),
-  .hb:not([data-ready]) .hb-books:not(:has(:target)) .hb-book:not(:first-child),
-  .hb:not([data-ready]) .hb-text:has(:target) .hb-sheet:not(:has(:target)),
-  .hb:not([data-ready])
-    .hb-text:not(:has(:target))
-    .hb-sheet:not(:first-child) {
-    display: none;
-  }
+.hb-contents .hb-chapters .hb-related {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 6px;
 }
-html:not(.js) .hb :is(.hb-search-button, .hb-steps, .hb-copy button) {
+.hb-contents .hb-products {
+  display: grid;
+  grid-template-columns: 1.18fr 1fr;
+  gap: 8px;
+  padding: 16px 16px 20px;
+}
+.hb-contents .hb-products > .hb-glide {
   display: none;
 }
-@media (max-width: 1150px) {
-  .hb {
-    --gap: 34px;
-    --rail: 184px;
-  }
-  .hb-bar .hb-size {
-    grid-template-columns: var(--rail) minmax(0, 1fr) 140px;
-  }
-  .hb-book {
-    grid-template-columns: var(--rail) minmax(0, 1fr);
-  }
-  .hb-steps,
-  .hb-search-button kbd {
+.hb-contents .hb-products a {
+  min-height: 46px;
+  padding-inline: 12px;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px var(--hair);
+  font-size: 14px;
+}
+.hb-contents .hb-products a[aria-current] {
+  background: var(--white);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+/* ---------- 手机底部 ---------- */
+.hb-pager {
+  display: none;
+}
+
+/* ---------- 脚本接管之前：由地址里的锚点决定显示封面还是哪一课，版面与接管后一致 ---------- */
+html[data-docs='reading'] .hb:not([data-ready]) .hb-cover {
+  display: none;
+}
+html[data-docs='reading'] .hb:not([data-ready]) .hb-search-button {
+  visibility: visible;
+}
+@supports selector(:has(:target)) {
+  html.js .hb:not([data-ready]):not(:has(.hb-books :target)) .hb-books,
+  html.js .hb:not([data-ready]) :is(.hb-book, .hb-sheet):not(:has(:target)) {
     display: none;
   }
-  .hb-text {
-    width: min(100%, 46rem);
+}
+/* 没有脚本：封面在上，四本手册全文顺着排开 */
+html:not(.js) .hb :is(.hb-search-button, .hb-menu-button, .hb-ask) {
+  display: none;
+}
+html:not(.js) .hb-of {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--mute);
+}
+html:not(.js) :is(.hb-book + .hb-book, .hb-sheet + .hb-sheet) {
+  margin-top: 96px;
+}
+html:not(.js) .hb-bar .hb-size {
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+}
+
+/* ---------- 宽度 ---------- */
+@media (max-width: 1180px) {
+  .hb {
+    --side: 180px;
+  }
+  .hb-sheet {
+    display: block;
+  }
+  .hb-sheet > .hb-steps,
+  .hb-search-button > span {
+    display: none;
+  }
+  .hb-lesson {
+    max-width: 46rem;
     margin-inline: auto;
+  }
+  .hb-bar .hb-size {
+    grid-template-columns: auto minmax(0, 1fr) 84px;
   }
 }
 @media (max-width: 960px) {
   .hb {
-    --bar: 56px;
+    --rail: 172px;
+    --gap: 28px;
   }
-  .hb-bar .hb-size {
-    display: flex;
-    gap: 20px;
-    justify-content: space-between;
-  }
-  .hb-bar .hb-products {
-    gap: 20px;
-    height: calc(var(--bar) - 2px);
-  }
-  .hb .hb-search-button {
-    width: 40px;
-    height: 40px;
-    padding: 0;
-    justify-content: center;
-    background: none;
-  }
-  .hb-search-button span {
+  .hb-bar .hb-glyph,
+  .hb-search-button kbd {
     display: none;
   }
-  .hb-books {
-    margin-top: 35px;
+  .hb .hb-search-button {
+    width: 42px;
+    justify-self: end;
+    justify-content: center;
+    padding: 0;
+  }
+  .hb-bar .hb-size {
+    grid-template-columns: auto minmax(0, 1fr) 42px;
   }
 }
 @media (max-width: 810px) {
   .hb {
-    --bar: 52px;
+    --bar: 54px;
+    --indent: 0px;
   }
   .hb-bar .hb-size {
+    display: flex;
+    justify-content: space-between;
     gap: 12px;
+  }
+  .hb-bar .hb-products,
+  .hb-book > .hb-chapters,
+  .hb[data-reading] .hb-bar h1 {
+    display: none;
+  }
+  .hb[data-reading] .hb-menu-button {
+    display: flex;
+    min-height: 44px;
+    font: 500 16px/1.4 var(--latin);
+    letter-spacing: 0;
+  }
+  .hb-menu-button .hb-glyph {
+    display: block;
+  }
+  .hb .hb-search-button {
+    width: 40px;
+    height: 40px;
   }
   .hb-book {
     display: block;
   }
-  .hb-book > .hb-chapters,
-  .hb-bar .hb-products {
-    display: none;
+  .hb-books {
+    padding-top: 26px;
   }
-  .hb .hb-menu-button {
-    display: flex;
-    min-height: 44px;
-    gap: 8px;
-    font-size: var(--t-body);
-    letter-spacing: 0;
-  }
-  .hb-bar h1 {
-    font-size: var(--t-body);
-  }
-  .hb-bar h1 svg {
-    display: none;
-  }
-  .hb .hb-search-button {
-    margin-right: -7px;
-  }
-  .hb-lesson header {
-    margin-bottom: 30px;
+  .hb-lesson > header {
+    margin-bottom: 34px;
   }
   .hb-lesson h2 {
-    margin: 10px 0 14px;
+    font-size: 27px;
+    margin-bottom: 12px;
   }
-  .hb-lesson section + section {
-    margin-top: 40px;
+  .hb-lead {
+    font-size: 16px;
+  }
+  .hb-lesson[data-stepped] section {
+    padding-bottom: 46px;
+  }
+  .hb-lesson[data-stepped] section::before,
+  .hb-lesson[data-stepped] section::after {
+    display: none;
   }
   .hb-lesson h3 {
-    gap: 9px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    font-size: 20px;
   }
   .hb-lesson h3 svg {
-    opacity: 0.55;
+    display: none;
   }
-  .hb-lesson section > p {
+  .hb-no {
+    position: static;
+    flex: none;
+  }
+  .hb-blocks > p {
+    font-size: 16px;
+    line-height: 1.88;
+  }
+  .hb-page-links {
+    gap: 10px;
+  }
+  .hb-page-links a {
+    padding: 13px 14px 15px;
     font-size: var(--t-body);
   }
-  .hb-figure {
-    margin: 18px 0 22px;
+  .hb-links a {
+    min-height: 44px;
   }
-  .hb-figure figcaption {
-    text-align: left;
+
+  .hb-pager {
+    position: sticky;
+    bottom: 0;
+    z-index: 7;
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr) 48px;
+    gap: 9px;
+    padding: 9px var(--gutter) calc(9px + env(safe-area-inset-bottom));
+    background: var(--paper);
+    border-top: 1px solid var(--hair);
   }
-  .hb-figure figcaption svg {
-    display: inline;
-    vertical-align: -2px;
-    margin-right: 6px;
+  /* 上沿一条细线：这一课读到哪里 */
+  .hb-pager::before {
+    content: '';
+    position: absolute;
+    inset: -1px 0 auto;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(var(--read, 0));
+    transform-origin: 0 0;
   }
-  .hb-copy {
-    padding: 14px;
+  .hb-pager > * {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    height: 48px;
+    border-radius: 14px;
   }
-  .hb-copy button {
-    padding: 6px;
+  .hb-pager > a {
+    background: var(--paper-2);
   }
-  .hb-command code {
-    font-size: var(--t-small);
+  .hb-pager > a:last-child {
+    background: var(--ink);
+    color: var(--paper);
   }
-  .hb-picture-head {
-    padding-inline: 14px 8px;
+  .hb-pager > a[aria-disabled] {
+    background: var(--paper-2);
+    color: var(--faint);
   }
-  .hb-picture-head p {
-    font-size: var(--t-small);
+  .hb .hb-pager > button {
+    justify-content: flex-start;
+    gap: 10px;
+    padding-inline: 14px;
+    background: var(--white);
+    box-shadow: inset 0 0 0 1px var(--hair-2);
+    font-size: var(--t-ui);
   }
-  .hb-canvas[data-zoom] img {
-    max-width: min(1260px, 350vw);
+  .hb-pager button > span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
+  .hb-pager i {
+    margin-right: 7px;
+    color: var(--accent-ink);
+    font-family: var(--latin);
+  }
+
   html:not(.js) .hb-bar {
     position: static;
   }
-  html:not(.js) .hb-bar :is(.hb-menu-button, h1) {
-    display: none;
-  }
-  html:not(.js) .hb-products {
+  html:not(.js) .hb-bar .hb-products {
     display: grid;
     grid-template-columns: 1.3fr 1fr;
+    gap: 6px 16px;
     height: auto;
-    padding: 16px 0;
+    padding-block: 14px;
   }
+  html:not(.js) .hb-bar .hb-size,
   html:not(.js) .hb-book > .hb-chapters {
     display: block;
     position: static;
     max-height: none;
   }
-  html:not(.js) .hb-lesson {
-    scroll-margin-top: 0;
-  }
-}
-@media (max-width: 440px) {
-  .hb-bar h1 {
-    position: absolute;
-    clip-path: inset(50%);
-  }
-  .hb-books {
-    margin-top: 26px;
-  }
-  .hb-lesson h2 {
-    font-size: var(--t-h2);
-  }
-  .hb-edition {
-    gap: 7px;
-  }
-  .hb .hb-contents .hb-products {
-    grid-template-columns: 1fr 1fr;
-  }
-  .hb .hb-contents .hb-products a {
-    font-size: var(--t-ui);
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .hb *,
-  .hb *::after,
-  .hb *::before {
+  .hb *::before,
+  .hb *::after {
     transition: none !important;
+    animation: none !important;
+  }
+  .hb-landed a {
+    background: rgb(234 146 96 / 0.22);
   }
 }
 @media print {
   .hb {
     padding: 0;
   }
-  .hb-book {
+  .hb-book,
+  .hb-sheet {
     display: block;
   }
   .hb-bar,
-  .hb-book > .hb-chapters,
+  .hb-chapters,
   .hb-steps,
-  .hb-copy button,
-  .hb-page-links,
-  .hb-zoom span {
+  .hb-pager,
+  .hb-page-links {
     display: none;
-  }
-  .hb-figure,
-  .hb-copy {
-    break-inside: avoid;
   }
   .hb-lesson h3 {
     break-after: avoid;

@@ -1,0 +1,900 @@
+/* =====================================================================
+   顶栏、两个下拉共用的面板、手机菜单。结构在 header.tsx，开合在 use-menus.ts。
+   颜色、字体、圆角读 site.css 的令牌；凡是会碰到公共类（.m-btn、:focus-visible）
+   的规则都写成两级选择器，不依赖两份样式的先后。
+   ===================================================================== */
+.m-header {
+  --glide: cubic-bezier(0.3, 1.25, 0.4, 1); /* 滑块：约 4% 过冲 */
+  --float:
+    0 0 0 1px rgb(27 26 24 / 0.06), 0 2px 6px -2px rgb(var(--shade) / 0.1),
+    0 30px 64px -28px rgb(var(--shade) / 0.42);
+  --r-float: 20px;
+  --term: #1b1e24; /* 终端截图的底色 */
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  height: var(--header);
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2.4vw, 36px);
+  padding: 0 var(--gutter);
+  color: var(--ink);
+  transition: color 0.5s var(--ease);
+}
+.m-header[data-over='film'] {
+  color: #fff;
+  text-shadow: 0 1px 14px rgb(0 0 0 / 0.22);
+}
+
+/* ---------- 底：两层都放在伪元素上 ----------
+   顶栏本体不能加 backdrop-filter：它会变成手机菜单（position: fixed）的定位容器，
+   把整张菜单压成 64px 高。 */
+/* 压在画面上往下读时，顶栏下面垫一层渐隐的模糊，滚上来的字在这里化开 */
+.m-header::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -28px;
+  z-index: -1;
+  background: linear-gradient(rgb(16 20 28 / 0.18), transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  mask-image: linear-gradient(#000 45%, transparent);
+  -webkit-mask-image: linear-gradient(#000 45%, transparent);
+  opacity: 0;
+  transition: opacity 0.6s var(--ease);
+  pointer-events: none;
+}
+.m-header[data-over='light']::before {
+  background: linear-gradient(rgb(251 250 247 / 0.5), transparent);
+}
+.m-header.is-scrolled:is([data-over='film'], [data-over='light'])::before {
+  opacity: 1;
+}
+/* 纸：在页首是实的，滚动后是一层磨砂纸。94% 是在深色终端图从下面经过时试出来的，再透就会发灰 */
+.m-header::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--paper);
+  opacity: 0;
+  transition:
+    opacity 0.5s var(--ease),
+    background-color 0.5s var(--ease),
+    box-shadow 0.5s var(--ease);
+  pointer-events: none;
+}
+.m-header[data-over='paper']::after {
+  opacity: 1;
+}
+.m-header.is-scrolled[data-over='paper']::after {
+  background: color-mix(in srgb, var(--paper) 94%, transparent);
+  backdrop-filter: blur(20px) saturate(1.3);
+  -webkit-backdrop-filter: blur(20px) saturate(1.3);
+  box-shadow: 0 1px 0 var(--hair);
+}
+
+.m-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font: 400 17px/1 var(--sans);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.m-logo img {
+  width: 30px;
+  height: 30px;
+  transition: filter 0.5s var(--ease);
+}
+/* 藏青色的标压在影像上看不见，跟着文字一起变白 */
+.m-header[data-over='film'] .m-logo img {
+  filter: brightness(0) invert(1);
+}
+
+/* ---------- 导航：灰底滑块是「正指着」，橙点是「在这一页」 ---------- */
+.m-nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-inline: auto;
+  white-space: nowrap;
+}
+.m-nav > a,
+.m-nav summary {
+  position: relative;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--r-pill);
+  font: 400 var(--t-ui) / 1 var(--sans);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.m-nav summary::-webkit-details-marker,
+.m-menu > summary::-webkit-details-marker {
+  display: none;
+}
+.m-nav summary svg {
+  transition: rotate 0.35s var(--ease);
+}
+.m-nav .m-drop[open]:not([data-away]) summary svg {
+  rotate: 180deg;
+}
+/* 焦点框贴着自己这一颗，不再伸到旁边的字上 */
+.m-header .m-nav > a:focus-visible,
+.m-header .m-nav summary:focus-visible,
+.m-header .m-head-end > .m-btn:focus-visible,
+.m-header .m-header-login:focus-visible,
+.m-header .m-menu > summary:focus-visible {
+  outline: 1.5px solid currentColor;
+  outline-offset: 0;
+  border-radius: var(--r-pill);
+}
+.m-header .m-head-end > .m-btn:focus-visible {
+  outline-color: var(--ink);
+  outline-offset: 2px;
+}
+.m-header[data-over='film'] .m-head-end > .m-btn:focus-visible {
+  outline-color: #fff;
+}
+.m-header .m-logo:focus-visible {
+  outline-color: currentColor;
+  outline-offset: 6px;
+}
+.m-nav > a[aria-current='page']::after,
+.m-nav .m-drop[data-current] > summary::after {
+  content: '';
+  position: absolute;
+  bottom: 3px;
+  left: calc(50% - 2px);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+/* 点落在「产品」两个字下面，不算箭头 */
+.m-nav .m-drop[data-current] > summary::after {
+  left: calc(50% - 11px);
+}
+.m-nav-glide {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: var(--gw, 0);
+  height: 36px;
+  margin-top: -18px;
+  translate: var(--gx, 0) 0;
+  border-radius: var(--r-pill);
+  background: rgb(27 26 24 / 0.06);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    translate 0.34s var(--glide),
+    width 0.34s var(--glide),
+    opacity 0.2s linear,
+    background-color 0.5s var(--ease);
+}
+.m-nav-glide[data-on] {
+  opacity: 1;
+}
+.m-nav-glide[data-jump] {
+  transition: opacity 0.2s linear;
+}
+.m-header[data-over='film'] .m-nav-glide {
+  background: rgb(255 255 255 / 0.16);
+}
+/* 没有脚本：每一项自己的悬停底色 */
+.m-nav:not([data-ready]) > a:hover,
+.m-nav:not([data-ready]) summary:hover,
+.m-nav:not([data-ready]) .m-drop[open] > summary {
+  background: rgb(27 26 24 / 0.06);
+}
+.m-header[data-over='film'] .m-nav:not([data-ready]) > a:hover,
+.m-header[data-over='film'] .m-nav:not([data-ready]) summary:hover,
+.m-header[data-over='film'] .m-nav:not([data-ready]) .m-drop[open] > summary {
+  background: rgb(255 255 255 / 0.16);
+}
+
+.m-head-end {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.m-header .m-chat {
+  min-height: 36px;
+  padding: 0 18px;
+  font-size: 13.5px;
+  text-shadow: none;
+  transition:
+    background-color 0.5s var(--ease),
+    color 0.5s var(--ease),
+    opacity 0.16s linear,
+    visibility 0.16s,
+    transform 0.35s var(--ease),
+    box-shadow 0.35s var(--ease);
+}
+.m-header[data-over='film'] .m-chat {
+  background: #fff;
+  color: #1b1a18 !important;
+}
+
+/* ---------- 下拉：一块面板 ---------- */
+.m-drop {
+  position: relative;
+}
+.m-drop-panel {
+  position: absolute;
+  top: calc(100% + 16px);
+  left: 50%;
+  z-index: 2;
+  translate: -50% 0;
+  padding: 10px;
+  border-radius: var(--r-float);
+  background: var(--white);
+  color: var(--ink);
+  text-shadow: none;
+  white-space: normal;
+  box-shadow: var(--float);
+}
+.m-nav .m-nav-products {
+  translate: -30% 0;
+}
+/* 触发项到面板之间的空隙也算在面板里，指针路过不会收起 */
+.m-nav .m-drop-panel::before {
+  content: '';
+  position: absolute;
+  inset: -18px 0 100%;
+}
+.m-nav-surface {
+  position: absolute;
+  top: -8px;
+  left: 0;
+  z-index: 1;
+  display: none;
+  width: var(--sw, 0);
+  height: var(--sh, 0);
+  translate: var(--sx, 0) var(--sy, 0);
+  scale: 0.97;
+  transform-origin: var(--nx, 50%) 0;
+  border-radius: var(--r-float);
+  background: var(--white);
+  box-shadow: var(--float);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.14s ease-in,
+    scale 0.14s ease-in,
+    top 0.14s ease-in;
+}
+/* 小角：圆角菱形，形状取自 Logo，指着触发项 */
+.m-nav-surface::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: var(--nx, 50%);
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border-radius: 4px;
+  background: var(--white);
+  box-shadow: -1px -1px 0 rgb(27 26 24 / 0.06);
+  transform: rotate(45deg);
+}
+.m-nav[data-ready] .m-nav-surface {
+  display: block;
+}
+.m-nav .m-nav-surface[data-open] {
+  top: 0;
+  opacity: 1;
+  scale: 1;
+  transition:
+    opacity 0.26s var(--ease),
+    scale 0.26s var(--ease),
+    top 0.26s var(--ease),
+    translate 0.36s var(--ease),
+    width 0.36s var(--ease),
+    height 0.36s var(--ease);
+}
+.m-nav-surface[data-open]::before {
+  transition: left 0.36s var(--ease);
+}
+/* 脚本接管以后，两份内容都是透明的，底面共用上面那一块 */
+.m-nav[data-ready] .m-drop-panel {
+  translate: 0 0;
+  background: none;
+  box-shadow: none;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.12s linear,
+    translate 0.2s var(--ease);
+}
+.m-nav[data-ready] .m-drop-panel[data-from='left'] {
+  translate: -14px 0;
+}
+.m-nav[data-ready] .m-drop-panel[data-from='right'] {
+  translate: 14px 0;
+}
+.m-nav[data-ready] .m-drop-panel[data-active] {
+  translate: 0 0;
+  opacity: 1;
+  pointer-events: auto;
+  transition:
+    opacity 0.2s linear 0.06s,
+    translate 0.36s var(--ease);
+}
+.m-nav[data-still] :is(.m-nav-surface, .m-drop-panel, .m-nav-glide) {
+  transition: none !important;
+}
+
+/* ---------- 产品：左边五件，右边真机截图 ---------- */
+.m-nav-products {
+  display: grid;
+  grid-template-columns: 258px 432px;
+  gap: 10px;
+  width: 720px;
+}
+.m-nav-row {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  align-items: center;
+  gap: 14px;
+  height: 51px;
+  padding: 0 12px;
+  border-radius: 13px;
+  transition: background-color 0.2s linear;
+}
+.m-nav-row[data-on] {
+  background: var(--paper);
+}
+.m-header :is(.m-nav-row, .m-nav-item):focus-visible {
+  outline-offset: -1.5px;
+  border-radius: 13px;
+}
+.m-nav-glyph {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-inset);
+  background: var(--paper-2);
+  color: var(--ink-2);
+  transition:
+    background-color 0.2s linear,
+    box-shadow 0.2s linear,
+    color 0.2s linear;
+}
+.m-nav-row[data-on] .m-nav-glyph {
+  background: var(--white);
+  box-shadow: 0 0 0 1px var(--hair);
+  color: var(--ink);
+}
+.m-nav-mark {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.m-nav-name {
+  font: 400 15.5px/1.3 var(--sans);
+  letter-spacing: 0.01em;
+}
+.m-nav-row .m-nav-name {
+  font-variation-settings: 'wght' 400;
+  transition: font-variation-settings 0.2s linear;
+}
+.m-nav-row[data-on] .m-nav-name {
+  font-variation-settings: 'wght' 500;
+}
+[aria-current='page'] > .m-nav-name::after,
+.m-nav-name[aria-current='page']::before {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-left: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: middle;
+}
+.m-nav-stage {
+  display: grid;
+  grid-template-rows: 1fr 48px;
+  overflow: hidden;
+  border-radius: 13px;
+  background: var(--paper-2);
+}
+.m-nav-shot {
+  position: relative;
+  overflow: hidden;
+  margin: 14px 14px 0;
+  border-radius: 9px 9px 0 0;
+  background: var(--white);
+  box-shadow:
+    0 0 0 1px var(--hair),
+    0 14px 28px -16px rgb(var(--shade) / 0.45);
+  transition: background-color 0.22s linear;
+}
+.m-nav-shot[data-dark] {
+  background: var(--term);
+}
+/* 新图从上面盖下来，旧图等它盖严了再走，中间不露底 */
+.m-nav-shot img {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: var(--zoom);
+  max-width: none;
+  height: auto;
+  translate: var(--crop);
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 0s linear 0.22s,
+    transform 0s linear 0.22s;
+}
+.m-nav-shot img[data-on] {
+  z-index: 1;
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.22s linear,
+    transform 0.22s var(--ease);
+}
+.m-nav-say {
+  position: relative;
+  background: var(--white);
+  box-shadow: 0 -1px 0 var(--hair);
+}
+.m-nav-say span {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  font: 400 13px/1.6 var(--sans);
+  letter-spacing: 0.02em;
+  color: var(--ink-2);
+  opacity: 0;
+  transition: opacity 0.16s linear;
+}
+.m-nav-say span[data-on] {
+  opacity: 1;
+  transition: opacity 0.16s linear 0.08s;
+}
+
+/* ---------- 资源 ---------- */
+.m-nav-resources {
+  display: grid;
+  gap: 2px;
+  width: 404px;
+}
+.m-nav-item {
+  position: relative;
+  display: grid;
+  align-content: center;
+  gap: 7px;
+  min-height: 80px;
+  padding: 12px 16px;
+  border-radius: 13px;
+  transition: background-color 0.2s linear;
+}
+.m-nav-item:is(:hover, :focus-within, :focus-visible) {
+  background: var(--paper);
+}
+.m-nav-news {
+  display: flex;
+  gap: 10px;
+  min-width: 0;
+  font: 400 12.5px/1.5 var(--sans);
+  letter-spacing: 0.02em;
+  color: var(--mute);
+}
+.m-nav-news time {
+  color: var(--ink-2);
+}
+.m-nav-news span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 名字的可点范围铺满这一行，四颗直达浮在上面 */
+.m-nav-cover {
+  display: block;
+}
+.m-nav-cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 13px;
+}
+.m-header .m-nav-cover:focus-visible {
+  outline: none;
+}
+.m-nav-cover:focus-visible::after {
+  outline: 1.5px solid var(--ink);
+  outline-offset: -1.5px;
+}
+.m-nav-name[aria-current='page']::before {
+  float: right;
+  margin: 8px 0 0;
+}
+.m-nav-chips {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 6px;
+  justify-self: start;
+}
+.m-nav-chips a {
+  display: inline-flex;
+  align-items: center;
+  height: 25px;
+  padding: 0 11px;
+  border-radius: var(--r-pill);
+  background: var(--white);
+  box-shadow: inset 0 0 0 1px var(--hair-2);
+  font: 400 12px/1 var(--sans);
+  letter-spacing: 0.02em;
+  color: var(--ink-2);
+  transition:
+    box-shadow 0.2s linear,
+    color 0.2s linear;
+}
+.m-nav-chips a:hover {
+  box-shadow: inset 0 0 0 1px var(--ink);
+  color: var(--ink);
+}
+.m-header .m-nav-chips a:focus-visible {
+  outline-offset: 1px;
+  border-radius: var(--r-pill);
+}
+.m-nav-about {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+.m-nav-about img {
+  width: 100px;
+  height: 58px;
+  border-radius: 8px;
+  object-fit: cover;
+  filter: var(--grade);
+  box-shadow: 0 0 0 1px var(--hair);
+}
+
+/* ---------- 手机菜单 ---------- */
+.m-menu {
+  display: none;
+}
+@media (max-width: 960px) {
+  .m-header {
+    gap: 8px;
+  }
+  .m-nav,
+  .m-header .m-header-login {
+    display: none;
+  }
+  .m-head-end {
+    margin-left: auto;
+  }
+  .m-menu {
+    display: block;
+    margin-right: -10px;
+  }
+  .m-menu > summary {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+    list-style: none;
+    transition: background-color 0.24s var(--ease);
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* 两道杠合成一个叉 */
+  .m-menu > summary i {
+    grid-area: 1 / 1;
+    width: 18px;
+    height: 1.7px;
+    border-radius: 1px;
+    background: currentColor;
+    transition:
+      translate 0.24s var(--ease),
+      rotate 0.24s var(--ease);
+  }
+  .m-menu > summary i:first-child {
+    translate: 0 -3.5px;
+  }
+  .m-menu > summary i:last-child {
+    translate: 0 3.5px;
+  }
+  .m-menu[open]:not([data-away]) > summary {
+    background: var(--paper-2);
+  }
+  .m-menu[open]:not([data-away]) > summary i {
+    translate: 0 0;
+    rotate: 45deg;
+  }
+  .m-menu[open]:not([data-away]) > summary i:last-child {
+    rotate: -45deg;
+  }
+
+  /* 菜单开着：顶栏变回纸，「聊一聊」和头像让给底部那一条 */
+  html:has(.m-menu[open]) {
+    overflow: hidden;
+  }
+  .m-header:has(.m-menu[open]) {
+    color: var(--ink);
+    text-shadow: none;
+  }
+  .m-header:has(.m-menu[open])::before {
+    opacity: 0;
+  }
+  .m-header:has(.m-menu[open])::after {
+    background: var(--paper);
+    opacity: 1;
+    transition: none;
+  }
+  .m-header:has(.m-menu[open]) .m-logo img {
+    filter: none;
+  }
+  .m-header:has(.m-menu[open]) .m-chat {
+    background: var(--ink);
+    color: var(--paper) !important;
+  }
+  .m-header:has(.m-menu[open]:not([data-away]))
+    :is(.m-chat, .m-header-account-menu) {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .m-menu-sheet {
+    position: fixed;
+    inset: var(--header) 0 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--paper);
+    color: var(--ink);
+    text-shadow: none;
+    box-shadow: inset 0 1px 0 var(--hair);
+    animation: m-menu-open 0.38s var(--ease) both;
+  }
+  .m-menu[data-away] .m-menu-sheet {
+    animation: m-menu-close 0.2s ease-in both;
+  }
+  .m-menu-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 8px var(--gutter) 12px;
+  }
+  .m-menu-scroll > *,
+  .m-menu-tile {
+    animation: m-menu-rise 0.42s var(--ease) calc(60ms + var(--i, 0) * 28ms)
+      both;
+  }
+  .m-menu-label {
+    --i: 1;
+  }
+  .m-menu-tile {
+    --i: 2;
+  }
+  .m-menu-tile:nth-child(n + 3) {
+    --i: 3;
+  }
+  .m-menu-tiles ~ .m-menu-line {
+    --i: 4;
+  }
+  .m-menu-tiles ~ .m-menu-line + .m-menu-line {
+    --i: 5;
+  }
+  .m-menu-tiles ~ .m-menu-line + .m-menu-line + .m-menu-line {
+    --i: 6;
+  }
+  .m-menu-tiles ~ .m-menu-line:nth-last-child(-n + 3) {
+    --i: 7;
+  }
+  .m-menu .m-menu-label {
+    margin: 18px 2px 12px;
+    font: 500 var(--t-label) / 1 var(--sans);
+    letter-spacing: 0.16em;
+    color: var(--mute);
+  }
+  /* 这一格只负责排五张卡，浮现交给卡片自己 */
+  .m-menu-scroll > .m-menu-tiles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 20px;
+    animation: none;
+  }
+  .m-menu-tile {
+    overflow: hidden;
+    border-radius: var(--r-panel);
+    background: var(--white);
+    box-shadow: 0 0 0 1px var(--hair);
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* 单出来的那一张占满一行 */
+  .m-menu-tile:nth-child(odd):last-child {
+    grid-column: 1 / -1;
+  }
+  .m-menu-tile[aria-current='page'] {
+    box-shadow: 0 0 0 1.5px var(--accent);
+  }
+  .m-header .m-menu-tile:focus-visible {
+    outline-offset: 2px;
+    border-radius: var(--r-panel);
+  }
+  .m-menu-shot {
+    display: block;
+    overflow: hidden;
+    height: 60px;
+    padding: 10px 0 0 10px;
+    background: var(--paper-2);
+  }
+  .m-menu-shot > span {
+    display: block;
+    overflow: hidden;
+    height: 100%;
+    border-radius: 5px 0 0;
+    background: var(--white);
+    box-shadow:
+      0 0 0 1px var(--hair),
+      0 8px 18px -10px rgb(var(--shade) / 0.5);
+  }
+  .m-menu-shot[data-dark] {
+    padding: 0;
+  }
+  .m-menu-shot[data-dark] > span {
+    border-radius: 0;
+    background: var(--term);
+    box-shadow: none;
+  }
+  .m-menu-shot img {
+    width: var(--zoom);
+    max-width: none;
+    height: auto;
+    translate: var(--crop);
+  }
+  .m-menu-tile b {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 42px;
+    padding: 0 12px;
+    font: 500 14.5px/1.3 var(--sans);
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+  .m-menu-tile .m-nav-mark {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    color: var(--ink-2);
+  }
+  .m-menu-line {
+    display: flex;
+    align-items: center;
+    min-height: 50px;
+    border-top: 1px solid var(--hair);
+    font: 400 18px/1.3 var(--sans);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .m-menu-line:first-child {
+    border-top: 0;
+  }
+  .m-menu-line:active {
+    color: var(--accent-ink);
+  }
+  .m-menu-line[aria-current='page']::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    margin-right: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .m-header .m-menu-line:focus-visible {
+    outline-offset: -1.5px;
+  }
+  .m-menu-dock {
+    display: grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    gap: 10px;
+    padding: 12px var(--gutter) max(18px, env(safe-area-inset-bottom));
+    box-shadow: 0 -1px 0 var(--hair);
+  }
+  .m-header .m-menu-dock .m-btn {
+    min-height: 50px;
+    font-size: 15px;
+  }
+}
+/* 手机上第五件只占一行，不放图：390×844 要一屏放得下 */
+@media (max-width: 639.98px) {
+  .m-menu-tile:nth-child(odd):last-child .m-menu-shot {
+    display: none;
+  }
+}
+/* 平板宽度：上面三张，下面两张 */
+@media (min-width: 640px) and (max-width: 960px) {
+  .m-menu-scroll > .m-menu-tiles {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .m-menu-tile {
+    grid-column: span 2;
+  }
+  .m-menu-tile:nth-child(n + 4),
+  .m-menu-tile:nth-child(odd):last-child {
+    grid-column: span 3;
+  }
+  .m-menu-shot {
+    height: 104px;
+  }
+}
+@media (max-width: 370px) {
+  .m-logo span {
+    display: none;
+  }
+}
+@keyframes m-menu-open {
+  from {
+    clip-path: inset(0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes m-menu-close {
+  from {
+    clip-path: inset(0);
+  }
+  to {
+    clip-path: inset(0 0 100%);
+    opacity: 0.6;
+  }
+}
+@keyframes m-menu-rise {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m-header,
+  .m-header::before,
+  .m-header::after,
+  .m-header
+    :is(
+      .m-logo img,
+      .m-chat,
+      .m-nav *,
+      .m-nav-surface::before,
+      .m-menu,
+      .m-menu *
+    ),
+  .m-nav .m-nav-surface,
+  .m-nav[data-ready] .m-drop-panel {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+@media print {
+  .m-header {
+    display: none !important;
+  }
+}

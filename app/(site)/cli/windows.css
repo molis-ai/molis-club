@@ -1,0 +1,1179 @@
+/* 窗口里的东西。终端是深色真终端，工作台照真界面的灰框、标签、白页和底栏画。 */
+.cl-win {
+  position: absolute;
+  border-radius: 11px;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 0.5px rgb(20 22 26 / 0.32),
+    0 2px 6px rgb(20 24 30 / 0.16),
+    0 28px 64px -8px rgb(20 26 34 / 0.46);
+  font: 400 12.5px/1.5 var(--sans);
+}
+.cl-win :is(i, em) {
+  font-style: normal;
+}
+.cl-win :is(p, h3, ul) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cl-win svg {
+  flex: none;
+  width: 13.5px;
+  height: 13.5px;
+  stroke-width: 1.7;
+}
+.cl-lights {
+  flex: none;
+  display: flex;
+  gap: 7px;
+}
+.cl-lights i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ff5f57;
+  box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.18);
+}
+.cl-lights i:nth-child(2) {
+  background: #febc2e;
+}
+.cl-lights i:nth-child(3) {
+  background: #28c840;
+}
+
+/* ---------- 终端 ---------- */
+.cl-term {
+  background: #1d2327;
+  color: #c4ccce;
+}
+.cl-tbar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 12px;
+  background: #262d32;
+  box-shadow: 0 1px 0 rgb(0 0 0 / 0.35);
+}
+.cl-tbar > span:last-child {
+  position: absolute;
+  inset: 0;
+  font: 400 11.5px/32px var(--sans);
+  text-align: center;
+  color: #98a2a6;
+  pointer-events: none;
+}
+.cl-tb {
+  padding: 12px 15px;
+  font: 400 11.5px/19px var(--mono);
+  white-space: pre;
+}
+.cl-note {
+  color: #7f8d93;
+}
+.cl-tb > div + div > .cl-note {
+  margin-top: 9px;
+}
+.cl-cmd {
+  position: relative;
+  color: #dfe5e6;
+}
+.cl-cmd b {
+  font-weight: 400;
+  color: #8fb59a;
+}
+.cl-cmd em {
+  color: #ee9d6b;
+}
+.cl-cmd strong {
+  font-weight: 600;
+  color: #fff;
+}
+.cl-cmd small {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding-left: 12px;
+  background: #1d2327;
+  font: 400 11px/19px var(--mono);
+  color: #7c8a90;
+}
+.cl-out {
+  color: #96a3a8;
+}
+.cl-k {
+  color: #8db7cb;
+}
+.cl-s {
+  color: #e2bd8d;
+}
+.cl-b,
+.cl-win .cl-ok {
+  color: #a8cf9b;
+}
+.cl-win .cl-warn {
+  color: #f0a878;
+}
+.cl-p {
+  color: #7a898f;
+}
+.cl-caret {
+  display: inline-block;
+  width: 7px;
+  height: 14px;
+  margin-left: 2px;
+  vertical-align: -3px;
+  background: #ee9d6b;
+  animation: cl-blink 1.1s steps(1) infinite;
+}
+@keyframes cl-blink {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes cl-type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 -4px 0 0);
+  }
+}
+@keyframes cl-in {
+  from {
+    opacity: 0;
+  }
+}
+/* 刚跑完的输出 */
+.cl-ran {
+  animation: cl-in 0.32s 0.12s both;
+}
+
+/* 第 1 屏：没跑到的先空着，占好位置 */
+.cl-make .cl-term [data-on='false'],
+.cl-make .cl-term [data-done='false'] :is(.cl-out, small) {
+  visibility: hidden;
+}
+.cl-make .cl-term [data-on='true'] > .cl-cmd .cl-typed {
+  display: inline-block;
+  animation: cl-type 0.4s steps(20) both;
+}
+.cl-make .cl-term [data-done='true'] :is(.cl-out, small) {
+  animation: cl-in 0.3s 0.14s both;
+}
+
+/* ---------- 工作台 ---------- */
+.cl-bench,
+.cl-access,
+.cl-finder {
+  background: #e9ebea;
+  color: var(--cl-ui);
+}
+.cl-bench {
+  display: flex;
+  flex-direction: column;
+}
+.cl-wbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  color: var(--cl-ui-2);
+}
+.cl-nav {
+  display: flex;
+  gap: 10px;
+  margin: 0 7px 0 11px;
+  color: #a3a7a8;
+}
+.cl-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 25px;
+  padding: 0 9px;
+  border-radius: 7px;
+  font: 400 11.5px/1 var(--sans);
+  white-space: nowrap;
+}
+.cl-tab svg {
+  width: 12.5px;
+  height: 12.5px;
+}
+.cl-tab[data-on='true'] {
+  background: #fff;
+  font-weight: 500;
+  color: var(--cl-ui);
+  box-shadow:
+    0 0 0 0.5px rgb(0 0 0 / 0.07),
+    0 1px 3px rgb(0 0 0 / 0.07);
+}
+.cl-tab svg + svg,
+.cl-tab > svg:last-child:not(:first-child) {
+  width: 11px;
+  height: 11px;
+  color: #a0a4a5;
+}
+.cl-sheet {
+  flex: 1;
+  min-height: 0;
+  margin: 0 7px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.05);
+  overflow: hidden;
+}
+.cl-dock {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 42px;
+  padding: 0 10px;
+  color: var(--cl-ui-2);
+}
+.cl-dock > span {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  border-radius: 8px;
+}
+.cl-dock > span svg {
+  width: 14.5px;
+  height: 14.5px;
+}
+.cl-dock > span[data-on='true'] {
+  background: #fff;
+  color: var(--cl-ui);
+  box-shadow:
+    0 0 0 0.5px rgb(0 0 0 / 0.06),
+    0 1px 3px rgb(0 0 0 / 0.08);
+}
+.cl-dock > span[data-on='true']::after {
+  content: '';
+  position: absolute;
+  bottom: 3px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #a4604b;
+}
+.cl-dock u {
+  flex: none;
+  width: 1px;
+  height: 18px;
+  margin: 0 5px;
+  background: #d2d5d4;
+}
+.cl-say {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 30px;
+  margin-left: 9px;
+  padding: 0 4px 0 10px;
+  border-radius: 9px;
+  background: #fff;
+  box-shadow:
+    0 0 0 0.5px rgb(0 0 0 / 0.06),
+    0 2px 6px rgb(0 0 0 / 0.05);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+.cl-say b {
+  font-weight: 400;
+}
+.cl-say u {
+  height: 14px;
+  margin: 0;
+}
+.cl-say em {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--cl-ui-3);
+}
+.cl-say kbd {
+  padding: 1px 4px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px #dfe1e1;
+  font: 400 10px/1.3 var(--sans);
+  color: var(--cl-ui-3);
+}
+.cl-say > span {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: #f0f1f1;
+}
+.cl-backup .cl-say kbd {
+  display: none;
+}
+@media (max-width: 1320px) {
+  .cl-backup .cl-say :is(u, em) {
+    display: none;
+  }
+  .cl-backup .cl-say b {
+    flex: 1;
+  }
+}
+
+/* 装好以后的那扇盖在上面，标签和内容一起换 */
+.cl-after {
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 0.25s,
+    visibility 0s 0.25s;
+}
+[data-at='4'] > .cl-after {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.4s 0.3s;
+}
+
+/* ---------- 待办 ---------- */
+.cl-todo {
+  padding: 18px 22px;
+}
+.cl-win h3 {
+  font: 500 17px/1.4 var(--sans);
+  letter-spacing: 0.005em;
+}
+.cl-todo > p {
+  margin-bottom: 6px;
+  font-size: 11.5px;
+  color: var(--cl-ui-2);
+}
+.cl-todo li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  box-shadow: 0 1px 0 var(--cl-line);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.cl-todo li i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.3px #c3c7c7;
+}
+.cl-todo li i svg {
+  width: 8.5px;
+  height: 8.5px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cl-todo [data-done='true'] i {
+  background: #8c9a86;
+  box-shadow: none;
+}
+.cl-todo li > span {
+  flex: 1;
+}
+.cl-todo [data-done='true'] span,
+.cl-todo time {
+  color: var(--cl-ui-3);
+}
+.cl-todo [data-nil='true'] span {
+  color: #9a9ea0;
+}
+.cl-todo time {
+  font-size: 11.5px;
+}
+.cl-todo li button:first-child {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 100%;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.cl-bin {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-right: -5px;
+  border-radius: 6px;
+  color: #a3a7a8;
+  cursor: pointer;
+}
+.cl-bin:hover {
+  background: #f2f3f2;
+  color: var(--cl-ui);
+}
+.cl-todo .cl-none {
+  color: var(--cl-ui-3);
+}
+.cl-backup .cl-todo {
+  padding: 15px 18px;
+}
+.cl-backup h3 {
+  font-size: 15.5px;
+}
+.cl-backup .cl-c3 .cl-todo {
+  animation: cl-in 0.4s both;
+}
+
+/* ---------- 潮汐笔记 ---------- */
+.cl-tide {
+  max-width: none;
+  padding: 18px 22px;
+}
+.cl-tide header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.cl-tide header :is(p, span) {
+  font-size: 11.5px;
+  color: var(--cl-ui-2);
+}
+.cl-tide header > span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.cl-week {
+  display: flex;
+  gap: 3px;
+  margin: 11px 0 11px -9px;
+}
+.cl-week span {
+  position: relative;
+  width: 47px;
+  height: 52px;
+  padding-top: 6px;
+  border-radius: 8px;
+  text-align: center;
+}
+.cl-week small {
+  display: block;
+  font: 400 10.5px/1.2 var(--sans);
+  color: var(--cl-ui-3);
+}
+.cl-week b {
+  display: block;
+  font: 400 14.5px/1.35 var(--sans);
+}
+.cl-week i {
+  position: absolute;
+  bottom: 4px;
+  left: calc(50% - 6px);
+  width: 12px;
+  border-radius: 2px;
+  background: #bcd0d9;
+}
+.cl-week [data-on='true'] {
+  background: #26292b;
+  color: #fff;
+}
+.cl-week [data-on='true'] small {
+  color: #b5babc;
+}
+.cl-week [data-on='true'] i {
+  background: #7fb0c6;
+}
+.cl-card {
+  margin: 0 -2px;
+  padding: 13px 15px 8px;
+  border-radius: 11px;
+  background: linear-gradient(160deg, #f3f6f6, #e8eff1);
+  box-shadow: inset 0 0 0 0.5px rgb(40 70 84 / 0.1);
+}
+.cl-high {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 4px;
+  white-space: nowrap;
+}
+.cl-high strong {
+  font: 300 34px/1 var(--sans);
+  letter-spacing: -0.01em;
+  color: var(--cl-sea);
+}
+.cl-high b {
+  font: 500 12px/1.45 var(--sans);
+}
+.cl-high p {
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--cl-ui-2);
+}
+.cl-high > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 12px;
+  padding: 4px 9px;
+  border-radius: 11px;
+  background: #fff;
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--cl-sea);
+}
+.cl-high > span::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #e08a57;
+  box-shadow: 0 0 0 2.5px rgb(224 138 87 / 0.2);
+}
+.cl-win .cl-chart {
+  display: block;
+  width: auto;
+  height: auto;
+  overflow: visible;
+}
+.cl-win .cl-slim {
+  display: none;
+}
+.cl-chart text {
+  font: 400 10px var(--sans);
+  fill: #6f7b81;
+}
+.cl-chart path {
+  fill: none;
+}
+.cl-chart .cl-grid {
+  stroke: var(--cl-sea);
+  stroke-opacity: 0.1;
+}
+.cl-chart .cl-dusk {
+  fill: #26364a;
+  opacity: 0.045;
+}
+.cl-chart .cl-water {
+  fill: revert-layer;
+}
+.cl-chart .cl-past {
+  stroke: var(--cl-sea);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+}
+.cl-chart .cl-ahead {
+  stroke: #6f9cb1;
+  stroke-width: 1.6;
+  stroke-dasharray: 1 5;
+  stroke-linecap: round;
+}
+.cl-chart .cl-now {
+  stroke: #e08a57;
+}
+.cl-chart .cl-dot {
+  fill: #fff;
+  stroke: #e08a57;
+  stroke-width: 2;
+}
+.cl-chart .cl-top {
+  fill: var(--cl-sea);
+}
+.cl-chart .cl-peak {
+  font: 500 10.5px var(--sans);
+  text-anchor: middle;
+  fill: var(--cl-sea);
+}
+.cl-chart .cl-show {
+  stroke: #26292b;
+  stroke-opacity: 0.45;
+  stroke-dasharray: 2 3;
+}
+.cl-chart .cl-when {
+  font: 500 10px var(--sans);
+  fill: #26292b;
+}
+@keyframes cl-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+/* 刚装上：水位从中午涨到现在，再把后面的潮补出来 */
+[data-at='4'] > .cl-after .cl-past {
+  animation: cl-draw 1s 0.45s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+[data-at='4'] > .cl-after :is(.cl-water, .cl-now, .cl-dot) {
+  animation: cl-in 0.5s 1.25s both;
+}
+[data-at='4'] > .cl-after :is(.cl-ahead, .cl-top, .cl-peak, .cl-show, .cl-chart g[transform]) {
+  animation: cl-in 0.6s 1.5s both;
+}
+
+/* ---------- 编辑器 ---------- */
+.cl-ide {
+  display: grid;
+  grid-template: 32px 28px auto 1fr / 132px minmax(0, 1fr);
+}
+.cl-ide > .cl-tbar {
+  grid-column: 1 / -1;
+}
+.cl-ide > ul {
+  grid-row: 2 / -1;
+  padding: 8px 0;
+  background: #20272b;
+  font: 400 11.5px/1 var(--sans);
+  color: #a7b1b5;
+}
+.cl-ide li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding-right: 9px;
+}
+.cl-ide li svg {
+  width: 12px;
+  height: 12px;
+  color: #728087;
+}
+.cl-ide li[data-name='.dev'],
+.cl-ide li[data-name='.dev'] svg {
+  color: #e2bd8d;
+}
+.cl-ide li[data-name='ja.json'] {
+  background: #2d363b;
+}
+[data-filled='false'] .cl-ide li[data-name='ja.json'] {
+  color: #f0a878;
+}
+[data-filled='false'] .cl-ide li[data-name='ja.json']::after {
+  content: '1';
+  margin-left: auto;
+  font: 500 11px/1 var(--mono);
+}
+.cl-file {
+  background: #20272b;
+}
+.cl-file span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
+  background: #1d2327;
+  box-shadow: inset 0 1.5px 0 #ee9d6b;
+  font-size: 11.5px;
+  color: #dfe5e6;
+}
+.cl-file svg {
+  width: 13px;
+  height: 13px;
+}
+.cl-lines {
+  padding: 7px 0 9px;
+  font: 400 11.5px/20px var(--mono);
+  white-space: pre;
+}
+.cl-lines > * {
+  display: flex;
+  width: 100%;
+}
+.cl-lines em {
+  flex: none;
+  width: 40px;
+  padding-right: 20px;
+  text-align: right;
+  color: #6c7b81;
+}
+.cl-lines button {
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.cl-lines button span {
+  transition: background 0.3s;
+}
+.cl-lines button:hover {
+  background: rgb(255 255 255 / 0.05);
+}
+.cl-lines u {
+  margin-left: 12px;
+  text-decoration: none;
+  font: 400 11.5px/20px var(--sans);
+  color: #a8cf9b;
+}
+[data-filled='false'] .cl-lines button span {
+  background: rgb(240 168 120 / 0.1);
+  text-decoration: underline wavy rgb(240 140 90 / 0.9) 1px;
+  text-underline-offset: 4px;
+}
+[data-filled='false'] .cl-lines button span i {
+  color: #87959b;
+}
+[data-filled='false'] .cl-lines u {
+  color: #f0a878;
+}
+.cl-lines u b {
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: 5px;
+  background: rgb(240 168 120 / 0.2);
+  font-weight: 400;
+  color: #ffd0ac;
+}
+.cl-lines button:hover u b {
+  background: rgb(240 168 120 / 0.36);
+}
+.cl-ide .cl-tb {
+  padding: 10px 12px;
+  box-shadow: 0 -1px 0 rgb(255 255 255 / 0.08);
+  line-height: 18.5px;
+}
+.cl-ide mark {
+  margin-left: 2px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgb(240 168 120 / 0.22);
+  color: #ffd0ac;
+}
+
+/* ---------- 外部 AI 和对外接入 ---------- */
+.cl-claude .cl-tb {
+  padding: 13px 16px;
+  line-height: 19px;
+  white-space: normal;
+}
+.cl-ask,
+.cl-input,
+.cl-input em {
+  color: #a3aeb3;
+}
+.cl-call,
+.cl-says {
+  position: relative;
+  margin-top: 10px !important;
+  padding-left: 15px !important;
+  color: #dfe5e6;
+  animation: cl-in 0.4s 0.35s both;
+}
+.cl-call span {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.cl-call span + span {
+  animation: cl-in 0.4s 0.9s both;
+}
+.cl-call + .cl-says {
+  animation-delay: 1.35s;
+}
+:is(.cl-call, .cl-says)::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: 0;
+  width: 6.5px;
+  height: 6.5px;
+  border-radius: 50%;
+  background: #a8cf9b;
+}
+.cl-says {
+  font: 400 12.5px/20px var(--sans);
+}
+.cl-says::before {
+  background: #dfe5e6;
+}
+.cl-says b {
+  font-weight: 500;
+  color: #8fc4dd;
+}
+.cl-win .cl-input {
+  margin-top: 14px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  box-shadow: inset 0 0 0 1px #48545a;
+}
+.cl-claude .cl-input:first-child {
+  margin-top: 0;
+}
+.cl-access .cl-wbar > span:last-child,
+.cl-finder .cl-wbar > span:last-child {
+  margin-left: 9px;
+  font-size: 11.5px;
+  color: var(--cl-ui);
+}
+.cl-access .cl-sheet {
+  margin-bottom: 7px;
+  padding: 2px 14px;
+}
+.cl-access :is(label, p) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 49px;
+}
+.cl-access label {
+  cursor: pointer;
+}
+.cl-access p {
+  box-shadow: 0 -1px 0 var(--cl-line);
+}
+.cl-access :is(label, p) > svg {
+  width: 27px;
+  height: 27px;
+  padding: 7px;
+  border-radius: 7px;
+  background: #f2f3f2;
+  color: var(--cl-ui-2);
+}
+.cl-access :is(label, p) > span {
+  flex: 1;
+}
+.cl-access b {
+  display: block;
+  font: 500 12px/1.4 var(--sans);
+}
+.cl-access small {
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--cl-ui-2);
+}
+.cl-access input,
+.cl-access p > i {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 32px;
+  height: 19px;
+  margin: 0;
+  border-radius: 10px;
+  background: #cfd3d3;
+  cursor: inherit;
+  transition: background 0.25s;
+}
+.cl-access :is(input, p > i)::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+  transition: transform 0.25s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.cl-access input:checked {
+  background: #3d6f88;
+}
+.cl-access input:checked::after {
+  transform: translateX(13px);
+}
+.cl-strip .cl-tb {
+  padding: 10px 15px;
+}
+.cl-strip .cl-out {
+  animation: cl-in 0.3s 0.12s both;
+}
+
+/* ---------- 备份文件夹 ---------- */
+.cl-finder table {
+  width: calc(100% - 14px);
+  margin: 0 7px;
+  border-radius: 9px;
+  border-spacing: 0;
+  background: #fff;
+  overflow: hidden;
+  font-size: 11px;
+}
+.cl-finder :is(th, td) {
+  height: 18px;
+  padding: 0 4px;
+  font-weight: 400;
+  line-height: 18px;
+  text-align: left;
+  white-space: nowrap;
+}
+.cl-finder :is(th, td):first-child {
+  max-width: 0;
+  width: 60%;
+  padding-left: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cl-finder :is(th, td):last-child {
+  padding-right: 10px;
+}
+.cl-finder th {
+  box-shadow: 0 1px 0 var(--cl-line);
+  font-size: 10px;
+  color: var(--cl-ui-2);
+}
+.cl-finder tbody tr:nth-child(odd) {
+  background: #f6f7f7;
+}
+.cl-finder td:first-child svg {
+  display: inline-block;
+  width: 11.5px;
+  height: 11.5px;
+  margin-right: 5px;
+  vertical-align: -2px;
+  color: var(--cl-ui-2);
+}
+.cl-finder td:nth-child(2) {
+  font-size: 10.5px;
+  color: var(--cl-ui-2);
+}
+.cl-finder td:last-child {
+  font: 400 10.5px/18px var(--mono);
+  color: var(--cl-ui-2);
+}
+.cl-finder td button {
+  padding: 0 4px;
+  margin: 0 -4px;
+  border-radius: 4px;
+  font: inherit;
+  color: var(--cl-sea);
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.cl-finder td button:hover {
+  background: #e4edf0;
+}
+.cl-finder td:last-child svg {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-left: 6px;
+  vertical-align: -1px;
+  fill: none;
+  stroke: #6f8a64;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.cl-finder [data-ok='true'] svg {
+  opacity: 1;
+}
+.cl-finder [data-bad='true'] button {
+  color: #b0502a;
+}
+.cl-finder tr[data-stop='true'] {
+  background: #fbe9df !important;
+}
+.cl-backup .cl-tb {
+  padding: 10px 14px;
+  font-size: 11px;
+}
+.cl-backup .cl-warn {
+  padding-right: 54px;
+  white-space: normal;
+  line-height: 16px;
+}
+
+/* ---------- 清单 ---------- */
+.cl-consent .cl-tb {
+  line-height: 20px;
+}
+.cl-win .cl-plan {
+  margin: 8px -5px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.055);
+}
+.cl-plan li {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  padding-left: 15px;
+  line-height: 22px;
+  color: #dfe5e6;
+}
+.cl-plan li::before {
+  content: '+';
+  position: absolute;
+  left: 0;
+  color: #a8cf9b;
+}
+.cl-off .cl-plan li::before {
+  content: '−';
+  color: #ee9d6b;
+}
+[data-on='true'] > .cl-term:not(.cl-off) .cl-plan li::before {
+  content: '✓';
+}
+.cl-plan b {
+  width: 45px;
+  font-weight: 600;
+  color: #a8cf9b;
+}
+.cl-plan small {
+  margin-left: auto;
+  font: inherit;
+  color: #84929a;
+}
+.cl-consent .cl-out:has(> .cl-warn) {
+  transition: opacity 0.3s;
+}
+[data-on='true'] .cl-out:has(> .cl-warn) {
+  opacity: 0.45;
+}
+.cl-consent .cl-tb > .cl-cmd:not(:first-child) {
+  margin-top: 12px;
+}
+.cl-consent .cl-tb > .cl-ok {
+  white-space: normal;
+}
+.cl-ghost {
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 5px;
+  background: rgb(255 255 255 / 0.07);
+  font: inherit;
+  color: #94a4ab;
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    background 0.2s;
+}
+.cl-ghost:hover {
+  background: rgb(255 255 255 / 0.13);
+  color: #dfe5e6;
+}
+.cl-ghost[aria-pressed='true'] {
+  background: none;
+  color: #ffc88f;
+}
+.cl-ghost:disabled {
+  cursor: default;
+}
+
+@media (max-width: 1160px) {
+  .cl-tide {
+    width: 100% !important;
+  }
+  .cl-win .cl-wide {
+    width: 100%;
+  }
+  .cl-backup .cl-warn {
+    padding-right: 0;
+  }
+}
+@media (max-width: 640px) {
+  .cl-term .cl-tb {
+    padding: 13px 14px;
+    font-size: 11px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .cl-term .cl-cmd > b {
+    display: none;
+  }
+  .cl-tide {
+    width: 100% !important;
+    padding: 18px 16px;
+  }
+  .cl-tide header > span,
+  .cl-high > span {
+    display: none;
+  }
+  .cl-week {
+    margin-inline: -4px;
+    gap: 0;
+  }
+  .cl-week span {
+    flex: 1;
+    width: auto;
+  }
+  .cl-win .cl-wide {
+    display: none;
+  }
+  .cl-win .cl-slim {
+    display: block;
+    width: 100%;
+  }
+  .cl-todo {
+    padding: 18px 18px;
+  }
+  .cl-nav,
+  .cl-dock kbd {
+    display: none;
+  }
+  .cl-nav + .cl-tab {
+    margin-left: 6px;
+  }
+  /* 三个标签放不下，留后两个 */
+  .cl-after .cl-nav + .cl-tab {
+    display: none;
+  }
+  .cl-say :is(u, em),
+  .cl-dock > span:last-of-type {
+    display: none;
+  }
+  .cl-say b {
+    flex: 1;
+  }
+  .cl-ide {
+    grid-template: 36px 32px auto auto / minmax(0, 1fr);
+  }
+  .cl-ide > ul {
+    display: none;
+  }
+  .cl-lines button {
+    flex-wrap: wrap;
+  }
+  .cl-lines em {
+    width: 34px;
+    padding-right: 14px;
+  }
+  .cl-lines {
+    font-size: 10.5px;
+  }
+  .cl-lines u {
+    flex-basis: 100%;
+    margin-left: 34px;
+  }
+  .cl-plan li {
+    flex-wrap: wrap;
+    gap: 0 10px;
+  }
+  .cl-plan li > span {
+    overflow-wrap: anywhere;
+  }
+  .cl-plan small {
+    flex-basis: 100%;
+    margin: 0;
+  }
+  .cl-finder table {
+    margin-bottom: 7px;
+  }
+  .cl-finder :is(th, td) {
+    height: 23px;
+    line-height: 23px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cl-stage *,
+  .cl-stage *::before,
+  .cl-stage *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

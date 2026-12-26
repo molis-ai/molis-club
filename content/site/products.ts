@@ -321,6 +321,9 @@ export const relations = {
 };
 
 export const WORK_GITHUB = 'https://github.com/molis-ai/molis-work';
+/** 已核对：公开仓库；2026-09-12 发布 v0.2.0（macOS 14+，Apple Silicon 安装包在 releases 里） */
+export const DROPAGENT_REPO = 'https://github.com/molis-ai/DropAgent';
+export const DROPAGENT_RELEASE = DROPAGENT_REPO + '/releases/latest';
 export const WORK_LICENSE = {
   name: 'Molis AI Cooperation Source License',
   href: WORK_GITHUB + '/blob/main/LICENSE',
