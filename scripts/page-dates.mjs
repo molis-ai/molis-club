@@ -65,8 +65,10 @@ const pages = {
   '/enterprise': [
     `${site}/enterprise`,
     'content/site/enterprise.ts',
-    'content/site/enterprise-report.ts',
-    ...workWindow,
+    'content/site/enterprise-studio.ts',
+    'public/site/enterprise',
+    'content/site/pricing.ts',
+    'app/_site/brand-icons.tsx',
   ],
   '/pricing': [`${site}/pricing`, 'content/site/pricing.ts'],
   '/work-harness': [`${site}/work-harness`, 'content/site/work-harness.ts'],
