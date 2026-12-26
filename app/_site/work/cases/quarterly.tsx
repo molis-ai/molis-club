@@ -81,7 +81,6 @@ import {
   type Tone,
 } from '../../../../content/site/work-cases/quarterly';
 import { AgentMark, Avatar, Glyph, Workbench, type GlyphName } from '../story/kit';
-import { CaseAct } from './frame';
 import './quarterly.css';
 
 // 第一幕「专注」：季刊《山野》春季号的出版台。
@@ -595,17 +594,16 @@ const FEATURE = spreadIndex('feature');
 const WARE = spreadIndex('ware');
 const cupNote = notes.find((note) => note.id === 'cup')!;
 
-function useDesk(start: { wide?: boolean; picked?: ParaId | null }) {
+function useDesk() {
   const [history, setHistory] = useState<History>(() =>
-    start.wide ? commit(historyStart, applyNote(latest(historyStart).issue, 'wide'), '我', notes[0].what) : historyStart,
+    commit(historyStart, applyNote(latest(historyStart).issue, 'wide'), '我', notes[0].what),
   );
   const [job, setJob] = useState<Job>(jobStart);
   const [at, setAt] = useState(FEATURE);
-  const [picked, setPicked] = useState<ParaId | null>(start.picked ?? null);
+  const [picked, setPicked] = useState<ParaId | null>(null);
   const [fact, setFact] = useState<FactId | null>(null);
   const [panel, setPanel] = useState<Panel>('notes');
   const [note, setNote] = useState<NoteId | null>(null);
-  const [beat, setBeat] = useState<DeskCue | null>(null);
 
   // 交出去的配图在后台自己往前走，不占着别的操作
   useEffect(() => {
@@ -623,7 +621,6 @@ function useDesk(start: { wide?: boolean; picked?: ParaId | null }) {
   };
   const dispatch = () => {
     setJob(dispatchJob);
-    setBeat('hand');
   };
 
   return {
@@ -634,7 +631,6 @@ function useDesk(start: { wide?: boolean; picked?: ParaId | null }) {
     fact,
     panel,
     note,
-    beat,
     locked,
     go,
     setPanel,
@@ -642,7 +638,6 @@ function useDesk(start: { wide?: boolean; picked?: ParaId | null }) {
     pick(id: ParaId) {
       if (locked) return;
       setPicked(id);
-      setBeat('rewrite');
     },
     unpick: () => setPicked(null),
     retone(tone: Tone) {
@@ -651,7 +646,6 @@ function useDesk(start: { wide?: boolean; picked?: ParaId | null }) {
     openFact(id: FactId) {
       setFact(id);
       setPanel('source');
-      setBeat('source');
       const home = spreadIndex(spreadOfFact(id).id);
       if (!spreads[at].facts.includes(id)) go(home);
     },
@@ -681,30 +675,6 @@ function useDesk(start: { wide?: boolean; picked?: ParaId | null }) {
     },
     restore(n: number) {
       setHistory((old) => restoreVersion(old, n));
-    },
-    /** 页面上的几拍：把窗口摆到那一段 */
-    play(cue: DeskCue) {
-      setBeat(cue);
-      setHistory((old) => viewVersion(old, null));
-      if (cue === 'rewrite') {
-        setAt(FEATURE);
-        setPicked('lead');
-        setFact(null);
-        setPanel('notes');
-      } else if (cue === 'source') {
-        setAt(FEATURE);
-        setPicked(null);
-        setFact('late');
-        setPanel('source');
-      } else {
-        setAt(WARE);
-        setPicked(null);
-        setFact(null);
-        setPanel('notes');
-        setNote('cup');
-        // 这一拍就是把图交出去：没在办、也没有等确认的时候，替访客交一次
-        if (job.state === 'idle' || job.state === 'adopted') setJob(dispatchJob);
-      }
     },
   };
 }
@@ -1027,7 +997,7 @@ function Desk({ desk, onBeat }: { desk: DeskState; onBeat?: (cue: DeskCue) => vo
   );
 
   return (
-    <div className="wcq wcq-desk" data-beat={desk.beat ?? undefined} data-locked={desk.locked || undefined}>
+    <div className="wcq wcq-desk" data-locked={desk.locked || undefined}>
       <aside className="wcq-rail" aria-label="这一期的跨页">
         <ol className="wcq-thumbs">
           {spreads.map((item, i) => (
@@ -1305,57 +1275,22 @@ const TABS = [
   { id: 'book', label: quarterlyTabs.book, icon: 'eye' },
 ] as const;
 
-export function QuarterlyAct() {
-  const [cue, setCue] = useState<QuarterlyCue>('rewrite');
-  const [deskCue, setDeskCue] = useState<DeskCue>('rewrite');
-  const [shell, setShell] = useState(0);
-  const body = useRef<HTMLDivElement>(null);
-  const desk = useDesk({ picked: 'lead' });
-
-  const play = (id: string) => {
-    const next = id as QuarterlyCue;
-    setCue(next);
-    if (next !== 'book') {
-      setDeskCue(next);
-      desk.play(next);
-    }
-    // 外壳正开着自己的页面（项目主页、插件页）时，换一只干净的外壳，让这一拍落在眼前
-    if (!body.current?.isConnected) setShell((old) => old + 1);
-  };
-  const tab = cue === 'book' ? 'book' : 'desk';
-
+/** 一扇完整的窗口：排版台，加一本排完能翻的刊物。排版台上改了什么，刊物里就是什么 */
+export function QuarterlyBench() {
+  const [tab, setTab] = useState<'desk' | 'book'>('desk');
+  const [cue, setCue] = useState<DeskCue>('rewrite');
+  const desk = useDesk();
   return (
-    <CaseAct meta={quarterlyMeta} cue={cue} onCue={play}>
-      <Workbench
-        key={shell}
-        world={quarterlyWorld}
-        label={quarterlyMeta.windowLabel}
-        prompt={quarterlyPrompts[cue]}
-        tabs={TABS}
-        active={tab}
-        setDressing={['home']}
-        onTab={(id) => setCue(id === 'book' ? 'book' : deskCue)}
-      >
-        <div ref={body} style={{ display: 'contents' }}>
-          {tab === 'book' ? (
-            <Book issue={finishIssue(latest(desk.history).issue)} />
-          ) : (
-            <Desk
-              desk={desk}
-              onBeat={(next) => {
-                setCue(next);
-                setDeskCue(next);
-              }}
-            />
-          )}
-        </div>
-      </Workbench>
-    </CaseAct>
+    <Workbench
+      world={quarterlyWorld}
+      label={quarterlyMeta.windowLabel}
+      prompt={quarterlyPrompts[tab === 'book' ? 'book' : cue]}
+      tabs={TABS}
+      active={tab}
+      setDressing={['home']}
+      onTab={(id) => setTab(id === 'book' ? 'book' : 'desk')}
+    >
+      {tab === 'book' ? <Book issue={finishIssue(latest(desk.history).issue)} /> : <Desk desk={desk} onBeat={setCue} />}
+    </Workbench>
   );
-}
-
-/** 开屏主舞台上的「季刊」页签：排版台落定的样子，专题跨页摊开，全景已经跨过订口 */
-export function QuarterlyHero() {
-  const desk = useDesk({ wide: true });
-  return <Desk desk={desk} />;
 }

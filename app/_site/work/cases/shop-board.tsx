@@ -26,7 +26,7 @@ import {
   type ShopState,
 } from '../../../../content/site/work-cases/shop';
 import { Note } from '../../ui';
-import { AgentMark, Avatar, Glyph } from '../story/kit';
+import { AgentMark, Avatar, Glyph, PartTabs } from '../story/kit';
 import { Bread } from './shop-bread';
 import type { ShopDispatch } from './shop-state';
 
@@ -144,6 +144,7 @@ function Lanes({
    --------------------------------------------------------------------------- */
 export function Board({ state, dispatch }: { state: ShopState; dispatch: ShopDispatch }) {
   const [apply, setApply] = useState(true);
+  const [part, setPart] = useState(0);
   const orders = state.orders.filter(isPreorder).sort(byTime);
   const short = shortages(state.orders, state.stock);
   const today = dayInfo(DAYS);
@@ -155,8 +156,9 @@ export function Board({ state, dispatch }: { state: ShopState; dispatch: ShopDis
   const step = (order: Order) => (order.status === 'todo' ? '标记做好' : '确认取货');
 
   return (
-    <div className="wcs wcs-board">
-      <div className="wcs-board-main">
+    <div className="wcs wcs-board" data-part={part}>
+      <PartTabs names={['看板', '接着用', '记录', '规矩']} at={part} onPick={setPart} />
+      <div className="wcs-board-main" data-p="0">
         <header className="wcs-board-head">
           <h4>预订看板</h4>
           <span className="wcs-tag">在创作台做的</span>
@@ -167,8 +169,8 @@ export function Board({ state, dispatch }: { state: ShopState; dispatch: ShopDis
         <Lanes orders={orders} short={short} state={state} dispatch={dispatch} />
       </div>
 
-      <aside className="wcs-rail">
-        <section aria-label="接着用">
+      <aside className="wcs-rail" data-p="1 2 3">
+        <section data-p="1" aria-label="接着用">
           <h5>接着用</h5>
           <ul className="wcs-who">
             <li>
@@ -213,7 +215,7 @@ export function Board({ state, dispatch }: { state: ShopState; dispatch: ShopDis
           </ul>
         </section>
 
-        <section className="wcs-log" aria-label="记录">
+        <section className="wcs-log" data-p="2" aria-label="记录">
           <h5>记录</h5>
           <ol aria-live="polite">
             {state.log.slice(0, 3).map((entry, i) => (
@@ -230,7 +232,7 @@ export function Board({ state, dispatch }: { state: ShopState; dispatch: ShopDis
           </ol>
         </section>
 
-        <section className="wcs-rules" aria-label="规矩">
+        <section className="wcs-rules" data-p="3" aria-label="规矩">
           <h5>规矩</h5>
           <ul>
             {shopRules.map((rule) => (

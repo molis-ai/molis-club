@@ -50,8 +50,7 @@ import {
   type ShopTab,
   type StockId,
 } from '../../../../content/site/work-cases/shop';
-import { AgentMark, Avatar, Glyph, Workbench } from '../story/kit';
-import { CaseAct } from './frame';
+import { AgentMark, Avatar, Glyph, PartTabs, Workbench } from '../story/kit';
 import { Board, Builder, byTime, isPreorder, stateWord } from './shop-board';
 import { Bread, WheatMark } from './shop-bread';
 import { Report } from './shop-report';
@@ -197,25 +196,28 @@ function Ask({ state, dispatch, short }: { state: ShopState; dispatch: ShopDispa
 /* ---------------------------------------------------------------------------
    经营台
    --------------------------------------------------------------------------- */
+/** 手机分段的顺序，和 data-p 的序号一致 */
+const PARTS: readonly ModuleId[] = ['orders', 'board', 'recon', 'stock', 'crm'];
+const FOCUS_PART = { order: 0, receipt: 2, stock: 3, customer: 4 } as const;
+
 function Desk({
   state,
   dispatch,
   focus,
   onFocus,
-  play = false,
   onOpenBoard,
 }: {
   state: ShopState;
   dispatch: ShopDispatch;
   focus: Focus;
   onFocus: (focus: Focus) => void;
-  /** 一打开就从第 1 天放到今天（这一幕点了「聚拢」）；减少动态时不放，停在今天 */
-  play?: boolean;
   /** 给了才画「打开」：把预订看板开成一页 */
   onOpenBoard?: () => void;
 }) {
-  const [playing, setPlaying] = useState(() => play && !matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const [stop, setStop] = useState<number>(() => (play && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : STOP_MAX));
+  const [playing, setPlaying] = useState(false);
+  // 手机上一次看一个模块：从报告点出处过来，直接落在那条出处所在的模块
+  const [part, setPart] = useState<number>(() => (focus ? FOCUS_PART[focus.kind] : 0));
+  const [stop, setStop] = useState<number>(STOP_MAX);
   const at = useRef(stop);
   const day = dayAtStop(stop);
   const live = day === DAYS;
@@ -223,6 +225,8 @@ function Desk({
   const move = (value: number) => {
     at.current = value;
     setStop(value);
+    // 往回看时，那一天新来的东西就在看板的位置上
+    if (value < STOP_MAX) setPart(1);
   };
 
   useEffect(() => {
@@ -290,7 +294,7 @@ function Desk({
   const count = (status: Order['status']) => orders.filter((order) => order.status === status).length;
   const need = hot.need ? uses(hot.need.items) : null;
   const ghost = (id: ModuleId) => (
-    <div className="wcs-ghost" key={id}>
+    <div className="wcs-ghost" key={id} data-p={PARTS.indexOf(id)}>
       {moduleName[id]} · 第 {moduleSince[id]} 天才有
     </div>
   );
@@ -298,7 +302,7 @@ function Desk({
   // 预订看板长出来之前，它的位置上讲这一阵来了什么：一句话、资料、对账 Agent、苏禾
   const came = scene.moment.id in arrivals ? (scene.moment.id as keyof typeof arrivals) : null;
   const arrival = came && (
-    <section className="wcs-came" key={came} aria-label={scene.moment.name}>
+    <section className="wcs-came" key={came} data-p="1" aria-label={scene.moment.name}>
       <div>
         {came === 'say' && <Avatar id="me" size={30} />}
         {came === 'mate' && <Avatar id="su" size={30} />}
@@ -324,7 +328,7 @@ function Desk({
   );
 
   const ordersModule = (
-    <section className="wcs-mod" aria-label="订单">
+    <section className="wcs-mod" data-p="0" aria-label="订单">
       <header>
         <Glyph name="receipt" size={15} />
         <b>订单</b>
@@ -385,7 +389,7 @@ function Desk({
   );
 
   const boardModule = (
-    <section className="wcs-mod" aria-label="预订看板">
+    <section className="wcs-mod" data-p="1" aria-label="预订看板">
       <header>
         <Glyph name="grid" size={15} />
         <b>预订看板</b>
@@ -455,7 +459,7 @@ function Desk({
       </div>
     ) : null;
   const reconModule = (
-    <section className="wcs-mod" aria-label="对账">
+    <section className="wcs-mod" data-p="2" aria-label="对账">
       <header>
         <Glyph name="scale" size={15} />
         <b>对账</b>
@@ -519,7 +523,7 @@ function Desk({
 
   const decided = stockIds.filter((id) => state.restock[id]);
   const stockModule = (
-    <section className="wcs-mod" aria-label="库存">
+    <section className="wcs-mod" data-p="3" aria-label="库存">
       <header>
         <Glyph name="boxes" size={15} />
         <b>库存</b>
@@ -598,7 +602,7 @@ function Desk({
   );
 
   const crmModule = (
-    <section className="wcs-mod" aria-label="客户">
+    <section className="wcs-mod" data-p="4" aria-label="客户">
       <header>
         <Glyph name="users" size={15} />
         <b>客户</b>
@@ -626,7 +630,7 @@ function Desk({
   );
 
   return (
-    <div className="wcs wcs-desk">
+    <div className="wcs wcs-desk" data-part={part}>
       <div className="wcs-top">
         <h4>
           <WheatMark size={19} />
@@ -646,13 +650,14 @@ function Desk({
         </p>
       </div>
 
+      <PartTabs names={['订单', '看板', '对账', '库存', '客户']} at={part} onPick={setPart} />
       <div className="wcs-grid">
         {ordersModule}
-        <div className="wcs-col" data-col="mid">
+        <div className="wcs-col" data-col="mid" data-p="1 2">
           {has('board') ? boardModule : arrival}
           {has('recon') ? reconModule : ghost('recon')}
         </div>
-        <div className="wcs-col" data-col="side">
+        <div className="wcs-col" data-col="side" data-p="3 4">
           {has('stock') ? stockModule : ghost('stock')}
           {has('crm') ? crmModule : ghost('crm')}
         </div>
@@ -730,70 +735,30 @@ function Desk({
   );
 }
 
-/* ---------------------------------------------------------------------------
-   这一幕，和开屏主舞台上的那一页
-   --------------------------------------------------------------------------- */
-const cueOf: Record<ShopTab, string> = { desk: 'gather', builder: 'studio', board: 'use', report: 'report' };
-
-export function ShopAct() {
+/** 一扇完整的窗口：经营台、把看板说出来的创作台、长出来的预订看板、月底的经营报告 */
+export function ShopBench() {
   const [state, dispatch] = useShop();
   const [tab, setTab] = useState<ShopTab>('desk');
   const [focus, setFocus] = useState<Focus>(null);
-  /** 这一幕的几拍点下去要自己演一遍的那一页；round 每次加一，让那一页从头来过 */
-  const [auto, setAuto] = useState<{ tab: ShopTab | null; round: number }>({ tab: null, round: 0 });
-  const go = (next: ShopTab) => {
-    setAuto((old) => ({ ...old, tab: null }));
-    setTab(next);
-  };
-
-  // 手机上各页高矮差得多：换页后窗口顶边要是滚出去了，带回眼前
-  const mounted = useRef(false);
-  useEffect(() => {
-    if (!mounted.current) {
-      mounted.current = true;
-      return;
-    }
-    if (!matchMedia('(max-width: 860px)').matches) return;
-    const win = document.querySelector('#wc-shop .m-ws-win');
-    if (win && win.getBoundingClientRect().top < 0) win.scrollIntoView({ block: 'start' });
-  }, [tab]);
-
-  const onCue = (id: string) => {
-    const next = (Object.keys(cueOf) as ShopTab[]).find((key) => cueOf[key] === id) ?? 'desk';
-    if (next === 'desk') setFocus(null);
-    setAuto((old) => ({ tab: next === 'desk' || next === 'builder' ? next : null, round: old.round + 1 }));
-    setTab(next);
-  };
   const onSource = (source: ReportSource) => {
     setFocus(source);
-    go('desk');
+    setTab('desk');
   };
-
   return (
-    <CaseAct meta={shopMeta} cue={cueOf[tab]} onCue={onCue}>
-      <Workbench world={shopWorld} tabs={shopTabs} active={tab} onTab={(id) => go(id as ShopTab)} label={shopMeta.windowLabel} prompt={shopPrompts[tab]}>
-        {tab === 'desk' && (
-          <Desk
-            key={auto.round}
-            state={state}
-            dispatch={dispatch}
-            focus={focus}
-            onFocus={setFocus}
-            play={auto.tab === 'desk'}
-            onOpenBoard={() => go('board')}
-          />
-        )}
-        {tab === 'builder' && <Builder key={auto.round} state={state} grow={auto.tab === 'builder'} onInstall={() => go('board')} />}
-        {tab === 'board' && <Board state={state} dispatch={dispatch} />}
-        {tab === 'report' && <Report onSource={onSource} />}
-      </Workbench>
-    </CaseAct>
+    <Workbench
+      world={shopWorld}
+      tabs={shopTabs}
+      active={tab}
+      onTab={(id) => setTab(id as ShopTab)}
+      label={shopMeta.windowLabel}
+      prompt={shopPrompts[tab]}
+    >
+      {tab === 'desk' && (
+        <Desk state={state} dispatch={dispatch} focus={focus} onFocus={setFocus} onOpenBoard={() => setTab('board')} />
+      )}
+      {tab === 'builder' && <Builder state={state} grow onInstall={() => setTab('board')} />}
+      {tab === 'board' && <Board state={state} dispatch={dispatch} />}
+      {tab === 'report' && <Report onSource={onSource} />}
+    </Workbench>
   );
-}
-
-/** 开屏主舞台上的一页：第 90 天的经营台，照样能点 */
-export function ShopHero() {
-  const [state, dispatch] = useShop();
-  const [focus, setFocus] = useState<Focus>(null);
-  return <Desk state={state} dispatch={dispatch} focus={focus} onFocus={setFocus} />;
 }

@@ -80,9 +80,8 @@ import {
   type Tail,
   type Trust,
 } from '../../../../content/site/work-cases/cashflow';
-import { AgentMark, Glyph, Workbench, type WorkbenchTab } from '../story/kit';
+import { AgentMark, Glyph, PartTabs, Workbench, type WorkbenchTab } from '../story/kit';
 import { usePhone, useReducedMotion } from '../story/motion';
-import { CaseAct } from './frame';
 import './cashflow.css';
 
 // 托付 · 开业前的现金流推演。三块从左到右：假设与基线 → 三套方案并排 → 托付（权限、决定卡、核验、用量、回退点）。
@@ -90,7 +89,6 @@ import './cashflow.css';
 
 type Vars = CSSProperties & Record<`--${string}`, string | number>;
 type DockTab = 'guard' | 'decide';
-type Beat = 'run' | DockTab;
 
 const START_PICK = steadiest(simulateAll(assumptionsStart));
 const rowsOf = (id: PlanId, a: Assumptions, base: Baseline, tail: Tail) =>
@@ -98,17 +96,6 @@ const rowsOf = (id: PlanId, a: Assumptions, base: Baseline, tail: Tail) =>
 const baseOf = (state: Trust): Baseline => ({ ...baseline, rent: state.rent });
 const weekRange = (week: number) => weekDate(week) + '–' + weekDate(week, 6);
 const WEEK_LIST = Array.from({ length: WEEKS }, (_, i) => i + 1);
-
-/** 在 duration 毫秒里每帧调用 onFrame(0→1)。返回当前的帧号，供取消用 */
-function tween(duration: number, onFrame: (t: number) => void, handle: { current: number }) {
-  const started = performance.now();
-  function step(now: number) {
-    const t = Math.min(1, (now - started) / duration);
-    onFrame(t);
-    handle.current = t < 1 ? requestAnimationFrame(step) : 0;
-  }
-  handle.current = requestAnimationFrame(step);
-}
 
 /* ============================================================
    状态：推演和成品两页共用一份
@@ -120,7 +107,6 @@ function useCashflow() {
   const [week, setWeek] = useState(7);
   const [trust, setTrust] = useState<Trust>(trustStart);
   const [dock, setDock] = useState<DockTab>('guard');
-  const [beat, setBeat] = useState<Beat>('run');
   const [editing, setEditing] = useState<ItemId | null>(null);
   const frame = useRef(0);
 
@@ -149,7 +135,6 @@ function useCashflow() {
     setA((old) => ({ ...old, ...next }));
     setTrust(reissue);
     setEditing(null);
-    setBeat('run');
   };
 
   return {
@@ -158,7 +143,6 @@ function useCashflow() {
     week,
     trust,
     dock,
-    beat,
     editing,
     base,
     sims,
@@ -189,7 +173,6 @@ function useCashflow() {
     cap: (value: number) => setTrust((old) => setCap(old, Math.max(capRange.min, value))),
     openDock(tab: DockTab) {
       setDock(tab);
-      setBeat(tab);
       if (tab === 'decide') setTrust((old) => autoRun(old, rows));
     },
     tryIt: () => setTrust(attempt),
@@ -206,42 +189,10 @@ function useCashflow() {
     revise: (id: ItemId, value: number) => setTrust((old) => revise(old, id, value)),
     resume: () => setTrust((old) => resume(old, rows)),
     rollback: () => setTrust(rollback),
-    /** 「推演」这一拍：替访客拖一下预售，三张图跟着动 */
-    demo() {
-      stopDemo();
-      setBeat('run');
-      if (reduced) return;
-      setTrust(reissue);
-      const keys = [a.presale, 150, 30, assumptionsStart.presale];
-      tween(
-        2800,
-        (t) => {
-          const at = t * (keys.length - 1);
-          const i = Math.min(keys.length - 2, Math.floor(at));
-          const k = at - i;
-          const eased = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
-          const value = keys[i] + (keys[i + 1] - keys[i]) * eased;
-          setA((old) => ({ ...old, presale: Math.round(value / 10) * 10 }));
-        },
-        frame,
-      );
-    },
-    /** 「边界」这一拍：回到只读协助，让助理再试一次改租约 */
-    showGuard() {
-      stopDemo();
-      setDock('guard');
-      setBeat('guard');
-      setTrust((old) => {
-        let next = old.ask ? answer(old, false) : old;
-        if (next.rentBackup !== null) next = reissue(restoreRent(next));
-        return attempt(setMode(next, 'readonly'));
-      });
-    },
-    /** 「决定与核验」这一拍：决定卡摆到面前；只读协助下先换成改动前确认 */
+    /** 从计划回到决定：决定卡摆到面前；只读协助下先换成改动前确认 */
     showDecide() {
       stopDemo();
       setDock('decide');
-      setBeat('decide');
       setTrust((old) => autoRun(old.mode === 'readonly' ? setMode(old, 'confirm') : old, rows));
     },
   };
@@ -708,6 +659,8 @@ function Sandbox({ s, onOpenPlan }: { s: Bench; onOpenPlan?: () => void }) {
   const { a, trust, sims } = s;
   const group = useId();
   const phone = usePhone();
+  // 从付款计划点「去决定」回来时，手机上直接落在托付那一段
+  const [part, setPart] = useState(s.dock === 'decide' ? 2 : 1);
   const scale = sharedScale(sims);
   const flowMax = Math.max(...sims.flatMap((sim) => [...sim.inflow, ...sim.outflow]));
   const changed = (Object.keys(a) as (keyof Assumptions)[]).some((key) => a[key] !== assumptionsStart[key]);
@@ -721,9 +674,10 @@ function Sandbox({ s, onOpenPlan }: { s: Bench; onOpenPlan?: () => void }) {
   const halted = trust.log.find((event) => event.kind === 'halted');
 
   return (
-    <div className="wcc">
+    <div className="wcc" data-part={part}>
+      <PartTabs names={['假设', '方案', '托付']} at={part} onPick={setPart} />
       {/* 左：假设与基线 */}
-      <section className="wcc-left" aria-label="假设与基线">
+      <section className="wcc-left" data-p="0" aria-label="假设与基线">
         <header>
           <h4>{W.assumptions}</h4>
           <button type="button" className="wcc-reset" disabled={!changed} onClick={s.reset}>
@@ -789,7 +743,7 @@ function Sandbox({ s, onOpenPlan }: { s: Bench; onOpenPlan?: () => void }) {
       </section>
 
       {/* 中：三套方案并排，同一把纵尺 */}
-      <section className="wcc-mid" aria-label="三套方案">
+      <section className="wcc-mid" data-p="1" aria-label="三套方案">
         <header className="wcc-mid-head">
           <h3>
             {W.title}
@@ -897,7 +851,7 @@ function Sandbox({ s, onOpenPlan }: { s: Bench; onOpenPlan?: () => void }) {
       </section>
 
       {/* 右：托付 */}
-      <aside className="wcc-trust" aria-label="托付">
+      <aside className="wcc-trust" data-p="2" aria-label="托付">
         <fieldset className="wcc-modes">
           <legend>{W.permission}</legend>
           {modes.map((mode) => (
@@ -1279,46 +1233,31 @@ const tabs: readonly WorkbenchTab[] = [
   { id: 'plan', label: cashflowTabs.plan, icon: 'cal' },
 ];
 
-/** 第四幕：托付 */
-export function CashflowAct() {
+/** 一扇完整的窗口：三套方案的推演，加一份定下来的付款与排期计划 */
+export function CashflowBench() {
   const s = useCashflow();
   const [tab, setTab] = useState<'sandbox' | 'plan'>('sandbox');
-  const onCue = (id: string) => {
-    if (id === 'plan') return setTab('plan');
-    setTab('sandbox');
-    if (id === 'run') s.demo();
-    if (id === 'guard') s.showGuard();
-    if (id === 'decide') s.showDecide();
-  };
   return (
-    <CaseAct meta={cashflowMeta} cue={tab === 'plan' ? 'plan' : s.beat} onCue={onCue}>
-      <Workbench
-        tabs={tabs}
-        active={tab}
-        onTab={(id) => setTab(id === 'plan' ? 'plan' : 'sandbox')}
-        setDressing={['home']}
-        label={cashflowMeta.windowLabel}
-        prompt={cashflowPrompt}
-        world={cashflowWorld}
-      >
-        {tab === 'plan' ? (
-          <PlanSheet
-            s={s}
-            onDecide={() => {
-              setTab('sandbox');
-              s.showDecide();
-            }}
-          />
-        ) : (
-          <Sandbox s={s} onOpenPlan={() => setTab('plan')} />
-        )}
-      </Workbench>
-    </CaseAct>
+    <Workbench
+      world={cashflowWorld}
+      tabs={tabs}
+      active={tab}
+      onTab={(id) => setTab(id === 'plan' ? 'plan' : 'sandbox')}
+      setDressing={['home']}
+      label={cashflowMeta.windowLabel}
+      prompt={cashflowPrompt}
+    >
+      {tab === 'plan' ? (
+        <PlanSheet
+          s={s}
+          onDecide={() => {
+            setTab('sandbox');
+            s.showDecide();
+          }}
+        />
+      ) : (
+        <Sandbox s={s} onOpenPlan={() => setTab('plan')} />
+      )}
+    </Workbench>
   );
-}
-
-/** 开屏主舞台上的一页：推演面板本身，滑杆和托付都能用 */
-export function CashflowHero() {
-  const s = useCashflow();
-  return <Sandbox s={s} />;
 }

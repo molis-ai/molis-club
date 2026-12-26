@@ -28,6 +28,7 @@ const pages = {
   '/work': [
     `${site}/work`,
     'content/site/work.ts',
+    'content/site/work-season.ts',
     'content/site/products.ts',
     'content/site/work-cases',
     'app/_site/work/cases',
@@ -37,6 +38,7 @@ const pages = {
     'content/site/work-story',
     'app/_site/work/story',
     'app/_site/brand-icons.tsx',
+    'app/_site/matrix/title.css',
   ],
   '/cli': [`${site}/cli`, ...matrix],
   '/molis-link': [`${site}/molis-link`, ...matrix],

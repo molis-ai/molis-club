@@ -1,6 +1,6 @@
 // Molis Work Desktop 产品页（/work）的文案与产品名词。
-// 结构：开屏（四张工作台轮换）→ 破题（四重痛点）→ 看全局、接得上、留得住 → 每个人的工作台 → 敢交托 → 个人助理 → 收尾。
-// 演示用的示例数据和判定在 work-break.ts（破题）、work-trust.ts（敢交托）、work-story/（礼盒故事）和 work-cases/（四张工作台）。画面里的名字、数字、时间都是示意。
+// 结构：开屏（从周五到周一）→ 破题 → 改一个数 → 往下问一句 → 说一句就有 → 敢交托 → 个人助理 → 收尾。
+// 故事和各屏标题在 work-season.ts，破题、敢交托、个人助理各有一份 work-<名>.ts，四张工作台在 work-cases/。画面里的名字、数字、时间都是示意。
 
 /**
  * 工作台名词表：页面、演示和企业版共用同一套叫法（与首页工作台一致）。
@@ -55,75 +55,15 @@ export const workHero = {
   /** docs/studio-intro.md 原句 */
   what: '人和 AI 共用的沉浸式工作空间。',
   go: '报名内测',
-  docs: '文档',
   source: '源码',
 };
 
-/**
- * 破题：四个彼此纠缠的真实痛点。每一条写清桌面上发生了什么、现有工具为什么没有从根上解决，
- * 以及 Molis Work 的回答（同时是下面四幕的入口）。不点名任何产品。
- */
+/** 破题：四重痛点。每一条在旧桌面上各占三件事，收进工作台后各落到一个真实控件上 */
 export const workBreak = {
-  title: '有了这么多能干的 AI，为什么还是这么忙？',
   pains: [
-    {
-      id: 'attention',
-      name: '注意力被榨干',
-      short: '注意力',
-      line: '四个窗口同时冒红点和「是否允许」，进展要一个个去问。',
-      cause: '每个工具各自抢注意力，没有「全局」这一层。',
-      answer: '看全局',
-      href: '#hw-arrival',
-    },
-    {
-      id: 'context',
-      name: '上下文散在各处',
-      short: '上下文',
-      line: '同一段背景讲了三遍，产出在下载夹，决定在群聊第 213 楼。',
-      cause: '上下文跟着工具走，不跟着事情走。',
-      answer: '接得上',
-      href: '#hw-ripple',
-    },
-    {
-      id: 'keep',
-      name: '攒不住，接不上',
-      short: '攒不住',
-      line: '新会话一片空白，搭档接手先爬楼，你改过的地方 AI 不知道。',
-      cause: '产出是聊天记录里的附件，不是大家共同操作的那份真内容。',
-      answer: '留得住',
-      href: '#hw-builder',
-    },
-    {
-      id: 'trust',
-      name: '不敢放手',
-      short: '不敢放手',
-      line: '「已完成」无从核对，权限按命令一条条问，花了多少事后才知道。',
-      cause: '边界靠提示词叮嘱，不在环境里。',
-      answer: '敢交托',
-      href: '#wk-trust',
-    },
+    { id: 'attention', name: '注意力被榨干', short: '注意力', cause: '每个工具各自抢注意力，没有「全局」这一层。' },
+    { id: 'context', name: '上下文散在各处', short: '上下文', cause: '上下文跟着工具走，不跟着事情走。' },
+    { id: 'keep', name: '攒不住，接不上', short: '攒不住', cause: '产出是聊天记录里的附件，不是大家共同操作的那份真内容。' },
+    { id: 'trust', name: '不敢放手', short: '不敢放手', cause: '边界靠提示词叮嘱，不在环境里。' },
   ],
-  turn: 'Molis Work 不是换一个更好看的聊天框。它把这些收进同一个工作现场。',
 } as const;
-
-/** 「长出来的样子」一章：四张形态不同的工作台。第二句化用 docs/pitch/molis-work-pitch.html 的「半年后」 */
-export const workCases = {
-  name: '长出来的样子',
-  line: '同一个安装包，半年后是四张不同的桌子。',
-};
-
-export const workEnd = {
-  ask: '你想先拿哪件事来试？',
-  hint: '比如：每个月底的对账',
-  /** docs/studio-intro.md 原句 */
-  belief: '判断归人，执行可以托付。',
-  /** docs/pitch/molis-work-pitch.html 第 9 节原句 */
-  hopes: [
-    '做成的事，越来越多。',
-    '做事的人，越来越从容。',
-    '做过的事，都有积累。',
-    '重要的事，自己做主。',
-  ],
-  release: 'Molis Work Desktop 开发中，插件创作处于预览阶段。',
-  own: '工作数据保存在本机，使用 AI 时会调用你配置的模型服务。',
-};

@@ -2,7 +2,6 @@
 
 import { Pin, Undo2 } from 'lucide-react';
 import {
-  useCallback,
   useEffect,
   useId,
   useMemo,
@@ -58,9 +57,8 @@ import {
   type TalkLine,
   type Who,
 } from '../../../../content/site/work-cases/popup';
-import { AgentMark, Avatar, Glyph, Workbench, type WorkbenchTab } from '../story/kit';
+import { AgentMark, Avatar, Glyph, PartTabs, Workbench, type WorkbenchTab } from '../story/kit';
 import { useReducedMotion } from '../story/motion';
-import { CaseAct } from './frame';
 import {
   Defs,
   IslandArt,
@@ -96,7 +94,6 @@ function useDesk() {
   const [said, setSaid] = useState<{ text: string; n: number } | null>(null);
   const [actor, setActor] = useState<{ who: Who; at: IslandId | null } | null>(null);
   const [stay, setStay] = useState<readonly IslandId[]>([]);
-  const [spot, setSpot] = useState(0);
   const reduced = useReducedMotion();
   const timers = useRef<number[]>([]);
   useEffect(() => () => timers.current.forEach((id) => window.clearTimeout(id)), []);
@@ -107,8 +104,8 @@ function useDesk() {
   const say = (text: string) => setSaid((old) => ({ text, n: (old?.n ?? 0) + 1 }));
 
   /** 让一个人的助理重排：结果一处一处落到图上，定下的原地不动 */
-  const arrange = (who: Who, from: PlanState = plan) => {
-    const result = rearrange(from);
+  const arrange = (who: Who) => {
+    const result = rearrange(plan);
     const tell = () => {
       say(`${assistantOf(who)}：${result.line}`);
       setStay(result.kept);
@@ -142,15 +139,14 @@ function useDesk() {
     );
   };
 
-  const reset = (quiet = false) => {
+  const reset = () => {
     timers.current.forEach((id) => window.clearTimeout(id));
     timers.current = [];
     setPlan(popupStart);
     setActor(null);
     setStay([]);
     setPicked(null);
-    if (quiet) setSaid(null);
-    else say('回到了这张图最初的样子');
+    say('回到了这张图最初的样子');
   };
 
   return {
@@ -160,16 +156,13 @@ function useDesk() {
     said,
     actor,
     stay,
-    spot,
     reduced,
     busy: actor !== null,
     setView,
     say,
-    later,
     arrange,
     reset,
     pick: setPicked,
-    highlightVote: () => setSpot((n) => n + 1),
     drag: (id: IslandId, x: number, y: number) => setPlan((prev) => moveIsland(prev, id, x, y)),
     drop: (id: IslandId, from: Point) =>
       setPlan((prev) => {
@@ -344,6 +337,7 @@ function PlanPanel({ desk }: { desk: Desk }) {
     else desk.say('先在图上选中一处展位，再点样张；也可以把样张直接拖到展位上');
   };
 
+  const [part, setPart] = useState(0);
   const nextVoter = whos.find((who) => !plan.votes[who]);
   const label = (p: Placed) => {
     const info = islandInfo[p.id];
@@ -353,9 +347,9 @@ function PlanPanel({ desk }: { desk: Desk }) {
   };
 
   return (
-    <div className="wcp" ref={root} data-view={view}>
-      <aside className="wcp-left">
-        <section>
+    <div className="wcp" ref={root} data-view={view} data-part={part}>
+      <aside className="wcp-left" data-p="3 4">
+        <section data-p="3">
           <h4>
             材质样张 <small>¥ / m²</small>
           </h4>
@@ -394,7 +388,7 @@ function PlanPanel({ desk }: { desk: Desk }) {
             )}
           </p>
         </section>
-        <section style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+        <section data-p="4" style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
           <h4>
             展位 <small>编号就是展线顺序</small>
           </h4>
@@ -750,8 +744,9 @@ function PlanPanel({ desk }: { desk: Desk }) {
         </footer>
       </div>
 
-      <aside className="wcp-right">
-        <section>
+      <PartTabs names={['视角', '讨论', '事项', '样张', '展位']} at={part} onPick={setPart} />
+      <aside className="wcp-right" data-p="0 1 2">
+        <section data-p="0">
           <h4>
             在这张图上 <small>换个人的视角 · 演示</small>
           </h4>
@@ -778,7 +773,7 @@ function PlanPanel({ desk }: { desk: Desk }) {
           </ul>
         </section>
 
-        <section>
+        <section data-p="1">
           <h4>
             讨论 <small>一句话，点一下变成一件事</small>
           </h4>
@@ -793,7 +788,7 @@ function PlanPanel({ desk }: { desk: Desk }) {
                     {line.text}
                   </p>
                   {line.vote ? (
-                    <div className="wcp-vote" key={desk.spot} data-spot={desk.spot ? '' : undefined}>
+                    <div className="wcp-vote">
                       <p className="wcp-vote-head num">
                         <Glyph name="users" size={12} />
                         表决 · 需要 {popupVote.minimum} 票
@@ -868,7 +863,7 @@ function PlanPanel({ desk }: { desk: Desk }) {
           </ul>
         </section>
 
-        <section>
+        <section data-p="2">
           <h4>
             事项 <small className="num">{plan.matters.length + 1} 件</small>
           </h4>
@@ -916,59 +911,21 @@ const tabs: readonly WorkbenchTab[] = [
   { id: 'drawing', label: '布展图', icon: 'scroll' },
 ];
 
-export function PopupAct() {
+/** 一扇完整的窗口：三个人共用的平面，加一张随平面更新的布展图 */
+export function PopupBench() {
   const desk = useDesk();
-  const [cue, setCue] = useState('view');
   const [tab, setTab] = useState<'plan' | 'drawing'>('plan');
-  /** 点一拍就让外壳回到这一章的页面（外壳自己接住的页签、面板一并收起） */
-  const [round, setRound] = useState(0);
-
-  const onCue = (id: string) => {
-    setRound((n) => n + 1);
-    setTab(id === 'sheet' ? 'drawing' : 'plan');
-    if (id === 'view') {
-      const order: Who[] = ['me', 'lin', 'zhou'];
-      desk.setView(cue === 'view' ? order[(order.indexOf(desk.view) + 1) % order.length] : 'lin');
-    }
-    if (id === 'pin') {
-      // 回到最初的摆法，再让林夏的助理重排一次：看哪几处动了，哪几处没动
-      desk.reset(true);
-      desk.setView('me');
-      if (desk.reduced) desk.arrange('lin', popupStart);
-      else desk.later(() => desk.arrange('lin', popupStart), 700);
-    }
-    if (id === 'vote') {
-      if (!tally(desk.plan.votes).open) desk.reset(true);
-      desk.setView('lin');
-      desk.highlightVote();
-    }
-    setCue(id);
-  };
-  const onTab = useCallback((id: string) => {
-    setTab(id === 'drawing' ? 'drawing' : 'plan');
-    setCue((old) => (id === 'drawing' ? 'sheet' : old === 'sheet' ? 'view' : old));
-  }, []);
-
   return (
-    <CaseAct meta={popupMeta} cue={cue} onCue={onCue}>
-      <Workbench
-        key={round}
-        world={popupWorld}
-        tabs={tabs}
-        active={tab}
-        onTab={onTab}
-        setDressing={['home']}
-        label={popupMeta.windowLabel}
-        prompt={tab === 'drawing' ? '把布展图和物料清单发给搭建队' : '@林夏 入口隔板的事，你那边投一票？'}
-      >
-        {tab === 'plan' ? <PlanPanel desk={desk} /> : <SheetPanel plan={desk.plan} />}
-      </Workbench>
-    </CaseAct>
+    <Workbench
+      world={popupWorld}
+      tabs={tabs}
+      active={tab}
+      onTab={(id) => setTab(id === 'drawing' ? 'drawing' : 'plan')}
+      setDressing={['home']}
+      label={popupMeta.windowLabel}
+      prompt={tab === 'drawing' ? '把布展图和物料清单发给搭建队' : '@林夏 入口隔板的事，你那边投一票？'}
+    >
+      {tab === 'plan' ? <PlanPanel desk={desk} /> : <SheetPanel plan={desk.plan} />}
+    </Workbench>
   );
-}
-
-/** 开屏主舞台上的那一张：平面本身，完整可操作 */
-export function PopupHero() {
-  const desk = useDesk();
-  return <PlanPanel desk={desk} />;
 }

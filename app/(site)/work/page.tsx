@@ -1,18 +1,17 @@
 import { pageMetadata } from '../../../lib/site';
 import { WORK_GITHUB, products } from '../../../content/site/products';
 import { workHero } from '../../../content/site/work';
-import { contactHref, DOCS, productHref } from '../../_site/routes';
-import { Btn, More, Phrases, Status } from '../../_site/ui';
-import { CasesChapter } from '../../_site/work/cases/chapter';
-import { CasesStage } from '../../_site/work/cases/stage';
-import { Break } from './stream';
-import { Arrival } from '../../_site/work/story/arrival';
-import { Builder } from '../../_site/work/story/builder';
-import { Gallery } from '../../_site/work/story/gallery';
-import { Ripple } from '../../_site/work/story/ripple';
-import { Assistant } from './assistant';
-import { Trust } from './trust';
-import { Closing } from './closing';
+import { contactHref, productHref } from '../../_site/routes';
+import { Btn, Phrases } from '../../_site/ui';
+import '../../_site/matrix/title.css';
+import { AideAct } from './aide';
+import { ChangeAct } from './change';
+import { DeskAct } from './desk';
+import { GrownAct } from './grown';
+import { HandoffAct } from './handoff';
+import { OriginAct } from './origin';
+import { Plate } from './plate';
+import { Weekend } from './weekend';
 import './work.css';
 
 export const metadata = pageMetadata(
@@ -21,44 +20,43 @@ export const metadata = pageMetadata(
   productHref.work,
 );
 
-// Molis Work Desktop 产品页：开屏（四张工作台轮换）→ 破题（四重痛点）→ 看全局、接得上、留得住
-// → 每个人的工作台（八件插件、四张能走进去的工作台）→ 敢交托 → 个人助理 → 收尾。
-// 主线是同一个故事「秋季礼盒上市」；所有窗口都是同一套照真实产品画的工作台外壳。
-// 每一段都是正常文档流里的一屏，不劫持滚动；没有 JS 时各段显示落定的一帧，文字全在。
+// Molis Work Desktop 产品页。版式和 CLI、Molis Link、Drop Agent 三页一致：
+// 两行标题、一幅画框、框下一行切换；故事是同一片海岸的「夏日放映季」，讲放映之前的那个周末。
+// 开屏（周五到周一）→ 破题 → 接得上 → 留得住 → 说一句就有 → 敢交托 → 个人助理 → 收尾。
+// 不劫持滚动；没有脚本时各屏显示落定的一帧，文字全在。
 export default function WorkPage() {
-  const apply = contactHref('work');
   return (
-    <div className="wk">
-      <header className="wk-hero wk-wrap">
-        <div className="wk-hero-copy">
-          <Status>
-            {workHero.name} · {workHero.stage}
-          </Status>
-          <h1>
-            <Phrases text={workHero.title} />
-          </h1>
-          <p>{workHero.what}</p>
-          <div className="wk-hero-go">
-            <Btn href={apply}>{workHero.go}</Btn>
-            <More href={DOCS + '#work'}>{workHero.docs}</More>
-            <More href={WORK_GITHUB} external>
-              {workHero.source}
-            </More>
+    <article className="wo">
+      <div className="wo-open m-wrap">
+        <header className="mx-title">
+          <div>
+            <h1>
+              <span lang="en">{workHero.name}</span>{' '}
+              <span>
+                <Phrases text={workHero.title} />
+              </span>
+            </h1>
+            <p>
+              {workHero.what}
+              {workHero.stage}，窗口为示意。
+            </p>
           </div>
-        </div>
-        <CasesStage />
-      </header>
-      <Break />
-      <section className="m-ws" data-tone="paper" aria-label="Molis Work 怎样工作">
-        <Arrival />
-        <Ripple />
-        <Builder />
-        <Gallery />
-        <CasesChapter />
-        <Trust />
-        <Assistant />
-      </section>
-      <Closing />
-    </div>
+          <span className="mx-actions">
+            <Btn href={contactHref('work')}>{workHero.go}</Btn>
+            <Btn href={WORK_GITHUB} external line>
+              查看源码
+            </Btn>
+          </span>
+        </header>
+        <Weekend />
+      </div>
+      <DeskAct />
+      <ChangeAct />
+      <OriginAct />
+      <GrownAct />
+      <HandoffAct />
+      <AideAct />
+      <Plate />
+    </article>
   );
 }

@@ -817,9 +817,6 @@
 .m-ws .wcq-cup-go:hover {
   transform: translateY(-1px);
 }
-.wcq[data-beat='hand'] .wcq-cup-go {
-  animation: wcq-nudge 1.8s ease-in-out 3;
-}
 @keyframes wcq-nudge {
   50% {
     box-shadow:
@@ -1583,20 +1580,6 @@
   font-size: 11px;
   color: var(--mute);
 }
-.wcq-claim {
-  margin: 0 0 10px;
-  padding: 8px 10px;
-  border-radius: 9px;
-  background: rgb(223 106 61 / 0.1);
-  font-size: 12px;
-  line-height: 1.6;
-  color: #8a3413;
-}
-.wcq-claim small {
-  display: block;
-  font-size: 10.5px;
-  color: var(--mute);
-}
 .wcq-wave {
   position: relative;
   display: flex;
@@ -2059,14 +2042,29 @@
     place-items: normal;
     padding: 0 10px;
   }
+  /* 左右两页横着滑；改写条跟着停在左边 */
   .wcq-spread {
-    flex-direction: column;
-    gap: 10px;
-    width: 100%;
-    margin-bottom: 14px;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 94%;
+    align-items: start;
+    justify-content: start;
+    gap: 0 10px;
+    width: auto;
+    margin: 0 -10px;
+    padding: 0 10px 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 10px;
+    scrollbar-width: none;
+  }
+  .wcq-spread[data-single] {
+    grid-auto-columns: 100%;
   }
   .wcq-sheet {
+    grid-row: 2;
     width: 100%;
+    scroll-snap-align: start;
   }
   .wcq-spread[data-single] .wcq-sheet {
     margin: 0;
@@ -2075,9 +2073,13 @@
     display: none;
   }
   .wcq-tools {
-    position: static !important;
-    order: -1;
+    position: sticky !important;
+    left: 0 !important;
+    top: auto !important;
+    grid-row: 1;
+    grid-column: 1;
     flex-wrap: wrap;
+    margin-bottom: 8px;
   }
   .m-ws .wcq-pin {
     width: 18px;
@@ -2095,6 +2097,21 @@
   }
   .wcq-pane {
     overflow: visible;
+  }
+  .wcq-notes {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    margin: 0 -14px;
+    padding: 1px 14px 4px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 14px;
+    scrollbar-width: none;
+  }
+  .wcq-note {
+    flex: 0 0 86%;
+    scroll-snap-align: start;
   }
 
   /* 成品：一页一页横着滑 */

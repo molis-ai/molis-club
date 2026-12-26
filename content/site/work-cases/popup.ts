@@ -1,7 +1,7 @@
 // /work 案例之二幕「协作」：三个人筹备一场三日快闪展，各带自己的个人助理，在同一张平面上编排。
 // 这里是文案、示例数据和会算数的部分：通道检查、动线、重排、两票、讨论变事项、物料清单。
 // 画面在 app/_site/work/cases/popup.tsx。全部是示例数据；团队协作仍在开发中。
-import { people } from '../work-story/home-work.ts';
+import { people } from '../work-story/people.ts';
 import type { ShellWorld } from '../work-story/shell.ts';
 import type { CaseMeta } from './types.ts';
 

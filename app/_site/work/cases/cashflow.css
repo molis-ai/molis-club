@@ -1581,10 +1581,10 @@
   }
   .wcc-left {
     border-right: 0;
-    padding: 16px;
+    padding: 6px 16px 16px;
   }
   .wcc-knob {
-    padding: 8px 0 10px;
+    padding: 4px 0;
   }
   .wcc input[type='range'] {
     height: 32px;
@@ -1618,7 +1618,7 @@
     margin-top: 4px;
   }
   .wcc-mid {
-    padding: 16px 12px 12px;
+    padding: 6px 12px 12px;
   }
   .wcc-mid-head {
     display: grid;
@@ -1636,9 +1636,20 @@
     flex: 1;
     width: auto;
   }
+  /* 三套方案横着滑，露出下一套的边 */
   .wcc-plans {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
+    display: flex;
+    gap: 10px;
+    margin: 0 -12px;
+    padding: 2px 12px 4px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 12px;
+    scrollbar-width: none;
+  }
+  .wcc-plans > * {
+    flex: 0 0 90%;
+    scroll-snap-align: start;
   }
   .wcc-mid-foot {
     flex-direction: column-reverse;
@@ -1660,8 +1671,7 @@
   }
   .wcc-trust {
     border-left: 0;
-    border-top: 1px solid var(--c-hair);
-    padding: 16px;
+    padding: 6px 16px 16px;
   }
   .wcc-modes label {
     height: 38px;

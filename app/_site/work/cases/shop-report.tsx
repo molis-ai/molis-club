@@ -9,7 +9,7 @@ import {
   yuan,
   type ReportSource,
 } from '../../../../content/site/work-cases/shop';
-import { AgentMark, Glyph } from '../story/kit';
+import { AgentMark, Glyph, PartTabs } from '../story/kit';
 import { Bread, WheatMark } from './shop-bread';
 
 // 成品：十一月经营报告。一张可以打印出来贴在后厨的纸：左边是这个月的一句话和四个数，
@@ -27,6 +27,7 @@ export function Report({ onSource }: { onSource: (source: ReportSource) => void 
   const notes = useMemo(() => reportNotes(), []);
   const [date, setDate] = useState(report.best.date);
   const [by, setBy] = useState<'revenue' | 'units'>('revenue');
+  const [part, setPart] = useState(0);
   const day = report.days[date - 1];
   const quiet = report.days.find((item) => item.weekday === 3 && !item.closed)!;
   const firstRest = report.days.find((item) => item.closed)!;
@@ -34,9 +35,10 @@ export function Report({ onSource }: { onSource: (source: ReportSource) => void 
   const rank = [...report.mix].sort((a, b) => b[by] - a[by]);
 
   return (
-    <div className="wcs wcs-report">
+    <div className="wcs wcs-report" data-part={part}>
+      <PartTabs names={['这个月', '每一天', '卖得最好']} at={part} onPick={setPart} />
       <article className="wcs-sheet" aria-label="十一月经营报告">
-        <div className="wcs-mast">
+        <div className="wcs-mast" data-p="0">
           <small>
             <WheatMark size={17} />
             {shopName} · 经营报告
@@ -79,7 +81,7 @@ export function Report({ onSource }: { onSource: (source: ReportSource) => void 
           </dl>
         </div>
 
-        <div className="wcs-mid">
+        <div className="wcs-mid" data-p="1">
           <h5>
             每天的营业额
             <small>深色是周末，点一天看那天的账</small>
@@ -144,7 +146,7 @@ export function Report({ onSource }: { onSource: (source: ReportSource) => void 
           </ul>
         </div>
 
-        <div className="wcs-shelf">
+        <div className="wcs-shelf" data-p="2">
           <h5>
             卖得最好的
             <span className="wcs-seg">

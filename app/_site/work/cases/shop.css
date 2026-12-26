@@ -1919,9 +1919,6 @@
    手机：不缩放，窗口随内容长高
    ==================================================================== */
 @media (max-width: 860px) {
-  #wc-shop .m-ws-win {
-    scroll-margin-top: 76px;
-  }
   .wcs {
     position: relative;
     inset: auto;
@@ -1939,8 +1936,12 @@
     flex-basis: 100%;
     margin: 0;
   }
-  .wcs-grid {
+  .wcs-desk > .m-ws-parts {
     order: 2;
+    margin: 0 8px 8px;
+  }
+  .wcs-grid {
+    order: 3;
     grid-template-columns: minmax(0, 1fr);
     padding: 0 8px 10px;
   }
@@ -2063,8 +2064,21 @@
     flex-basis: 100%;
     margin: 0;
   }
+  /* 上午、中午、下午横着滑，露出下一栏的边 */
   .wcs-lanes {
-    grid-template-columns: minmax(0, 1fr);
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 0 -10px;
+    padding: 1px 10px 4px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 10px;
+    scrollbar-width: none;
+  }
+  .wcs-lane {
+    flex: 0 0 86%;
+    scroll-snap-align: start;
   }
   .wcs-card footer .wcs-btn {
     height: 32px;
@@ -2115,6 +2129,7 @@
     white-space: nowrap;
   }
   .wcs-preview .wcs-lanes {
+    margin: 0;
     padding: 10px;
   }
 
@@ -2137,9 +2152,6 @@
   }
   .wcs-facts {
     margin-top: 22px;
-  }
-  .wcs-mid {
-    margin-top: 28px;
   }
   .wcs-chart {
     gap: 2px;
@@ -2170,9 +2182,6 @@
     grid-column: 2;
     justify-self: start;
     height: 32px;
-  }
-  .wcs-shelf {
-    margin-top: 28px;
   }
   .wcs-rank li {
     padding: 8px 0;

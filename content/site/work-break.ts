@@ -8,8 +8,8 @@ export type Win = 'doc' | 'sheet' | 'chatA' | 'chatB' | 'group' | 'board' | 'fil
 /** 桌面按 1280×640 的逻辑画布摆：每扇窗的 x、y、宽、高 */
 export const DESK = { width: 1280, height: 640 } as const;
 export const windows: Record<Win, { name: string; box: readonly [number, number, number, number] }> = {
-  doc: { name: '季度方案.docx', box: [24, 24, 300, 250] },
-  sheet: { name: '成本表.xlsx', box: [58, 300, 280, 220] },
+  doc: { name: '放映季方案.docx', box: [24, 24, 300, 250] },
+  sheet: { name: '报价表.xlsx', box: [58, 300, 280, 220] },
   chatA: { name: 'AI 对话', box: [356, 36, 296, 344] },
   chatB: { name: 'AI 对话 · 新会话', box: [684, 20, 280, 226] },
   group: { name: '项目群', box: [694, 270, 282, 250] },
@@ -33,18 +33,18 @@ export interface Demand {
 
 /** 出场顺序就是数组顺序：故意在桌面两头来回跳 */
 export const demands: readonly Demand[] = [
-  { id: 'allow', pain: 0, win: 'chatA', text: '是否允许运行 rm -rf ./报价/tmp？', act: '允许', at: [0.62, 0.5] },
+  { id: 'allow', pain: 0, win: 'chatA', text: '是否允许运行 rm -rf ./报价/旧版？', act: '允许', at: [0.62, 0.5] },
   { id: 'board', pain: 0, win: 'board', text: '待确认 5 · 失败 1', act: '挨个点开', at: [0.5, 0.42] },
-  { id: 'which', pain: 1, win: 'files', text: '报价汇总_最终(2).xlsx，是哪一份？', act: '挨个打开', at: [0.4, 0.5] },
+  { id: 'which', pain: 1, win: 'files', text: '报价_最终(2).xlsx，是哪一份？', act: '挨个打开', at: [0.4, 0.5] },
   { id: 'again', pain: 1, win: 'chatB', text: '可以先介绍一下项目背景吗？', act: '再讲一遍', at: [0.5, 0.6] },
   { id: 'redo', pain: 2, win: 'doc', text: '你改过的这一段被重新生成了', act: '再改一遍', at: [0.5, 0.56] },
-  { id: 'ping', pain: 0, win: 'group', text: '林夏 @你：进度到哪了？', act: '去回一句', at: [0.56, 0.3] },
-  { id: 'diff', pain: 3, win: 'sheet', text: '成本表里哪些格被改过？', act: '逐格比对', at: [0.5, 0.6] },
+  { id: 'ping', pain: 0, win: 'group', text: '小林 @你：进度到哪了？', act: '去回一句', at: [0.56, 0.3] },
+  { id: 'diff', pain: 3, win: 'sheet', text: '报价表里哪些格被改过？', act: '逐格比对', at: [0.5, 0.6] },
   { id: 'bill', pain: 3, win: 'bill', text: '本月已用 87%，重试已计费', act: '查账单', at: [0.5, 0.6] },
-  { id: 'floor', pain: 1, win: 'group', text: '开售日是哪天定的？', act: '翻到 213 楼', at: [0.34, 0.56] },
+  { id: 'floor', pain: 1, win: 'group', text: '灯塔那场是谁定的？', act: '翻到 213 楼', at: [0.34, 0.56] },
   { id: 'done', pain: 3, win: 'chatA', text: '已完成。', act: '去核对', at: [0.3, 0.82] },
   { id: 'blank', pain: 2, win: 'chatB', text: '新会话：之前的规矩不记得了', act: '从头交代', at: [0.3, 0.3] },
-  { id: 'climb', pain: 2, win: 'group', text: '陈默：我来接手，从哪一条看起？', act: '带他爬楼', at: [0.6, 0.82] },
+  { id: 'climb', pain: 2, win: 'group', text: '老周：我来接手，从哪一条看起？', act: '带他爬楼', at: [0.6, 0.82] },
 ];
 
 /** 一件事在桌面上的位置（逻辑坐标） */

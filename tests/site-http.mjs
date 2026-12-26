@@ -216,41 +216,33 @@ assert.match(home, new RegExp(`rel="canonical" href="${canonicalOrigin}/?"`));
 
 // 产品页：阶段、诚实标注；没有伪装可用的下载入口
 const work = await html('/work');
-assert.match(work, /界面示意/);
 assert(
   count(work, /<figure class="m-ws-win/g) >= 4,
-  'Desktop: hero and each act draw the same workbench shell',
+  'Desktop: hero and the acts draw the same workbench shell',
 );
+const workText = mainOf(work).replace(/<[^>]+>/g, '');
 for (const text of [
   '工作，不止于 AI 对话',
   '人和 AI 共用的沉浸式工作空间',
-  '有了这么多能干的 AI，为什么还是这么忙',
-  'Molis Work 不是换一个更好看的聊天框',
-  '看全局',
-  '接得上',
-  '留得住',
-  '敢交托',
+  '预算批下来了，只有 56 万',
+  '有了这么多 AI，为什么还是这么忙',
+  '改一个数，八处跟着改',
   '团队协作 · 开发中',
+  '中途进来的人，往下问一句就懂',
+  '缺一个工具，说一句就有',
   '插件创作 · 预览',
-  '在群里说一句，牵连到的每件事都开始往前走',
-  '每个人都可以拥有为自己量身定制的软件',
-  '项目主页',
-  '发消息，@ 引用，/ 命令',
-  '交出去，就不用老回头看',
-  '外发先问你',
   '同一个安装包，半年后是四张不同的桌子',
-  '一本品牌季刊',
+  '交出去，就不用老回头看',
   '你只顾得上一件事',
+  '跨项目记忆 · 开发中',
   '只有这一件等你',
-  '你想先拿哪件事来试',
+  '项目主页',
+  '页面里的窗口都是示意',
 ])
-  assert(work.includes(text), `Desktop scenario: ${text}`);
-for (const id of ['hw-arrival', 'hw-ripple', 'hw-builder', 'wk-trust'])
-  assert(work.includes(`id="${id}"`) && work.includes(`href="#${id}"`), `work: pain links to #${id}`);
-assert(
-  work.includes('<input type="hidden" name="topic" value="work"/>'),
-  'work: the try-it form only carries the topic',
-);
+  assert(workText.includes(text), `Desktop scenario: ${text}`);
+assert(work.includes('placeholder="发消息，@ 引用，/ 命令"'), 'work: real composer');
+for (const id of ['wo-desk', 'wo-change', 'wo-origin', 'wo-grown', 'wo-handoff', 'wo-aide'])
+  assert(work.includes(`id="${id}"`), `work: act #${id}`);
 for (const [path, name] of Object.entries(productPages)) {
   const main = mainOf(await html(path));
   assert(
@@ -258,7 +250,7 @@ for (const [path, name] of Object.entries(productPages)) {
     `${name}: product name and demo label`,
   );
 }
-assert.match(mainOf(work).replace(/<[^>]+>/g, ''), /判断归人，执行可以托付/);
+assert.match(workText, /判断归人，\s*执行可以托付/);
 assert.match(work, /开发中/);
 assert.match(work, /对外分发或对外商业使用，须事先取得书面授权。/);
 assert(

@@ -2,6 +2,7 @@
 
 import { Cable, Hammer, Lightbulb, Users } from 'lucide-react';
 import { useId, useMemo, useState, type CSSProperties } from 'react';
+import { PartTabs } from '../story/kit';
 import {
   AISLE,
   ENTRANCE,
@@ -97,6 +98,7 @@ export function SheetPanel({ plan }: { plan: PlanState }) {
   const uid = cleanId(useId());
   const [on, setOn] = useState<Record<Layer, boolean>>({ dims: true, route: true, power: true });
   const [pick, setPick] = useState<Pick>(null);
+  const [part, setPart] = useState(0);
   const route = useMemo(() => routeOf(plan), [plan]);
   const narrow = useMemo(() => narrowAisles(plan), [plan]);
   const list = useMemo(() => bom(plan), [plan]);
@@ -122,8 +124,9 @@ export function SheetPanel({ plan }: { plan: PlanState }) {
   const budget = { '--v': Math.min(1, list.total / list.budget) } as CSSProperties;
 
   return (
-    <div className="wcp-sheet">
-      <div className="wcp-paper-wrap">
+    <div className="wcp-sheet" data-part={part}>
+      <PartTabs names={['图纸', '物料清单']} at={part} onPick={setPart} />
+      <div className="wcp-paper-wrap" data-p="0">
         <div className="wcp-paper">
           <svg viewBox={`0 0 ${SW} ${SH}`} aria-hidden="true">
             <Defs uid={uid} />
@@ -368,7 +371,7 @@ export function SheetPanel({ plan }: { plan: PlanState }) {
         </div>
       </div>
 
-      <aside className="wcp-bom" aria-label="物料清单">
+      <aside className="wcp-bom" data-p="1" aria-label="物料清单">
         <header>
           <b>物料清单</b>
           <small className="num">第 {plan.rev} 版 · 跟着平面走</small>
