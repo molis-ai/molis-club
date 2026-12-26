@@ -72,9 +72,9 @@ await test('没收到服务端的成功，就画不出回执', () => {
 });
 
 await test('嵌在企业页和定价页里的表单不换样子', () => {
+  assert.match(source('app/(site)/enterprise/night.tsx'), /<ContactForm\b/);
   for (const file of [
-    'app/(site)/enterprise/pilot.tsx',
-    'app/(site)/enterprise/pick.tsx',
+    'app/(site)/enterprise/night.tsx',
     'app/(site)/pricing/compare.tsx',
   ])
     assert.doesNotMatch(

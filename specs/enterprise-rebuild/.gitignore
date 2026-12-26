@@ -1,0 +1,10 @@
+# 提案、样张和草图只留在各自的工作树里；进库的只有画画程序
+/*
+!/.gitignore
+!/painter/
+/painter/*
+!/painter/common.glsl
+!/painter/garden.glsl.tpl
+!/painter/garden.sh
+!/painter/observer.sh
+!/painter/paint-room.mjs

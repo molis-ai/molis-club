@@ -1,10 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  enterpriseReport,
-  reportSnapshot,
-} from '../content/site/enterprise-report.ts';
-import {
   agreements,
   initialChoice,
   inquiry,
@@ -21,46 +17,6 @@ import {
 } from '../app/(site)/pricing/room-geometry.ts';
 import { enterprise } from '../content/site/enterprise.ts';
 import { pricing } from '../content/site/pricing.ts';
-
-await test('同店比较只算两周都报齐的门店，补报不改写当时的周报', () => {
-  const first = reportSnapshot('alert');
-  assert.equal(first.stores.find((row) => row.name === '车站店').after, null);
-  assert.equal(first.previous, 1480);
-  assert.equal(first.current, 1240);
-  assert.equal(first.change.toFixed(1), '-16.2');
-
-  const revised = reportSnapshot('revised');
-  assert.equal(revised.previous, 1200);
-  assert.equal(revised.current, first.current);
-  assert.equal(revised.change.toFixed(1), '3.3');
-  assert.deepEqual(reportSnapshot('saved'), revised);
-
-  const next = reportSnapshot('handoff');
-  assert.equal(next.stores.find((row) => row.name === '车站店').before, 300);
-  assert.equal(next.stores.find((row) => row.name === '花园店').after, null);
-  assert.equal(next.current, 1230);
-  assert.equal(next.change, null);
-  for (const [scene, count, previous, current, rate] of [
-    ['matched', 3, 1194, 1230, '3.0'],
-    ['complete', 4, 1540, 1588, '3.1'],
-  ]) {
-    const result = reportSnapshot(scene);
-    assert.equal(result.count, count);
-    assert.equal(result.previous, previous);
-    assert.equal(result.current, current);
-    assert.equal(result.change.toFixed(1), rate);
-  }
-  for (const scene of ['alert', 'revised', 'matched', 'complete']) {
-    const { current, previous } = reportSnapshot(scene);
-    assert(
-      enterpriseReport.scenes[scene].title.includes(
-        `${Math.abs(current - previous)} 杯`,
-      ),
-    );
-  }
-  assert.deepEqual(reportSnapshot('alert'), first);
-  assert.deepEqual(reportSnapshot('handoff'), next);
-});
 
 await test('用现有文件时按协作人数建议，直接取数、写回或定制审批都需单独评估', () => {
   for (const people of [1, 2, 12, 100, 1000]) {

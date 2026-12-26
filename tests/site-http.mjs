@@ -272,7 +272,20 @@ for (const page of [work, tool])
 
 // 即使未加载交互脚本，演示、价格和评测主张也应写清。
 const enterprise = mainOf(await html('/enterprise'));
-for (const text of ['门店周报', '界面示意', 'href="#talk"', 'id="talk"'])
+for (const text of [
+  '下一代最能打的公司',
+  '5 人团队，',
+  '30 人战力。',
+  '二十四条线',
+  '团队协作 · 开发中',
+  '画面均为示意',
+  '待确认',
+  '拦下了。它没有付款的权限。',
+  '这里还没有客户名单',
+  'href="/pricing"',
+  'href="#talk"',
+  'id="talk"',
+])
   assert(enterprise.includes(text), `enterprise: ${text}`);
 const pricing = mainOf(await html('/pricing'));
 for (const text of [
