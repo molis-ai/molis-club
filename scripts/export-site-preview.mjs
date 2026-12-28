@@ -2,7 +2,7 @@
 // （现在的地址 https://molis-ai-preview.molis-club.workers.dev）。
 // 用法：npm run build:site-preview（先 npm run build，再运行本脚本）。
 // 脚本自己在空闲端口起 vinext start，从首页顺着站内链接找出全部页面（跳过 /api、/_next、/account、/demos），
-// 抓下每页 HTML，整目录带上 dist/client/_next，图片与下载包按引用逐个复制，再写 404.html、robots.txt、_headers；
+// 抓下每页 HTML，整目录带上 dist/client/_next，图片、字体与下载包按引用逐个复制，生成 404 与静态托管规则。
 // 结束时关掉服务。输出到 outputs/site-preview/，上传方法写在 deploy/site-preview/wrangler.jsonc。
 // 预览里没有服务器：联系表单和登录 / 注册拦下不发，并在表单上方写明；站内 /api/ 请求不出浏览器；
 // 站内跳转取不到 RSC 数据，会回落为整页打开。
@@ -12,6 +12,8 @@ import { spawn } from 'node:child_process';
 import {
   cp,
   mkdir,
+  mkdtemp,
+  rename,
   readFile,
   readdir,
   rm,
@@ -21,6 +23,7 @@ import {
 import { createServer } from 'node:net';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
+import { previewAssets, withPreview } from './site-preview.mjs';
 
 const root = process.cwd();
 const client = resolve(root, 'dist/client');
@@ -31,63 +34,6 @@ const seeds = ['/', '/login', '/privacy', '/contact'];
 // 后端接口、构建产物、要登录的账号页和评审页不进预览
 const skip = (path) => /^\/(api|_next|account|demos)(\/|$)/.test(path);
 
-// 每页 <head> 末尾加上预览版的说明样式与脚本
-const previewHead = `<style id="m-preview">
-/* 静态预览版：要服务器的表单不发出，明说 */
-form.m-form::before,
-form.m-auth-form::before {
-  content: '这是网站的预览版：表单暂时不会发出。';
-  grid-column: 1 / -1;
-  display: block;
-  padding: 10px 14px;
-  border: 1px dashed var(--accent-ink, #a85a32);
-  border-radius: 10px;
-  color: var(--accent-ink, #a85a32);
-  font-size: 13px;
-  line-height: 1.6;
-  letter-spacing: 0.02em;
-}
-form.m-auth-form::before {
-  content: '这是网站的预览版：登录和注册暂不可用。';
-}
-.m-auth-note,
-.m-auth-foot {
-  display: none;
-}
-form.m-form button[type='submit'],
-form.m-auth-form > button {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-</style>
-<script id="m-preview-js">
-(() => {
-  // 预览没有后端：站内 /api/ 请求就地答 404、不走网络，页面照常按「接口不可用」处理，控制台也不留报错
-  const send = window.fetch;
-  window.fetch = (input, init) => {
-    const url = new URL(input instanceof Request ? input.url : String(input), location.href);
-    if (url.origin === location.origin && url.pathname.startsWith('/api/'))
-      return Promise.resolve(new Response(null, { status: 404 }));
-    return send.call(window, input, init);
-  };
-  // 联系表单与登录表单：拦在 React 之前，不发出去
-  window.addEventListener('submit', (event) => {
-    const form = event.target;
-    if (form instanceof HTMLFormElement && form.matches('form.m-form, form.m-auth-form')) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-    }
-  }, true);
-})();
-</script>
-`;
-// 预览脚本拦下的表单；页面里出现别的 POST 表单就停下，免得它在预览里真的往外发
-const blockedForm = /\bclass="[^"]*\b(?:m-form|m-auth-form)\b/;
-
-const withPreview = (html) => {
-  if (!html.includes('</head>')) throw new Error('页面没有 </head>');
-  return html.replace('</head>', previewHead + '</head>');
-};
 const htmlPath = (path) =>
   path === '/' ? 'index.html' : path.slice(1) + '.html';
 
@@ -116,7 +62,7 @@ for (const file of await walk(resolve(root, '.vinext/fonts')).catch(() => [])) {
   ))
     if (!url.startsWith(resolve(root, '.vinext') + '/'))
       throw new Error(
-        `.vinext/ 里的字体缓存指向别的目录（${url}）。删掉 .vinext/ 后重新 npm run build。`,
+        `.vinext/ 里的字体缓存指向别的目录（${url}）。请在当前目录重新生成字体缓存并构建。`,
       );
 }
 
@@ -168,8 +114,7 @@ try {
     await new Promise((done) => setTimeout(done, 300));
   }
 
-  // 从起点顺着站内链接把页面找全；重定向和坏链接只提示，不进预览
-  const pages = [];
+  // 静态包不执行 Next 重定向。所有导出的站内页面链接都需要能直接打开。
   const redirected = [];
   const broken = [];
   const seen = new Set();
@@ -190,98 +135,107 @@ try {
     }
     if (res.status !== 200) throw new Error(`${path} 返回 ${res.status}`);
     const html = await res.text();
-    pages.push(path);
-    htmlOf.set(path, html);
+    htmlOf.set(htmlPath(path), withPreview(path, html));
     for (const [, href] of html.matchAll(/href="(\/[^"#?]*)/g)) {
       let next = href.replace(/&amp;/g, '&');
+      if (next.split('/').includes('..') || next.includes('\\'))
+        throw new Error(`站内链接路径越界 ${next}`);
       if (next.startsWith('//') || /\.[a-z0-9]{2,5}$/i.test(next)) continue;
       if (next.length > 1) next = next.replace(/\/$/, '');
       if (!skip(next) && !seen.has(next)) queue.push(next);
     }
   }
 
-  await rm(output, { recursive: true, force: true });
-  await mkdir(output, { recursive: true });
-  const texts = [];
-  for (const path of pages) {
-    const html = htmlOf.get(path);
-    for (const [form] of html.matchAll(/<form\b[^>]*>/g))
-      if (/\bmethod="post"/i.test(form) && !blockedForm.test(form))
-        throw new Error(`${path} 有预览脚本没拦的 POST 表单：${form}`);
-    const file = join(output, htmlPath(path));
-    await mkdir(dirname(file), { recursive: true });
-    await writeFile(file, withPreview(html));
-    texts.push(html);
-  }
-  // 找不到的页：用站点自己的 404
-  {
-    const res = await fetch(origin + '/__preview-missing__');
-    if (res.status !== 404) throw new Error(`404 页返回 ${res.status}`);
-    const html = await res.text();
-    await writeFile(join(output, '404.html'), withPreview(html));
-    texts.push(html);
-  }
+  if (redirected.length || broken.length)
+    throw new Error(
+      `静态预览无法直接打开以下链接\n${[...redirected, ...broken].join('\n')}`,
+    );
+  const missingPage = await fetch(origin + '/__preview-missing__');
+  if (missingPage.status !== 404)
+    throw new Error(`404 页返回 ${missingPage.status}`);
+  htmlOf.set('404.html', withPreview('/404', await missingPage.text()));
 
-  // 脚本、样式、字体整目录带上；public 下各目录里的图片、视频和下载包按引用逐个复制
-  await cp(join(client, '_next'), join(output, '_next'), { recursive: true });
-  for (const file of await walk(join(output, '_next')))
+  const texts = [...htmlOf.values()];
+  for (const file of await walk(join(client, '_next')))
     if (/\.(js|css)$/.test(file)) texts.push(await readFile(file, 'utf8'));
-  const folders = (await readdir(client, { withFileTypes: true }))
-    .filter((entry) => entry.isDirectory() && entry.name !== '_next')
-    .map((entry) => entry.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-  const asset = new RegExp(
-    `/(?:${folders.join('|')})/[\\w\\-./%@]+?\\.(?:jpe?g|png|webp|avif|svg|gif|ico|mp4|webm|mov|mp3|m4a|zip|pdf|txt|json)\\b`,
-    'g',
-  );
-  const used = new Set();
-  for (const text of texts)
-    for (const [path] of text.matchAll(asset))
-      used.add(decodeURIComponent(path));
+  const used = previewAssets(texts);
   const missing = [];
   for (const path of used) {
-    const from = join(client, path);
-    if (!(await stat(from).catch(() => null))?.isFile()) {
-      missing.push(path);
-      continue;
-    }
-    await mkdir(dirname(join(output, path)), { recursive: true });
-    await cp(from, join(output, path));
+    const file = await stat(join(client, path)).catch(() => null);
+    if (!file?.isFile() || !file.size) missing.push(path);
   }
-
-  // 不让搜索引擎收录；带哈希的脚本样式长缓存（沿用 vinext 生成的规则）
-  await writeFile(join(output, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
-  const builtHeaders = await readFile(join(client, '_headers'), 'utf8').catch(
-    () => '',
-  );
-  await writeFile(
-    join(output, '_headers'),
-    `${builtHeaders.trim()}\n\n/*\n  X-Robots-Tag: noindex, nofollow\n`.trimStart(),
-  );
-
-  // 不把本机路径带出去
-  for (const file of await walk(output)) {
-    if (!/\.(html|js|css|json)$/.test(file)) continue;
-    if ((await readFile(file, 'utf8')).includes(homedir()))
-      throw new Error(
-        `${file} 里有本机路径；删掉 .vinext/ 后重新 npm run build。`,
-      );
-  }
-
-  if (redirected.length)
-    console.warn(
-      `站内链接里有重定向，预览里会落到 404 页：\n  ${redirected.join('\n  ')}`,
-    );
-  if (broken.length)
-    console.warn(`站内链接指向不存在的页：\n  ${broken.join('\n  ')}`);
   if (missing.length)
-    console.warn(`引用了但 dist/client 里没有：\n  ${missing.join('\n  ')}`);
-  console.log(
-    JSON.stringify({
-      output,
-      pages: pages.length,
-      assets: used.size - missing.length,
-    }),
-  );
+    throw new Error(`预览资源缺失或为空\n${missing.join('\n')}`);
+
+  // 先核验新包。保留旧预览，避免一次失败的导出让正在评审的版本消失。
+  await mkdir(dirname(output), { recursive: true });
+  const staging = await mkdtemp(output + '-build-');
+  try {
+    for (const [path, html] of htmlOf) {
+      const file = join(staging, path);
+      await mkdir(dirname(file), { recursive: true });
+      await writeFile(file, html);
+    }
+    await cp(join(client, '_next'), join(staging, '_next'), {
+      recursive: true,
+    });
+    for (const path of used) {
+      const file = join(staging, path);
+      await mkdir(dirname(file), { recursive: true });
+      await cp(join(client, path), file);
+    }
+
+    // 预览只提供登录提示，页头和页尾的账号入口不能落到 404。
+    await writeFile(join(staging, '_redirects'), '/account /login 302\n');
+
+    // 不让搜索引擎收录。带哈希的脚本样式长缓存沿用 vinext 生成的规则。
+    await writeFile(
+      join(staging, 'robots.txt'),
+      'User-agent: *\nDisallow: /\n',
+    );
+    const builtHeaders = await readFile(join(client, '_headers'), 'utf8').catch(
+      () => '',
+    );
+    await writeFile(
+      join(staging, '_headers'),
+      `${builtHeaders.trim()}\n\n/*\n  X-Robots-Tag: noindex, nofollow\n`.trimStart(),
+    );
+
+    // 不把本机路径带出去
+    for (const file of await walk(staging)) {
+      if (!/\.(html|js|css|json|md|txt)$/.test(file)) continue;
+      if ((await readFile(file, 'utf8')).includes(homedir()))
+        throw new Error(
+          `${file} 里有本机路径，请检查资源并在当前目录重新构建。`,
+        );
+    }
+
+    const previous = output + '-previous-' + staging.slice(-6);
+    let saved = false;
+    try {
+      await rename(output, previous);
+      saved = true;
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+    }
+    try {
+      await rename(staging, output);
+    } catch (error) {
+      if (saved) await rename(previous, output);
+      throw error;
+    }
+    console.log(
+      JSON.stringify({
+        output,
+        previous: saved ? previous : undefined,
+        pages: htmlOf.size - 1,
+        assets: used.size,
+      }),
+    );
+  } finally {
+    // 仅清理本次导出独占的临时目录。
+    await rm(staging, { recursive: true, force: true });
+  }
 } finally {
   stopServer();
 }

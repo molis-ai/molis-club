@@ -14,7 +14,7 @@
 
 在仓库根目录运行 `npm ci`。按[登录与环境配置](AUTH-SETUP.md)准备本环境的密钥、D1 和已登记的 Auth 客户端。开发模式需要先启动本机中央 Auth，再运行 `npm start -- --env dev`。启动器会检查数据库结构和 Auth 客户端登记。
 
-常规检查为 `npm run check`、`npm run lint`、`npm test` 和 `npm run build`。隔离的本地服务就绪后，从另一个终端运行页面、下载和旧账号入口检查。
+常规检查为 `npm run check`、`npm run lint`、`npm test` 和 `npm run build`。隔离的本地服务就绪后，从另一个终端运行页面、重定向和旧账号入口检查。
 
 ```sh
 TEST_ORIGIN=http://127.0.0.1:3000 MOLIS_CLUB_TEST_ORIGIN=http://127.0.0.1:3000 npm run test:http
@@ -22,15 +22,23 @@ TEST_ORIGIN=http://127.0.0.1:3000 MOLIS_CLUB_TEST_ORIGIN=http://127.0.0.1:3000 n
 
 ## 导出供评审的静态预览
 
-下面的命令从仓库根目录开始。第一步导出到 `outputs/site-preview/`，随后在静态 Worker 的配置目录预演上传。
+下面的命令从仓库根目录开始。先导出到 `outputs/site-preview/`，再用本地静态 Worker 核对页面和资源。需要预演上传时才进入静态配置目录。
 
 ```sh
 npm run build:site-preview
+node scripts/test-site-preview.mjs
+```
+
+导出前会核对页面链接、表单和资源。检查失败时原预览仍在。再次成功导出时，旧包保留在 `outputs/site-preview-previous-*`，终端会打印路径。新包的账号入口跳到登录提示页。中文字体、Tool 和 Link 的交互图、Drop Agent 的示例文件由本地检查逐一比对。
+
+### 预演静态上传
+
+```sh
 cd deploy/site-preview
 npx wrangler deploy --config wrangler.jsonc --dry-run
 ```
 
-输出应对应 `molis-ai-preview`，仅包含静态文件。需要发布这份预览时，在同一目录执行 `npx wrangler deploy --config wrangler.jsonc`。每次都显式指定配置，以免 Wrangler 选到完整官网的构建产物。[静态 Worker 配置](../deploy/site-preview/wrangler.jsonc) · [静态导出脚本](../scripts/export-site-preview.mjs)
+输出应对应 `molis-ai-preview`，仅包含静态文件。获得发布授权后，在同一目录执行 `npx wrangler deploy --config wrangler.jsonc`。每次都显式指定配置，以免 Wrangler 选到完整官网的构建产物。[静态 Worker 配置](../deploy/site-preview/wrangler.jsonc) · [静态导出脚本](../scripts/export-site-preview.mjs)
 
 ## 发布记录与费用
 

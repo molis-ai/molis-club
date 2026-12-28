@@ -1,5 +1,7 @@
 # Folio：molis.ai 工作室首页
 
+> **历史记录**　以下内容用于回看 Folio 方案。[Folio 评审页](../../app/demos/brand/folio/)和[正式首页](../../app/%28site%29/page.tsx)使用独立入口。
+
 ## 2026-10-12 优化执行方案：决策记录与阶段进展
 
 执行依据是 [optimization-plan.md](optimization-plan.md)（Claude Docs 原文第 62 版的导出副本，提交 39c2348）。本设备读不到 Docs 原文，以仓库副本为准；原设备上未提交的 Raft 首页试改不在本设备，方案「阶段 0」的 stash 与「Raft 参考」补记跳过，只核对首页与 d880338 一致（`page.tsx`、`DESIGN.md` 相同，`home-scene.tsx`、`home-raft.css` 不存在）。

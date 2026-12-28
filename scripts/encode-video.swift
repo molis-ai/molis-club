@@ -1,7 +1,7 @@
 // 新站视频的本地压缩：用 macOS 自带的 AVFoundation 把素材重新编码成指定宽度与码率的 H.264（去掉音轨、快速起播），
 // 再取一帧做封面。不新增依赖，只在本机执行：
 //   swift scripts/encode-video.swift <源文件> <输出.mp4> <宽度> <码率kbps> [截取秒数] [封面输出.jpg] [封面时间秒]
-// 选用的参数记在 DESIGN.md「配图与视频」。
+// 往期编码参数可用 git show 1d945ca:DESIGN.md 查阅「配图与视频」。
 
 import AVFoundation
 import CoreImage

@@ -1,115 +1,107 @@
 # molis-club
 
-Molis AI 官网的代码仓库。Molis AI 是一间围绕工作、生活与体验研发 AI 产品的工作室。官网以 Molis Work 为主，提供四个产品入口、企业合作、定价示意、资源与 Work Harness 评测。
+Molis AI 官网的 React / Vinext 应用。页面、接口和构建脚本都在仓库根目录。完整站点运行在 Cloudflare Workers 上，使用 D1 和中央 Auth v1。
 
-单一 React + Vinext 应用，源码在仓库根目录。页面与接口跑在 Cloudflare Workers 上，数据在 D1，账号通过 Club BFF 接入中央 Auth。
+[协作约定](AGENTS.md) · [文档与方案索引](docs/README.md) · [登录配置](docs/AUTH-SETUP.md) · [部署与预览](docs/DEPLOYMENT.md)
 
-## 网站有什么
+## 先在本机看页面
 
-| 页面 | 入口 |
-| --- | --- |
-| 首页与可交互的工作台 | `/`、`/#products` |
-| Molis Work Desktop、Molis Work CLI | `/work`、`/cli` |
-| Molis Link、Drop Agent | `/molis-link`、`/drop-agent` |
-| 企业、定价 | `/enterprise`、`/pricing` |
-| 更新日志、产品文档 | `/changelog`、`/docs` |
-| Work Harness 评测 | `/work-harness` |
-| 关于（含文章、沿途） | `/about`，文章在 `/about#essays`，沿途在 `/about#along`；文章正文如 `/essays/hidden-work` |
-| 联系、登录、账号、隐私说明 | `/contact`、`/login`、`/account`、`/privacy` |
-
-产品次序取自 `content/site/catalog.ts`，站内地址集中在 `app/_site/routes.ts`。旧版 `/tool` 仍可访问，`/life`、`/story`、`/world` 都回到首页工作台 `/#products`。旧团队地址 `/team` 跳到 `/about`，`/essays`、`/along-the-way` 跳到「关于」里对应的一屏。社区与方法目录已下线，`/community`、`/wiki` 及其下的旧地址都到 `/about#along`。
-
-- 本站通过中央 Auth v1 注册和登录。登录后的 `/account` 可管理个人资料、登录方式和租户成员，有相应权限的用户可进入平台管理。管理订阅和席位时，从账号页进入中央账号中心。
-- 邮件、短信、Google 和 GitHub 的可用方式取决于该环境的 Auth 配置。登录页读取 Auth 返回的可用方式，隔离测试使用模拟服务。旧 Better Auth 登录入口已关闭，旧账号与业务数据的处理见[切换记录](docs/ACCOUNT-CUTOVER.md)。
-- 联系表单通过 `/api/join` 写入团队私密收件箱。仓库也保留了留言接口 `/api/notes`。
-- `/demos/**` 保留历轮比稿的评审页。正式官网使用自己的页面和组件。
-
-## 在哪里能看到
-
-- 看页面外观可打开[公开静态预览](https://molis-ai-preview.molis-club.workers.dev)。静态快照只展示页面，登录、注册与联系表单的请求由预览脚本拦截。页面指示搜索引擎跳过收录。
-- 完整站点的 Cloudflare 测试、生产目标分别配置为 `https://test.molis.ai` 和 `https://molis.ai`。域名、Auth 与 D1 的对应关系见[登录与环境配置](docs/AUTH-SETUP.md)。
-- 私有 Sites 项目沿用 `.openai/hosting.json` 的项目和数据库绑定，访问受权限保护。
-
-## 本地运行
-
-项目声明 Node.js 22.13+，CI 使用 24.22.1。在仓库根目录安装依赖。
+在独立工作树里使用 Node.js 22.13 及以上版本，建议与 [CI](.github/workflows/development-checks.yml) 一样使用 Node.js 24。以下命令不需要配置账号或数据库。
 
 ```sh
 npm ci
+npm run build
+./node_modules/.bin/vinext start -H 127.0.0.1 -p 3600
 ```
 
-按[登录与环境配置](docs/AUTH-SETUP.md)准备 `secrets/dev.properties` 和本地 D1，启动本机中央 Auth（`http://127.0.0.1:8787`），确认已登记 Club 开发客户端，再启动官网。
+打开 [本机预览](http://127.0.0.1:3600/)。并排评审时，每个版本使用独立工作树和空闲端口。这个方式适合看页面和交互，登录、表单写入需要完整环境。
+
+## 选对环境
+
+| 要做的事 | 运行方式 | 数据与边界 |
+| --- | --- | --- |
+| 导出静态包 | `npm run build:site-preview` | 写入 `outputs/site-preview/`。只读评审，账号入口指向登录提示，表单不提交 |
+| 本机联调 | `npm start -- --env dev` | 本机 3000 端口，本地 D1 和本机 8787 端口的中央 Auth |
+| 本机连接测试环境 | `npm start -- --env test` | 地址仍在本机 3000 端口，连接测试 Auth，写入远程测试 D1 |
+| 验收测试站 | [test.molis.ai](https://test.molis.ai) | 已部署的测试 Worker 和测试数据 |
+| 查看生产站 | [molis.ai](https://molis.ai) | 真实账号和业务数据，不用来跑写入测试 |
+
+完整环境需要先按[登录配置](docs/AUTH-SETUP.md)准备对应的密钥、数据库和已登记的 Auth 客户端。`config/<env>.properties` 保存配置，`secrets/<env>.properties` 只留本机。保留 `.wrangler/state`。
+
+[公开静态预览](https://molis-ai-preview.molis-club.workers.dev) 展示上一次上传的包。导出、启动本地服务和 CI 检查都不会更新这个地址。私有 Sites 沿用[既有绑定](.openai/hosting.json)。各环境的目标见[部署登记](config/platform-targets.json)。
+
+## 代码从哪里看
+
+这里记录改版分支现有实现。评审中的首页、产品排序、文案和视觉方案仍可调整。
+
+| 要查的内容 | 入口 |
+| --- | --- |
+| 页面与公共组件 | [app/(site)/](app/%28site%29/)、[app/_site/](app/_site/)。顶层布局与全局样式也会影响 [评审页](app/demos/) |
+| 导航、正文与手册 | [产品目录](content/site/catalog.ts)、[菜单](content/site/nav.ts)、[官网文案](content/site/)、[手册维护](content/site/handbooks/README.md) |
+| 站内链接与兼容地址 | [routes.ts](app/_site/routes.ts)、[next.config.ts](next.config.ts)、[旧地址与共用代码](docs/legacy-routes.md) |
+| 登录、联系与留言 | [app/api/](app/api/)、[lib/](lib/)。登录能力由中央 Auth 返回，联系表单走 `/api/join`，留言走 `/api/notes` |
+| 数据结构与迁移 | [db/schema.ts](db/schema.ts)、[drizzle/](drizzle/) |
+| 官网素材与下载 | [public/site/](public/site/)、[字体](public/fonts/)、[下载文件](public/downloads/)、[图片清单](app/_site/media.json) |
+| 工具和验证 | [scripts/](scripts/)、[tests/](tests/)、[npm 命令](package.json)、[开发检查](.github/workflows/development-checks.yml) |
+
+当前菜单有五个产品入口。Work Desktop 在 `/work`，Work CLI 在 `/cli`，Molis Link 在 `/molis-link`，Drop Agent 在 `/drop-agent`，Molis Tool 在 `/tool`。前四个已有[手册](content/site/handbooks/)。产品介绍原句查[工作室底稿](docs/studio-intro.md)，底稿和菜单的覆盖范围有差异，不能按菜单推断产品发布状态。
+
+企业与定价在 `/enterprise`、`/pricing`。其他入口包括 `/docs`、`/changelog`、`/work-harness`、`/about`、`/contact`、`/login`、`/account`、`/privacy`。文章列表和沿途在 `/about#essays`、`/about#along`，正文保留 `/essays/<slug>`。旧地址以重定向配置为准，例如 `/team` 到 `/about`，`/life`、`/story`、`/world` 到 `/#products`。
+
+## 开发流程
+
+`main` 保存已合入的版本。开始前先查看当前分支、未提交改动和已有工作树。常规开发从更新后的 `origin/main` 建短分支，下面以 `site/home-copy` 为例。
 
 ```sh
-npm start -- --env dev
+git status --short --branch
+git worktree list
+git fetch origin main
+git worktree add --no-track -b site/home-copy .claude/worktrees/home-copy origin/main
+cd .claude/worktrees/home-copy
 ```
 
-打开 `http://127.0.0.1:3000`。联调测试环境时，准备 `secrets/test.properties` 并运行 `npm start -- --env test`。网站使用同一本机端口，连接测试 Auth 和远程测试 D1。两种模式启动时都会检查数据库和 Auth 客户端登记。
+明确参与改版时，从指定的集成分支开独立副本，PR 也指向该分支。当前改版集成在 `site/redesign-2026-12`，与 `main` 分开。主目录留给主线，个人端口配置放在忽略的 `.claude/launch.json`。不要把其他工作树的 `.vinext/` 复制过来，字体缓存含绝对路径。
+
+### 回收旧工作树前
+
+1. 用 `git worktree list --porcelain` 核对实际路径、分支和提交。到目标副本运行 `git status --short -uall` 和 `git ls-files --others --ignored --exclude-standard --directory`。另查本地 D1、配置、预览服务、嵌套工作树和依赖软链接。工作树干净也可能保存着本机数据。
+2. 在该副本运行 `git branch -a --contains HEAD`。分离 HEAD 没有其他引用时，先保留原副本和完整提交号。未提交的改动需要单独保存，提交号无法恢复它们。
+3. 用 `git branch -a --merged origin/main` 找已进入主线的分支。集成分支单独核对。压缩合并需要对照 PR 的最终提交、合并结果和实际文件差异。只在历史里看到同名 PR 不足以证明工作已合入。
+4. 把本地分支、远端分支、工作树、构建产物分开列出。说明恢复方法，获准后重新确认状态。共享依赖和本地数据不随构建缓存一起清理。
 
 ## 检查
 
-```bash
-npm run check   # 类型检查
+```sh
+npm run check
 npm run lint
 npm test
 npm run build
-node scripts/test-account-routes.mjs # 临时 Worker/D1，验证构建产物旧入口关闭
 ```
 
-在隔离的本地服务启动后，可另开终端运行 HTTP 检查。三个脚本用 GET 读取页面、下载文件、重定向和旧账号入口的响应。将站点检查和账号检查都指向同一台本地服务。
+如果需要导出预览，将最后的构建换成下面两条。导出会检查静态页面链接、POST 表单和资源。第二条用本地静态 Worker 实际读取预览页面、字体、动态图片与示例下载。
+
+```sh
+npm run build:site-preview
+node scripts/test-site-preview.mjs
+```
+
+完整站点的 HTTP 检查需要独立启动的本地服务。把两套检查指向同一个地址。
 
 ```sh
 TEST_ORIGIN=http://127.0.0.1:3000 MOLIS_CLUB_TEST_ORIGIN=http://127.0.0.1:3000 npm run test:http
 ```
 
-GitHub Actions 会在运行器上启动构建好的测试版 Worker，运行同一套 HTTP 检查。中央账号的跨仓联调步骤见[切换与联合验收](docs/ACCOUNT-CUTOVER.md)和[开发检查工作流](.github/workflows/development-checks.yml)。
-
-## 日常维护
-
-- 改了页面后运行 `npm run dates`，更新页尾的「本页最近修改」。
-- 换配图时，把原图放进对应图库，在 `scripts/site-media.mjs` 里登记来源和选图人。运行 `npm run media` 生成 `public/site/` 的 WebP 和 `app/_site/media.json`。
-- 分享静态预览时，运行 `npm run build:site-preview` 导出到 `outputs/site-preview/`。按[静态预览配置](deploy/site-preview/wrangler.jsonc)在 `deploy/site-preview/` 中执行上传命令，显式传入 `--config wrangler.jsonc` 并先做 `--dry-run`。不要在仓库根目录直接运行 `wrangler deploy` 或任何 `wrangler pages` 命令。
-- 预检带账号和数据库的测试 Worker 时，按[环境配置](docs/AUTH-SETUP.md)准备测试密钥，在仓库根目录运行 `npm run deploy -- --env test --dry-run`。该命令构建并核对测试目标，不发布。
-
-## 开发流程
-
-GitHub 上的 `main` 保存已合入的官网版本。每项工作使用一个短分支。例如，修改首页文案时，在仓库根目录更新远端引用，再从 `origin/main` 创建独立工作树。
+需要按 CI 检查测试 Worker 时，先配置测试密钥。下列命令只做构建预演和本地验证。账号联合检查另需[锁定版本的 Auth 测试环境](docs/ACCOUNT-CUTOVER.md)。
 
 ```sh
-git fetch origin main
-git worktree add --no-track -b site/home-copy .claude/worktrees/home-copy origin/main
+node --test scripts/environment-properties.test.mjs
+npm run deploy -- --env test --dry-run
+node scripts/test-built-site-http.mjs
 ```
 
-- `main` 所在的目录用于查看主线、合并和推送。功能开发在独立工作树进行，验收后合回 `main`。
-- 推送、删除分支或副本、关闭 PR 前先与负责人确认。
-- 本机预览端口配置 `.claude/launch.json` 不进 Git。
+## 页面维护
 
-## 代码结构
-
-| 目录                            | 放什么                                                      |
-| ------------------------------- | ----------------------------------------------------------- |
-| `app/(site)/`                   | 正式官网的各页                                              |
-| `app/_site/`                    | 官网公共模块：顶栏页尾、动效、展厅部件、联系表单、图片清单  |
-| `app/api/`                      | 账号、联系表单、留言等接口                                  |
-| `app/demos/`                    | 历轮比稿的评审页（不改）                                    |
-| `content/site/`                 | 官网文案；产品事实以 `docs/studio-intro.md` 为准            |
-| `content/`                      | 方法目录、艺术家 Skill、文章正文，以及官网和评审页共用的产品数据 |
-| `lib/`、`db/`、`drizzle/`       | 认证与写入规则、数据结构与迁移                              |
-| `public/site/`                  | 官网展示用的多尺寸图片、视频、封面和品牌标志 |
-| `public/images/`、`public/r8-*` | 摄影、插画、品牌原图与调色候选。部分文件是 `npm run media` 的输入 |
-| `public/downloads/artists/`     | 艺术家 Skill 分发包                                         |
-| `config/`、`secrets.example/`   | 环境与部署目标配置、各环境的密钥模板 |
-| `scripts/`                      | 启动与部署、账号联调、配图压缩、页面日期和预览导出 |
-| `deploy/site-preview/`          | 公开预览的上传配置                                          |
-| `tests/`                        | 单元测试与本地 HTTP 检查                                    |
-
-## 文档
-
-- [项目事实与约定](AGENTS.md) · [产品范围](PRODUCT.md) · [视觉系统](DESIGN.md)
-- [新站规格](specs/site-rebuild/spec.md) · [Work 产品页规格](specs/work-product-page/spec.md) · [官网优化清单](docs/site-optimization-2026-10-16.md)
-- [官网优化接手 prompt](docs/site-optimization-handoff-prompt-2026-10-18.md) · [样张与验收记录](docs/site-style-studies-2026-10-16.md)（仓库交付与仅本地样张范围见主清单）
-- [工作室介绍（文案事实来源）](docs/studio-intro.md) · [官网媒体清单](app/_site/media.json) · [图库主题与生成简报（2026-10-16）](docs/IMAGE-LIBRARY-BRIEF.md) · [图库原图与雾感版](docs/r8-materials-assets.md)
-- [当前登录与部署配置](docs/AUTH-SETUP.md) · [艺术家 Skill 来源](docs/ARTIST-SKILL-SOURCES.md)
-- [官网部署与静态预览](docs/DEPLOYMENT.md) · [Cloudflare 测试与生产发布](docs/CLOUDFLARE-DEPLOYMENT.md) · [2026 年 11 月隔离模拟预览记录](docs/MOCK-PREVIEW.md)。当前可执行命令见 [package.json](package.json)。
-
-历轮比稿可在 `app/demos/` 回看，Work 的部分设计样张保存在 `specs/work-scenarios/`。已移出工作区的旧版可从 Git 历史查找。
+- 改了页面后用 `npm run dates` 更新页尾日期，核对差异只涉及本次修改的页面。
+- 换图时在 [site-media.mjs](scripts/site-media.mjs) 登记原图和来源，运行 `npm run media`。`public/images/` 与 `public/r8-*/` 中有生成脚本的输入。视频工具见 [encode-video.swift](scripts/encode-video.swift)。
+- 改动在浏览器里按需拼接的资源路径时，一起核对[导出规则](scripts/site-preview.mjs)和[静态包检查](scripts/test-site-preview.mjs)。
+- 静态包与完整 Worker 的部署入口分开。按[部署说明](docs/DEPLOYMENT.md)核对目标和权限，静态预演在 `deploy/site-preview/` 中显式指定配置。不要在仓库根目录直接运行 `wrangler deploy` 或 `wrangler pages`。

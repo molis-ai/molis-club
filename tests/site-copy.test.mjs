@@ -22,7 +22,7 @@ const media = JSON.parse(
   readFileSync(new URL('../app/_site/media.json', import.meta.url), 'utf8'),
 );
 
-void test('「关于」四间展厅：每件照片都有署名和压缩图，展厅名就是顶栏里的名字', () => {
+void test('旧版展厅资料保留四个展厅名称、照片署名、替代文字与压缩图', () => {
   for (const [key, piece] of Object.entries(pieces)) {
     if (piece.medium === 'photo' || piece.medium === 'ai') {
       assert.ok(media[key], `展品 ${key} 在 media.json 里没有压缩图`);
