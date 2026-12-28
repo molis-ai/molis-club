@@ -26,7 +26,7 @@ async function visit(path, { setup, ...options } = {}) {
   page.on('pageerror', (error) => page.problems.push(error.message));
   page.shots = [];
   page.on('request', (request) => {
-    if (/\/site\/(handbooks|about-window|tool\/menu)/.test(request.url()))
+    if (/\/site\/(handbooks|about-window|[^/]+\/menu)/.test(request.url()))
       page.shots.push(request.url());
   });
   await setup?.(page);
@@ -239,7 +239,7 @@ const parts = {
     // 当前页的截图先亮着
     assert.match(
       await page.locator('.m-nav-shot img[data-on]').getAttribute('src'),
-      /cli-/,
+      /\/cli\//,
     );
     await page.keyboard.press('ArrowDown');
     assert.equal(await focused(page), 'Molis Work Desktop');
@@ -248,7 +248,7 @@ const parts = {
     assert.equal(await focused(page), 'Molis Link');
     assert.match(
       await page.locator('.m-nav-shot img[data-on]').getAttribute('src'),
-      /link-/,
+      /\/link\//,
     );
     await page.keyboard.press('End');
     assert.equal(await focused(page), 'Molis Tool');
