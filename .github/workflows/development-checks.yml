@@ -3,9 +3,9 @@ name: Development checks
 # Validation only. Cloudflare non-production branch builds are disabled.
 on:
   push:
-    branches: [main, "codex/**"]
+    branches: [main, "codex/**", site/redesign-2026-12]
   pull_request:
-    branches: [main]
+    branches: [main, site/redesign-2026-12]
   workflow_dispatch:
 
 permissions:
@@ -34,6 +34,10 @@ jobs:
         run: npm ci
       - name: Check types, lint and run isolated tests
         run: npm run check && npm run lint && npm test
+      - name: Export the static preview and check forms, links, fonts and downloads
+        run: |
+          npm run build:site-preview
+          node scripts/test-site-preview.mjs
       - name: Validate environment selection and build a test Worker without publishing
         run: |
           umask 077
@@ -42,7 +46,7 @@ jobs:
           node -e 'console.log("MOLIS_CLUB_ACCOUNT_KEY=" + require("node:crypto").randomBytes(32).toString("base64url"))' > secrets/test.properties
           node --test scripts/environment-properties.test.mjs
           npm run deploy -- --env test --dry-run
-      - name: Run site, community and retired account HTTP checks against the built Worker
+      - name: Check site pages, redirects and retired account routes on the built Worker
         timeout-minutes: 5
         run: node scripts/test-built-site-http.mjs
       - name: Read immutable Auth source

@@ -395,8 +395,12 @@ const parts = {
   },
 
   async footer() {
-    const page = await visit('/pricing');
+    const page = await visit('/pricing', { reducedMotion: 'no-preference' });
     const mark = page.locator('.m-footer-mark');
+    // 先让观察器记录字标在屏外。首次观察时已在屏内，页尾会按设计直接显示。
+    await page.locator('.m-footer-mark[data-rise="wait"]').waitFor({
+      state: 'attached',
+    });
     await page.evaluate(() => scrollTo({ top: 1e6, behavior: 'instant' }));
     await page.waitForFunction(() => {
       const node = document.querySelector('.m-footer-mark');

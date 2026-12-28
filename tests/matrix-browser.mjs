@@ -79,7 +79,8 @@ async function link(page) {
   await says('远控 · 1080p');
 
   await go('镇上', 1);
-  await button(walk, '下载到本机').click();
+  // motion.ts 在拖动结束后拦截 60ms 内的误触。模拟下一次独立的按下和松开。
+  await button(walk, '下载到本机').click({ delay: 90 });
   await button(walk, '已下载').waitFor();
   await button(walk, '镇上').press('ArrowRight');
   await button(walk, '1. 宁可大一点，保住清楚').click();
