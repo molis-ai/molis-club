@@ -1,5 +1,7 @@
 # Work 页整体视觉升级：参考分析与三个全站方向
 
+> **历史记录**　以下方向、设计文件和本机地址属于当时的比稿。预览当前版本请按[仓库说明](../../README.md#先在本机看页面)启动。
+
 状态：负责人 2026-10-31 选定 A 台面，图片语言按第 0 节改；DESIGN.md 改动待批，新图待挑。分支 `claude/work-redesign-ca39b6`。
 样稿：本副本的预览 `http://localhost:5285/work-lab/a`、`/b`、`/c`（加 `?only=hero|cases|why|home` 看单屏），只做比较，不进 Git；1440×900 截图在 `outputs/work-redesign/samples/`（`overview.jpg` 是四屏 × 三个方向的总览，`row-*.jpg` 是同一屏三个方向并排）。参考稿截帧在 `outputs/work-redesign/refs/`，现状截图在 `outputs/work-redesign/current/` 与 `outputs/work-redesign/site/`。
 
