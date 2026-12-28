@@ -1,55 +1,62 @@
 import { pageMetadata } from '../../../lib/site';
-import { products } from '../../../content/site/products';
-import { workEnd, workHero, workWhy } from '../../../content/site/work';
+import { WORK_GITHUB, products } from '../../../content/site/products';
+import { workHero } from '../../../content/site/work';
 import { contactHref, productHref } from '../../_site/routes';
 import { Btn, Phrases } from '../../_site/ui';
-import { Studio } from './studio';
-import { WorkLicense } from './license';
-import './desktop.css';
-
-const name = 'Molis Work Desktop';
-const intro = '人和 AI 共用的沉浸式工作空间。';
-const apply = contactHref('work');
+import '../../_site/matrix/title.css';
+import { AideAct } from './aide';
+import { ChangeAct } from './change';
+import { DeskAct } from './desk';
+import { GrownAct } from './grown';
+import { HandoffAct } from './handoff';
+import { OriginAct } from './origin';
+import { Plate } from './plate';
+import { Weekend } from './weekend';
+import './work.css';
 
 export const metadata = pageMetadata(
-  name,
-  intro + products.work.what,
+  workHero.name,
+  workHero.what + products.work.what,
   productHref.work,
 );
 
-export default async function WorkPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ demo?: string }>;
-}) {
-  const { demo } = await searchParams;
-  const example = demo === 'forecast' ? 'forecast' : 'feedback';
+// Molis Work Desktop 产品页。版式和 CLI、Molis Link、Drop Agent 三页一致：
+// 两行标题、一幅画框、框下一行切换；故事是同一片海岸的「夏日放映季」，讲放映之前的那个周末。
+// 开屏（周五到周一）→ 破题 → 接得上 → 留得住 → 说一句就有 → 敢交托 → 个人助理 → 收尾。
+// 不劫持滚动；没有脚本时各屏显示落定的一帧，文字全在。
+export default function WorkPage() {
   return (
-    <div className="m-desktop">
-      <header className="m-d-intro">
-        <div>
-          <h1 lang="en">{name}</h1>
-          <p>{intro}</p>
-        </div>
-        <Btn href={apply}>{workHero.go}</Btn>
-      </header>
-      <Studio key={example} example={example} />
-      <section className="m-d-end">
-        <h2>
-          <Phrases text={workEnd.belief} />
-        </h2>
-        <p>
-          用过的资料，做出的工具，定下的规则。
-          <br />
-          下一次工作，从这里接着做。
-        </p>
-        <Btn href={apply}>{workHero.go}</Btn>
-        <div className="m-d-release">
-          <p>Molis Work Desktop 开发中，插件创作处于预览阶段。</p>
-          <p>{workWhy.own}</p>
-          <WorkLicense />
-        </div>
-      </section>
-    </div>
+    <article className="wo">
+      <div className="wo-open m-wrap">
+        <header className="mx-title">
+          <div>
+            <h1>
+              <span lang="en">{workHero.name}</span>{' '}
+              <span>
+                <Phrases text={workHero.title} />
+              </span>
+            </h1>
+            <p>
+              {workHero.what}
+              {workHero.stage}，窗口为示意。
+            </p>
+          </div>
+          <span className="mx-actions">
+            <Btn href={contactHref('work')}>{workHero.go}</Btn>
+            <Btn href={WORK_GITHUB} external line>
+              查看源码
+            </Btn>
+          </span>
+        </header>
+        <Weekend />
+      </div>
+      <DeskAct />
+      <ChangeAct />
+      <OriginAct />
+      <GrownAct />
+      <HandoffAct />
+      <AideAct />
+      <Plate />
+    </article>
   );
 }

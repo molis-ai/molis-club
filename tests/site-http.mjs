@@ -223,26 +223,33 @@ assert.match(home, new RegExp(`rel="canonical" href="${canonicalOrigin}/?"`));
 
 // 产品页：阶段、诚实标注；没有伪装可用的下载入口
 const work = await html('/work');
-assert.match(work, /界面示意/);
-assert.equal(
-  count(work, /class="m-work-window/g),
-  1,
-  'Desktop: a single fixed window',
+assert(
+  count(work, /<figure class="m-ws-win/g) >= 4,
+  'Desktop: hero and the acts draw the same workbench shell',
 );
+const workText = mainOf(work).replace(/<[^>]+>/g, '');
 for (const text of [
+  '工作，不止于 AI 对话',
   '人和 AI 共用的沉浸式工作空间',
-  '工作简报',
-  '286 条反馈',
-  '反馈地图',
-  '专注',
-  '积累',
-  '托付',
+  '预算批下来了，只有 56 万',
+  '有了这么多 AI，为什么还是这么忙',
+  '改一个数，八处跟着改',
+  '团队协作 · 开发中',
+  '中途进来的人，往下问一句就懂',
+  '缺一个工具，说一句就有',
+  '插件创作 · 预览',
+  '同一个安装包，半年后是四张不同的桌子',
+  '交出去，就不用老回头看',
+  '你只顾得上一件事',
+  '跨项目记忆 · 开发中',
+  '只有这一件等你',
+  '项目主页',
+  '页面里的窗口都是示意',
 ])
-  assert(work.includes(text), `Desktop scenario: ${text}`);
-const forecast = await html('/work?demo=forecast');
-assert.match(mainOf(forecast), /月底能收回 100 万吗/);
-assert.match(mainOf(forecast), /回款推演器/);
-assert.equal(count(forecast, /class="m-work-window/g), 1);
+  assert(workText.includes(text), `Desktop scenario: ${text}`);
+assert(work.includes('placeholder="发消息，@ 引用，/ 命令"'), 'work: real composer');
+for (const id of ['wo-desk', 'wo-change', 'wo-origin', 'wo-grown', 'wo-handoff', 'wo-aide'])
+  assert(work.includes(`id="${id}"`), `work: act #${id}`);
 for (const [path, name] of Object.entries(productPages)) {
   const main = mainOf(await html(path));
   assert(
@@ -250,7 +257,7 @@ for (const [path, name] of Object.entries(productPages)) {
     `${name}: product name and demo label`,
   );
 }
-assert.match(mainOf(work).replace(/<[^>]+>/g, ''), /判断归人，执行可以托付/);
+assert.match(workText, /判断归人，\s*执行可以托付/);
 assert.match(work, /开发中/);
 assert.match(work, /对外分发或对外商业使用，须事先取得书面授权。/);
 assert(

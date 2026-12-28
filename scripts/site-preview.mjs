@@ -103,5 +103,14 @@ export function previewAssets(texts) {
     'converted.md',
   ])
     used.add(`/site/drop-agent/${file}`);
+  for (const material of [
+    'board',
+    'felt',
+    'linen',
+    'oak',
+    'steel',
+    'terrazzo',
+  ])
+    used.add(`/site/work/cases/popup-${material}.webp`);
   return used;
 }

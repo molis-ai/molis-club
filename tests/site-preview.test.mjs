@@ -94,6 +94,8 @@ void test('资源扫描覆盖字体、延迟图片和示例文件，拒绝越界
     '/site/link/coast/scroll-small.webp',
     '/site/drop-agent/converted.md',
     '/site/drop-agent/extracted.json',
+    '/site/work/cases/popup-oak.webp',
+    '/site/work/cases/popup-terrazzo.webp',
     '/downloads/sample.md',
   ])
     assert.ok(used.has(path), path);

@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Glyph, WorkbenchSideGlyph, type GlyphName } from '../../brand-icons';
 import {
-  shellProject,
   shellWords as W,
   sideTools,
   type ShellWorld,
@@ -162,7 +161,7 @@ export function Workbench({
   children,
   label,
   prompt,
-  world: P = shellProject,
+  world: P,
   className = '',
 }: {
   tabs: readonly WorkbenchTab[];
@@ -175,7 +174,7 @@ export function Workbench({
   /** 输入条里已经写着的一句话 */
   prompt?: string;
   /** 窗口里的示例内容；不给就是「秋季礼盒上市」 */
-  world?: ShellWorld;
+  world: ShellWorld;
   className?: string;
 }) {
   const root = useRef<HTMLElement>(null);

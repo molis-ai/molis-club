@@ -1,9 +1,7 @@
 // 工作台外壳的文字与示例内容（/work 各章共用的窗口）。
 // 控件的叫法、位置和状态取自真实产品 molis-ai/molis-work 的 main（a59944258a，2026-12-25）：
 // apps/workbench/src/immersive-shell.ts、assistant-dock.ts、work-line-parts.ts、side-panel.ts 与 resources/locales/zh.json。
-// 示例内容沿用「秋季礼盒上市」这一个故事，全部是示例数据。
-import { story } from './home-work.ts';
-
+// 每个故事自己给一份 ShellWorld；几份共有的插件、设置和回话在 shellBase。
 /** 真实产品里的叫法，一字不改 */
 export const shellWords = {
   directory: '目录',
@@ -80,7 +78,7 @@ export interface ShellPlugin {
 export const shellPlugins: readonly ShellPlugin[] = [
   { id: 'docs', name: '文稿', icon: 'doc', hint: '写文档，可导出 Markdown / PDF', added: true },
   { id: 'sheet', name: '表格', icon: 'table', hint: '成本、报价和库存放在一处', added: true },
-  { id: 'cal', name: '日历', icon: 'cal', hint: '到开售的每一天', added: true },
+  { id: 'cal', name: '日历', icon: 'cal', hint: '这个项目里的每个日子', added: true },
   { id: 'todo', name: '待办', icon: 'check', hint: '要办的事，可以关联到目标', added: false },
   { id: 'feed', name: '信息流', icon: 'bell', hint: '订阅的来源，按时间读', added: false },
   { id: 'flow', name: '工作流', icon: 'route', hint: '一步一句话，点一次自己往下走', added: false },
@@ -105,49 +103,13 @@ export interface ShellWorld {
   readonly reply: string;
 }
 
-export const shellProject: ShellWorld = {
-  name: story.project,
+export const shellBase: Pick<ShellWorld, 'plugins' | 'settings' | 'reply'> = {
   plugins: shellPlugins,
-  calendar: [
-    [story.today, '今天'],
-    ['10/20 周二', '首批备货到仓'],
-    [story.launch, '开售'],
-  ],
-  others: ['春季快闪店'],
-  docs: [
-    { name: '详情页 · 第三屏', note: '昨天 18:40 · 写到一半' },
-    { name: '礼盒文案 · 三种风味', note: '文案 Agent · 周五' },
-    { name: '给陶坊的补货询价', note: '等你看过再发' },
-  ],
-  sheet: [
-    ['挂耳 · 日晒', '¥16.0', '60 g'],
-    ['挂耳 · 水洗', '¥15.0', '60 g'],
-    ['咖啡豆 200 g', '¥38.0', '215 g'],
-    ['陶杯', '¥22.0', '380 g'],
-  ],
-  materials: [
-    { group: '报价单', items: ['报价单_滤杯厂.pdf', '报价单_陶坊.pdf', '报价单_印厂.pdf'] },
-    { group: '表格', items: ['烘焙成本表.xlsx', '快递协议价.xlsx'] },
-  ],
-  shelf: ['礼盒主视觉 v3.png', '老客预约名单.csv'],
-  memory: ['毛利线定在 35%，低于它先来问你', '对外的邮件一律等你看过再发', '开售日 ' + story.launch + ' 不动'],
   settings: [
     ['外观', 'Pure Studio · 浅色'],
     ['模型', '用你自己配置的模型服务'],
     ['工作权限', '改动前确认'],
     ['数据', '保存在本机'],
   ],
-  talk: [
-    { who: '周远', text: '印厂来消息，烫金版要多等五天。' },
-    { who: '林夏', text: '那就赶不上 24 号开售了。' },
-  ],
-  members: ['我', '林夏', '周远', '苏禾', '陈默'],
-  /** 状态圆点开的清单 */
-  matters: {
-    turn: ['定价：建议 ¥128，等你拿主意', '给陶坊的补货询价，等你看过再发'],
-    now: ['详情页配图 · 设计 Agent', '预售页 · 文案 Agent'],
-    done: ['成本表：7 份报价单已汇总'],
-  },
-  mentions: ['@林夏', '@数据 Agent', '@烘焙成本表.xlsx'],
   reply: '收到。这里是界面示意：在真实的工作台里，我会接着这件事往下办，办到要你定的地方再停下来问你。',
 };
