@@ -1,6 +1,8 @@
 // 新站的 HTTP 检查（本地服务运行时：npm run test:http）。
-// 覆盖 specs/site-rebuild/spec.md 第 3 节的全部页面、旧地址重定向、私有收录边界、诚实标注与 404。
+// 覆盖正式站、旧地址重定向、评审页下载、私有收录边界、诚实标注与 404。
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { artistSkills } from '../content/artists.ts';
 
 const origin = process.env.TEST_ORIGIN || 'http://localhost:3000';
 const canonicalOrigin = 'https://molis-club.yijunw0212.chatgpt.site';
@@ -143,6 +145,11 @@ for (const path of pages) {
     `${path}: no exhibit plate, plan, wall or next room`,
   );
   // 保留旧路由重定向，正文不再链到退役地址
+  assert.doesNotMatch(
+    markup,
+    /<(?:a|form)\b[^>]*\s(?:href|action)="\/(?:wiki|community|life|story|world)(?=[/?#"])/i,
+    `${path}: link or form targets a retired page`,
+  );
   for (const href of ['/life', '/story', '/world'])
     assert(!page.includes(`href="${href}"`), `${path}: no link to ${href}`);
   // 页尾：本页最近修改
@@ -209,7 +216,7 @@ assert.match(
   /<a\b(?=[^>]*href="\/about#essays")(?=[^>]*aria-label="想法")[^>]*>/,
 );
 assert(!closing.includes('href="/community"'), 'home: no community card');
-assert(!home.includes('home-painting'), 'painting moved to community');
+assert(!home.includes('home-painting'), 'home: no legacy painting entry');
 assert.match(home, /技术，回到人的尺度。/);
 assert(!home.includes('安装 Molis Work 开源版'), 'no install promise on home');
 assert.match(home, new RegExp(`rel="canonical" href="${canonicalOrigin}/?"`));
@@ -417,6 +424,19 @@ for (const [from, to] of [
 }
 
 // 评审页还在原处，不受新站影响
+assert.match(await html('/demos/community'), /id="methods"/);
+assert.match(await html('/demos/community/methods/stagger'), /错落入场/);
+assert.ok(artistSkills.length > 0, '缺少评审页的艺术家资料');
+for (const { slug } of artistSkills) {
+  const detail = await html(`/demos/community/methods/artists/${slug}`);
+  const href = `/downloads/artists/${slug}.zip`;
+  assert(detail.includes(`href="${href}"`), `评审页缺少下载链接 ${href}`);
+  const response = await fetch(origin + href, { redirect: 'manual' });
+  assert.equal(response.status, 200, href);
+  const expected = await readFile(new URL(`../public${href}`, import.meta.url));
+  assert.ok(expected.length > 0, href);
+  assert(Buffer.from(await response.arrayBuffer()).equals(expected), href);
+}
 assert.equal((await fetch(`${origin}/demos/brand/r8/seaside`)).status, 200);
 const seventhReview = await html('/demos/brand/r7');
 const previousReview = seventhReview.match(
