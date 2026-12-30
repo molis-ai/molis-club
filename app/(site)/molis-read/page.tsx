@@ -3,11 +3,11 @@ import { readMeta } from '../../../content/site/molis-read';
 import { MOLIS_READ, contactHref } from '../../_site/routes';
 import { Btn, Phrases } from '../../_site/ui';
 import '../../_site/matrix/title.css';
+import { AssistantAct } from './assistant-act';
 import { CanvasAct } from './canvas-act';
 import { HeroStage } from './hero-stage';
-import { PathAct } from './path-act';
-import { QuietAct } from './quiet-act';
 import { ReadPlate } from './plate';
+import { ShelfAct } from './shelf-act';
 import './read.css';
 
 export const metadata = pageMetadata(
@@ -16,9 +16,9 @@ export const metadata = pageMetadata(
   MOLIS_READ,
 );
 
-// Molis Read 产品页（/molis-read）。
-// 全页五屏、克制高增量：首屏原句延展与句旁短答（交互 1）→ 画布阅读路径（自动演示）
-// → 静默阅读与按需唤起 AI（自动演示）→ 学习路径与正文下练习（交互 2）→ 收尾与事实铭牌。
+// Molis Read 产品页（/molis-read · v2「花园与陶器」皮肤 + 山间红顶书房四时辰油画）。
+// 全页五屏、严格收敛为 2 处灵魂交互（首屏原句延展与四种读法；第四幕助理边界、记忆卡片与正文下练习）
+// 与 2 处自动演示（第二幕电影字幕式书架、第三幕无边框纸面画布）。
 // 不劫持滚动；无脚本或减少动态偏好下每屏停在完整可读状态。
 export default function MolisReadPage() {
   return (
@@ -40,9 +40,9 @@ export default function MolisReadPage() {
         </header>
         <HeroStage />
       </section>
+      <ShelfAct />
       <CanvasAct />
-      <QuietAct />
-      <PathAct />
+      <AssistantAct />
       <ReadPlate />
     </article>
   );

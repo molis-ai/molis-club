@@ -1,21 +1,42 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Pause, Play } from 'lucide-react';
+import {
+  ArrowRight,
+  BookOpen,
+  Check,
+  Feather,
+  History,
+  LayoutGrid,
+  Library,
+  Link2,
+  Map as MapIcon,
+  Maximize,
+  Minus,
+  PanelLeft,
+  Pause,
+  Play,
+  Plus,
+  RotateCcw,
+  Route,
+  Rows3,
+  X,
+} from 'lucide-react';
 import { canvasAct } from '../../../content/site/molis-read';
 import { ActHead } from '../../_site/matrix/title';
 import { useReducedMotion, useVisible } from '../../_site/motion';
+import { CornerBar, FloatingDock, StudioPainting, WindowDots } from './chrome';
 
 const BEAT_MS = 3800;
 
 /**
- * 第二幕（自动演示）：放大是一页完整的文章，缩小是自己走过的阅读路径。
- * 进视口自动柔和演完三拍（原句 → 展开画布 → 循线回溯），离开视口自动暂停；
- * 减少动态偏好与无脚本下直接停在完整清晰的第 3 拍。
+ * 第三幕（无边框纸面画布与学习路径 · 纯自动演示 3 拍，带暂停键）：
+ * 对照 preview.png + src_LearningHeader.tsx + src_Canvas.tsx：
+ * 普通节点直接写在 #f7f0e6 陶土纸面上，只有当前节点 .rd-leaf.is-current 浮起为 #fffaf3 卡片。
  */
 export function CanvasAct() {
   const frameRef = useRef<HTMLDivElement>(null);
-  const visible = useVisible(frameRef, 0.28);
+  const visible = useVisible(frameRef, 0.25);
   const reduced = useReducedMotion();
   const [paused, setPaused] = useState(false);
   const [beat, setBeat] = useState(2);
@@ -44,99 +65,194 @@ export function CanvasAct() {
         className="rd-frame rd-canvas-frame"
         data-phase={phase.id}
       >
-        <div className="rd-light rd-light-noon" aria-hidden="true" />
+        <StudioPainting name="dusk" />
         <figure
           className="rd-win rd-canvas-win"
-          aria-label="Molis Read 阅读画布演示：从《末班车开走之前》的「信息差」与「倒计时」原句连出延展卡片与二级分支"
+          aria-label="Molis Read 无边框纸面画布演示：从原书沿原句连出延展签页、概念辨析与当前学习节点"
         >
-          <div className="rd-titlebar rd-titlebar-quiet">
-            <span className="rd-dots" aria-hidden="true">
-              <i />
-              <i />
-              <i />
+          <div className="rd-titlebar">
+            <WindowDots />
+            <span className="rd-tb-icon" aria-hidden="true">
+              <PanelLeft size={14} strokeWidth={1.65} />
             </span>
-            <span className="rd-tb-canvas is-on">
-              <span>{canvasAct.root.title} · 画布</span>
+            <span className="rd-tb-home" aria-hidden="true">
+              <Library size={13} strokeWidth={1.65} />
+              <span>书架</span>
             </span>
-            <span className="rd-phase-pill" aria-live="off">
-              <i aria-hidden="true" />
-              <span>{phase.note}</span>
+            <span className="rd-tb-canvas is-active" aria-hidden="true">
+              <LayoutGrid size={12} strokeWidth={1.7} />
+              <span>末班车开走之前 · 画布</span>
             </span>
+            <span className="rd-tab" aria-hidden="true">
+              信息差
+              <X size={11} strokeWidth={1.8} />
+            </span>
+            <span className="rd-tab" aria-hidden="true">
+              倒计时
+              <X size={11} strokeWidth={1.8} />
+            </span>
+            <div className="rd-tb-tools rd-canvas-tools" aria-hidden="true">
+              <span className="rd-tool-text">
+                <MapIcon size={13} strokeWidth={1.65} />
+                <span>领域地图</span>
+              </span>
+              <span className="rd-tool-text">
+                <History size={13} strokeWidth={1.65} />
+                <span>记录</span>
+              </span>
+              <span className="rd-tool-text">
+                <Link2 size={13} strokeWidth={1.65} />
+                <span>关联</span>
+              </span>
+              <span className="rd-tool-text">
+                <Route size={13} strokeWidth={1.65} />
+                <span>学习路径</span>
+              </span>
+            </div>
+          </div>
+
+          <div className="rd-map-intro">
+            <div className="rd-map-head">
+              <h3 className="rd-map-title">
+                <span>{canvasAct.canvasName}</span>
+                <Feather size={14} strokeWidth={1.7} aria-hidden="true" />
+              </h3>
+              <p className="rd-map-sub">{canvasAct.canvasSub}</p>
+            </div>
+            <div className="rd-map-cue">
+              <span className="rd-strong-pill">{canvasAct.resumeBtn}</span>
+              <span className="rd-recall-cue">
+                <span>{canvasAct.recallCue}</span>
+                <ArrowRight size={12} strokeWidth={1.8} aria-hidden="true" />
+              </span>
+              <ol className="rd-stepline" aria-label="学习路径步骤">
+                {canvasAct.steps.map((step) => (
+                  <li
+                    key={step.no}
+                    data-done={'done' in step && step.done ? '' : undefined}
+                    data-active={
+                      'active' in step && step.active ? '' : undefined
+                    }
+                  >
+                    <span className="rd-step-mark" aria-hidden="true">
+                      {'done' in step && step.done ? (
+                        <Check size={9} strokeWidth={2.5} />
+                      ) : (
+                        step.no
+                      )}
+                    </span>
+                    <span>{step.name}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
           </div>
 
           <div className="rd-canvas-viewport">
             <div className="rd-canvas-plane">
               <svg
                 className="rd-canvas-edges"
-                viewBox="0 0 1000 440"
+                viewBox="0 0 980 300"
                 preserveAspectRatio="none"
                 aria-hidden="true"
               >
                 <path
-                  className="rd-edge rd-edge-gap"
-                  d="M 358 190 C 414 190, 424 132, 476 132"
+                  className="rd-edge rd-edge-top"
+                  d="M 278 134 C 324 134, 330 62, 372 62"
                   pathLength={1}
                 />
                 <path
-                  className="rd-edge rd-edge-twist"
-                  d="M 702 132 C 736 132, 744 132, 774 132"
+                  className="rd-edge rd-edge-top-2"
+                  d="M 634 62 C 668 62, 678 62, 706 62"
                   pathLength={1}
                 />
                 <path
-                  className="rd-edge rd-edge-countdown"
-                  d="M 358 268 C 414 268, 424 318, 476 318"
+                  className="rd-edge rd-edge-bot"
+                  d="M 278 156 C 324 156, 330 218, 372 218"
                   pathLength={1}
                 />
                 <path
-                  className="rd-edge rd-edge-order"
-                  d="M 702 318 C 736 318, 744 318, 774 318"
+                  className="rd-edge rd-edge-bot-2"
+                  d="M 634 218 C 668 218, 678 218, 706 218"
                   pathLength={1}
                 />
-                <circle className="rd-knot rd-knot-gap" cx="358" cy="190" r="3.5" />
-                <circle className="rd-knot rd-knot-gap" cx="476" cy="132" r="3" />
-                <circle className="rd-knot rd-knot-twist" cx="774" cy="132" r="3" />
-                <circle className="rd-knot rd-knot-cd" cx="358" cy="268" r="3.5" />
-                <circle className="rd-knot rd-knot-cd" cx="476" cy="318" r="3" />
-                <circle className="rd-knot rd-knot-cd" cx="774" cy="318" r="3" />
+                <circle className="rd-knot rd-knot-top" cx="278" cy="134" r="3" />
+                <circle className="rd-knot rd-knot-top" cx="372" cy="62" r="2.8" />
+                <circle className="rd-knot rd-knot-top" cx="706" cy="62" r="2.8" />
+                <circle className="rd-knot rd-knot-bot" cx="278" cy="156" r="3" />
+                <circle className="rd-knot rd-knot-bot" cx="372" cy="218" r="2.8" />
+                <circle className="rd-knot rd-knot-bot" cx="706" cy="218" r="2.8" />
               </svg>
 
-              <article className="rd-node rd-node-root">
-                <p className="rd-node-meta">{canvasAct.root.chapter}</p>
-                <h3>{canvasAct.root.title}</h3>
-                <p className="rd-node-prose">
-                  她奔向 3 号站台。我们却看见，车改停了 7 号。悬念藏在这点
-                  <mark className="rd-mark-gap">信息差</mark>里。
-                </p>
-                <p className="rd-node-prose">
-                  只剩三分钟。她停下来，弯腰系鞋带。车站很静，我们心里却响起了
-                  <mark className="rd-mark-cd">倒计时</mark>。
-                </p>
-              </article>
+              {/* 普通节点直接写在陶土纸面上，无边框盒子（对照 preview.png） */}
+              <div className="rd-leaf rd-leaf-root">
+                <span className="rd-eyebrow">{canvasAct.nodes.root.eyebrow}</span>
+                <h4 className="rd-leaf-title">{canvasAct.nodes.root.title}</h4>
+                <p className="rd-leaf-body">{canvasAct.nodes.root.excerpt}</p>
+              </div>
 
-              <article className="rd-node rd-node-branch rd-node-gap">
-                <p className="rd-node-meta">{canvasAct.nodes.gap.origin}</p>
-                <h4>{canvasAct.nodes.gap.title}</h4>
-                <p>{canvasAct.nodes.gap.excerpt}</p>
-              </article>
+              <div className="rd-leaf rd-leaf-gap">
+                <span className="rd-eyebrow">{canvasAct.nodes.gap.eyebrow}</span>
+                <h4 className="rd-leaf-title">{canvasAct.nodes.gap.title}</h4>
+                <p className="rd-leaf-body">{canvasAct.nodes.gap.excerpt}</p>
+              </div>
 
-              <article className="rd-node rd-node-branch rd-node-twist">
-                <p className="rd-node-meta">{canvasAct.nodes.twist.origin}</p>
-                <h4>{canvasAct.nodes.twist.title}</h4>
-                <p>{canvasAct.nodes.twist.excerpt}</p>
-              </article>
+              <div className="rd-leaf rd-leaf-twist">
+                <span className="rd-eyebrow">{canvasAct.nodes.twist.eyebrow}</span>
+                <h4 className="rd-leaf-title">{canvasAct.nodes.twist.title}</h4>
+                <p className="rd-leaf-body">{canvasAct.nodes.twist.excerpt}</p>
+              </div>
 
-              <article className="rd-node rd-node-branch rd-node-cd">
-                <p className="rd-node-meta">{canvasAct.nodes.countdown.origin}</p>
-                <h4>{canvasAct.nodes.countdown.title}</h4>
-                <p>{canvasAct.nodes.countdown.excerpt}</p>
-              </article>
+              {/* 唯一浮起的当前节点卡片（#fffaf3 + 柔阴影 + 展开阅读/试一试） */}
+              <div className="rd-leaf is-current rd-leaf-current">
+                <span className="rd-eyebrow is-accent">
+                  <i aria-hidden="true" />
+                  <span>{canvasAct.nodes.current.eyebrow}</span>
+                </span>
+                <h4 className="rd-leaf-title">{canvasAct.nodes.current.title}</h4>
+                <p className="rd-leaf-body">{canvasAct.nodes.current.excerpt}</p>
+                <div className="rd-leaf-foot" aria-hidden="true">
+                  <span>
+                    <BookOpen size={12} strokeWidth={1.7} />
+                    <span>展开阅读</span>
+                  </span>
+                  <span className="is-accent">
+                    <span>试一试</span>
+                    <ArrowRight size={12} strokeWidth={1.8} />
+                  </span>
+                </div>
+              </div>
 
-              <article className="rd-node rd-node-branch rd-node-order">
-                <p className="rd-node-meta">{canvasAct.nodes.order.origin}</p>
-                <h4>{canvasAct.nodes.order.title}</h4>
-                <p>{canvasAct.nodes.order.excerpt}</p>
-              </article>
+              <div className="rd-leaf rd-leaf-next">
+                <span className="rd-eyebrow">{canvasAct.nodes.next.eyebrow}</span>
+                <h4 className="rd-leaf-title">{canvasAct.nodes.next.title}</h4>
+                <p className="rd-leaf-body">{canvasAct.nodes.next.excerpt}</p>
+              </div>
             </div>
+          </div>
+
+          <CornerBar />
+          <FloatingDock
+            placeholder="问问助理，接下来可以读什么？"
+            variant="canvas"
+          />
+          <div className="rd-zoom" aria-hidden="true">
+            <span>
+              <Rows3 size={12} strokeWidth={1.7} />
+            </span>
+            <span>
+              <Minus size={12} strokeWidth={1.7} />
+            </span>
+            <span className="rd-zoom-pct">100%</span>
+            <span>
+              <Plus size={12} strokeWidth={1.7} />
+            </span>
+            <span>
+              <Maximize size={12} strokeWidth={1.7} />
+            </span>
+            <span>
+              <RotateCcw size={12} strokeWidth={1.7} />
+            </span>
           </div>
         </figure>
 
