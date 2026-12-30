@@ -22,6 +22,7 @@ type SceneState = {
   ink: Rgb;
   ink2: Rgb;
   mute: Rgb;
+  shadeC: Rgb;
   so: number;
   soft: number;
   amp: number;
@@ -35,6 +36,7 @@ type SceneState = {
   beam: number;
   shaft: number;
   lamp: number;
+  house: number;
 };
 
 type TreePath = { d: string; sw: number };
@@ -59,7 +61,8 @@ const SCENES: Record<SceneKey, SceneState> = {
     ink: [27, 26, 24],
     ink2: [68, 66, 62],
     mute: [115, 112, 106],
-    so: 1,
+    shadeC: [54, 60, 68],
+    so: 0.96,
     soft: 0,
     amp: 1,
     rot: 0,
@@ -72,51 +75,57 @@ const SCENES: Record<SceneKey, SceneState> = {
     beam: 0,
     shaft: 0,
     lamp: 0,
+    house: 0,
   },
   noon: {
-    paper: [250, 249, 245],
+    paper: [249, 248, 243],
     ink: [27, 26, 24],
-    ink2: [68, 66, 62],
-    mute: [115, 112, 106],
-    so: 0.92,
-    soft: 0.08,
-    amp: 2.5,
+    ink2: [66, 64, 59],
+    mute: [112, 109, 103],
+    shadeC: [56, 56, 54],
+    so: 0.88,
+    soft: 0.1,
+    amp: 2.3,
     rot: 3,
     tx: 1,
     ty: -2,
     sy: 0.95,
-    sun: 1.05,
+    sun: 1.04,
     sx: 74,
     sy2: 0,
     beam: 0,
     shaft: 0,
     lamp: 0,
+    house: 0,
   },
   afternoon: {
-    paper: [248, 245, 238],
+    paper: [247, 243, 234],
     ink: [29, 27, 24],
-    ink2: [72, 68, 62],
-    mute: [118, 113, 104],
-    so: 0.84,
-    soft: 0.38,
-    amp: 1.1,
+    ink2: [70, 66, 60],
+    mute: [116, 110, 101],
+    shadeC: [70, 62, 52],
+    so: 0.78,
+    soft: 0.36,
+    amp: 1.05,
     rot: -8,
     tx: -4,
     ty: 3,
     sy: 1.16,
-    sun: 0.95,
+    sun: 0.96,
     sx: 90,
     sy2: 14,
     beam: 0,
     shaft: 0,
     lamp: 0,
+    house: 0,
   },
   dark: {
     span: 0.34,
-    paper: [19, 18, 16],
-    ink: [238, 234, 226],
-    ink2: [186, 180, 170],
-    mute: [132, 127, 118],
+    paper: [14, 13, 12],
+    ink: [244, 239, 230],
+    ink2: [160, 154, 144],
+    mute: [138, 132, 123],
+    shadeC: [52, 50, 46],
     so: 0,
     soft: 0.5,
     amp: 0.6,
@@ -130,31 +139,35 @@ const SCENES: Record<SceneKey, SceneState> = {
     beam: 1,
     shaft: 0,
     lamp: 0,
+    house: 0,
   },
   golden: {
-    paper: [244, 236, 224],
+    paper: [243, 235, 222],
     ink: [31, 28, 24],
-    ink2: [76, 70, 62],
-    mute: [120, 113, 102],
-    so: 0.58,
-    soft: 0.34,
-    amp: 0.8,
+    ink2: [74, 68, 60],
+    mute: [118, 110, 99],
+    shadeC: [84, 70, 52],
+    so: 0.46,
+    soft: 0.38,
+    amp: 0.75,
     rot: -11,
-    tx: -3,
+    tx: -1,
     ty: 4,
     sy: 1.2,
-    sun: 0.7,
+    sun: 0.64,
     sx: 96,
     sy2: 28,
     beam: 0,
     shaft: 1,
     lamp: 0,
+    house: 0,
   },
   lamp: {
-    paper: [228, 221, 209],
-    ink: [30, 26, 22],
-    ink2: [74, 67, 58],
-    mute: [115, 106, 95],
+    paper: [222, 212, 196],
+    ink: [30, 25, 20],
+    ink2: [74, 66, 56],
+    mute: [112, 102, 90],
+    shadeC: [68, 56, 42],
     so: 0,
     soft: 1,
     amp: 0.5,
@@ -168,12 +181,14 @@ const SCENES: Record<SceneKey, SceneState> = {
     beam: 0,
     shaft: 0,
     lamp: 1,
+    house: 0,
   },
   house: {
     paper: [251, 250, 247],
     ink: [27, 26, 24],
     ink2: [62, 60, 56],
     mute: [105, 102, 95],
+    shadeC: [54, 54, 52],
     so: 0,
     soft: 1,
     amp: 0.4,
@@ -187,6 +202,7 @@ const SCENES: Record<SceneKey, SceneState> = {
     beam: 0,
     shaft: 0,
     lamp: 0,
+    house: 1,
   },
 };
 
@@ -216,6 +232,7 @@ function mixScene(a: SceneState, b: SceneState, t: number): SceneState {
     ink: mixRgb(a.ink, b.ink, t),
     ink2: mixRgb(a.ink2, b.ink2, t),
     mute: mixRgb(a.mute, b.mute, t),
+    shadeC: mixRgb(a.shadeC, b.shadeC, t),
     so: a.so + (b.so - a.so) * t,
     soft: a.soft + (b.soft - a.soft) * t,
     amp: a.amp + (b.amp - a.amp) * t,
@@ -229,6 +246,7 @@ function mixScene(a: SceneState, b: SceneState, t: number): SceneState {
     beam: a.beam + (b.beam - a.beam) * t,
     shaft: a.shaft + (b.shaft - a.shaft) * t,
     lamp: a.lamp + (b.lamp - a.lamp) * t,
+    house: a.house + (b.house - a.house) * t,
   };
 }
 
@@ -410,6 +428,10 @@ export function HomeFilm() {
     let lampTy = 46;
     let lampX = 50;
     let lampY = 46;
+    let beamTx = 0;
+    let beamTy = 0;
+    let beamX = 0;
+    let beamY = 0;
     let lastTone = 'light';
     let scrollTick = 0;
     let swayFrame = 0;
@@ -444,12 +466,14 @@ export function HomeFilm() {
       s.setProperty('--hf-ink', rgbStr(st.ink));
       s.setProperty('--hf-ink2', rgbStr(st.ink2));
       s.setProperty('--hf-mute', rgbStr(st.mute));
+      s.setProperty('--hf-shade-c', rgbStr(st.shadeC));
       s.setProperty('--hf-sun', st.sun.toFixed(3));
       s.setProperty('--hf-sx', `${st.sx.toFixed(1)}%`);
       s.setProperty('--hf-sy', `${st.sy2.toFixed(1)}%`);
       s.setProperty('--hf-beam', st.beam.toFixed(3));
       s.setProperty('--hf-shaft', st.shaft.toFixed(3));
       s.setProperty('--hf-lamp', st.lamp.toFixed(3));
+      s.setProperty('--hf-house', st.house.toFixed(3));
 
       const nextTone =
         st.paper[0] < 95
@@ -506,6 +530,17 @@ export function HomeFilm() {
       svA.style.transform = `rotate(${(a * (0.62 * Math.sin(t * 0.26 + 0.8) + 0.26 * Math.sin(t * 0.77 + 2))).toFixed(3)}deg) translate3d(${(a * 3 * Math.sin(t * 0.9)).toFixed(3)}px,${(a * 2 * Math.sin(t * 0.61 + 1)).toFixed(3)}px,0)`;
       svB.style.transform = `rotate(${(a * (0.74 * Math.sin(t * 0.31 + 2.1) + 0.36 * Math.sin(t * 1.07 + 0.3))).toFixed(3)}deg) translate3d(${(a * 5 * Math.sin(t * 1.3 + 0.5)).toFixed(3)}px,${(a * 3 * Math.sin(t * 0.95)).toFixed(3)}px,0)`;
 
+      if (state.beam > 0.005) {
+        const bbr = 1 + 0.036 * Math.sin(t * 0.62 + 0.4);
+        root.style.setProperty('--hf-bbr', bbr.toFixed(4));
+        if (finePointer) {
+          beamX += (beamTx - beamX) * 0.04;
+          beamY += (beamTy - beamY) * 0.04;
+          root.style.setProperty('--hf-bx', `${beamX.toFixed(2)}vw`);
+          root.style.setProperty('--hf-by', `${beamY.toFixed(2)}vh`);
+        }
+      }
+
       if (state.lamp > 0.005) {
         const br = 1 + 0.028 * Math.sin(t * 0.75);
         root.style.setProperty('--hf-lbr', br.toFixed(4));
@@ -521,13 +556,22 @@ export function HomeFilm() {
     };
 
     const onPointerMove = (e: PointerEvent) => {
-      if (state.lamp <= 0.005) return;
-      lampTx = 50 + (e.clientX / (window.innerWidth || 1) - 0.5) * 28;
-      lampTy = 46 + (e.clientY / (window.innerHeight || 1) - 0.5) * 24;
+      const nx = e.clientX / (window.innerWidth || 1) - 0.5;
+      const ny = e.clientY / (window.innerHeight || 1) - 0.5;
+      if (state.beam > 0.005) {
+        beamTx = nx * 7.5;
+        beamTy = ny * 4.5;
+      }
+      if (state.lamp > 0.005) {
+        lampTx = 50 + nx * 28;
+        lampTy = 46 + ny * 24;
+      }
     };
     const onPointerLeave = () => {
       lampTx = 50;
       lampTy = 46;
+      beamTx = 0;
+      beamTy = 0;
     };
 
     const onScroll = () => {
@@ -598,7 +642,9 @@ export function HomeFilm() {
     <div ref={rootRef} className="m-home m-home-film" data-tone="light">
       <div className="hf-stage" aria-hidden="true">
         <div className="hf-sun" />
-        <div className="hf-shaft" />
+        <div className="hf-shaft-wrap">
+          <div className="hf-shaft" />
+        </div>
         <div ref={shadeRef} className="hf-shade">
           <svg
             ref={farRef}
@@ -650,6 +696,7 @@ export function HomeFilm() {
         </div>
         <div className="hf-beam" />
         <div className="hf-lamp" />
+        <div className="hf-house-light" />
       </div>
 
       <div className="hf-acts">
@@ -668,11 +715,6 @@ export function HomeFilm() {
                 ))}
               </span>
             </h1>
-            <i
-              className="hf-rule-h"
-              style={delayStyle(1.05)}
-              aria-hidden="true"
-            />
           </div>
         </section>
 
@@ -686,21 +728,19 @@ export function HomeFilm() {
                 </span>
               ))}
             </p>
-            <i
-              className="hf-rule-h"
-              style={delayStyle(0.28)}
-              aria-hidden="true"
-            />
             <div className="hf-turn">
               <h2 className="hf-display">
-                <span className="hf-ln hf-rv" style={delayStyle(0.42)}>
+                <span
+                  className="hf-ln hf-turn-soft hf-rv"
+                  style={delayStyle(0.32)}
+                >
                   {homeFilm.act2.turn[0]}
                 </span>
-                <span className="hf-ln hf-rv" style={delayStyle(0.6)}>
+                <span className="hf-ln hf-rv" style={delayStyle(0.48)}>
                   {homeFilm.act2.turn[1]}
                 </span>
               </h2>
-              <p className="hf-body hf-rv" style={delayStyle(0.82)}>
+              <p className="hf-body hf-rv" style={delayStyle(0.68)}>
                 {homeFilm.act2.body.map((ph) => (
                   <span key={ph} className="hf-ph">
                     {ph}
@@ -739,14 +779,9 @@ export function HomeFilm() {
             <div className="hf-notes">
               {homeFilm.act3.notes.map((phrases, idx) => (
                 <div key={idx} className="hf-note">
-                  <i
-                    className="hf-rule-h"
-                    style={delayStyle(idx === 0 ? 0.5 : 0.64)}
-                    aria-hidden="true"
-                  />
                   <p
                     className="hf-body hf-rv"
-                    style={delayStyle(idx === 0 ? 0.58 : 0.72)}
+                    style={delayStyle(idx === 0 ? 0.52 : 0.68)}
                   >
                     {phrases.map((ph) => (
                       <span key={ph} className="hf-ph">
@@ -760,13 +795,15 @@ export function HomeFilm() {
           </div>
         </section>
 
-        {/* 第四幕：整屏熄灯，2.39:1 宽银幕细线自中心缓缓拉开 */}
+        {/* 第四幕：整屏熄灯，暗厅银幕微光 */}
         <section className="hf-act hf-a4" data-film-scene="dark">
           <div className="hf-grid">
             <div className="hf-screen hf-rg">
-              <i className="hf-bar hf-bar-t" aria-hidden="true" />
               <h2 className="hf-display">
-                <span className="hf-ln hf-rv" style={delayStyle(0.22)}>
+                <span
+                  className="hf-ln hf-ln-lit hf-rv"
+                  style={delayStyle(0.22)}
+                >
                   {homeFilm.act4.line1.map((ph) => (
                     <span key={ph} className="hf-ph">
                       {ph}
@@ -784,7 +821,6 @@ export function HomeFilm() {
                   ))}
                 </span>
               </h2>
-              <i className="hf-bar hf-bar-b" aria-hidden="true" />
             </div>
             <div className="hf-pair hf-rg">
               {homeFilm.act4.pair.map((phrases, idx) => (
@@ -840,7 +876,7 @@ export function HomeFilm() {
                   </span>
                 ))}
               </p>
-              <p className="hf-body hf-rv" style={delayStyle(0.92)}>
+              <p className="hf-body hf-tail-sub hf-rv" style={delayStyle(0.76)}>
                 {homeFilm.act5.tailSecondary.map((ph) => (
                   <span key={ph} className="hf-ph">
                     {ph}
@@ -859,11 +895,11 @@ export function HomeFilm() {
                 <span className="hf-ph hf-rv" style={delayStyle(0.08)}>
                   「{homeFilm.act6.quoteBeat1}
                 </span>
-                <span className="hf-ph hf-rv" style={delayStyle(0.62)}>
+                <span className="hf-ph hf-rv" style={delayStyle(0.46)}>
                   {homeFilm.act6.quoteBeat2}。」
                 </span>
               </blockquote>
-              <p className="hf-body hf-rv" style={delayStyle(1.28)}>
+              <p className="hf-body hf-rv" style={delayStyle(0.88)}>
                 {homeFilm.act6.body.map((ph) => (
                   <span key={ph} className="hf-ph">
                     {ph}
@@ -890,12 +926,21 @@ export function HomeFilm() {
                   <li
                     key={item.id}
                     className="hf-rv"
-                    style={delayStyle((idx + 1) * 0.16)}
+                    data-inquiry={item.inquiry || undefined}
+                    style={delayStyle(0.08 + idx * 0.08)}
                   >
                     <Link href={item.href}>
                       <span className="hf-cr-d">{item.description}</span>
                       <span className="hf-cr-n" lang="en">
                         {item.name}
+                        <span className="hf-cr-arrow" aria-hidden="true">
+                          {item.inquiry ? '↗' : '→'}
+                        </span>
+                        {item.inquiry ? (
+                          <span className="hf-cr-hint" lang="zh-CN">
+                            了解进展
+                          </span>
+                        ) : null}
                       </span>
                     </Link>
                   </li>
@@ -906,7 +951,7 @@ export function HomeFilm() {
                   <span
                     key={entry.href}
                     className="hf-cr-more-i hf-rv"
-                    style={delayStyle(0.96 + idx * 0.1)}
+                    style={delayStyle(0.5 + idx * 0.08)}
                   >
                     <Link href={entry.href}>
                       <span>{entry.label}</span>

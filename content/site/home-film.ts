@@ -10,6 +10,8 @@ export type FeaturedWork = {
   name: string;
   description: string;
   href: string;
+  /** 跳转至联系页预约了解而非独立产品详情页时，使用 ↗ 与轻提示做诚实区分 */
+  inquiry?: true;
 };
 
 export const homeFilm = {
@@ -92,6 +94,7 @@ export const homeFilm = {
         name: 'Molis Read',
         description: '沿原句展开、把书和想学的事连成路径的桌面阅读器',
         href: contactHref('read'),
+        inquiry: true,
       },
       {
         id: 'molis-link',
