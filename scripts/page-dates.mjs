@@ -43,6 +43,11 @@ const pages = {
   ],
   '/cli': [`${site}/cli`, ...matrix],
   '/molis-link': [`${site}/molis-link`, ...matrix],
+  '/molis-read': [
+    `${site}/molis-read`,
+    'content/site/molis-read.ts',
+    'app/_site/matrix/title.css',
+  ],
   '/drop-agent': [`${site}/drop-agent`, ...matrix],
   '/tool': [`${site}/tool`, 'content/site/tool.ts', 'content/site/products.ts'],
   '/life': [
