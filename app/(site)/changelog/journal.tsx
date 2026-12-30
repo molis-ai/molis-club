@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ArrowRight, ArrowUpRight, Check, Link2 } from 'lucide-react';
 import type { Progress, Release } from '../../../content/site/resources';
 import { WORK_GITHUB } from '../../../content/site/products';
-import { CHANGELOG, DOCS } from '../../_site/routes';
+import { CHANGELOG, DOCS, MOLIS_READ } from '../../_site/routes';
 import { Btn, mediaOf } from '../../_site/ui';
 import { Figure } from './figures';
 import { Shot } from './shot';
@@ -192,6 +192,12 @@ function Earlier({ entry }: { entry: Release }) {
 /** 只看某件还没有安装包的产品：一句话说清，给一条能走的路 */
 const unpacked = {
   work: ['Molis Work 还没有安装包。', '先看怎么试用', DOCS + '#work'],
+  'molis-read': ['Molis Read 还没有公开安装包。', '先看产品介绍', MOLIS_READ],
+  'molis-link': [
+    'Molis Link 还没有公开安装包。',
+    '先看产品文档',
+    DOCS + '#molis-link',
+  ],
 } as const;
 
 function Unpacked({ product }: { product: keyof typeof unpacked }) {
@@ -280,14 +286,18 @@ function Row({
               <ArrowRight size={13} aria-hidden />
             </a>
           )}
-          {entry.links.map((link) => (
+          {(entry.links ?? []).map((link) => (
             <Source key={link[1]} link={link} />
           ))}
           <CopyLink id={entry.id} />
         </div>
         <div className="cl-seat">
           <div className="cl-act">
-            <Figure id={entry.id} />
+            <Figure
+              id={entry.id}
+              entry={entry}
+              productLabel={label[entry.product]}
+            />
           </div>
         </div>
       </div>
@@ -407,6 +417,10 @@ export function Journal({ product: initial }: { product: ProductFilter }) {
 
   const [latest, ...earlier] = releases;
   const downloads = !product || product === 'drop-agent';
+  const visibleWeeks = weeks.filter((week) =>
+    product ? week.entries.some((entry) => entry.product === product) : true,
+  );
+  const showWorkArchive = !product || product === 'work';
 
   return (
     <div className="m-reading cl">
@@ -452,14 +466,14 @@ export function Journal({ product: initial }: { product: ProductFilter }) {
           <header>
             <h2 id="cl-dev">开发中</h2>
             <p>
-              {product === 'drop-agent'
+              {visibleWeeks.length === 0 && product === 'drop-agent'
                 ? `${spoken(latest.date)}以后的改动，还没有整理到这里。`
                 : '已经写进代码，还没有安装包。'}
             </p>
           </header>
-          {product !== 'drop-agent' && (
+          {visibleWeeks.length > 0 && (
             <div className="cl-line">
-              {weeks.map((week, index) => (
+              {visibleWeeks.map((week, index) => (
                 <WeekBlock
                   key={week.start}
                   week={week}
@@ -467,10 +481,12 @@ export function Journal({ product: initial }: { product: ProductFilter }) {
                   product={product}
                 />
               ))}
-              <p className="cl-gap">
-                11 月 30 日以前的改动，还没有逐条整理。
-                <Source link={['看原始记录', WORK_GITHUB + '/commits/main']} />
-              </p>
+              {showWorkArchive && (
+                <p className="cl-gap">
+                  11 月 30 日以前的改动，还没有逐条整理。
+                  <Source link={['看原始记录', WORK_GITHUB + '/commits/main']} />
+                </p>
+              )}
             </div>
           )}
         </section>

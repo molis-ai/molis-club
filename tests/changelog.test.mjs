@@ -26,8 +26,12 @@ const { changes, guides, weeks, releases, pickProduct, scenes } = await import(
 );
 
 const progress = changes.filter((c) => !c.version);
+const PUBLIC_PRODUCTS = new Set(['work', 'drop-agent']);
+const PRIVATE_PRODUCTS = new Set(['molis-read', 'molis-link']);
 const COMMIT =
-  /^https:\/\/github\.com\/molis-ai\/(molis-work|DropAgent)\/commit\/[0-9a-f]{40}$/;
+  /^https:\/\/github\.com\/molis-ai\/(molis-work|DropAgent|molis-drop)\/commit\/[0-9a-f]{40}$/;
+const PRIVATE_REPO =
+  /github\.com\/molis-ai\/(molis-read|molis-link)\b/i;
 
 void test('日志从新到旧，日期真实且不晚于今天，锚点唯一', () => {
   const today = new Date().toISOString().slice(0, 10);
@@ -46,7 +50,8 @@ void test('日志从新到旧，日期真实且不晚于今天，锚点唯一', 
     ids.add(entry.id);
     for (const key of ['title', 'summary', 'product'])
       assert(entry[key], `${entry.id} 缺 ${key}`);
-    assert(entry.links.length, `${entry.id} 没有出处`);
+    if (PUBLIC_PRODUCTS.has(entry.product))
+      assert(entry.links?.length, `${entry.id} 没有出处`);
   }
 });
 
@@ -65,16 +70,23 @@ void test('可以下载的版本有版本号和对应的发布页', () => {
   }
 });
 
-void test('开发中的条目有真实提交可核对，不许诺已经能下载', () => {
+void test('开发中的条目口径真实：公开仓挂提交链接、私有仓不漏私仓地址、不许诺已可下载', () => {
   assert(progress.length);
-  for (const { id, title, summary, links, guide } of progress) {
-    assert(
-      links.some(([, href]) => COMMIT.test(href)),
-      `${id} 没有提交链接`,
-    );
-    for (const [, href] of links) assert.match(href, COMMIT, id);
-    for (const word of ['发布', '上线', '正式版', '可以下载', '主线', '合入'])
-      assert(!(title + summary).includes(word), `${id} 出现「${word}」`);
+  for (const { id, product, title, summary, highlights, links, guide } of progress) {
+    const refs = links ?? [];
+    if (PUBLIC_PRODUCTS.has(product)) {
+      assert(
+        refs.some(([, href]) => COMMIT.test(href)),
+        `${id} 没有提交链接`,
+      );
+      for (const [, href] of refs) assert.match(href, COMMIT, id);
+    } else if (PRIVATE_PRODUCTS.has(product)) {
+      assert.equal(refs.length, 0, `${id} 是私有仓产品，不应挂外部源码链接`);
+    }
+    const copy = [title, summary, ...(highlights ?? [])].join('\n');
+    assert(!PRIVATE_REPO.test(copy), `${id} 文本中出现私有仓库地址`);
+    for (const word of ['发布', '上线', '正式版', '可以下载', '主线', '合入', 'GoalBoard'])
+      assert(!copy.includes(word), `${id} 出现「${word}」`);
     if (guide) {
       const anchor = guide[1].replace('/docs#', '');
       const known = guides.flatMap((g) =>
@@ -100,21 +112,34 @@ void test('按周分组不丢条目，周一开头，最近一周不写还没到
   assert.equal(weeks[0].end, progress[0].date);
 });
 
-void test('每条都有画面：截图用真实文件，其余都带说明', () => {
-  const pictured = [...progress, ...releases.slice(1)].map((e) => e.id);
-  assert.deepEqual(new Set(Object.keys(scenes)), new Set(pictured));
+void test('定制画面与默认改动摘要卡均合法：无定制图的日常条目带 2–4 条摘要要点', () => {
+  const validIds = new Set([...progress, ...releases.slice(1)].map((e) => e.id));
   for (const [id, scene] of Object.entries(scenes)) {
+    assert(validIds.has(id), `孤立画面 ${id}`);
     assert(scene.alt.length > 10, id);
     assert('shot' in scene || scene.node, id);
     if ('shot' in scene)
       assert(existsSync(`public/site/handbooks/${scene.shot}.webp`), id);
   }
+  for (const entry of progress) {
+    if (scenes[entry.id]) continue;
+    assert(
+      Array.isArray(entry.highlights) &&
+        entry.highlights.length >= 2 &&
+        entry.highlights.length <= 4,
+      `${entry.id} 没有定制画面时需提供 2–4 条 highlights 供默认摘要卡使用`,
+    );
+    for (const point of entry.highlights)
+      assert(point.trim().length >= 8, `${entry.id} 的 highlights 要点过短`);
+  }
 });
 
-void test('地址里只认能筛选的产品，旧 cli 参数归入 work', () => {
+void test('地址里认四个活跃产品，旧 cli 参数归入 work', () => {
   assert.equal(pickProduct('work'), 'work');
   assert.equal(pickProduct('cli'), 'work');
+  assert.equal(pickProduct('molis-read'), 'molis-read');
+  assert.equal(pickProduct('molis-link'), 'molis-link');
   assert.equal(pickProduct('drop-agent'), 'drop-agent');
-  for (const value of ['molis-link', 'x', '', undefined, ['cli', 'work']])
+  for (const value of ['tool', 'x', '', undefined, ['cli', 'work']])
     assert.equal(pickProduct(value), null);
 });
