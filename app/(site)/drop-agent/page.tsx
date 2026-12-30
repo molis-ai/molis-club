@@ -3,12 +3,10 @@ import { ActHead, MatrixTitle, matrixMetadata } from '../../_site/matrix/title';
 import { Btn, More } from '../../_site/ui';
 import { Desk } from './desk';
 import { Scrawl } from './scrawl';
-import { Takeaway } from './takeaway';
 import { Wishes } from './wish';
 import './scene.css';
 import './desk.css';
 import './acts.css';
-import './takeaway.css';
 import './wish.css';
 
 export const metadata = matrixMetadata('drop');
@@ -61,7 +59,6 @@ export default function DropPage() {
       </div>
       <Wishes cover={<Picture name="sea" />} coast={<Picture name="coast" />} />
       <Scrawl cover={<Picture name="sea" />} />
-      <Takeaway />
       <footer className="dp-plate m-wrap">
         <div className="dp-hold">
           <div className="dp-scene dp-night" aria-hidden="true" />

@@ -12,10 +12,6 @@ export type Parts = {
   chip: HTMLElement;
   row: HTMLElement;
   panel: HTMLElement;
-  /** 构造线：跟着圆心走的一组，和指针那一条 */
-  rings: SVGGElement;
-  reach: SVGPathElement;
-  read: SVGTextElement;
 };
 type Say = {
   /** 手里有没有东西 */
@@ -106,7 +102,6 @@ export function grip(parts: Parts, say: Say) {
       }
       el.style.visibility = 'visible';
     });
-    parts.rings.setAttribute('transform', `translate(${x} ${y})`);
     run(paintWheel);
   }
   function heat(index: number | null) {
@@ -135,8 +130,6 @@ export function grip(parts: Parts, say: Say) {
       size.to = 0.97;
       if (still()) show.set(0);
     });
-    parts.reach.removeAttribute('d');
-    parts.read.textContent = '';
     run(paintWheel);
   }
 
@@ -331,10 +324,6 @@ export function grip(parts: Parts, say: Say) {
     const index = typeof over === 'number' ? over : null;
     heat(index);
     sheet.size.to = index === null ? 0.4 : 0.33;
-    parts.reach.setAttribute('d', `M${wheel.x} ${wheel.y}L${at.x} ${at.y}`);
-    parts.read.setAttribute('x', String(at.x + 14));
-    parts.read.setAttribute('y', String(at.y - 12));
-    parts.read.textContent = Math.hypot(dx, dy).toFixed(0);
   }
   /** 松手。返回塞进了第几瓣；没选中就荡回原件上，返回 null。 */
   function release(cancelled = false) {

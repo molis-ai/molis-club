@@ -1,17 +1,9 @@
 'use client';
 
-import {
-  useEffect,
-  useRef,
-  useState,
-  type MouseEvent as ReactMouseEvent,
-  type PointerEvent as ReactPointerEvent,
-  type ReactNode,
-} from 'react';
-import { RotateCcw } from 'lucide-react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ActHead } from '../../_site/matrix/title';
 import { still } from './loop';
-import { pad, type Pad } from './pad';
+import { pad } from './pad';
 import { Paper } from './paper';
 import { brief, Mark } from './seal';
 
@@ -38,21 +30,19 @@ function Written() {
   );
 }
 
-/** 第三屏：原件挂在墙上的框里，副本在画架上随便画。原件的印记一格都不动。 */
+/** 第三屏：原件挂在墙上的框里，副本在画架上由 Agent 自动修改。原件的印记一格都不动。 */
 export function Scrawl({ cover }: { cover: ReactNode }) {
   const [seals, setSeals] = useState({ original: '', copy: '' });
   const [made, setMade] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
   const source = useRef<HTMLDivElement>(null);
-  const slot = useRef<HTMLButtonElement>(null);
+  const slot = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLSpanElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const shelf = useRef<HTMLDivElement>(null);
   const out = useRef<HTMLDivElement>(null);
   const small = useRef<HTMLCanvasElement>(null);
   const pen = useRef<HTMLSpanElement>(null);
-  const hands = useRef<Pad>(null);
-  const finger = useRef<number | null>(null);
 
   useEffect(() => {
     if (
@@ -83,7 +73,6 @@ export function Scrawl({ cover }: { cover: ReactNode }) {
         made: () => setMade(true),
       },
     );
-    hands.current = p;
     // 还没走到这里时，副本叠在原件底下。走到了，再揭下来。
     if (!still()) p.tuck();
     const seen = new IntersectionObserver(
@@ -99,33 +88,8 @@ export function Scrawl({ cover }: { cover: ReactNode }) {
     return () => {
       seen.disconnect();
       p.dispose();
-      hands.current = null;
     };
   }, []);
-
-  function down(e: ReactPointerEvent<HTMLElement>) {
-    const p = hands.current;
-    if (!p || !e.isPrimary || e.button !== 0) return;
-    finger.current = e.pointerId;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    p.start(p.local(e.clientX, e.clientY), e.timeStamp);
-  }
-  function move(e: ReactPointerEvent) {
-    const p = hands.current;
-    if (!p || finger.current !== e.pointerId) return;
-    // 一帧里可能攒了好几个点，都接上，线才不会折。
-    const all = e.nativeEvent.getCoalescedEvents?.() ?? [];
-    for (const dot of all.length ? all : [e.nativeEvent])
-      p.move(p.local(dot.clientX, dot.clientY), dot.timeStamp);
-  }
-  function up(e: ReactPointerEvent) {
-    if (finger.current !== e.pointerId) return;
-    finger.current = null;
-    hands.current?.end();
-  }
-  function press(e: ReactMouseEvent) {
-    if (e.detail === 0) void hands.current?.one();
-  }
 
   const changed = seals.copy !== seals.original;
   return (
@@ -140,16 +104,7 @@ export function Scrawl({ cover }: { cover: ReactNode }) {
             <Tag name="原件" hex={seals.original} />
           </div>
           <div className="dp-spot dp-two">
-            <button
-              type="button"
-              ref={slot}
-              aria-label="副本，可以在上面画，按回车替你画一笔"
-              onPointerDown={down}
-              onPointerMove={move}
-              onPointerUp={up}
-              onPointerCancel={up}
-              onClick={press}
-            >
+            <div className="dp-canvas-slot" ref={slot}>
               <span className="dp-sheet" ref={sheet}>
                 <Paper cover={cover} />
                 <canvas ref={canvas} />
@@ -162,13 +117,9 @@ export function Scrawl({ cover }: { cover: ReactNode }) {
                 </svg>
                 <i>Agent</i>
               </span>
-            </button>
+            </div>
             <div className="dp-under">
               <Tag name="副本" hex={seals.copy} />
-              <button type="button" onClick={() => hands.current?.fresh()}>
-                <RotateCcw aria-hidden="true" />
-                换一张
-              </button>
             </div>
           </div>
           <div className="dp-spot dp-three" data-on={made}>
