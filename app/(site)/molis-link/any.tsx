@@ -1,6 +1,16 @@
 'use client';
 
-import { ArrowLeft, ArrowRight, Clipboard, Ellipsis, Folder, Lock, Maximize, Power, RotateCw } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Clipboard,
+  Ellipsis,
+  Folder,
+  Lock,
+  Maximize,
+  Power,
+  RotateCw,
+} from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
 import { clamp, mix, smooth } from './coast';
 import { Control, Plate, Stage, Under, useScene, Win } from './kit';
@@ -12,7 +22,9 @@ const says = [
   '宽一点，一行能放下更多字。',
   '另一台电脑上，它是浏览器里的一页。',
 ];
-const FIRST = '风大，带一条毯子。';
+const BASE = '风大，';
+const TAIL = '带一条毯子。';
+const FULL = BASE + TAIL;
 /** 三种屏幕的宽、高、圆角、边框 */
 type Size = readonly [number, number, number, number];
 const WIDE: Size[] = [
@@ -26,9 +38,9 @@ const NARROW: Size[] = [
   [322, 300, 9, 7],
 ];
 
-/** 抓着屏幕的角往外拉：手机变成 iPad，再拉变成另一台电脑。写到一半的那行一直在。 */
+/** 进视口自动演示：写完这一行，手机平滑展开成 iPad，再展开成另一台电脑上的浏览器。 */
 export function Any() {
-  const root = useScene(stretch);
+  const root = useScene(play);
   const [w, h, r, b] = WIDE[0];
   return (
     <div className="co-any" ref={root}>
@@ -36,16 +48,23 @@ export function Any() {
         <Plate name="any-day" alt="上午的海湾，对岸有座孤山" />
         <Win title="放映单" className="co-any-mac" note={<em>工作室 Mac</em>}>
           <Doc>
-            <p>
-              <span data-mirror>{FIRST}</span>
+            <p className="co-line">
+              <span data-mirror>{FULL}</span>
               <i data-caret />
             </p>
           </Doc>
         </Win>
         <div
           className="co-frame"
+          data-size="0"
           style={
-            { '--fw': `${w}px`, '--fh': `${h}px`, '--fr': `${r}px`, '--fb': `${b}px`, '--fp': 0 } as CSSProperties
+            {
+              '--fw': `${w}px`,
+              '--fh': `${h}px`,
+              '--fr': `${r}px`,
+              '--fb': `${b}px`,
+              '--fp': 0,
+            } as CSSProperties
           }
         >
           <div className="co-base" aria-hidden="true" />
@@ -70,19 +89,13 @@ export function Any() {
                 <span>放映单</span>
               </header>
               <Doc>
-                <textarea
-                  aria-label="接着写"
-                  rows={1}
-                  defaultValue={FIRST}
-                  spellCheck={false}
-                />
+                <p className="co-line">
+                  <span data-typed>{FULL}</span>
+                  <i data-caret />
+                </p>
               </Doc>
             </div>
           </div>
-          {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- 拉的是屏幕的角，range 的滑块贴不上去 */}
-          <button type="button" className="co-corner" role="slider" aria-label="屏幕大小" aria-valuemin={0} aria-valuemax={2} aria-valuenow={0} aria-valuetext={names[0]}>
-            <i aria-hidden="true" />
-          </button>
         </div>
       </Stage>
       <Under label="用哪块屏幕" names={names} say={says[0]} />
@@ -154,19 +167,36 @@ function Browser() {
   );
 }
 
-function stretch(root: HTMLElement) {
+function play(root: HTMLElement) {
   const act = live(root);
   const stage = act.need('.co-stage');
   const frame = act.need('.co-frame');
-  const corner = act.need('.co-corner');
   const say = act.need('[data-say]');
-  const text = act.need<HTMLTextAreaElement>('textarea');
+  const typed = act.need('[data-typed]');
   const mirror = act.need('[data-mirror]');
   const rail = act.rail(act.need('.co-stops'));
-  let k = 1;
   let sizes = WIDE;
   let p = 0;
   let at = -1;
+  let running = false;
+  let gen = 0;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  const setText = (value: string) => {
+    if (typed.textContent !== value) typed.textContent = value;
+    if (mirror.textContent !== value) mirror.textContent = value;
+  };
+  const clear = () => {
+    gen++;
+    clearTimeout(timer);
+    timer = undefined;
+  };
+  const wait = (id: number, ms: number, fn: () => void) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (id === gen && running) fn();
+    }, ms);
+  };
 
   const size = (t: number) => {
     const i = clamp(Math.floor(t), 0, 1);
@@ -174,7 +204,8 @@ function stretch(root: HTMLElement) {
   };
   function draw() {
     const [w, h, r, b] = size(p);
-    const set = (name: string, value: string) => frame.style.setProperty(name, value);
+    const set = (name: string, value: string) =>
+      frame.style.setProperty(name, value);
     set('--fw', `${w.toFixed(1)}px`);
     set('--fh', `${h.toFixed(1)}px`);
     set('--fr', `${Math.max(4, r).toFixed(1)}px`);
@@ -188,63 +219,87 @@ function stretch(root: HTMLElement) {
     at = i;
     frame.dataset.size = String(i);
     say.textContent = says[i];
-    corner.setAttribute('aria-valuenow', String(i));
-    corner.setAttribute('aria-valuetext', names[i]);
   }
-  const go = act.follow(() => p, (x) => {
-    p = x;
-    draw();
-  }, { stiffness: 150, damping: 19, rest: 0.0006 });
-
-  /** 角往外拉了多少像素，换算成在三种屏幕之间走了多少 */
-  function toward(from: number, dx: number, dy: number) {
-    const start = size(from);
-    const flat = sizes[2][1] > sizes[1][1] - 60;
-    const grown = start[0] + dx + (flat ? 0 : -dy * 0.2);
-    const [a, b, c] = sizes.map((s) => s[0]);
-    if (c - b > 40)
-      return grown < b ? (grown - a) / (b - a) : 1 + (grown - b) / (c - b);
-    // 窄屏上三种宽度差不多，按拉过的距离走。
-    return from + (dx - dy) / 130;
-  }
-  act.drag(corner, {
-    start: () => {
-      go.stop();
-      return p;
-    },
-    move(dx, dy, from) {
-      const want = toward(from, dx / k, dy / k);
-      const kept = clamp(want, 0, 2);
-      p = kept + (want - kept) * 0.18;
+  const go = act.follow(
+    () => p,
+    (x) => {
+      p = x;
       draw();
     },
-    end(moved, vx, vy) {
-      if (!moved) return go.to(at === 2 ? 0 : at + 1);
-      const v = (toward(clamp(p, 0, 2), (vx * 120) / k, (vy * 120) / k) - p) / 0.12;
-      go.to(clamp(Math.round(p + v * 0.14), 0, 2), clamp(v, -9, 9));
-    },
-  });
-  act.keys(corner, (d) => go.to(clamp(at + d, 0, 2)));
-  rail.all.forEach((b, i) => act.click(b, () => go.to(i)));
+    { stiffness: 108, damping: 18, rest: 0.0006 },
+  );
 
-  text.addEventListener('input', () => {
-    mirror.textContent = text.value;
-    if (!CSS.supports('field-sizing', 'content')) {
-      text.style.height = 'auto';
-      text.style.height = `${text.scrollHeight}px`;
+  function cycle(startAt = 0) {
+    clear();
+    const id = gen;
+    if (startAt === 0) {
+      go.to(0);
+      setText(BASE);
+      const chars = Array.from(TAIL);
+      let n = 0;
+      const typeNext = () => {
+        if (id !== gen || !running) return;
+        n++;
+        setText(BASE + chars.slice(0, n).join(''));
+        if (n < chars.length) wait(id, 210, typeNext);
+        else wait(id, 1300, () => toIpad(id));
+      };
+      wait(id, 750, typeNext);
+    } else if (startAt === 1) {
+      setText(FULL);
+      go.to(1);
+      wait(id, 2600, () => toLaptop(id));
+    } else {
+      setText(FULL);
+      go.to(2);
+      wait(id, 3000, () => backToPhone(id));
     }
-  }, { signal: act.signal });
+  }
+  function toIpad(id: number) {
+    go.to(1);
+    wait(id, 2600, () => toLaptop(id));
+  }
+  function toLaptop(id: number) {
+    go.to(2);
+    wait(id, 3000, () => backToPhone(id));
+  }
+  function backToPhone(id: number) {
+    go.to(0);
+    wait(id, 1350, () => cycle(0));
+  }
 
-  act.stage(stage, (scale, wide) => {
-    k = scale;
+  // 底部设备名既做当前进度高亮，也允许轻点跳看，之后继续温和轮播。
+  rail.all.forEach((b, i) =>
+    act.click(b, () => {
+      clear();
+      setText(FULL);
+      go.to(i);
+      if (running) {
+        const id = gen;
+        wait(id, 4000, () => cycle((i + 1) % 3));
+      }
+    }),
+  );
+
+  act.watch((active) => {
+    running = active;
+    if (active) cycle(at > 0 ? at : 0);
+    else {
+      clear();
+      go.stop();
+    }
+  }, 0.3);
+  act.end(clear);
+
+  act.stage(stage, (_scale, wide) => {
     const room = stage.clientWidth - 28;
-    sizes = wide ? WIDE : NARROW.map(([w, h, r, b], i) => (i ? [Math.min(w, room), h, r, b] : [w, h, r, b]));
+    sizes = wide
+      ? WIDE
+      : NARROW.map(([w, h, r, b], i) =>
+          i ? [Math.min(w, room), h, r, b] : [w, h, r, b],
+        );
     draw();
   });
-  act.once(() => {
-    go.to(0.16);
-    act.later(() => act.touched() || go.to(0), 420);
-  }, 900);
   act.near(() => warm(act.all<HTMLImageElement>('.co-plate-bg')));
   root.dataset.on = '';
   return () => act.dispose();

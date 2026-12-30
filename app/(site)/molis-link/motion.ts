@@ -1,4 +1,4 @@
-// 首屏以下几幕共用的手感：能随时改主意的弹簧、带速度的拖动、只演一次的示范。
+// 几幕共用的手感：能随时改主意的弹簧、带速度的拖动、进视口启停的自动演示。
 import { still } from '../../_site/matrix/spring';
 
 /** 和样式里的窄屏是同一条线 */
@@ -174,24 +174,6 @@ export function live(root: HTMLElement) {
         { signal },
       );
     },
-    /** 左右键，或上下键。 */
-    keys(el: Element, fn: (d: number) => void) {
-      el.addEventListener(
-        'keydown',
-        (event) => {
-          const d = {
-            ArrowLeft: -1,
-            ArrowDown: -1,
-            ArrowRight: 1,
-            ArrowUp: 1,
-          }[(event as KeyboardEvent).key];
-          if (!d) return;
-          event.preventDefault();
-          fn(d);
-        },
-        { signal },
-      );
-    },
     click(el: Element, fn: () => void) {
       el.addEventListener('click', fn, { signal });
     },
@@ -210,21 +192,56 @@ export function live(root: HTMLElement) {
       seen.observe(root);
       ends.push(() => seen.disconnect());
     },
-    /** 看得见时每帧都走。 */
+    /** 进视口且标签页在前台时自动启动，离开视口或切后台时暂停。减少动态时不启动。 */
+    watch(fn: (active: boolean) => void, threshold = 0.25) {
+      if (still()) return;
+      let inView = false;
+      let active = false;
+      const sync = () => {
+        const next = inView && !document.hidden && !still();
+        if (next === active) return;
+        active = next;
+        fn(active);
+      };
+      const seen = new IntersectionObserver(
+        ([entry]) => {
+          inView = entry.isIntersecting;
+          sync();
+        },
+        { threshold },
+      );
+      seen.observe(root);
+      document.addEventListener('visibilitychange', sync, { signal });
+      ends.push(() => {
+        seen.disconnect();
+        if (active) {
+          active = false;
+          fn(false);
+        }
+      });
+    },
+    /** 看得见且页面在前台时每帧都走。 */
     frame(fn: (now: number, dt: number) => void) {
       let id = 0;
       let last = 0;
+      let inView = false;
       const step = (now: number) => {
         id = requestAnimationFrame(step);
         fn(now, last ? Math.min(60, now - last) / 1000 : 0);
         last = now;
       };
-      const seen = new IntersectionObserver(([entry]) => {
+      const sync = () => {
         cancelAnimationFrame(id);
+        id = 0;
         last = 0;
-        if (entry.isIntersecting) id = requestAnimationFrame(step);
+        if (inView && !document.hidden) id = requestAnimationFrame(step);
+      };
+      const seen = new IntersectionObserver(([entry]) => {
+        inView = entry.isIntersecting;
+        sync();
       });
       seen.observe(root);
+      document.addEventListener('visibilitychange', sync, { signal });
       ends.push(() => {
         seen.disconnect();
         cancelAnimationFrame(id);
