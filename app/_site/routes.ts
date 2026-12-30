@@ -7,6 +7,7 @@ export const HOME = '/';
 export const PRODUCTS = '/#products';
 export const CLI = '/cli';
 export const MOLIS_LINK = '/molis-link';
+export const MOLIS_READ = '/molis-read';
 export const DROP_AGENT = '/drop-agent';
 export const ENTERPRISE = '/enterprise';
 export const PRICING = '/pricing';
