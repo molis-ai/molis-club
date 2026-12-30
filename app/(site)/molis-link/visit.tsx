@@ -1,6 +1,6 @@
 'use client';
 
-import { ExternalLink, Eye, Lock, MousePointer2 } from 'lucide-react';
+import { Eye, Lock, MousePointer2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { still } from '../../_site/matrix/spring';
 import { clamp } from './coast';
@@ -9,8 +9,13 @@ import { live, warm } from './motion';
 
 const CODE = '6382';
 const LONG = 30 * 60;
+const SPOTS = [
+  { x: 0.5, y: 0.5 },
+  { x: 0.37, y: 0.49 },
+  { x: 0.63, y: 0.52 },
+] as const;
 
-/** 四位数两边一样，这边点头，那边才看得见。能看，动不了。 */
+/** 四位数两边一样，这边点头，那边才看得见。能看，动不了；一键结束立刻失效。 */
 export function Visit() {
   const root = useScene(host);
   return (
@@ -19,10 +24,10 @@ export function Visit() {
         <Plate name="shop-dusk" alt="傍晚的木工作坊，门口堆着木料" />
         <Win title="柜门改图" className="co-host" note={<em>你的 Mac</em>}>
           <Drawing>
-            <button type="button" className="co-circle" aria-label="圈出要改的地方，可以拖动">
+            <span className="co-circle" aria-hidden="true">
               <i />
               <span>这两扇换玻璃</span>
-            </button>
+            </span>
           </Drawing>
           <p className="co-watching" data-when="on">
             <Eye aria-hidden="true" />
@@ -35,7 +40,7 @@ export function Visit() {
             </button>
           </p>
         </Win>
-        <Win title="一次性访客链接" className="co-visitor" note={<Pop />}>
+        <Win title="一次性访客链接" className="co-visitor">
           <Mirror />
         </Win>
         <section className="co-asking" aria-label="访客请求">
@@ -77,14 +82,6 @@ export function Visit() {
   );
 }
 
-function Pop() {
-  return (
-    <button type="button" className="co-pop" data-pop aria-label="另开一个窗口，自己当一回访客">
-      <ExternalLink aria-hidden="true" />
-    </button>
-  );
-}
-
 /** 访客那边看见的，和你这边是同一张图。 */
 function Mirror() {
   return (
@@ -94,7 +91,7 @@ function Mirror() {
       </div>
       <div className="co-clear">
         <Drawing>
-          <span className="co-circle" data-echo>
+          <span className="co-circle" data-echo aria-hidden="true">
             <i />
             <span>这两扇换玻璃</span>
           </span>
@@ -119,7 +116,12 @@ function Drawing({ children }: { children?: ReactNode }) {
   return (
     <div className="co-drawing">
       <svg viewBox="0 0 560 430" aria-hidden="true">
-        <g fill="none" stroke="#4c5257" strokeWidth="1.7" strokeLinejoin="round">
+        <g
+          fill="none"
+          stroke="#4c5257"
+          strokeWidth="1.7"
+          strokeLinejoin="round"
+        >
           <path d="M112 46h336v318H112zM112 62h336M280 62v302M112 364v20h22v-20M426 364v20h22v-20" />
           <path d="M128 80h136v268H128zM296 80h136v268H296z" />
           <path d="M150 102h92v224h-92zM318 102h92v224h-92z" />
@@ -145,44 +147,86 @@ function Drawing({ children }: { children?: ReactNode }) {
 function host(root: HTMLElement) {
   const act = live(root);
   const stage = act.need('.co-stage');
-  const mine = act.need('.co-host .co-drawing');
-  const circle = act.need<HTMLButtonElement>('.co-host .co-circle');
-  const guests = [act.need('[data-guest]')];
+  const circle = act.need('.co-host .co-circle');
+  const echo = act.need('[data-echo]');
+  const guest = act.need('[data-guest]');
   const left = act.need('[data-left]');
   const over = act.need('[data-over]');
+  const waitLabel = act.need('[data-wait]', guest);
   const go = Object.fromEntries(
-    ['yes', 'no', 'end', 'new'].map((name) => [name, act.need<HTMLButtonElement>(`[data-do=${name}]`)]),
+    ['yes', 'no', 'end', 'new'].map((name) => [
+      name,
+      act.need<HTMLButtonElement>(`[data-do=${name}]`),
+    ]),
   );
-  let k = 1;
   let state: 'ask' | 'on' | 'over' = 'ask';
   let code = CODE;
   let time = LONG;
   let clear = 0;
-  let mark = { x: 0.5, y: 0.5 };
-  let popup: Window | null = null;
+  let markX: number = SPOTS[0].x;
+  let markY: number = SPOTS[0].y;
+  let spotIdx = 0;
+  let visible = false;
+  let demoTimer: ReturnType<typeof setTimeout> | undefined;
 
-  const every = (q: string, fn: (el: HTMLElement) => void) =>
-    guests.forEach((g) => g.querySelectorAll<HTMLElement>(q).forEach(fn));
+  function place() {
+    const css = `left:${(markX * 100).toFixed(2)}%;top:${(markY * 100).toFixed(2)}%;transform:translate(-50%, -50%)`;
+    circle.style.cssText = css;
+    echo.style.cssText = css;
+  }
+  const moveX = act.follow(
+    () => markX,
+    (v) => {
+      markX = v;
+      place();
+    },
+    { stiffness: 52, damping: 14, rest: 0.0008 },
+  );
+  const moveY = act.follow(
+    () => markY,
+    (v) => {
+      markY = v;
+      place();
+    },
+    { stiffness: 52, damping: 14, rest: 0.0008 },
+  );
+
+  function stopDemo() {
+    clearTimeout(demoTimer);
+    demoTimer = undefined;
+    moveX.stop();
+    moveY.stop();
+  }
+  // 放行后，主屏批注圈温和自动轻移，让右侧访客同步跟着动。
+  function scheduleDemo(delay: number) {
+    clearTimeout(demoTimer);
+    if (still() || !visible || state !== 'on') return;
+    demoTimer = setTimeout(() => {
+      if (!visible || state !== 'on') return;
+      spotIdx = (spotIdx + 1) % SPOTS.length;
+      moveX.to(SPOTS[spotIdx].x);
+      moveY.to(SPOTS[spotIdx].y);
+      scheduleDemo(2600);
+    }, delay);
+  }
+
   function show() {
     root.dataset.visit = state;
-    for (const g of guests) {
-      g.dataset.visit = state;
-      g.style.setProperty('--clear', clear.toFixed(3));
-    }
-    every('[data-wait]', (el) => (el.textContent = state === 'over' ? over.textContent : '等对方点头'));
-    every('[data-code]', (el) => (el.textContent = code));
+    guest.dataset.visit = state;
+    guest.style.setProperty('--clear', clear.toFixed(3));
+    waitLabel.textContent =
+      state === 'over' ? (over.textContent ?? '本次访问已结束') : '等对方点头';
     act.all('[data-code]').forEach((el) => (el.textContent = code));
     place();
   }
-  function place() {
-    const at = `translate(-50%, -50%)`;
-    circle.style.cssText = `left:${mark.x * 100}%;top:${mark.y * 100}%;transform:${at}`;
-    every('[data-echo]', (el) => (el.style.cssText = circle.style.cssText));
-  }
-  const wipe = act.follow(() => clear, (v) => {
-    clear = v;
-    for (const g of guests) g.style.setProperty('--clear', v.toFixed(3));
-  }, { stiffness: 34, damping: 11, rest: 0.002 });
+  const wipe = act.follow(
+    () => clear,
+    (v) => {
+      clear = v;
+      guest.style.setProperty('--clear', v.toFixed(3));
+    },
+    { stiffness: 34, damping: 11, rest: 0.002 },
+  );
   function tell() {
     left.textContent = `${Math.floor(time / 60)}:${String(time % 60).padStart(2, '0')}`;
   }
@@ -193,6 +237,12 @@ function host(root: HTMLElement) {
     if (next === 'on') {
       time = LONG;
       tell();
+      spotIdx = 0;
+      markX = SPOTS[0].x;
+      markY = SPOTS[0].y;
+      scheduleDemo(1100);
+    } else {
+      stopDemo();
     }
     show();
   }
@@ -204,97 +254,71 @@ function host(root: HTMLElement) {
     turn('ask');
   });
   const ticking = setInterval(() => {
-    if (state !== 'on') return;
+    if (state !== 'on' || document.hidden) return;
     time--;
     tell();
     if (time <= 0) turn('over');
   }, 1000);
-  act.end(() => clearInterval(ticking));
-
-  // 这边拖着圈走，那边当场看见。
-  const room = () => [mine.clientWidth, mine.clientHeight];
-  const put = (x: number, y: number) => {
-    mark = { x: clamp(x, 0.14, 0.86), y: clamp(y, 0.2, 0.86) };
-    place();
-  };
-  act.drag(circle, {
-    start: () => ({ ...mark }),
-    move(dx, dy, from) {
-      const [w, h] = room();
-      put(from.x + dx / k / w, from.y + dy / k / h);
-    },
+  act.end(() => {
+    clearInterval(ticking);
+    stopDemo();
   });
-  circle.addEventListener('keydown', (e) => {
-    const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
-    if (!d) return;
-    e.preventDefault();
-    put(mark.x + d[0] * 0.04, mark.y + d[1] * 0.05);
-  }, { signal: act.signal });
 
-  /** 访客怎么点都没用，只留下一圈水纹。 */
-  function watch(guest: HTMLElement) {
-    const pane = guest.querySelector<HTMLElement>('.co-clear');
-    const hand = guest.querySelector<HTMLElement>('.co-guest-hand');
-    const told = guest.querySelector<HTMLElement>('.co-tapped');
-    if (!pane || !hand || !told) return;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const spot = (e: PointerEvent) => {
-      const box = pane.getBoundingClientRect();
-      return [((e.clientX - box.left) / box.width) * 100, ((e.clientY - box.top) / box.height) * 100];
-    };
-    pane.addEventListener('pointermove', (e) => {
-      const [x, y] = spot(e);
+  act.watch((active) => {
+    visible = active;
+    if (active && state === 'on') scheduleDemo(1000);
+    else stopDemo();
+  }, 0.25);
+
+  /** 访客怎么点都没用，当场提示「只能看，点了没有反应」。 */
+  const pane = act.need('.co-clear', guest);
+  const hand = act.need('.co-guest-hand', guest);
+  const told = act.need('.co-tapped', guest);
+  let tipTimer: ReturnType<typeof setTimeout> | undefined;
+  const pointOf = (e: PointerEvent) => {
+    const box = pane.getBoundingClientRect();
+    return [
+      ((e.clientX - box.left) / box.width) * 100,
+      ((e.clientY - box.top) / box.height) * 100,
+    ];
+  };
+  pane.addEventListener(
+    'pointermove',
+    (e) => {
+      const [x, y] = pointOf(e);
       hand.style.left = `${x}%`;
       hand.style.top = `${y}%`;
       hand.dataset.on = '';
-    }, { signal: act.signal });
-    pane.addEventListener('pointerleave', () => delete hand.dataset.on, { signal: act.signal });
-    pane.addEventListener('pointerdown', (e) => {
+    },
+    { signal: act.signal },
+  );
+  pane.addEventListener('pointerleave', () => delete hand.dataset.on, {
+    signal: act.signal,
+  });
+  pane.addEventListener(
+    'pointerdown',
+    (e) => {
       if (state !== 'on') return;
-      const [x, y] = spot(e);
+      const [x, y] = pointOf(e);
       told.textContent = '只能看，点了没有反应';
       told.style.left = `${clamp(x, 22, 78)}%`;
       told.style.top = `${clamp(y, 12, 86)}%`;
       told.dataset.on = '';
       if (!still())
-        told.animate([{ opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1 }], 160);
-      clearTimeout(timer);
-      timer = act.later(() => delete told.dataset.on, 1400);
-    }, { signal: act.signal });
-  }
-  watch(guests[0]);
+        told.animate(
+          [
+            { opacity: 0, scale: 0.9 },
+            { opacity: 1, scale: 1 },
+          ],
+          160,
+        );
+      clearTimeout(tipTimer);
+      tipTimer = act.later(() => delete told.dataset.on, 1400);
+    },
+    { signal: act.signal },
+  );
 
-  // 真的另开一个窗口当访客。两个窗口在同一台电脑里，直接写过去，不经过服务器。
-  act.click(act.need('[data-pop]'), () => {
-    if (popup && !popup.closed) return popup.focus();
-    popup = window.open('', 'molis-link-guest', 'popup,width=640,height=560');
-    if (!popup) return;
-    const { document: page } = popup;
-    page.title = '一次性访客链接 · 示意';
-    page.documentElement.lang = 'zh-CN';
-    page.documentElement.className = document.documentElement.className;
-    page.head.replaceChildren(
-      ...Array.from(document.querySelectorAll('link[rel=stylesheet], style'), (el) => {
-        const copy = page.importNode(el, true) as HTMLElement;
-        const { href } = el as HTMLLinkElement;
-        if (href) copy.setAttribute('href', href);
-        return copy;
-      }),
-    );
-    page.body.className = `${document.body.className} co-popup`;
-    const copy = page.importNode(guests[0], true);
-    page.body.replaceChildren(copy);
-    guests.splice(1, 1, copy);
-    popup.addEventListener('pagehide', () => guests.splice(1, 1));
-    watch(copy);
-    show();
-  });
-  act.end(() => popup?.close());
-
-  act.stage(stage, (scale) => {
-    k = scale;
-  });
-  mark = { x: 0.5, y: 0.5 };
+  act.stage(stage, () => {});
   show();
   tell();
   act.near(() => warm(act.all<HTMLImageElement>('.co-plate-bg')));

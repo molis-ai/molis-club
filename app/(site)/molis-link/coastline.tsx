@@ -28,7 +28,7 @@ export function Coastline() {
 function run(root: HTMLElement) {
   const act = live(root);
   const canvas = act.need<HTMLCanvasElement>('canvas');
-  const coach = createCoach(canvas, 'day', (s, z) => {
+  const coach = createCoach(canvas, (s, z) => {
     const k = canvas.clientWidth / 4200;
     const p = onScroll(s, z);
     return { x: p.x * k, y: p.y * k };
@@ -38,7 +38,10 @@ function run(root: HTMLElement) {
   let way = 1;
   let rest = 0;
   act.near(() => {
-    coach.load().then(() => coach.draw(s), () => {});
+    coach.load().then(
+      () => coach.draw(s),
+      () => {},
+    );
   });
   act.size(canvas, () => {
     coach.draw(s);

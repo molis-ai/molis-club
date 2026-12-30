@@ -2,17 +2,11 @@ import { matrix } from '../../../content/site/matrix';
 import { matrixMetadata } from '../../_site/matrix/title';
 import { Btn, More, Phrases } from '../../_site/ui';
 import { Any } from './any';
-import { Cards } from './cards';
 import { Coastline } from './coastline';
 import { Crossing } from './crossing';
-import { Desks } from './desks';
 import { Hero } from './hero';
 import { Say } from './kit';
-import { Light } from './light';
 import { Pass } from './pass';
-import { Rest } from './rest';
-import { Trial } from './trial';
-import { Two } from './two';
 import { Visit } from './visit';
 import './coast.css';
 import './scenes.css';
@@ -55,15 +49,15 @@ export default function LinkPage() {
       </section>
       <section className="co-wrap co-act">
         <Say
-          title="文件扔过去就到，半空按住就停。"
-          rest="在手机和 Mac 之间直接走，松手接着传，不用从头来。"
+          title="文件扔过去就到，中断也能接着传。"
+          rest="在手机和 Mac 之间加密直传，停在半路，接上后不用从头来。"
         />
         <Pass />
       </section>
       <section className="co-wrap co-act">
         <Say
-          title="从 Wi-Fi 换到 5G，点一下，画面不断。"
-          rest="新的一路先有了画面，旧的才放手。没来得及点，就停在上一帧，接上再走。"
+          title="从 Wi-Fi 换到 5G，画面不断。"
+          rest="新的一路先有了画面，旧的才放手。来不及换，也停在上一帧，接上再走。"
         />
         <Crossing />
         <p className="co-aside">
@@ -72,36 +66,10 @@ export default function LinkPage() {
       </section>
       <section className="co-wrap co-act">
         <Say
-          title="公司一台，家里一台，推过去就换。"
-          rest="窗口都在你上次离开的地方。"
-        />
-        <Two />
-      </section>
-      <section className="co-wrap co-act">
-        <Say
           title="发一个链接，请人来看一眼。"
           rest="四位数对上，你点头，对方才看得见。默认只能看，动不了。"
         />
         <Visit />
-      </section>
-      <section className="co-wrap co-act">
-        <Cards />
-      </section>
-      <section className="co-wrap co-act">
-        <Desks />
-      </section>
-      <section className="co-wrap co-act">
-        <Say
-          title="两家公司对时间，只露能定的那一格。"
-          rest="光从两边都空着的钟点穿过来，别的安排谁也看不见。"
-        />
-        <Light />
-      </section>
-      <section className="co-wrap co-act">
-        <Trial />
-      </section>
-      <section className="co-wrap co-act">
-        <Rest />
       </section>
       <footer className="co-end">
         <dl className="co-wrap co-facts">

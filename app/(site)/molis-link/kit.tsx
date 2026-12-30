@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Phrases } from '../../_site/ui';
-import { at, hours } from './coast';
+import { at } from './coast';
 
 export { at };
 
@@ -25,24 +25,6 @@ export function Say({
         <Phrases text={rest} />
       </span>
     </Tag>
-  );
-}
-
-/** 会变天的一幅画：四个时辰叠着，露多少由 --h1 到 --h3 定。 */
-export function Sky({ name, className = '' }: { name: string; className?: string }) {
-  return (
-    <span className={`co-sky ${className}`} aria-hidden="true">
-      {hours.map((hour) => (
-        <img
-          key={hour}
-          src={at(`${name}-${hour}`)}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          draggable={false}
-        />
-      ))}
-    </span>
   );
 }
 
@@ -208,18 +190,16 @@ export function useScene(setup: (root: HTMLDivElement) => () => void) {
 }
 
 export function Stage({
-  mark,
+  mark = '示意',
   children,
 }: {
-  mark: '示意' | '概念';
+  mark?: '示意';
   children: ReactNode;
 }) {
   return (
     <div className="co-stage">
       <div className="co-scene">{children}</div>
-      <span className="mx-sample co-mark">
-        {mark === '概念' ? '概念，还没有上线' : mark}
-      </span>
+      <span className="mx-sample co-mark">{mark}</span>
     </div>
   );
 }
