@@ -1,8 +1,5 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-import { run, Spring, still, stop, type Frame } from './loop';
-
 const ORIGINAL = '/site/drop-agent/by-the-sea.pdf';
 
 /** 示例 PDF 的内容。取不到就返回 null。 */
@@ -49,37 +46,5 @@ export function Mark({ hex }: { hex: string }) {
         />
       ))}
     </svg>
-  );
-}
-
-/** 处理前后各一枚。两枚滑到一起，一模一样就重成一枚。 */
-export function Seals({ pair }: { pair: [before: string, after: string] }) {
-  const [before, after] = pair;
-  const box = useRef<HTMLDivElement>(null);
-  const same = before === after;
-  useEffect(() => {
-    const el = box.current;
-    if (!el) return;
-    const apart = new Spring(still() ? 0 : 74, { m: 1, k: 210, c: 22 });
-    apart.to = 0;
-    apart.wait = still() ? 0 : 0.24;
-    const frame: Frame = (dt, steps) => {
-      for (let i = 0; i < steps; i++) apart.step(dt);
-      el.style.setProperty('--apart', apart.x.toFixed(2) + 'px');
-      if (Math.abs(apart.x) < 1) el.dataset.met = 'true';
-      return !apart.rest;
-    };
-    run(frame);
-    return () => stop(frame);
-  }, []);
-  return (
-    <div className="dp-seals" ref={box}>
-      <Mark hex={before} />
-      <Mark hex={after} />
-      <p>
-        {same ? '处理前后，原件一致' : '原件中途变了'}
-        <code>{brief(after)}</code>
-      </p>
-    </div>
   );
 }

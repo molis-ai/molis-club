@@ -89,11 +89,10 @@ void test('访客拖走的文件与面板里显示的结果一致', async () => 
   assert.equal(pdf.subarray(0, 5).toString(), '%PDF-');
 });
 
-void test('五件麻烦各配一个真动作，文件名和写法照 DropAgent', () => {
+void test('四件麻烦各配一个真动作，文件名和写法照 DropAgent', () => {
   assert.deepEqual(
     wishes.map(({ action, makes }) => [action, makes]),
     [
-      ['翻译', 'translated.md'],
       ['总结', 'summary.md'],
       ['脱敏', 'redacted.md'],
       ['整合', 'brief.md'],

@@ -23,10 +23,9 @@ type Say = {
 };
 
 const FLY = { m: 1, k: 130, c: 18 };
-const GIVE = { m: 1, k: 300, c: 16 };
 
 /**
- * 副本这张纸：从原件上揭下来，可以随便画，画完收成一份新文件。
+ * 副本这张纸：进视口后从原件底下抽出，Agent 笔自动改完三笔，收成一份新文件并定格。
  * 原件的印记每次都重新算，它从来不变。
  */
 export function pad(parts: Parts, say: Say) {
@@ -36,8 +35,8 @@ export function pad(parts: Parts, say: Say) {
   let last = { x: 0, y: 0, time: 0 };
   let width = 0;
   let gone = false;
-  /** 每次换手就加一，前面没演完的自己停 */
-  let turn = 0;
+  let kept = false;
+  let resting = 0;
 
   /* ---------- 印记 ---------- */
   let first = '';
@@ -55,8 +54,7 @@ export function pad(parts: Parts, say: Say) {
       const copy = await sha(contents(file, all));
       first ||= await digest();
       if (!gone) say.seals(first, copy);
-      // 画的时候不必每个点都算，隔一会儿算一次，看得出在跳就够。
-      await new Promise((next) => setTimeout(next, 70));
+      if (!still()) await new Promise((next) => setTimeout(next, 70));
     }
     busy = false;
     if (again && !gone) {
@@ -77,6 +75,13 @@ export function pad(parts: Parts, say: Say) {
     ctx.setTransform(dense, 0, 0, dense, 0, 0);
     for (const stroke of strokes) paint(ctx, stroke, width);
     if (current) paint(ctx, current, width);
+    if (kept) syncSmall();
+  }
+  function syncSmall() {
+    const ctx = small.getContext('2d');
+    small.width = canvas.width;
+    small.height = canvas.height;
+    ctx?.drawImage(canvas, 0, 0);
   }
   function add(at: Spot, time: number) {
     if (!current) return;
@@ -87,7 +92,6 @@ export function pad(parts: Parts, say: Say) {
     last = { ...at, time };
     const ctx = canvas.getContext('2d');
     if (ctx) paint(ctx, current, width, current.length - 1);
-    lean(at);
     void weigh();
   }
   function open(at: Spot, time: number) {
@@ -96,43 +100,28 @@ export function pad(parts: Parts, say: Say) {
     last = { ...at, time };
     const ctx = canvas.getContext('2d');
     if (ctx) paint(ctx, current, width);
-    lean(at);
   }
   function close() {
     if (!current) return;
     strokes.push(current);
     current = null;
-    tilt.to = 0;
-    dip.to = 0;
-    run(frame);
     void weigh();
-    clearTimeout(resting);
-    resting = window.setTimeout(collect, 440);
   }
 
   /* ---------- 纸 ---------- */
   const x = new Spring(0, FLY);
   const y = new Spring(0, FLY);
   const size = new Spring(1, FLY);
-  // 笔压在哪边，纸就往哪边沉一点。
-  const tilt = new Spring(0, GIVE);
-  const dip = new Spring(0, GIVE);
-  function lean(at: Spot) {
-    if (still()) return;
-    tilt.to = (at.x - 0.5) * 1.1;
-    dip.to = 1.5;
-    run(frame);
-  }
   const out = {
     x: new Spring(0, FLY),
     y: new Spring(0, FLY),
     size: new Spring(1, FLY),
   };
-  const all = [x, y, size, tilt, dip, out.x, out.y, out.size];
+  const all = [x, y, size, out.x, out.y, out.size];
   const frame: Frame = (dt, steps) => {
     for (let i = 0; i < steps; i++) for (const spring of all) spring.step(dt);
     const swing = clamp(x.v * 0.004, -7, 7);
-    sheet.style.transform = `translate3d(${x.x.toFixed(1)}px,${(y.x + dip.x).toFixed(2)}px,0) rotate(${(tilt.x + swing).toFixed(3)}deg) scale(${size.x.toFixed(4)})`;
+    sheet.style.transform = `translate3d(${x.x.toFixed(1)}px,${y.x.toFixed(2)}px,0) rotate(${swing.toFixed(3)}deg) scale(${size.x.toFixed(4)})`;
     made.style.transform = `translate3d(${out.x.x.toFixed(1)}px,${out.y.x.toFixed(1)}px,0) rotate(${clamp(out.x.v * 0.006, -8, 8).toFixed(2)}deg) scale(${out.size.x.toFixed(4)})`;
     return !all.every((spring) => spring.rest);
   };
@@ -170,14 +159,9 @@ export function pad(parts: Parts, say: Say) {
   }
 
   /* ---------- 收成新文件 ---------- */
-  let resting = 0;
-  let kept = false;
   function collect() {
     if (gone || !strokes.length) return;
-    const ctx = small.getContext('2d');
-    small.width = canvas.width;
-    small.height = canvas.height;
-    ctx?.drawImage(canvas, 0, 0);
+    syncSmall();
     if (!kept) {
       kept = true;
       const at = apart(slot, shelf);
@@ -193,7 +177,7 @@ export function pad(parts: Parts, say: Say) {
     say.made();
   }
 
-  /* ---------- 没人画的时候，Agent 先改几笔 ---------- */
+  /* ---------- Agent 自动改三笔 ---------- */
   function plan() {
     const base = slot.getBoundingClientRect();
     const at = (selector: string) => {
@@ -214,14 +198,12 @@ export function pad(parts: Parts, say: Say) {
     pen.style.transform = `translate3d(${(px * width).toFixed(1)}px,${(py * width).toFixed(1)}px,0)`;
   };
   let moving: Frame | null = null;
-  /** 沿着一串点走一遍。draw 为真就边走边画。被打断时返回 false。 */
   function travel(points: Spot[], seconds: number, draw: boolean) {
-    const mine = turn;
     return new Promise<boolean>((done) => {
       let time = 0;
       if (draw) open(points[0], 0);
       const step: Frame = (dt, steps) => {
-        if (mine !== turn || gone) {
+        if (gone) {
           done(false);
           return false;
         }
@@ -247,14 +229,13 @@ export function pad(parts: Parts, say: Say) {
     });
   }
   async function write(paths: Spot[][]) {
-    const mine = turn;
+    if (!width) redraw();
     if (still()) {
       for (const path of paths) {
         open(path[0], 0);
         path.forEach((at, i) => add(at, (i + 1) * 16));
         close();
       }
-      clearTimeout(resting);
       collect();
       return;
     }
@@ -266,79 +247,33 @@ export function pad(parts: Parts, say: Say) {
       if (!(await travel(path, 0.26 + path.length * 0.009, true))) return;
       from = path[path.length - 1];
       await wait(70);
-      if (mine !== turn) return;
+      if (gone) return;
     }
     pen.dataset.on = 'false';
-  }
-  function takeOver() {
-    turn++;
-    if (moving) stop(moving);
-    moving = null;
-    pen.dataset.on = 'false';
-    if (current) close();
+    clearTimeout(resting);
+    resting = window.setTimeout(collect, 440);
   }
 
-  let next = 0;
   const watch = new ResizeObserver(redraw);
   watch.observe(slot);
   void weigh();
 
   return {
     tuck,
-    /** 指针在纸上的位置，按纸宽归一。纸歪了多少就转回来多少。 */
-    local(clientX: number, clientY: number): Spot {
-      const box = slot.getBoundingClientRect();
-      const angle = (-tilt.x * Math.PI) / 180;
-      const dx = clientX - box.x - box.width / 2 - x.x;
-      const dy = clientY - box.y - box.height / 2 - y.x - dip.x;
-      return {
-        x: (dx * Math.cos(angle) - dy * Math.sin(angle)) / box.width + 0.5,
-        y:
-          (dx * Math.sin(angle) + dy * Math.cos(angle) + box.height / 2) /
-          box.width,
-      };
-    },
-    start(at: Spot, time: number) {
-      takeOver();
-      peel();
-      open(at, time);
-      void weigh();
-    },
-    move: add,
-    end: close,
-    get drawing() {
-      return current !== null;
-    },
-    /** 第一次走到这一幕 */
+    /** 进视口后自动演完一次完整闭环，然后定格。 */
     async enter() {
-      const mine = ++turn;
       if (!still()) {
         tuck();
         peel();
         await wait(560);
       }
-      if (mine === turn && !gone) await write(plan());
-    },
-    /** 键盘：替你画下一笔 */
-    async one() {
-      takeOver();
-      peel();
-      const paths = plan();
-      await write([paths[next++ % paths.length]]);
-    },
-    /** 换一张干净的：再从原件上揭一张 */
-    fresh() {
-      takeOver();
-      clearTimeout(resting);
-      strokes.length = 0;
-      redraw();
-      if (!still()) tuck();
-      peel();
-      void weigh();
+      if (!gone) await write(plan());
     },
     dispose() {
       gone = true;
-      takeOver();
+      if (moving) stop(moving);
+      moving = null;
+      pen.dataset.on = 'false';
       clearTimeout(resting);
       watch.disconnect();
       stop(frame);

@@ -3,7 +3,7 @@ import type { Petal } from './samples';
 type Glyph = Petal | 'redact' | 'brief';
 /** 一件手边的麻烦：什么材料、选什么动作、拿到什么。 */
 export type Wish = {
-  id: 'translate' | 'summary' | 'redact' | 'brief' | 'web';
+  id: 'summary' | 'redact' | 'brief' | 'web';
   trouble: string;
   action: string;
   glyph: Glyph;
@@ -14,26 +14,11 @@ export type Wish = {
 };
 
 /**
- * 五件麻烦，对应 DropAgent v0.2.0 的五个动作。结果的写法照 RecipeOptions.swift：
- * 脱敏替换成 [REDACTED]；整合遇到冲突，两种说法并列，标明来源，不替人拍板。
+ * 四件麻烦，对应 DropAgent v0.2.0 的四个动作（翻译已在首屏演过，这里不再重复）。
+ * 结果的写法照 RecipeOptions.swift：脱敏替换成 [REDACTED]；
+ * 整合遇到冲突，两种说法并列，标明来源，不替人拍板。
  */
 export const wishes: Wish[] = [
-  {
-    id: 'translate',
-    trouble: '英文的，看不懂。',
-    action: '翻译',
-    glyph: 'translate',
-    tone: 'blue',
-    from: '放映单.pdf',
-    makes: 'translated.md',
-    result: {
-      title: '海边放映会',
-      lines: [
-        '周六 · 西岸灯塔',
-        '18:30 在草坪集合，19:00 开始放映两部短片。记得带一条毯子。',
-      ],
-    },
-  },
   {
     id: 'summary',
     trouble: '太长了，没空看。',

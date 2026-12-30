@@ -1,18 +1,7 @@
 'use client';
 
-import {
-  useEffect,
-  useRef,
-  useState,
-  type PointerEvent,
-  type ReactNode,
-} from 'react';
-import {
-  ArrowRight,
-  ChevronsLeftRight,
-  Shield,
-  SquareStack,
-} from 'lucide-react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { ArrowRight, Shield, SquareStack } from 'lucide-react';
 import { ActHead } from '../../_site/matrix/title';
 import { Glyph } from './glyphs';
 import { clamp, run, Spring, still, stop, type Frame } from './loop';
@@ -35,7 +24,6 @@ function Material({
   cover: ReactNode;
   coast: ReactNode;
 }) {
-  if (id === 'translate') return <Paper cover={cover} />;
   if (id === 'summary')
     return (
       <div className="dp-doc dp-long">
@@ -127,7 +115,7 @@ function Made({ wish }: { wish: Wish }) {
   );
 }
 
-/** 第二屏：挑一件手边的麻烦，画架上新的一张从左边盖上来。边可以来回拖，对着看。 */
+/** 第二屏：进视口后自动轮播四件日常麻烦，也可以随时点某一条细看。 */
 export function Wishes({
   cover,
   coast,
@@ -138,115 +126,147 @@ export function Wishes({
   const [pick, setPick] = useState(0);
   const [done, setDone] = useState(true);
   const stage = useRef<HTMLDivElement>(null);
-  const range = useRef<HTMLInputElement>(null);
   const edge = useRef<Spring | null>(null);
-  const shown = useRef(false);
-  const pull = useRef<{
-    id: number;
-    x: number;
-    from: number;
-    vx: number;
-    last: number;
-    time: number;
-  } | null>(null);
   const paint = useRef<Frame | null>(null);
+  const timer = useRef(0);
+  const manual = useRef(false);
+  const inView = useRef(false);
+  const started = useRef(false);
+  const indexRef = useRef(0);
+  const doneRef = useRef(true);
   const wish = wishes[pick];
 
   useEffect(() => {
     const el = stage.current;
     if (!el) return;
-    const spring = new Spring(still() ? 1 : 0, { m: 1, k: 46, c: 13 });
+    const reduced = still();
+    const spring = new Spring(reduced ? 1 : 0, { m: 1, k: 46, c: 13 });
     edge.current = spring;
+    el.style.setProperty('--p', reduced ? '1' : '0');
+
+    const scheduleNext = () => {
+      clearTimeout(timer.current);
+      if (manual.current || !inView.current || document.hidden || still())
+        return;
+      timer.current = window.setTimeout(() => {
+        if (manual.current || !inView.current || document.hidden || still())
+          return;
+        const next = (indexRef.current + 1) % wishes.length;
+        indexRef.current = next;
+        setPick(next);
+        reveal(1.0);
+      }, 2400);
+    };
+
     const frame: Frame = (dt, steps) => {
-      if (!pull.current) for (let i = 0; i < steps; i++) spring.step(dt);
+      for (let i = 0; i < steps; i++) spring.step(dt);
       const p = clamp(spring.x, 0, 1);
       el.style.setProperty('--p', p.toFixed(4));
-      if (range.current) range.current.value = String(Math.round(p * 100));
-      setDone(p > 0.5);
-      return !!pull.current || !spring.rest;
+      const isDone = p > 0.5;
+      if (isDone !== doneRef.current) {
+        doneRef.current = isDone;
+        setDone(isDone);
+      }
+      if (!spring.rest) return true;
+      if (spring.to === 1 && !manual.current) scheduleNext();
+      return false;
     };
     paint.current = frame;
-    run(frame);
-    // 走到这里，先看清材料，新的那张再盖上来。
+
+    const reveal = (delay: number) => {
+      clearTimeout(timer.current);
+      if (still()) {
+        spring.set(1);
+        el.style.setProperty('--p', '1');
+        if (!doneRef.current) {
+          doneRef.current = true;
+          setDone(true);
+        }
+        return;
+      }
+      spring.set(0);
+      spring.wait = delay;
+      spring.to = 1;
+      el.style.setProperty('--p', '0');
+      if (doneRef.current) {
+        doneRef.current = false;
+        setDone(false);
+      }
+      run(frame);
+    };
+
+    const pause = () => {
+      clearTimeout(timer.current);
+      stop(frame);
+    };
+
+    const resume = () => {
+      if (!inView.current || document.hidden || still()) return;
+      if (!spring.rest) {
+        run(frame);
+        return;
+      }
+      if (manual.current) return;
+      if (!started.current) {
+        started.current = true;
+        reveal(0.95);
+      } else if (spring.to === 1) {
+        scheduleNext();
+      }
+    };
+
+    if (!reduced) run(frame);
+
     const seen = new IntersectionObserver(
       ([entry]) => {
-        if (!entry.isIntersecting) return;
-        seen.disconnect();
-        shown.current = true;
-        if (still() || pull.current) return;
-        spring.wait = 0.9;
-        spring.to = 1;
-        run(frame);
+        inView.current = entry.isIntersecting;
+        if (entry.isIntersecting) resume();
+        else pause();
       },
-      { threshold: 0.6 },
+      { threshold: 0.45 },
     );
+    const onVisibility = () => {
+      if (document.hidden) pause();
+      else resume();
+    };
     seen.observe(el);
+    document.addEventListener('visibilitychange', onVisibility);
     return () => {
+      clearTimeout(timer.current);
       seen.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
       stop(frame);
     };
   }, []);
 
-  function go(to: number) {
-    const spring = edge.current;
-    if (!spring || !paint.current) return;
-    spring.wait = 0;
-    spring.to = to;
-    if (still()) spring.set(to);
-    run(paint.current);
-  }
   function choose(index: number) {
     const spring = edge.current;
-    if (!spring || !paint.current) return;
-    shown.current = true;
+    const frame = paint.current;
+    const el = stage.current;
+    manual.current = true;
+    started.current = true;
+    clearTimeout(timer.current);
+    indexRef.current = index;
     setPick(index);
-    if (still()) return;
+    if (!spring || !frame || !el) return;
+    if (still()) {
+      spring.set(1);
+      el.style.setProperty('--p', '1');
+      if (!doneRef.current) {
+        doneRef.current = true;
+        setDone(true);
+      }
+      return;
+    }
     spring.set(0);
     spring.wait = 0.62;
     spring.to = 1;
-    run(paint.current);
-  }
-  function down(e: PointerEvent<HTMLElement>) {
-    const spring = edge.current;
-    if (!spring || !e.isPrimary || e.button !== 0) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    const from = clamp(spring.x, 0, 1);
-    spring.set(from);
-    pull.current = {
-      id: e.pointerId,
-      x: e.clientX,
-      from,
-      vx: 0,
-      last: e.clientX,
-      time: performance.now(),
-    };
-    if (paint.current) run(paint.current);
-  }
-  function move(e: PointerEvent) {
-    const p = pull.current;
-    const width = stage.current?.clientWidth;
-    if (!p || !width || p.id !== e.pointerId || !edge.current) return;
-    const now = performance.now();
-    const dt = Math.max(4, now - p.time) / 1000;
-    p.vx = p.vx * 0.5 + ((e.clientX - p.last) / width / dt) * 0.5;
-    p.last = e.clientX;
-    p.time = now;
-    edge.current.x = clamp(p.from + (e.clientX - p.x) / width, 0, 1);
-  }
-  function up(e: PointerEvent) {
-    const p = pull.current;
-    const spring = edge.current;
-    if (!p || !spring || p.id !== e.pointerId) return;
-    pull.current = null;
-    const tapped = Math.abs(e.clientX - p.x) < 4;
-    // 点一下就翻到另一边。拖着松手，顺着手的方向走完。
-    if (tapped) {
-      go(spring.x > 0.5 ? 0 : 1);
-      return;
+    el.style.setProperty('--p', '0');
+    if (doneRef.current) {
+      doneRef.current = false;
+      setDone(false);
     }
-    const fast = performance.now() - p.time < 80 ? p.vx : 0;
-    spring.v = clamp(fast, -4, 4);
-    go(fast > 0.7 ? 1 : fast < -0.7 ? 0 : spring.x > 0.5 ? 1 : 0);
+    run(frame);
   }
 
   return (
@@ -272,35 +292,13 @@ export function Wishes({
             ))}
           </ul>
           <div className="dp-spot dp-turned">
-            <div
-              className="dp-lay"
-              ref={stage}
-              onPointerDown={down}
-              onPointerMove={move}
-              onPointerUp={up}
-              onPointerCancel={up}
-            >
+            <div className="dp-lay" ref={stage}>
               <div className="dp-old" key={wish.id} data-kind={wish.id}>
                 <Material id={wish.id} cover={cover} coast={coast} />
               </div>
               <div className="dp-new" key={wish.makes}>
                 <Made wish={wish} />
               </div>
-              <span className="dp-edge" aria-hidden="true">
-                <ChevronsLeftRight />
-              </span>
-              <input
-                ref={range}
-                type="range"
-                min="0"
-                max="100"
-                defaultValue="100"
-                aria-label={`${wish.from}变成 ${wish.makes}，左右拖动对照`}
-                onChange={(e) => {
-                  edge.current?.set(Number(e.target.value) / 100);
-                  if (paint.current) run(paint.current);
-                }}
-              />
             </div>
             <p data-done={done}>
               <span>{wish.from}</span>

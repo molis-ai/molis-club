@@ -1,11 +1,51 @@
-/* ---------- 第二屏：上午。挑一件麻烦，画架上那张跟着变 ---------- */
+/* ---------- 一份结果，画成一张纸 ---------- */
+.dp-doc {
+  position: relative;
+  display: block;
+  aspect-ratio: 0.848;
+  overflow: hidden;
+  container-type: inline-size;
+  background: #fffefb;
+  color: #1e1d1b;
+  text-align: left;
+  box-shadow:
+    0 1px 1px rgb(var(--cast) / 0.14),
+    0 10px 22px rgb(var(--cast) / 0.16);
+}
+.dp-doc > * {
+  display: block;
+  margin-inline: 9cqi;
+}
+.dp-doc > i {
+  margin: 8cqi 9cqi 6cqi;
+  font: 500 5cqi/1.4 var(--latin);
+  letter-spacing: 0.06em;
+  color: var(--slate);
+}
+.dp-doc > b {
+  margin-bottom: 4cqi;
+  font: 400 10.5cqi/1.35 var(--sans);
+}
+.dp-doc > :is(span, p) {
+  margin-bottom: 3.4cqi;
+  font: 400 6.7cqi/1.75 var(--sans);
+}
+.dp-doc > p {
+  margin-top: 10cqi;
+}
+.dp-doc > code {
+  font: 400 5cqi/1.75 var(--mono);
+  white-space: pre-wrap;
+}
+
+/* ---------- 第二屏：上午。自动轮播四件麻烦，也可随时点选 ---------- */
 .dp-asks {
   position: absolute;
   left: calc(676 * var(--u));
-  top: calc(58 * var(--u));
+  top: calc(96 * var(--u));
   width: calc(574 * var(--u));
   margin: 0;
-  padding: calc(12 * var(--u)) calc(30 * var(--u));
+  padding: calc(16 * var(--u)) calc(30 * var(--u));
   border-radius: 11px;
   background: #fdfcfa;
   list-style: none;
@@ -20,7 +60,7 @@
   justify-content: space-between;
   gap: 14px;
   width: 100%;
-  padding: calc(17 * var(--u)) 0;
+  padding: calc(20 * var(--u)) 0;
   border: 0;
   background: none;
   text-align: left;
@@ -66,8 +106,6 @@
   --p: 1;
   position: relative;
   aspect-ratio: 0.848;
-  cursor: ew-resize;
-  touch-action: pan-y;
 }
 .dp-old,
 .dp-new {
@@ -94,39 +132,6 @@
     opacity: 0;
     transform: translateY(22px) rotate(1.4deg);
   }
-}
-.dp-edge {
-  position: absolute;
-  z-index: 3;
-  left: calc(var(--p) * 100%);
-  top: 50%;
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  margin: -19px 0 0 -19px;
-  border-radius: 50%;
-  background: #fff;
-  color: var(--mist);
-  box-shadow:
-    0 4px 14px rgb(40 30 20 / 0.2),
-    0 0 0 1px rgb(40 30 20 / 0.06);
-  pointer-events: none;
-}
-.dp-edge svg {
-  width: 18px;
-  height: 18px;
-  stroke-width: 1.7;
-}
-.dp-lay input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  pointer-events: none;
-}
-.dp-lay:has(input:focus-visible) .dp-edge {
-  outline: 2px solid var(--mist);
-  outline-offset: 3px;
 }
 /* 纸签挂在画架的横档下面 */
 .dp-turned > p {

@@ -1,5 +1,5 @@
 /* ---------- 画和舞台 ----------
-   五屏的底图都是同一间画室，见 specs/drop-agent-rebuild/unify。每张画有自己的单位尺寸，宽是 --n。
+   四屏的底图都是同一间画室，见 specs/drop-agent-rebuild/unify。每张画有自己的单位尺寸，宽是 --n。
    原件和副本的位置写成 --x --y --w，和 painter/views.json 里的数字一一对应，改一处要改两处。 */
 @property --u {
   syntax: '<length>';
@@ -78,10 +78,6 @@
   --art: url('/site/drop-agent/noon.webp');
   --ground: #968472;
 }
-.dp-stage {
-  --art: url('/site/drop-agent/dusk.webp');
-  --ground: #8d5f4f;
-}
 .dp-night {
   --art: url('/site/drop-agent/night.webp');
   --ground: #4b4a63;
@@ -124,9 +120,7 @@
 }
 /* 小纸签，像美术馆墙上的展签 */
 .dp-name,
-.dp-seals,
 .dp-tag,
-.dp-under > button,
 .dp-turned > p {
   background: #fbf8f1;
   color: #35363c;
@@ -151,9 +145,6 @@
   .dp-trio {
     --art: url('/site/drop-agent/noon-m.webp');
   }
-  .dp-stage {
-    --art: url('/site/drop-agent/dusk-m.webp');
-  }
   .dp-night {
     --n: 1300;
   }
@@ -176,9 +167,6 @@
   }
   .dp-trio {
     --art: url('/site/drop-agent/noon-s.webp');
-  }
-  .dp-stage {
-    --art: url('/site/drop-agent/dusk-s.webp');
   }
   .dp-night {
     --n: 358;

@@ -12,10 +12,8 @@ import {
 } from 'react';
 import {
   AlignLeft,
-  Clipboard,
   FileText,
   Folder,
-  Link as Chain,
 } from 'lucide-react';
 import { Glyph, Hopper } from './glyphs';
 import { grip, type Grip } from './grip';
@@ -29,33 +27,9 @@ import {
   type Recipe,
   type Result,
 } from './samples';
-import { digest, Seals } from './seal';
-import { INNER, OUTER, petalPath, SLOP, TAB_SAFE } from './wheel';
+import { petalPath } from './wheel';
 
 const translate = petals.findIndex(({ id }) => id === 'translate');
-const spokes = Array.from({ length: 6 }, (_, i) => {
-  const angle = (i * Math.PI) / 3;
-  const at = (r: number) =>
-    `${(Math.cos(angle) * r).toFixed(1)} ${(Math.sin(angle) * r).toFixed(1)}`;
-  return `M${at(INNER)}L${at(OUTER + SLOP)}`;
-}).join('');
-/** 尺寸线：从圆上某个角度引出来，写上半径。 */
-const sizes = [
-  { r: INNER, angle: -60, text: String(INNER) },
-  { r: OUTER, angle: -36, text: String(OUTER) },
-  { r: OUTER + SLOP, angle: -17, text: `+${SLOP}　离开即收` },
-].map(({ r, angle, text }) => {
-  const x = Math.cos((angle * Math.PI) / 180);
-  const y = Math.sin((angle * Math.PI) / 180);
-  const end = OUTER + 38;
-  return {
-    r,
-    text,
-    x: x * end + 20,
-    y: y * end + 4,
-    line: `M${(x * r).toFixed(1)} ${(y * r).toFixed(1)}L${(x * end).toFixed(1)} ${(y * end).toFixed(1)}h14`,
-  };
-});
 
 /** 一张桌面。抓起放映单，轮盘在手边张开。跟着手走的是副本，原件一直在原处。 */
 export function Desk({ cover }: { cover: ReactNode }) {
@@ -66,9 +40,6 @@ export function Desk({ cover }: { cover: ReactNode }) {
   const [landed, setLanded] = useState<Petal | null>(null);
   const [working, setWorking] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
-  const [pair, setPair] = useState<[string, string] | null>(null);
-  const [drawn, setDrawn] = useState(false);
-  const [peek, setPeek] = useState(false);
 
   const desk = useRef<HTMLElement>(null);
   const paper = useRef<HTMLButtonElement>(null);
@@ -78,9 +49,6 @@ export function Desk({ cover }: { cover: ReactNode }) {
   const panel = useRef<HTMLDivElement>(null);
   const cursor = useRef<HTMLSpanElement>(null);
   const easel = useRef<HTMLSpanElement>(null);
-  const rings = useRef<SVGGElement>(null);
-  const reach = useRef<SVGPathElement>(null);
-  const read = useRef<SVGTextElement>(null);
   const ring = useRef<HTMLFieldSetElement>(null);
 
   const hands = useRef<Grip>(null);
@@ -98,9 +66,6 @@ export function Desk({ cover }: { cover: ReactNode }) {
       chip: chip.current,
       row: row.current,
       panel: panel.current,
-      rings: rings.current,
-      reach: reach.current,
-      read: read.current,
     };
     for (const el of Object.values(els)) if (!el) return;
     const g = grip(
@@ -132,17 +97,13 @@ export function Desk({ cover }: { cover: ReactNode }) {
     setLanded(null);
     setWorking(false);
     setResult(null);
-    setPair(null);
-    const before = digest();
     if (!(await g.swallow(index)) || !live()) return;
     setLanded(id);
     if (id === 'shelf' || id === 'send') return;
     setWorking(true);
-    const [first] = await Promise.all([before, wait(430)]);
+    await wait(430);
     if (!live()) return;
     finish(id);
-    const second = await digest();
-    if (live() && first && second) setPair([first, second]);
   }
   function finish(recipe: Recipe) {
     setWorking(false);
@@ -218,7 +179,7 @@ export function Desk({ cover }: { cover: ReactNode }) {
   }
 
   const outside = useEffectEvent((target: Element) => {
-    if (target.closest('.dp-paper-grip, .dp-petal, .dp-plan-key')) return;
+    if (target.closest('.dp-paper-grip, .dp-petal')) return;
     if (parked) {
       putBack();
       return;
@@ -233,8 +194,6 @@ export function Desk({ cover }: { cover: ReactNode }) {
       setLanded('translate');
       setAwake(true);
       finish('translate');
-      const [a, b] = [await digest(), await digest()];
-      if (a && b) setPair([a, b]);
       return;
     }
     const index = await g.rehearse(translate, cursor.current);
@@ -245,46 +204,22 @@ export function Desk({ cover }: { cover: ReactNode }) {
     const sheet = paper.current;
     if (!el || !sheet) return;
     let timer = 0;
-    let shown = false;
     const click = (e: MouseEvent) =>
       e.target instanceof Element && outside(e.target);
-    const seen = new IntersectionObserver(([entry]) => {
-      shown = entry.isIntersecting;
-      if (!shown) setPeek(false);
-    });
     const start = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
         start.disconnect();
-        timer = window.setTimeout(() => void demo(), still() ? 0 : 1300);
+        timer = window.setTimeout(() => void demo(), still() ? 0 : 1100);
       },
-      { threshold: 0.6 },
+      { threshold: 0.55 },
     );
-    const key = (e: KeyboardEvent) => {
-      if (e.key === 'Alt') setPeek(shown && e.type === 'keydown');
-    };
-    const blur = () => setPeek(false);
-    // 构造线先画在画架前，那里就是轮盘张开的地方。
-    const spot = easel.current;
-    if (spot)
-      rings.current?.setAttribute(
-        'transform',
-        `translate(${Math.round(spot.offsetLeft + spot.offsetWidth / 2)} ${Math.round(spot.offsetTop + spot.offsetHeight / 2)})`,
-      );
-    seen.observe(el);
     start.observe(sheet);
     el.addEventListener('click', click);
-    addEventListener('keydown', key);
-    addEventListener('keyup', key);
-    addEventListener('blur', blur);
     return () => {
       clearTimeout(timer);
-      seen.disconnect();
       start.disconnect();
       el.removeEventListener('click', click);
-      removeEventListener('keydown', key);
-      removeEventListener('keyup', key);
-      removeEventListener('blur', blur);
     };
   }, []);
 
@@ -355,27 +290,9 @@ export function Desk({ cover }: { cover: ReactNode }) {
                 </noscript>
               )}
             </div>
-            <p>
-              <Clipboard aria-hidden="true" data-tone="ochre" />
-              剪贴板历史
-              <em>3</em>
-            </p>
-            <div className="dp-row dp-clip" data-on="true">
-              <AlignLeft aria-hidden="true" data-tone="slate" />
-              <span>最后一班车 21:10</span>
-              <small>当前</small>
-            </div>
-            <div className="dp-row dp-clip" data-on="true">
-              <Chain aria-hidden="true" data-tone="blue" />
-              <span>molis.ai</span>
-            </div>
-            <div className="dp-row dp-clip" data-on="true">
-              <AlignLeft aria-hidden="true" data-tone="slate" />
-              <span>带两条毯子，风大</span>
-            </div>
             <footer aria-hidden="true">
               <span>副本工作区</span>
-              <span>⌘V</span>
+              <span>可拖出结果</span>
             </footer>
           </div>
           <div className="dp-view" key={result?.file ?? landed ?? 'none'}>
@@ -425,7 +342,6 @@ export function Desk({ cover }: { cover: ReactNode }) {
             <Paper cover={cover} />
           </button>
           <span className="dp-name">{program.file}</span>
-          {pair && <Seals key={pair.join()} pair={pair} />}
         </div>
 
         <div className="dp-hand" ref={hand} aria-hidden="true">
@@ -476,36 +392,6 @@ export function Desk({ cover }: { cover: ReactNode }) {
           </svg>
         </span>
 
-        <svg className="dp-plan" data-on={drawn || peek} aria-hidden="true">
-          <line x1="0" x2="100%" y1={TAB_SAFE} y2={TAB_SAFE} data-dash />
-          <text x="50%" y={TAB_SAFE - 8}>
-            {TAB_SAFE}　留给标签栏
-          </text>
-          <g ref={rings}>
-            <path d="M-5 0h10M0-5v10" />
-            <path d={spokes} data-dash />
-            {sizes.map(({ r, line, text, x, y }) => (
-              <g key={r}>
-                <circle r={r} data-dash={r > OUTER || undefined} />
-                <path d={line} />
-                <text x={x} y={y}>
-                  {text}
-                </text>
-              </g>
-            ))}
-          </g>
-          <path ref={reach} />
-          <text ref={read} />
-        </svg>
-        <button
-          type="button"
-          className="dp-plan-key"
-          aria-label="构造线"
-          aria-pressed={drawn || peek}
-          onClick={() => setDrawn((on) => !on)}
-        >
-          ⌥
-        </button>
         <span className="mx-sample">示意</span>
         <span className="sr-only" aria-live="polite">
           {result && `已生成 ${result.file}`}
