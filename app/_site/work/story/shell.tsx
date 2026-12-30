@@ -158,6 +158,7 @@ export function Workbench({
   active,
   onTab,
   setDressing = [],
+  decorative = false,
   children,
   label,
   prompt,
@@ -169,6 +170,8 @@ export function Workbench({
   onTab?: (id: string) => void;
   /** 各章不接管的页签：点开时由外壳换成自带的页面 */
   setDressing?: readonly string[];
+  /** 纯展示外壳：顶栏和底栏仅作视觉承托、不抢交互；正文区域照常可点 */
+  decorative?: boolean;
   children: ReactNode;
   label: string;
   /** 输入条里已经写着的一句话 */
@@ -385,8 +388,17 @@ export function Workbench({
   };
 
   return (
-    <figure className={`m-ws-win ${className}`} aria-label={label} ref={root}>
-      <div className="m-ws-win-top">
+    <figure
+      className={`m-ws-win ${className}`}
+      data-decorative={decorative ? '' : undefined}
+      aria-label={label}
+      ref={root}
+    >
+      <div
+        className="m-ws-win-top"
+        inert={decorative || undefined}
+        aria-hidden={decorative || undefined}
+      >
         <button
           type="button"
           className="m-ws-key"
@@ -528,7 +540,11 @@ export function Workbench({
         )}
       </div>
 
-      <div className="m-ws-win-dock">
+      <div
+        className="m-ws-win-dock"
+        inert={decorative || undefined}
+        aria-hidden={decorative || undefined}
+      >
         <span className="m-ws-rings" aria-label="你、项目和插件">
           {key('you', W.you, 'user')}
           {key('projects', W.project, 'folder')}
@@ -549,11 +565,12 @@ export function Workbench({
           </button>
           <input
             value={draft}
+            readOnly={decorative}
             placeholder={W.say}
             aria-label={W.say}
             enterKeyHint="send"
-            onChange={(event) => setDraft(event.target.value)}
-            onKeyDown={(event) => event.key === 'Enter' && send()}
+            onChange={(event) => !decorative && setDraft(event.target.value)}
+            onKeyDown={(event) => !decorative && event.key === 'Enter' && send()}
           />
           {notes.file.length > 0 && <small>{notes.file.at(-1)}</small>}
           <button type="button" className="m-ws-key" aria-label={W.addFile} title={W.addFile} onClick={() => file.current?.click()}>

@@ -2,36 +2,18 @@ import type { ReactNode, Ref } from 'react';
 import { acts } from '../../../content/site/work-season';
 import { Note, Phrases } from '../../_site/ui';
 
-// 四个产品页共用的版式：两行标题，一幅画框，画框里按真实大小放窗口，下面一行是切换和一句话。
-// 画是同一片海岸的不同机位和时辰，由脚本搭景、一笔一笔画成（和 Molis Link 同一套画法）。
+// 精简后的 /work 版式：两行标题、一幅电路河谷油画画框、框下一行克制状态或轻控制。
+// 五幕依次对应同一条电路河谷的五个机位与天色（从清晨走到夜灯亮起）。
 
-export type Scene =
-  | 'studio-day'
-  | 'studio-dusk'
-  | 'studio-night'
-  | 'studio-morning'
-  | 'bay-day'
-  | 'bay-dusk'
-  | 'bay-through'
-  | 'town-morning';
-
-export function Painting({ name, on = true, at }: { name: Scene; on?: boolean; at?: string }) {
-  return (
-    <img
-      className="wo-paint"
-      data-on={on || undefined}
-      src={`/site/work/coast/${name}.webp`}
-      width={2200}
-      height={1095}
-      alt=""
-      loading="lazy"
-      decoding="async"
-      style={at ? { objectPosition: at } : undefined}
-    />
-  );
-}
-
-export function ActHead({ id, name, stage }: { id: string; name: keyof typeof acts; stage?: string }) {
+export function ActHead({
+  id,
+  name,
+  stage,
+}: {
+  id: string;
+  name: keyof typeof acts;
+  stage?: string;
+}) {
   const [title, rest] = acts[name];
   return (
     <h2 className="mx-act" id={id + '-title'}>
@@ -84,7 +66,7 @@ export function Frame({
   );
 }
 
-/** 画框下面那一行：左边切换，右边一句话 */
+/** 画框下方的一行状态栏：左边进度/切换，右边一句克制说明 */
 export function Foot<Id extends string>({
   items,
   active,
@@ -94,18 +76,27 @@ export function Foot<Id extends string>({
 }: {
   items: readonly { id: Id; name: string }[];
   active: Id | null;
-  onPick: (id: Id) => void;
-  line: string;
+  /** 省略时不渲染成按钮，只作为安静的自动播放进度条 */
+  onPick?: (id: Id) => void;
+  line: ReactNode;
   children?: ReactNode;
 }) {
   return (
     <div className="wo-foot">
-      <ol>
+      <ol className={onPick ? undefined : 'wo-beats'}>
         {items.map((item) => (
-          <li key={item.id}>
-            <button type="button" aria-pressed={item.id === active} onClick={() => onPick(item.id)}>
-              {item.name}
-            </button>
+          <li key={item.id} data-on={item.id === active || undefined}>
+            {onPick ? (
+              <button
+                type="button"
+                aria-pressed={item.id === active}
+                onClick={() => onPick(item.id)}
+              >
+                {item.name}
+              </button>
+            ) : (
+              <span>{item.name}</span>
+            )}
           </li>
         ))}
       </ol>

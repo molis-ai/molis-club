@@ -27,6 +27,10 @@
   line-height: 1.6;
   letter-spacing: 0.01em;
 }
+.m-ws-win[data-decorative] :is(.m-ws-win-top, .m-ws-win-dock) {
+  pointer-events: none;
+  user-select: none;
+}
 
 /* ---------- 顶栏：目录、前后、页签、＋、布局 ---------- */
 .m-ws-win-top {

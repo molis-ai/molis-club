@@ -4,9 +4,7 @@ import { workHero } from '../../../content/site/work';
 import { contactHref, productHref } from '../../_site/routes';
 import { Btn, Phrases } from '../../_site/ui';
 import '../../_site/matrix/title.css';
-import { AideAct } from './aide';
 import { ChangeAct } from './change';
-import { DeskAct } from './desk';
 import { GrownAct } from './grown';
 import { HandoffAct } from './handoff';
 import { OriginAct } from './origin';
@@ -20,10 +18,9 @@ export const metadata = pageMetadata(
   productHref.work,
 );
 
-// Molis Work Desktop 产品页。版式和 CLI、Molis Link、Drop Agent 三页一致：
-// 两行标题、一幅画框、框下一行切换；故事是同一片海岸的「夏日放映季」，讲放映之前的那个周末。
-// 开屏（周五到周一）→ 破题 → 接得上 → 留得住 → 说一句就有 → 敢交托 → 个人助理 → 收尾。
-// 不劫持滚动；没有脚本时各屏显示落定的一帧，文字全在。
+// Molis Work 产品页（合并 CLI 扩展亮点）。
+// 5 幕画框 + 1 留白片尾：开屏总览（自动播）→ 改一个数（交互 #1）→ 往下问一句（自动播）→ 缺一件工具（含 CLI，自动播）→ 敢交托（自动播 + 交互 #2）→ 收尾。
+// 五幕底景为同一条电路河谷的五个机位与天色；不劫持滚动，没有脚本或减少动态时各幕停在落定的一帧。
 export default function WorkPage() {
   return (
     <article className="wo">
@@ -50,12 +47,10 @@ export default function WorkPage() {
         </header>
         <Weekend />
       </div>
-      <DeskAct />
       <ChangeAct />
       <OriginAct />
       <GrownAct />
       <HandoffAct />
-      <AideAct />
       <Plate />
     </article>
   );

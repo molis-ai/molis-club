@@ -1,13 +1,19 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { workTerms } from '../../../content/site/work';
-import { mail } from '../../../content/site/work-trust';
-import { season, seasonWorld, stops, type Stop } from '../../../content/site/work-season';
+import {
+  morningChecks,
+  season,
+  seasonWorld,
+  stops,
+} from '../../../content/site/work-season';
+import { Glyph } from '../../_site/brand-icons';
 import { Workbench } from '../../_site/work/story/kit';
-import { usePhone, useReducedMotion, useVisible } from '../../_site/work/story/motion';
-import { Cursor, Deck, Ripple } from './deck';
-import { Foot, Frame, Painting } from './frame';
+import { useReducedMotion } from '../../_site/work/story/motion';
+import { Deck, Ripple } from './deck';
+import { Foot, Frame } from './frame';
+import { type Flow, Valley } from './valley';
 
 const TABS = [
   { id: 'home', label: workTerms.home, icon: 'home' },
@@ -15,108 +21,109 @@ const TABS = [
   { id: 'sheet', label: '报价表', icon: 'table' },
   { id: 'cal', label: '档期', icon: 'cal' },
 ] as const;
-const hours = ['day', 'dusk', 'night', 'morning'] as const;
-const items = stops.map((stop) => ({ id: stop.id, name: stop.at }));
 
-/** 开屏：从周五下午四点到周一早上。工作室的天色和窗口里的方案一起走 */
+const LAST = stops.length - 1;
+const items = stops.map((stop) => ({ id: stop.id, name: stop.at }));
+const noop = () => () => {};
+
+/** 第 1 幕（开屏总览）：周五 16:02 到周一 08:50，四拍自动演完并停在清晨定格帧。 */
 export function Weekend() {
   const root = useRef<HTMLDivElement>(null);
-  const [id, setId] = useState<Stop['id']>('hit');
-  const [held, setHeld] = useState(false);
-  const [sent, setSent] = useState(false);
+  const flow = useRef<Flow | null>(null);
+  const ran = useRef(false);
+  // 服务端、无脚本与减少动态时直接落定在周一清晨
+  const [at, setAt] = useState(LAST);
+  const [playing, setPlaying] = useState(false);
   const reduced = useReducedMotion();
-  const phone = usePhone();
-  const visible = useVisible(root, 0.5);
-  const at = stops.findIndex((stop) => stop.id === id);
-  const stop = stops[at];
-  const go = (next: Stop['id']) => {
-    setHeld(true);
-    setSent(false);
-    setId(next);
-  };
+  const live = useSyncExternalStore(
+    noop,
+    () => true,
+    () => false,
+  );
 
-  // 没人碰的时候自己走一遍，停在等你点头的周一早上
-  const turning = visible && !held && !reduced && !phone && at < stops.length - 1;
+  // 第一次进视口，从周五下午四点起自动走一遍
   useEffect(() => {
-    if (!turning) return;
-    const timer = window.setTimeout(() => setId(stops[at + 1].id), 4600);
-    return () => window.clearTimeout(timer);
-  }, [turning, at]);
+    const node = root.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting || ran.current) return;
+        ran.current = true;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+          return;
+        setAt(0);
+        setPlaying(true);
+      },
+      { threshold: 0.35 },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
 
+  useEffect(() => {
+    if (!playing || reduced) return;
+    if (at >= LAST) {
+      const done = window.setTimeout(() => setPlaying(false), 0);
+      return () => window.clearTimeout(done);
+    }
+    const timer = window.setTimeout(() => {
+      flow.current?.(12);
+      setAt((old) => Math.min(LAST, old + 1));
+    }, 2800);
+    return () => window.clearTimeout(timer);
+  }, [playing, at, reduced]);
+
+  const stop = stops[at];
   const world = {
     ...seasonWorld,
     matters: {
-      turn: id === 'decide' ? ['砍哪儿：六场留四场'] : id === 'send' && !sent ? ['把方案发给沈岚'] : [],
-      now: id === 'night' ? ['跟着改 · 八处'] : id === 'relay' ? ['第 7 页 · 小林'] : [],
-      done: at > 2 ? ['八处改完，三处报价对得上'] : [],
+      turn: stop.id === 'decide' ? ['砍哪儿：六场留四场'] : [],
+      now: stop.id === 'night' ? ['跟着改 · 八处'] : [],
+      done: stop.id === 'ready' ? ['八处改完，三处报价对得上'] : [],
     },
   };
+
   return (
     <>
-      <Frame className="wo-weekend" frameRef={root} data-hour={stop.hour}>
-        {hours.map((hour) => (
-          <Painting key={hour} name={`studio-${hour}`} on={hour === stop.hour} at="0 60%" />
-        ))}
+      <Frame className="wo-weekend" frameRef={root} data-beat={stop.id}>
+        <Valley id={0} ref={flow} eager />
         <div className="wo-win">
           <Workbench
             tabs={TABS}
             active="deck"
-            setDressing={['home', 'sheet', 'cal']}
-            onTab={() => {}}
+            decorative
             label="一个周末里的工作台"
             world={world}
           >
             <div className="wo-pane">
-              <Deck state={at === 0 ? 'old' : at === 1 ? 'marked' : 'new'}>
-                {id === 'relay' && <Cursor name="小林" />}
-              </Deck>
-              <aside>
-                {id === 'hit' && (
+              <Deck state={at === 0 ? 'old' : at === 1 ? 'marked' : 'new'} />
+              <aside key={stop.id} className="wo-beat-aside">
+                {stop.id === 'hit' && (
                   <p className="wo-msg">
                     <small>{season.contact} · 客户群 16:02</small>
                     {season.message}
                   </p>
                 )}
-                {id === 'decide' && (
-                  <div className="wo-ask">
-                    <b>砍哪儿，你来定</b>
-                    <button type="button" aria-pressed="true" onClick={() => go('night')}>
-                      留四场，麦田和牧场放明年
-                    </button>
-                    <a href="#wo-change">自己在海岸图上挑</a>
+                {stop.id === 'decide' && (
+                  <div className="wo-note-card" data-tone="amber">
+                    <small>你的决定</small>
+                    <b>留四场，麦田和牧场放明年</b>
+                    <p>预算落在 56 万以内，其余八处交由工作台同步更新。</p>
                   </div>
                 )}
-                {(id === 'night' || id === 'relay') && <Ripple key={id} rolling={id === 'night'} />}
-                {id === 'send' && (
-                  <div className="wo-ask">
-                    <b>{mail.title}</b>
-                    <dl>
-                      {mail.facts.map(([name, value], i) => (
-                        <div key={name} data-final={i === 2 || undefined}>
-                          <dt>{name}</dt>
-                          <dd>{value}</dd>
-                        </div>
+                {stop.id === 'night' && <Ripple rolling />}
+                {stop.id === 'ready' && (
+                  <div className="wo-note-card" data-tone="ok">
+                    <small>周一 08:50 · 已改妥</small>
+                    <b>改好了，等你过目</b>
+                    <ul>
+                      {morningChecks.map((text) => (
+                        <li key={text}>
+                          <Glyph name="check" size={12} />
+                          <span>{text}</span>
+                        </li>
                       ))}
-                    </dl>
-                    {sent ? (
-                      <p>已模拟发出 · 08:51</p>
-                    ) : (
-                      <span>
-                        <button
-                          type="button"
-                          className="wo-go"
-                          onClick={() => {
-                            setHeld(true);
-                            setSent(true);
-                          }}
-                        >
-                          同意
-                        </button>
-                        <button type="button" onClick={() => go('relay')}>
-                          再改改
-                        </button>
-                      </span>
-                    )}
+                    </ul>
                   </div>
                 )}
               </aside>
@@ -124,7 +131,23 @@ export function Weekend() {
           </Workbench>
         </div>
       </Frame>
-      <Foot items={items} active={id} onPick={go} line={stop.line} />
+      <Foot items={items} active={stop.id} line={stop.line}>
+        {live && !playing && !reduced && (
+          <button
+            type="button"
+            className="wo-replay"
+            aria-label="重看这一遍"
+            title="重看这一遍"
+            onClick={() => {
+              flow.current?.(14);
+              setAt(0);
+              setPlaying(true);
+            }}
+          >
+            <Glyph name="replay" size={13} />
+          </button>
+        )}
+      </Foot>
     </>
   );
 }

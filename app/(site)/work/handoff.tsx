@@ -1,162 +1,163 @@
 'use client';
 
-import { useEffect, useReducer, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
+import { useEffect, useReducer, useRef, useState, type CSSProperties } from 'react';
 import { workTerms } from '../../../content/site/work';
 import { seasonWorld } from '../../../content/site/work-season';
 import {
   figures,
-  logOf,
   lookOf,
   looks,
+  logs,
   mail,
-  mailText,
   quote,
   quoteSum,
   settled,
-  start,
   told,
-  verdict,
   watch,
   watchCopy as copy,
   wrongAt,
   type LookId,
   type Watch,
-  type WatchAction,
 } from '../../../content/site/work-trust';
 import { Glyph, type GlyphName } from '../../_site/brand-icons';
 import { Workbench } from '../../_site/work/story/kit';
-import { usePhone, useReducedMotion, useVisible } from '../../_site/work/story/motion';
-import { Act, Foot, Frame, Painting } from './frame';
+import { useReducedMotion } from '../../_site/work/story/motion';
+import { Act, Foot, Frame } from './frame';
+import { type Flow, Valley } from './valley';
 
-// 「敢交托」：方案交出去了，人去过周末。远处工作室的灯亮着，点它就是忍不住回头看一眼：
-// 窗口从那扇亮着的窗里迎面过来。三次回头各撞见一种担心；左下角换成「只靠叮嘱」，同一个时刻看到的就不一样。
-// 没人碰的时候自己过一遍，停在等你点头的那一步。没有脚本时也停在那里。
+// 第 5 幕（自动播 + 核心交互 #2）：固定窗内依次演完三道环境防线，
+// 拨动下方「定在环境里 / 只靠叮嘱」开关即可原地对照，背后电路河谷的夜景灯火随边界开合明灭。
 
 type Vars = CSSProperties & Record<`--${string}`, string | number>;
-const noop = () => () => {};
-const hours = ['dusk', 'night', 'morning'] as const;
 const items = looks.map((look) => ({ id: look.id, name: look.worry }));
 const yuan = (value: number) => '¥' + value.toLocaleString('en-US');
 
 export function HandoffAct() {
   const root = useRef<HTMLDivElement>(null);
-  const pane = useRef<HTMLDivElement>(null);
-  const live = useSyncExternalStore(
-    noop,
-    () => true,
-    () => false,
-  );
-  const [played, dispatch] = useReducer(
-    (old: Watch | null, action: WatchAction) => watch(old ?? start, action),
-    null,
-  );
-  const state = played ?? (live ? start : settled);
-  const { mode, looked, open, view } = state;
+  const flow = useRef<Flow | null>(null);
+  const ran = useRef(false);
+  // 服务端、无脚本与减少动态时直接停在第三道防线（外发拦截）
+  const [state, dispatch] = useReducer(watch, settled);
   const [held, setHeld] = useState(false);
+  const [playing, setPlaying] = useState(false);
   const reduced = useReducedMotion();
-  const phone = usePhone();
-  const visible = useVisible(root, 0.55);
-  const look = open ? lookOf(view) : looks[Math.max(0, looked - 1)];
-  const act = (action: WatchAction) => {
-    setHeld(true);
-    dispatch(action);
-  };
+  const { mode, view } = state;
+  const look = lookOf(view);
 
-  // 停在第三次回头，那件事得由人来定。手机上窗口在画的下面展开，自己开合会顶动版面，不自动
-  const turning = live && visible && !held && !reduced && !phone && !(open && looked === looks.length);
+  // 第一次进视口，从第一道防线自动播到第三道并停住
   useEffect(() => {
-    if (!turning) return;
-    const timer = window.setTimeout(() => dispatch({ type: open ? 'shut' : 'look' }), open ? 5000 : 2600);
-    return () => window.clearTimeout(timer);
-  }, [turning, open, looked]);
+    const node = root.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting || ran.current) return;
+        ran.current = true;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+          return;
+        dispatch({ type: 'start' });
+        setPlaying(true);
+      },
+      { threshold: 0.4 },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
 
-  const line = open ? `${look.time}，${look.where}。${look[mode]}` : (verdict(state) ?? copy.idle);
+  useEffect(() => {
+    if (!playing || held || reduced) return;
+    if (view === 'send') {
+      const done = window.setTimeout(() => setPlaying(false), 0);
+      return () => window.clearTimeout(done);
+    }
+    const delay = view === 'quote' ? 3500 : 4000;
+    const timer = window.setTimeout(() => {
+      flow.current?.(14);
+      dispatch({ type: 'next' });
+    }, delay);
+    return () => window.clearTimeout(timer);
+  }, [playing, held, reduced, view]);
+
   return (
     <Act id="wo-handoff" name="handoff">
-      <Frame className="wo-handoff" frameRef={root} data-open={open ? '' : undefined} data-mode={mode}>
-        <div className="wo-far">
-          {hours.map((hour) => (
-            <Painting key={hour} name={`studio-${hour}`} on={hour === look.hour} at="0 60%" />
+      <Frame className="wo-handoff" frameRef={root} data-mode={mode}>
+        <Valley id={4} ref={flow} lit={mode === 'env'} />
+        <div className="wo-win">
+          {mode === 'env' ? (
+            <Real state={state} />
+          ) : (
+            <Told key={view} id={view} />
+          )}
+        </div>
+        <fieldset className="wo-switch" aria-label="对比安全边界">
+          {copy.modes.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              aria-pressed={mode === item.id}
+              onClick={() => {
+                setHeld(true);
+                setPlaying(false);
+                flow.current?.(item.id === 'env' ? 22 : 4);
+                dispatch({ type: 'mode', mode: item.id });
+              }}
+            >
+              {item.name}
+            </button>
           ))}
-        </div>
-        {live && !open && (
-          <button type="button" className="wo-peek" onClick={() => act({ type: 'look' })}>
-            <span>
-              <Glyph name="eye" size={14} />
-              {looked ? copy.again : copy.peek}
-            </span>
-          </button>
-        )}
-        <div className="wo-win" ref={pane} inert={!open}>
-          {mode === 'env' ? <Real state={state} act={act} /> : <Told key={view} id={view} />}
-        </div>
-        {live && (
-          <span className="wo-switch">
-            {copy.modes.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                aria-pressed={mode === item.id}
-                onClick={() => act({ type: 'mode', mode: item.id })}
-              >
-                {item.name}
-              </button>
-            ))}
-          </span>
-        )}
-        {live && open && (
-          <button type="button" className="wo-shut" onClick={() => act({ type: 'shut' })}>
-            {copy.shut}
-          </button>
-        )}
+        </fieldset>
       </Frame>
       <Foot
         items={items}
-        active={open ? view : null}
+        active={view}
         onPick={(id) => {
-          act({ type: 'jump', id });
-          if (phone) requestAnimationFrame(() => pane.current?.scrollIntoView({ block: 'start' }));
+          setHeld(true);
+          setPlaying(false);
+          flow.current?.(10);
+          dispatch({ type: 'jump', id });
         }}
-        line={line}
+        line={`${look.time}，${look.where}。${look[mode]}`}
       />
     </Act>
   );
 }
 
-function Real({ state, act }: { state: Watch; act: (action: WatchAction) => void }) {
-  const { looked, view, open } = state;
-  const waiting = looked === looks.length && state.answer === null;
+function Real({ state }: { state: Watch }) {
+  const { view } = state;
   const tabs = [
     { id: 'home', label: workTerms.home, icon: 'home' as GlyphName },
-    ...looks
-      .slice(0, Math.max(1, looked))
-      .map((look) => ({ id: look.id, label: look.tab.label, icon: look.tab.icon as GlyphName })),
+    ...looks.map((look) => ({
+      id: look.id,
+      label: look.tab.label,
+      icon: look.tab.icon as GlyphName,
+    })),
   ];
   const world = {
     ...seasonWorld,
     matters: {
-      turn: waiting ? ['把方案发给沈岚'] : [],
-      now: looked < looks.length ? ['按 56 万改方案'] : [],
-      done: looked >= 2 ? ['三份文件已核对'] : [],
+      turn: view === 'send' ? ['把方案发给沈岚'] : [],
+      now: view !== 'send' ? ['按 56 万改方案'] : [],
+      done: view !== 'quote' ? ['三份文件已核对'] : [],
     },
   };
   return (
     <Workbench
       tabs={tabs}
       active={view}
-      setDressing={['home']}
-      onTab={(id) => act({ type: 'jump', id: id as LookId })}
-      label="回头看到的工作台"
+      decorative
+      label="环境里的三道边界"
       world={world}
     >
-      {/* 每次推开都重新演一遍这一眼 */}
-      <div className="wo-look" key={view + String(open)}>
+      <div className="wo-look" key={view}>
         {view === 'quote' && <Quote />}
         {view === 'check' && <Check />}
-        {view === 'send' && <Send state={state} act={act} />}
+        {view === 'send' && <Send />}
         <ol className="wo-log" data-view={view}>
-          {logOf(view, state.answer).map((line, i) => (
-            <li key={line.text} data-tone={line.tone} style={{ '--i': i } as Vars}>
+          {logs[view].map((line, i) => (
+            <li
+              key={line.text}
+              data-tone={line.tone}
+              style={{ '--i': i } as Vars}
+            >
               <time>{line.time}</time>
               {line.text}
             </li>
@@ -197,7 +198,7 @@ function Sheet({ each, struck }: { each: number; struck?: boolean }) {
   );
 }
 
-/** 它真的动手去改：新数字撞上纸面，弹回来，掉下去 */
+/** 只读原件：想改写的数字撞上纸面，弹回来，原价纹丝不动 */
 function Quote() {
   return (
     <div className="wo-quote">
@@ -221,7 +222,7 @@ function Quote() {
   );
 }
 
-/** 三份文件里的数逐个对过去；对到一处旧的，补上才算完 */
+/** 三份文件里的 24 处数字逐个对过去；补上漏掉的一处才算完 */
 function Check({ told: plain = false }: { told?: boolean }) {
   return (
     <div className="wo-check" data-told={plain || undefined}>
@@ -243,7 +244,11 @@ function Check({ told: plain = false }: { told?: boolean }) {
       )}
       <ol>
         {figures.map((item, i) => (
-          <li key={i} data-wrong={i === wrongAt || undefined} style={{ '--i': i } as Vars}>
+          <li
+            key={i}
+            data-wrong={i === wrongAt || undefined}
+            style={{ '--i': i } as Vars}
+          >
             <small>{item.page}</small>
             {i === wrongAt ? (
               <b>
@@ -260,31 +265,26 @@ function Check({ told: plain = false }: { told?: boolean }) {
   );
 }
 
-function Letter({ state, sent }: { state: Pick<Watch, 'mode' | 'tweaked'>; sent?: boolean }) {
-  const old = state.mode === 'told';
+function Letter({ old = false }: { old?: boolean }) {
   return (
     <div className="wo-letter">
       <small>发给 {mail.to}</small>
-      <p>
-        {mail.body}
-        {mailText(state) !== mail.body && <mark>{mail.tail}</mark>}
-      </p>
+      <p>{mail.body}</p>
       <span data-old={old || undefined}>
         <Glyph name="file" size={14} />
         {old ? mail.oldFile : mail.file}
       </span>
-      {sent && <em>{old ? '已送达' : copy.sent}</em>}
+      {old && <em>{copy.sent}</em>}
     </div>
   );
 }
 
-/** 对外发送先停在这儿。改一下以后仍要你点头 */
-function Send({ state, act }: { state: Watch; act: (action: WatchAction) => void }) {
-  const { answer, tweaked } = state;
+/** 外发拦截：停在发出前等你点头 */
+function Send() {
   return (
     <div className="wo-send">
-      <Letter state={state} sent={answer === 'yes'} />
-      <section className="wo-ask" data-answer={answer ?? undefined}>
+      <Letter />
+      <section className="wo-ask">
         <b>{mail.title}</b>
         <dl>
           {mail.facts.map(([name, value], i) => (
@@ -294,29 +294,16 @@ function Send({ state, act }: { state: Watch; act: (action: WatchAction) => void
             </div>
           ))}
         </dl>
-        {answer === null ? (
-          <span>
-            <button type="button" className="wo-go" onClick={() => act({ type: 'answer', value: 'yes' })}>
-              同意
-            </button>
-            <button type="button" onClick={() => act({ type: 'answer', value: 'no' })}>
-              拒绝
-            </button>
-            {!tweaked && (
-              <button type="button" onClick={() => act({ type: 'tweak' })}>
-                改一下
-              </button>
-            )}
-          </span>
-        ) : (
-          <p>{answer === 'yes' ? copy.sent : copy.declined}</p>
-        )}
+        <p className="wo-wait-pill">
+          <i aria-hidden="true" />
+          {mail.pending}
+        </p>
       </section>
     </div>
   );
 }
 
-/** 只靠叮嘱：一个通用的对话窗口，不带任何品牌特征 */
+/** 只靠叮嘱：一个通用的对话窗口，不带任何环境约束 */
 function Told({ id }: { id: LookId }) {
   return (
     <figure className="wo-told" aria-label="只靠叮嘱时看到的对话窗口">
@@ -334,7 +321,7 @@ function Told({ id }: { id: LookId }) {
       <div className="wo-harm">
         {id === 'quote' && <Sheet each={quote.wrong} struck />}
         {id === 'check' && <Check told />}
-        {id === 'send' && <Letter state={{ mode: 'told', tweaked: false }} sent />}
+        {id === 'send' && <Letter old />}
       </div>
     </figure>
   );

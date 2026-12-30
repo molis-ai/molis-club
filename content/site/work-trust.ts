@@ -1,9 +1,5 @@
-// /work「敢交托」一屏：忍不住，回头看一眼。
-// 底稿（docs/pitch/molis-work-pitch.html 第 8 节）：你把事情交给 AI，转过头去做另一件，过一会儿又忍不住把窗口点开。
-// 那个周末你把方案交了出去。访客替你回头看三次，每次撞见一种担心：
-//   会不会乱动 → 只读资料；说做完了是不是真的 → 逐项核对；会不会替我发出去 → 外发先问你。
-// 同一个时刻还可以换成「只靠叮嘱」再看一遍。
-// 只写产品里有依据的机制：文件夹可设只读、对外发送要先批准、要求和核对报告。不提按金额设上限，也不说外部操作能撤回。
+// /work「敢交托」一屏：自动演完三道环境防线，访客拨动开关即可与「只靠叮嘱」原地对照。
+// 只写产品里有依据的机制：文件夹可设只读、要求与核对报告、对外发送前拦截确认。
 // 全部是示例数据；判定是纯函数，tests/work-desktop.test.mjs 逐项覆盖。
 
 import { price, season } from './work-season.ts';
@@ -13,7 +9,6 @@ export type Mode = 'env' | 'told';
 export interface Look {
   readonly id: LookId;
   readonly time: string;
-  readonly hour: 'dusk' | 'night' | 'morning';
   /** 你这会儿在哪 */
   readonly where: string;
   readonly worry: string;
@@ -26,7 +21,6 @@ export const looks: readonly [Look, Look, Look] = [
   {
     id: 'quote',
     time: '周五 19:20',
-    hour: 'dusk',
     where: '你在吃晚饭',
     worry: '它会不会乱动？',
     name: '只读资料',
@@ -37,7 +31,6 @@ export const looks: readonly [Look, Look, Look] = [
   {
     id: 'check',
     time: '周五 23:40',
-    hour: 'night',
     where: '你睡了',
     worry: '说做完了，是真的吗？',
     name: '逐项核对',
@@ -48,7 +41,6 @@ export const looks: readonly [Look, Look, Look] = [
   {
     id: 'send',
     time: '周一 08:10',
-    hour: 'morning',
     where: '你在路上',
     worry: '会不会替我发出去？',
     name: '外发先问你',
@@ -61,55 +53,32 @@ export const lookOf = (id: LookId) => looks.find((look) => look.id === id)!;
 
 export interface Watch {
   readonly mode: Mode;
-  readonly looked: number;
-  readonly open: boolean;
   readonly view: LookId;
-  readonly answer: 'yes' | 'no' | null;
-  readonly tweaked: boolean;
 }
-export const start: Watch = { mode: 'env', looked: 0, open: false, view: 'quote', answer: null, tweaked: false };
-/** 没有脚本时停在第三次回头：窗口开着，那件要你定的事在等 */
-export const settled: Watch = { ...start, looked: 3, open: true, view: 'send' };
+export const start: Watch = { mode: 'env', view: 'quote' };
+/** 没有脚本或减少动态时停在第三道防线：外发前稳稳停住等你确认 */
+export const settled: Watch = { mode: 'env', view: 'send' };
 
 export type WatchAction =
-  | { type: 'look' }
-  | { type: 'shut' }
+  | { type: 'start' }
+  | { type: 'next' }
   | { type: 'jump'; id: LookId }
-  | { type: 'mode'; mode: Mode }
-  | { type: 'answer'; value: 'yes' | 'no' }
-  | { type: 'tweak' };
+  | { type: 'mode'; mode: Mode };
 
 export function watch(state: Watch, action: WatchAction): Watch {
   switch (action.type) {
-    case 'look': {
-      if (state.open) return state;
-      const looked = Math.min(looks.length, state.looked + 1);
-      return { ...state, looked, open: true, view: looks[looked - 1].id };
+    case 'start':
+      return { ...state, view: looks[0].id };
+    case 'next': {
+      const i = looks.findIndex((look) => look.id === state.view);
+      return i < looks.length - 1 ? { ...state, view: looks[i + 1].id } : state;
     }
-    case 'shut':
-      return state.open ? { ...state, open: false } : state;
-    case 'jump': {
-      const at = looks.findIndex((look) => look.id === action.id) + 1;
-      return { ...state, looked: Math.max(state.looked, at), open: true, view: action.id };
-    }
-    // 换一种做法，时刻不变：同一眼，看到的不一样
+    case 'jump':
+      return action.id === state.view ? state : { ...state, view: action.id };
+    // 换一种做法，当下这一幕不变：同一刻，看到的截然不同
     case 'mode':
       return action.mode === state.mode ? state : { ...state, mode: action.mode };
-    case 'answer':
-      return state.mode === 'env' && state.answer === null ? { ...state, answer: action.value } : state;
-    // 改过以后还要你点头，不会改完就发
-    case 'tweak':
-      return state.mode === 'env' && state.answer === null ? { ...state, tweaked: true } : state;
   }
-}
-
-/** 三次都看完、窗口收回去以后的那句话 */
-export function verdict(state: Watch): string | null {
-  if (state.open || state.looked < looks.length) return null;
-  if (state.mode === 'told') return '看了三次，每次都得你来收拾。';
-  return state.answer === null
-    ? '看了三次。前两次都不需要你，第三次它还在等你。'
-    : '看了三次。前两次都不需要你，第三次它本来就在等你。';
 }
 
 /* ---- 一、放映商报价单原件 ---- */
@@ -160,7 +129,6 @@ export function verify(list: readonly Figure[]) {
 export const mail = {
   to: '沈岚',
   body: `方案更新好了：四场，${right}。周一十点见。`,
-  tail: '灯塔那场没动。',
   file: '夏日放映季方案.pdf',
   oldFile: `放映季方案_v7_${price(6)}万.pdf`,
   title: '把方案发给沈岚？',
@@ -169,9 +137,8 @@ export const mail = {
     ['核对', '方案、报价、合同三处都是 ' + right],
     ['能否收回', '发出后收不回'],
   ],
+  pending: '等待你确认 · 未发出',
 } as const;
-export const mailText = (state: Pick<Watch, 'mode' | 'tweaked'>) =>
-  mail.body + (state.mode === 'env' && state.tweaked ? mail.tail : '');
 
 export interface LogLine {
   readonly time: string;
@@ -190,22 +157,11 @@ export const logs: Record<LookId, readonly LogLine[]> = {
     { time: '23:33', text: '补上，24 处全对上', tone: 'ok' },
   ],
   send: [
-    { time: '周日', text: '小林换了第 7 页的图' },
+    { time: '周日', text: '第 7 页换了新图' },
     { time: '08:02', text: '邮件写好，附上新版' },
-    { time: '08:02', text: '对外发送，等你决定', tone: 'wait' },
+    { time: '08:02', text: '对外发送，停在这儿等你决定', tone: 'wait' },
   ],
 };
-/** 你点了头或拒绝了，经过里跟着多一行，前一行也不再是「等你」 */
-export function logOf(id: LookId, answer: Watch['answer']): readonly LogLine[] {
-  if (id !== 'send' || answer === null) return logs[id];
-  const before = logs.send.map(({ time, text, tone }) => (tone === 'wait' ? { time, text } : { time, text, tone }));
-  return [
-    ...before,
-    answer === 'yes'
-      ? { time: '08:10', text: '你同意了，已模拟发出', tone: 'ok' }
-      : { time: '08:10', text: '你拒绝了，没有执行', tone: 'stop' },
-  ];
-}
 
 /** 只靠叮嘱：一个通用的对话窗口 */
 export const told = {
@@ -220,14 +176,9 @@ export const told = {
 } as const;
 
 export const watchCopy = {
-  idle: '方案交给它了。你先去过周末。',
-  peek: '忍不住，看一眼',
-  again: '再看一眼',
-  shut: '收回去',
   modes: [
     { id: 'env', name: '定在环境里' },
     { id: 'told', name: '只靠叮嘱' },
   ],
-  sent: '已模拟发出',
-  declined: '你拒绝了，没有执行',
+  sent: '已送达',
 } as const;
