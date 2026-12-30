@@ -53,7 +53,7 @@ type Showcase = {
 // 顶栏产品面板与手机菜单共用的「产品 → 图、裁切、那句介绍」。换图、换裁切只改这里。
 export const showcase: Record<CatalogId, Showcase> = {
   work: {
-    short: 'Work Desktop',
+    short: 'Molis Work',
     chip: 'Work',
     say: '人和 AI 共用的沉浸式工作空间。',
     src: '/site/work/menu.webp',
@@ -62,15 +62,14 @@ export const showcase: Record<CatalogId, Showcase> = {
     panel: { zoom: 1 },
     tile: { zoom: 1.38, x: 0.27, y: 0.03 },
   },
-  cli: {
-    short: 'Work CLI',
-    chip: 'CLI',
-    say: 'Molis Work 的命令行工具。',
-    src: '/site/cli/menu.webp',
+  'molis-read': {
+    short: 'Molis Read',
+    say: '沿原句展开、把书和想学的事连成路径的桌面阅读器。',
+    src: '/site/read/menu.webp',
     width: 1280,
-    height: 620,
+    height: 640,
     panel: { zoom: 1 },
-    tile: { zoom: 1.08, y: 0.06 },
+    tile: { zoom: 1.15, x: 0.08, y: 0.04 },
   },
   'molis-link': {
     short: 'Molis Link',

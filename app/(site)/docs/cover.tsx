@@ -6,10 +6,9 @@ import { ProductGlyph } from './glyphs';
 import { useMemory } from './memory';
 import { isStepped, locate } from './outline';
 
-// 四张封面各取自本手册里的一张真机截图。Link 另叠一张手机的。
+// 三张封面各取自本手册里的一张真机截图。Link 另叠一张手机的。
 const covers: Record<Guide['id'], (keyof typeof screens)[]> = {
   work: ['work-return'],
-  cli: ['cli-create'],
   'molis-link': ['link-mac-home', 'link-mobile-add'],
   'drop-agent': ['drop-result'],
 };
@@ -42,7 +41,7 @@ export const Cover = memo(function Cover({ search }: { search: () => void }) {
   return (
     <div className="hb-cover hb-size">
       <div className="hb-cover-head">
-        <h2 tabIndex={-1}>四本手册，跟着界面做一遍</h2>
+        <h2 tabIndex={-1}>三本手册，跟着界面做一遍</h2>
         <button
           type="button"
           className="hb-ask"
@@ -50,7 +49,7 @@ export const Cover = memo(function Cover({ search }: { search: () => void }) {
           onClick={search}
         >
           <Search size={20} aria-hidden />
-          搜索四本手册、步骤或命令
+          搜索三本手册、步骤或命令
           <kbd aria-hidden>/</kbd>
         </button>
       </div>

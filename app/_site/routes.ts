@@ -5,7 +5,6 @@ import type { ProductId } from '../../content/site/products';
 
 export const HOME = '/';
 export const PRODUCTS = '/#products';
-export const CLI = '/cli';
 export const MOLIS_LINK = '/molis-link';
 export const MOLIS_READ = '/molis-read';
 export const DROP_AGENT = '/drop-agent';
@@ -36,7 +35,7 @@ export const productHref: Record<ProductId, string> = {
 
 export const catalogHref: Record<CatalogId, string> = {
   work: productHref.work,
-  cli: CLI,
+  'molis-read': MOLIS_READ,
   'molis-link': MOLIS_LINK,
   'drop-agent': DROP_AGENT,
   tool: productHref.tool,

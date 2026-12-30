@@ -32,7 +32,7 @@ try {
     ['site/tool', /(?:-map\.png|-s\.webp)$/],
     ['site/link/coast', /^(?:train-|scroll-).*\.webp$/],
     ['site/drop-agent', /\.(?:md|json|pdf)$/],
-    ['site/work/cases', /^popup-.*\.webp$/],
+    ['site/work/valley', /^(?:valley-|code-).*\.webp$/],
   ]) {
     const files = (await readdir('public/' + dir)).filter((file) =>
       filter.test(file),

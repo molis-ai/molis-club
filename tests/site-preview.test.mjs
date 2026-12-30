@@ -81,21 +81,22 @@ void test('预览脚本在页面处理之前拦截提交和站内 API，保留�
 void test('资源扫描覆盖字体、延迟图片和示例文件，拒绝越界路径', () => {
   const used = previewAssets([
     "url('/fonts/local.woff2?v=1')",
-    '/site/tool/bench-loose.webp',
-    '/site/tool/lamp-off.webp',
+    '/site/tool/table-loose.webp',
+    '/site/tool/desk-loose.webp',
     '/downloads/sample.md#readme',
     '/private/key.txt',
   ]);
   for (const path of [
     '/fonts/local.woff2',
-    '/site/tool/bench-map.png',
-    '/site/tool/lamp-s.webp',
-    '/site/link/coast/train-night.webp',
+    '/site/tool/table-map.png',
+    '/site/tool/desk-s.webp',
+    '/site/link/coast/train-day.webp',
     '/site/link/coast/scroll-small.webp',
     '/site/drop-agent/converted.md',
     '/site/drop-agent/extracted.json',
-    '/site/work/cases/popup-oak.webp',
-    '/site/work/cases/popup-terrazzo.webp',
+    '/site/work/valley/valley-1-1328.webp',
+    '/site/work/valley/valley-5-lit-1992.webp',
+    '/site/work/valley/code-1.webp',
     '/downloads/sample.md',
   ])
     assert.ok(used.has(path), path);

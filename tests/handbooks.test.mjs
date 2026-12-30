@@ -55,10 +55,10 @@ const blocksOf = (kind) =>
     .flatMap((section) => section.blocks)
     .filter((block) => typeof block === 'object' && kind in block);
 
-void test('四个产品锚点直接进入第一课，各课与步骤地址唯一，文中的互相引用有落点', () => {
+void test('三个产品锚点直接进入第一课，CLI 锚点归在 Work 内，各课与步骤地址唯一，文中的互相引用有落点', () => {
   assert.deepEqual(
     guides.map((g) => g.id),
-    ['work', 'cli', 'molis-link', 'drop-agent'],
+    ['work', 'molis-link', 'drop-agent'],
   );
   const anchors = new Set();
   const links = [];

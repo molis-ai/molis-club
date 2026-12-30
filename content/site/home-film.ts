@@ -1,9 +1,4 @@
-import {
-  ABOUT,
-  ENTERPRISE,
-  catalogHref,
-  contactHref,
-} from '../../app/_site/routes';
+import { ABOUT, ENTERPRISE, catalogHref } from '../../app/_site/routes';
 
 export type FeaturedWork = {
   id: string;
@@ -85,16 +80,15 @@ export const homeFilm = {
     works: [
       {
         id: 'work',
-        name: 'Molis Work Desktop',
+        name: 'Molis Work',
         description: '人和 AI 共用的沉浸式工作空间',
         href: catalogHref.work,
       },
       {
-        id: 'read',
+        id: 'molis-read',
         name: 'Molis Read',
         description: '沿原句展开、把书和想学的事连成路径的桌面阅读器',
-        href: contactHref('read'),
-        inquiry: true,
+        href: catalogHref['molis-read'],
       },
       {
         id: 'molis-link',
@@ -114,7 +108,7 @@ export const homeFilm = {
         description: '围绕眼前的文字、文件和网页，随手完成下一步的 Mac 工具',
         href: catalogHref.tool,
       },
-    ] satisfies readonly FeaturedWork[],
+    ] as readonly FeaturedWork[],
     more: [
       { label: '企业合作', href: ENTERPRISE },
       { label: '关于我们', href: ABOUT },

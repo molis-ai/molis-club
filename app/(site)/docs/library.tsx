@@ -138,7 +138,7 @@ function Pager({
 
 // 页面还在下载时就要知道显示封面还是正文：等解析到那一课再切换，封面会先闪一下，
 // 封面上的截图也白下载。这一小段排在封面之前，先记下地址是不是指向手册里的某一处。
-const books = [...guides.map(({ id }) => id), ...Object.values(aliases)];
+const books = [...guides.map(({ id }) => id), ...Object.values(aliases), 'cli'];
 const early = `if(/^#(${books.join('|')})(-|$)/.test(location.hash))document.documentElement.dataset.docs='reading';`;
 
 const typing = (target: EventTarget | null) =>

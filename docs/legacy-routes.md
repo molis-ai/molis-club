@@ -11,6 +11,7 @@
 | `/essays`、`/perspectives`、`/journal` | `/about#essays` |
 | `/story/<slug>` | `/essays/<slug>`，保留文章正文 |
 | `/life`、`/story`、`/world`、`/products` | `/#products` |
+| `/cli` | `/work`（CLI 已并入 Molis Work） |
 | `/join`、`/solutions` | 分别到 `/contact`、`/enterprise` |
 
 两个社区人物地址要先于通配规则匹配。核对 `/story` 时也要试一篇旧文章，例如 `/story/human-scale`。在本地完整站点运行 [HTTP 检查](../README.md#检查)，同时验证状态、位置和目标锚点。静态预览只包含导出的页面与[静态规则](../scripts/export-site-preview.mjs)。

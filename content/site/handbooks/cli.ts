@@ -1,4 +1,3 @@
-import { matrix } from '../matrix';
 import { WORK_GITHUB } from '../products';
 import {
   at,
@@ -7,20 +6,24 @@ import {
   section,
   shot,
   terminal,
-  type Manual,
+  type Jump,
+  type Lesson,
 } from './types';
 
 const revision = 'b24a1bb3b62dceb66c21f0981e18039b7238a592';
 const source = WORK_GITHUB + '/tree/' + revision;
+const pluginDevDoc = `${WORK_GITHUB}/blob/main/docs/platform/PLUGIN-DEVELOPMENT.md`;
+const cliDoc = `${WORK_GITHUB}/blob/main/docs/cli-and-development.md`;
 
-export const cli: Manual = {
-  sources: [matrix.cli.primary, matrix.cli.more, ['本课源码', source]],
-  credit:
-    '截图取自本机终端和开发版工作台的个人空间。临时路径、插件 ID 和示例数据仅作示意。',
-  lessons: [
+export const cliSources: Jump[] = [
+  ['插件开发手册', pluginDevDoc],
+  ['本课源码', source],
+];
+
+export const cliLessons: Lesson[] = [
     {
       id: 'cli',
-      group: '开始使用',
+      group: '插件开发（CLI）',
       label: '试跑第一个插件',
       title: '在终端里跑通「潮汐笔记」',
       lead: '用本地示例建一个名为 `tide` 的插件，检查它能否生成并读回一条结果。全程在同一个终端窗口里操作，不用模型密钥，也不用登录工作台。',
@@ -42,7 +45,7 @@ export const cli: Manual = {
             'pnpm build',
             'ls dist/cli/main.js',
           ),
-          links(['检查开发环境', matrix.cli.more[1]]),
+          links(['检查开发环境', cliDoc]),
         ),
         section(
           'sdk',
@@ -108,7 +111,7 @@ export const cli: Manual = {
     },
     {
       id: 'cli-state',
-      group: '接着做',
+      group: '插件开发（CLI）',
       label: '检查两次运行的结果',
       title: '让第二次试跑接着上一次',
       lead: '默认每次试跑都从新的临时状态开始。要检查插件有没有记住上次的结果，可以给两次运行指定同一个练习目录。',
@@ -136,7 +139,7 @@ export const cli: Manual = {
     },
     {
       id: 'cli-pack',
-      group: '接着做',
+      group: '插件开发（CLI）',
       label: '打包与安装',
       title: '把插件装进个人空间',
       lead: '先拿到可以保留的 `tide.json`，再决定是否安装。安装会改变所选空间的插件列表，只对已经核对过的代码执行。',
@@ -236,5 +239,4 @@ export const cli: Manual = {
         ),
       ],
     },
-  ],
-};
+];

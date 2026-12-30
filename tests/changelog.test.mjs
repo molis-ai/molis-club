@@ -111,8 +111,10 @@ void test('每条都有画面：截图用真实文件，其余都带说明', () 
   }
 });
 
-void test('地址里只认能筛选的产品', () => {
-  assert.equal(pickProduct('cli'), 'cli');
+void test('地址里只认能筛选的产品，旧 cli 参数归入 work', () => {
+  assert.equal(pickProduct('work'), 'work');
+  assert.equal(pickProduct('cli'), 'work');
+  assert.equal(pickProduct('drop-agent'), 'drop-agent');
   for (const value of ['molis-link', 'x', '', undefined, ['cli', 'work']])
     assert.equal(pickProduct(value), null);
 });

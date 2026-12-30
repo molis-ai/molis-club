@@ -1,4 +1,4 @@
-/* 封面：四本手册并排，截图从纸面里探出来 */
+/* 封面：三本手册并排，截图从纸面里探出来 */
 .hb-cover {
   padding-block: clamp(38px, 6.4vh, 64px) var(--section-bottom);
 }
@@ -45,7 +45,7 @@
 }
 .hb-shelf {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
 }
 .hb-shelf > li {
@@ -86,17 +86,6 @@
 }
 .hb-shelf > li:hover .hb-cover-shot img {
   transform: translate(-5px, -6px);
-}
-[data-guide='cli'] .hb-cover-shot {
-  background: var(--term);
-}
-[data-guide='cli'] .hb-cover-shot img {
-  left: 6px;
-  top: 6px;
-  width: 200%;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
 }
 [data-guide='molis-link'] .hb-cover-shot img {
   width: 150%;

@@ -1,7 +1,6 @@
-// 三个产品共用的官网入口与使用条件。安装包始终由各产品的发布页提供。
+// 两个矩阵产品共用的官网入口与使用条件。安装包始终由各产品的发布页提供。
 import { DROPAGENT_RELEASE, DROPAGENT_REPO } from './products';
 
-const work = 'https://github.com/molis-ai/molis-work';
 const link = 'https://47.93.220.203';
 
 type ProductGuide = {
@@ -20,41 +19,6 @@ type ProductGuide = {
 };
 
 export const matrix = {
-  // 核对 molis-work 的 tooling/plugin-cli、apps/local-host 和 docs/platform/PLUGIN-DEVELOPMENT.md。
-  cli: {
-    name: 'Molis Work CLI',
-    line: '在终端里，给工作台添一件工具。',
-    // 官网主按钮去站内中文手册。primary 是完整的英文开发文档，手册在引用。
-    start: ['做第一个插件', '/docs#cli'],
-    lead: '在终端里做一个插件，装进自己的工作台。',
-    primary: [
-      '插件开发手册',
-      `${work}/blob/main/docs/platform/PLUGIN-DEVELOPMENT.md`,
-    ],
-    secondary: ['查看源码', `${work}/tree/main/tooling/plugin-cli`],
-    more: ['命令行文档', `${work}/blob/main/docs/cli-and-development.md`],
-    plate: [
-      [
-        'molis-work',
-        'plugin   create | dev | pack | install',
-        'service  status | start | stop | restart | install | remove',
-        'home     snapshot | restore | originals',
-      ],
-      ['运行环境', 'macOS，Node.js 24.15.x，pnpm 11.9.0'],
-      ['现在', '从源码构建。工作台还没有公开安装包。'],
-      ['命令位置', '~/.molis-work/bin/molis-work'],
-      ['试跑', 'dev 会在本机执行插件代码，只跑自己信任的源码。'],
-      ['安装', '工作台要先启动并登录。页面效果装进去才能看到。'],
-      [
-        '快照',
-        '包含服务连接和加密凭据，不含解密密钥和浏览器登录状态。',
-        '只能恢复到原路径的同一个 Home，恢复前要先停服务。',
-      ],
-      ['装进系统', 'service install 和 remove 先打印计划，加 --confirm 才执行。'],
-      ['清空数据', 'uninstall --purge-user-data 要再报一遍路径和项目数。'],
-    ],
-    close: ['缺哪件工具，', '就做哪件。'],
-  },
   // Molis Link 官方页面及其下载区。使用稳定的页面锚点，避免版本变化后链接失效。
   link: {
     name: 'Molis Link',

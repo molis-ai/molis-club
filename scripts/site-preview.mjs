@@ -87,13 +87,7 @@ export function previewAssets(texts) {
       used.add(scene[1] + '-map.png');
     }
   }
-  for (const view of [
-    'scroll-small',
-    'train-day',
-    'train-blue',
-    'train-dusk',
-    'train-night',
-  ])
+  for (const view of ['scroll-small', 'train-day'])
     used.add(`/site/link/coast/${view}.webp`);
   for (const file of [
     'by-the-sea.pdf',
@@ -103,14 +97,17 @@ export function previewAssets(texts) {
     'converted.md',
   ])
     used.add(`/site/drop-agent/${file}`);
-  for (const material of [
-    'board',
-    'felt',
-    'linen',
-    'oak',
-    'steel',
-    'terrazzo',
-  ])
-    used.add(`/site/work/cases/popup-${material}.webp`);
+  for (const name of [
+    'valley-1',
+    'valley-2',
+    'valley-3',
+    'valley-4',
+    'valley-5',
+    'valley-5-lit',
+  ]) {
+    for (const width of [1328, 1992])
+      used.add(`/site/work/valley/${name}-${width}.webp`);
+  }
+  for (let i = 1; i <= 5; i++) used.add(`/site/work/valley/code-${i}.webp`);
   return used;
 }

@@ -24,8 +24,8 @@ const mainOf = (page) =>
 const exhibit = /class="ex-(meta|plan|next)[\s"]|data-room=/;
 
 const productPages = {
-  '/work': 'Molis Work Desktop',
-  '/cli': 'Molis Work CLI',
+  '/work': 'Molis Work',
+  '/molis-read': 'Molis Read',
   '/molis-link': 'Molis Link',
   '/drop-agent': 'Drop Agent',
 };
@@ -43,13 +43,8 @@ const destinations = [
   '/work-harness',
   ...Object.keys(resources),
 ];
-// 资源下拉里直达四本手册，手机菜单和页尾没有
-const handbooks = [
-  '/docs#work',
-  '/docs#cli',
-  '/docs#molis-link',
-  '/docs#drop-agent',
-];
+// 资源下拉里直达三本手册，手机菜单和页尾没有
+const handbooks = ['/docs#work', '/docs#molis-link', '/docs#drop-agent'];
 const pages = [
   ...destinations,
   '/essays/hidden-work',
@@ -205,8 +200,8 @@ assert(
   'home: #products anchor for redirects',
 );
 for (const [href, name] of [
-  ['/work', 'Molis Work Desktop'],
-  ['/contact?topic=read', 'Molis Read'],
+  ['/work', 'Molis Work'],
+  ['/molis-read', 'Molis Read'],
   ['/molis-link', 'Molis Link'],
   ['/drop-agent', 'Drop Agent'],
   ['/tool', 'Molis Tool'],
@@ -241,41 +236,27 @@ assert.match(home, new RegExp(`rel="canonical" href="${canonicalOrigin}/?"`));
 // 产品页：阶段、诚实标注；没有伪装可用的下载入口
 const work = await html('/work');
 assert(
-  count(work, /<figure class="m-ws-win/g) >= 4,
-  'Desktop: hero and the acts draw the same workbench shell',
+  count(work, /<figure class="m-ws-win/g) >= 3,
+  'Work: hero and the acts draw the same workbench shell',
 );
 const workText = mainOf(work).replace(/<[^>]+>/g, '');
 for (const text of [
   '工作，不止于 AI 对话',
   '人和 AI 共用的沉浸式工作空间',
   '预算批下来了，只有 56 万',
-  '有了这么多 AI，为什么还是这么忙',
   '改一个数，八处跟着改',
-  '团队协作 · 开发中',
-  '中途进来的人，往下问一句就懂',
-  '缺一个工具，说一句就有',
+  '中途回来，往下问一句就懂',
+  '缺一件工具，长出来就用',
   '插件创作 · 预览',
-  '同一个安装包，半年后是四张不同的桌子',
   '交出去，就不用老回头看',
-  '你只顾得上一件事',
-  '跨项目记忆 · 开发中',
-  '只有这一件等你',
-  '项目主页',
-  '页面里的窗口都是示意',
+  '页面里的窗口与终端输出均为示意',
 ])
-  assert(workText.includes(text), `Desktop scenario: ${text}`);
+  assert(workText.includes(text), `Work scenario: ${text}`);
 assert(
   work.includes('placeholder="发消息，@ 引用，/ 命令"'),
   'work: real composer',
 );
-for (const id of [
-  'wo-desk',
-  'wo-change',
-  'wo-origin',
-  'wo-grown',
-  'wo-handoff',
-  'wo-aide',
-])
+for (const id of ['wo-change', 'wo-origin', 'wo-grown', 'wo-handoff'])
   assert(work.includes(`id="${id}"`), `work: act #${id}`);
 for (const [path, name] of Object.entries(productPages)) {
   const main = mainOf(await html(path));
@@ -296,6 +277,17 @@ assert(
 assert(work.includes('href="/contact?topic='), 'work: sign up via contact');
 assert(!work.includes('Issue'), 'work: no internal Issue plugin');
 assert(!/下载 Molis|安装包下载|立即下载/.test(work), 'work: no download entry');
+const readPage = await html('/molis-read');
+assert.match(readPage, /示意/, '/molis-read: honest label');
+assert.match(readPage, /开发中/, '/molis-read: dev stage');
+assert(
+  !/下载 Molis|安装包下载|立即下载/.test(readPage),
+  '/molis-read: no download entry',
+);
+assert(
+  readPage.includes('href="/contact?topic=read"'),
+  '/molis-read: contact link',
+);
 const tool = await html('/tool');
 assert.match(tool, /示意/, '/tool: honest label');
 assert(
@@ -371,14 +363,15 @@ assert.doesNotMatch(
 );
 
 const docs = mainOf(await html('/docs'));
-for (const path of Object.keys(productPages)) {
+for (const path of ['/work', '/molis-link', '/drop-agent']) {
   assert(docs.includes(`id="${path.slice(1)}"`), `docs: anchor for ${path}`);
   assert(docs.includes(`href="${path}"`), `docs: product link ${path}`);
 }
+assert(docs.includes('id="cli"'), 'docs: cli anchor kept inside work guide');
 assert(docs.includes('molis-work plugin dev tide'), 'docs: plugin example');
-// 封面和四本手册全文都在服务器返回的页面里；顶栏的短地址不靠脚本也能落到第一课
+// 封面和三本手册全文都在服务器返回的页面里；顶栏的短地址不靠脚本也能落到第一课
 for (const text of [
-  '四本手册，跟着界面做一遍',
+  '三本手册，跟着界面做一遍',
   'id="link"',
   'id="drop"',
   '把一份场地清单带进新项目',
@@ -402,18 +395,18 @@ for (const text of [
   '/releases/tag/v0.2.0',
   '/molis-ai/molis-work/commit/',
   'id="drag-to-split"',
-  'href="/changelog?p=cli"',
+  'href="/changelog?p=work"',
   'href="/docs#cli-run"',
 ])
   assert(changelog.includes(text), `changelog: ${text}`);
 // 给访客看的话里没有工程内部的说法；能下载的和开发中的各在自己那一栏
 for (const text of ['主线', '合入', 'GoalBoard'])
   assert(!changelog.includes(text), `changelog: no ${text}`);
-// 带产品参数的地址不靠脚本也只列这件产品
+// 带产品参数的地址不靠脚本也只列这件产品；旧 ?p=cli 并入 Molis Work
 const cliLog = mainOf(await html('/changelog?p=cli'));
-assert(cliLog.includes('id="plugin-dev"'), 'changelog: cli entries');
-for (const id of ['drag-to-split', 'drop-agent-0.2.0'])
-  assert(!cliLog.includes(`id="${id}"`), `changelog: cli hides ${id}`);
+assert(cliLog.includes('id="plugin-dev"'), 'changelog: cli maps to work');
+assert(cliLog.includes('id="drag-to-split"'), 'changelog: cli includes work');
+assert(!cliLog.includes('id="drop-agent-0.2.0"'), 'changelog: hides drop-agent');
 const dropLog = mainOf(await html('/changelog?p=drop-agent'));
 assert(dropLog.includes('id="drop-agent-0.2.0"'), 'changelog: drop agent');
 assert(!dropLog.includes('/molis-work/commit/'), 'changelog: drop agent only');
@@ -446,6 +439,7 @@ for (const [from, to] of [
   ['/edition-c', '/'],
   ['/edition-c/products', '/'],
   ['/compare', '/'],
+  ['/cli', '/work'],
   // 先不开放的产品详情页
   ['/life', '/#products'],
   ['/story', '/#products'],

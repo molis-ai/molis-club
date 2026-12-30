@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
 import { matrix } from '../../../content/site/matrix';
 import { pageMetadata } from '../../../lib/site';
-import { CLI, DROP_AGENT, MOLIS_LINK } from '../routes';
+import { DROP_AGENT, MOLIS_LINK } from '../routes';
 import { Phrases } from '../ui';
 import './title.css';
 
-const pages = { cli: CLI, link: MOLIS_LINK, drop: DROP_AGENT };
+const pages = { link: MOLIS_LINK, drop: DROP_AGENT };
 export type MatrixId = keyof typeof pages;
 
 export function matrixMetadata(id: MatrixId) {

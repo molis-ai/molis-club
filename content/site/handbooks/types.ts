@@ -23,7 +23,7 @@ export type Block =
 export type Section = { key: string; title: string; blocks: Block[] };
 export type Lesson = {
   id: string;
-  group: '开始使用' | '接着做' | '常见问题';
+  group: '开始使用' | '接着做' | '插件开发（CLI）' | '常见问题';
   label: string;
   title: string;
   lead: string;

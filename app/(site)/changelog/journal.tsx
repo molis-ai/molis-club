@@ -191,8 +191,7 @@ function Earlier({ entry }: { entry: Release }) {
 
 /** 只看某件还没有安装包的产品：一句话说清，给一条能走的路 */
 const unpacked = {
-  work: ['Work Desktop 还没有安装包。', '先看怎么试用', DOCS + '#work'],
-  cli: ['Work CLI 还没有安装包，要从源码构建。', '照着做一遍', DOCS + '#cli'],
+  work: ['Molis Work 还没有安装包。', '先看怎么试用', DOCS + '#work'],
 } as const;
 
 function Unpacked({ product }: { product: keyof typeof unpacked }) {
@@ -266,7 +265,7 @@ function Row({
       <summary>
         <h4>{entry.title}</h4>
         <span className="cl-when">
-          {mixed && entry.product === 'cli' && <em>CLI</em>}
+          {mixed && entry.guide?.[1].startsWith('/docs#cli') && <em>CLI</em>}
           <time dateTime={entry.date}>{short(entry.date)}</time>
         </span>
         <span className="cl-plus" aria-hidden />

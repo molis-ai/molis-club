@@ -48,8 +48,14 @@ void test('产品面板的介绍逐字取自底稿，每件产品一句', () => 
       assert.equal(showcase.tool.say, products.tool.what);
       continue;
     }
-    // 底稿里这件产品那一段的第一句
-    const section = intro.split(`### ${name}\n\n`)[1];
+    // Molis Read 仍在开发中、尚未入底稿
+    if (id === 'molis-read') {
+      assert.ok(showcase['molis-read'].say.length > 0);
+      continue;
+    }
+    // 底稿里仍写作 Molis Work Desktop，官网对外已统一为 Molis Work
+    const heading = id === 'work' ? 'Molis Work Desktop' : name;
+    const section = intro.split(`### ${heading}\n\n`)[1];
     assert.ok(section?.startsWith(showcase[id].say), `${name} 的介绍不是原句`);
   }
   assert.equal(footer.vision, '重造人与这个时代的相处方式。');
@@ -86,7 +92,7 @@ void test('导航顺序与分组，社区一类只收起不列出', () => {
     [...productLinks, ...pageLinks, ...resourceLinks].map(({ href }) => href),
     [
       '/work',
-      '/cli',
+      '/molis-read',
       '/molis-link',
       '/drop-agent',
       '/tool',
@@ -103,7 +109,7 @@ void test('导航顺序与分组，社区一类只收起不列出', () => {
     guides.map(({ id }) => id),
     productLinks.map(({ id }) => id).filter((id) => showcase[id].chip),
   );
-  assert.ok(!guides.some(({ id }) => id === 'tool'));
+  assert.ok(!guides.some(({ id }) => id === 'tool' || id === 'molis-read'));
   assert.equal(nav.harness, 'Work Harness 评测');
 });
 

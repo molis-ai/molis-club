@@ -1,5 +1,6 @@
 import { contactHref } from '../../../app/_site/routes';
 import { WORK_GITHUB } from '../products';
+import { cliLessons, cliSources } from './cli';
 import {
   at,
   links,
@@ -9,6 +10,8 @@ import {
   type Jump,
   type Manual,
 } from './types';
+
+const [cliFirst, cliState, cliPack, cliHelp] = cliLessons;
 
 const readme = WORK_GITHUB + '/blob/main/README.zh.md';
 const development = WORK_GITHUB + '/blob/main/docs/cli-and-development.md';
@@ -20,8 +23,14 @@ const exercise: Jump = [
 const apply: Jump = ['申请试用', contactHref('work')];
 
 export const work: Manual = {
-  sources: [apply, ['从源码运行', readme], ['开发环境说明', development]],
-  credit: '截图取自开发版的本地工作台。春季展览和场地资料均为示意。',
+  sources: [
+    apply,
+    ['从源码运行', readme],
+    ['开发环境说明', development],
+    ...cliSources,
+  ],
+  credit:
+    '截图取自开发版的本地工作台与本机终端。春季展览、场地资料、临时路径与插件示例均为示意。',
   lessons: [
     {
       id: 'work',
@@ -258,6 +267,9 @@ export const work: Manual = {
         ),
       ],
     },
+    cliFirst,
+    cliState,
+    cliPack,
     {
       id: 'work-help',
       group: '常见问题',
@@ -290,5 +302,6 @@ export const work: Manual = {
         ),
       ],
     },
+    cliHelp,
   ],
 };

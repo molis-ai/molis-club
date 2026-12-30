@@ -131,7 +131,7 @@ const parts = {
 
     for (const [name, say] of [
       ['Molis Link', '用手机、平板或另一台电脑远程操作自己的 Mac。'],
-      ['Molis Work CLI', 'Molis Work 的命令行工具。'],
+      ['Molis Read', '沿原句展开、把书和想学的事连成路径的桌面阅读器。'],
     ]) {
       await page.locator('.m-nav-row', { hasText: name }).hover();
       await settled(page);
@@ -202,7 +202,7 @@ const parts = {
   },
 
   async keyboard() {
-    const page = await visit('/cli');
+    const page = await visit('/molis-read');
     await page.locator('.m-logo').focus();
     await page.keyboard.press('Tab');
     await page.keyboard.press('Tab');
@@ -242,10 +242,10 @@ const parts = {
     // 当前页的截图先亮着
     assert.match(
       await page.locator('.m-nav-shot img[data-on]').getAttribute('src'),
-      /\/cli\//,
+      /\/read\//,
     );
     await page.keyboard.press('ArrowDown');
-    assert.equal(await focused(page), 'Molis Work Desktop');
+    assert.equal(await focused(page), 'Molis Work');
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('ArrowDown');
     assert.equal(await focused(page), 'Molis Link');
@@ -261,9 +261,9 @@ const parts = {
     await page.keyboard.press('ArrowDown');
     assert.equal(await focused(page), '产品文档');
     await page.keyboard.press('Tab');
-    assert.equal(await focused(page), 'Molis Work Desktop 产品文档');
+    assert.equal(await focused(page), 'Molis Work 产品文档');
     await page.keyboard.press('ArrowRight');
-    assert.equal(await focused(page), 'Molis Work CLI 产品文档');
+    assert.equal(await focused(page), 'Molis Link 产品文档');
     assert.deepEqual(await opened(page), ['资源'], '小胶囊里左右键不换面板');
     await page.keyboard.press('ArrowDown');
     assert.equal(await focused(page), '关于我们');
@@ -273,7 +273,7 @@ const parts = {
     // Tab 顺序与看到的顺序一致；焦点走出面板就收起
     await page.keyboard.press('ArrowDown');
     await until(page, '资源');
-    for (let i = 0; i < 7; i++) await page.keyboard.press('Tab');
+    for (let i = 0; i < 6; i++) await page.keyboard.press('Tab');
     assert.equal(await focused(page), '登录');
     await until(page, null);
     assert.deepEqual(page.problems, []);

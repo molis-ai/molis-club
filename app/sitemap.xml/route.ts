@@ -7,7 +7,7 @@ export function GET() {
     ? [
         '/',
         '/work',
-        '/cli',
+        '/molis-read',
         '/molis-link',
         '/drop-agent',
         '/tool',

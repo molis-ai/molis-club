@@ -153,15 +153,12 @@ void test('Drop Agent 页先说清是什么，不承诺沙箱，也不比较几�
   );
 });
 
-void test('三页的说法不越过产品边界', () => {
+void test('两页的说法不越过产品边界', () => {
   const said = JSON.stringify(matrix);
   assert.doesNotMatch(said, /任何网络|随时随地|绝对安全|零风险/);
   assert.match(JSON.stringify(matrix.link), /不走服务器中转/);
   for (const id of ['link', 'drop'])
     assert.match(JSON.stringify(matrix[id].plate), /尚未通过 Apple 公证/);
-  // Molis Work 还没有公开安装包，CLI 页不写下载。
-  assert.doesNotMatch(JSON.stringify(matrix.cli), /下载|npx|brew/);
-  assert.match(JSON.stringify(matrix.cli.plate), /还没有公开安装包/);
   // 「延伸」里的设想没有做出来，只能出现在写明设想的那一幕。
   assert.doesNotMatch(JSON.stringify(matrix.link), /会议|白板|多人共享|语音/);
 });

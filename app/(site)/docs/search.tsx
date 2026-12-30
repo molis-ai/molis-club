@@ -27,8 +27,7 @@ import { Terminal } from './terminal';
 import { Dismiss, Overlay, useCopy } from './tools';
 
 const short: Record<Guide['id'], string> = {
-  work: 'Work Desktop',
-  cli: 'Work CLI',
+  work: 'Molis Work',
   'molis-link': 'Molis Link',
   'drop-agent': 'Drop Agent',
 };
@@ -108,10 +107,10 @@ function Preview({ hit, open }: { hit: Hit; open: () => void }) {
 }
 
 type Shelf = { guide?: Guide['id']; product: string; hits: Hit[] };
-/** 还没输入时：四本手册的入口，加几条命令。 */
+/** 还没输入时：三本手册的入口，加几条命令。 */
 const opening: Shelf[] = [
   {
-    product: '四本手册',
+    product: '三本手册',
     hits: guides.map((guide) => ({
       guide: guide.id,
       product: guide.name,
@@ -221,7 +220,7 @@ export function SearchBox({
             autoCapitalize="none"
             spellCheck={false}
             enterKeyHint="go"
-            placeholder="搜索四本手册、步骤或命令"
+            placeholder="搜索三本手册、步骤或命令"
             value={term}
             onChange={(e) => type(e.target.value)}
           />

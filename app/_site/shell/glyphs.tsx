@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { CatalogId } from '../../../content/site/catalog';
 
-// 五件产品的线条图形：窗与分栏、提示符、一大一小两块屏、菜单栏下的托盘、取景框里的光标。
+// 五件产品的线条图形：窗与分栏、摊开的书页、一大一小两块屏、菜单栏下的托盘、取景框里的光标。
 // 品牌图标定稿后在这里替换。
 const marks: Record<CatalogId, ReactNode> = {
   work: (
@@ -10,10 +10,10 @@ const marks: Record<CatalogId, ReactNode> = {
       <path d="M3 9.2h18M14.6 9.2v10.3M6.2 13.2h5M6.2 16h3.2" />
     </>
   ),
-  cli: (
+  'molis-read': (
     <>
-      <rect x="3" y="4.5" width="18" height="15" rx="3.6" />
-      <path d="m7 10 3.2 2.4L7 14.8M12.6 15.2H17" />
+      <path d="M4 5.5c2.6-.7 5.4-.2 8 1.6 2.6-1.8 5.4-2.3 8-1.6v12.8c-2.6-.7-5.4-.2-8 1.6-2.6-1.8-5.4-2.3-8-1.6Z" />
+      <path d="M12 7.1v12.8" />
     </>
   ),
   'molis-link': (

@@ -115,7 +115,7 @@ export const changes: Change[] = [
   {
     id: 'plugin-dev',
     date: '2026-12-16',
-    product: 'cli',
+    product: 'work',
     title: '试跑插件，核对页面和语言',
     summary:
       '运行 molis-work plugin dev，可以看到插件声明的页面和语言。先核对页面清单，再到工作台里看实际效果。',
@@ -143,7 +143,7 @@ export const changes: Change[] = [
   {
     id: 'plugin-translations',
     date: '2026-12-12',
-    product: 'cli',
+    product: 'work',
     title: '插件少翻一个词，打包前就会告诉你',
     summary:
       'plugin dev 和 plugin pack 会检查插件声明的每一种语言。缺词、漏译、参数名对不上，都会停下来，写明是哪个文件、怎么改。没人用到的词只作提醒，不拦你。',
@@ -180,7 +180,7 @@ export const changes: Change[] = [
   {
     id: 'whole-backup',
     date: '2026-12-02',
-    product: 'cli',
+    product: 'work',
     title: '一条命令备份整个工作台，不用先退出',
     summary:
       '运行 molis-work home snapshot，把工作台的数据整份复制到你指定的新文件夹。恢复用 home restore，要先退出应用，一切回到备份时的样子，换下来的内容留着由你自己清。密钥不在备份里，所以只能恢复到这台电脑原来的位置。',
@@ -189,7 +189,7 @@ export const changes: Change[] = [
   {
     id: 'plugin-uuid',
     date: '2026-12-02',
-    product: 'cli',
+    product: 'work',
     title: '插件改用 UUID 作身份，旧插件要跟着改',
     summary:
       '把 manifest.json 里的 plugin_id 换成 plugin_uuid，填一个固定的 UUID；界面文字还想用原来的前缀，就在 ui.locales 里写上 text_prefix。新建的插件已经带好这两项。',

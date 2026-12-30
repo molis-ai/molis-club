@@ -1,18 +1,12 @@
 import type { ReactNode } from 'react';
 import type { ManualId } from '../../../content/site/catalog';
 
-// 四件产品的线条图形，与顶栏下拉里的是同一组。
+// 三件产品的线条图形，与顶栏下拉里的是同一组。
 const marks: Record<ManualId, ReactNode> = {
   work: (
     <>
       <rect x="3" y="4.5" width="18" height="15" rx="3.6" />
       <path d="M3 9.2h18M14.6 9.2v10.3M6.2 13.2h5M6.2 16h3.2" />
-    </>
-  ),
-  cli: (
-    <>
-      <rect x="3" y="4.5" width="18" height="15" rx="3.6" />
-      <path d="m7 10 3.2 2.4L7 14.8M12.6 15.2H17" />
     </>
   ),
   'molis-link': (

@@ -26,6 +26,8 @@ void test('404 按拼写猜最近的一页，并标出对不上的字', () => {
     ['/work-harnes', '/work-harness'],
     ['/privcy', '/privacy'],
     ['/link', '/molis-link'],
+    ['/cli', '/work'],
+    ['/read', '/molis-read'],
   ])
     assert.equal(nearestPage(typed).best?.href, href, typed);
 });

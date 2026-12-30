@@ -43,7 +43,9 @@ await test('每个入口都预选得上来意，评测页过来带着一句话',
     intent: 'other',
     idea: '我想聊聊 Work Harness Benchmark。',
   });
-  assert.equal(topics.work.idea, '我想报名参加 Molis Work Desktop 内测。');
+  assert.equal(topics.work.idea, '我想报名参加 Molis Work 内测。');
+  assert.equal(topics.cli.product, 'work');
+  assert.equal(topics.read.product, 'molis-read');
   assert.equal(followIdea('Molis Link'), '想关注 Molis Link 的进展。');
 });
 

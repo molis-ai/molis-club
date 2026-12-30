@@ -31,6 +31,8 @@ const moved: [string, string][] = [
   ['/edition-c', '/'],
   ['/edition-c/:path*', '/'],
   ['/compare', '/'],
+  // Molis Work CLI 已并入 Molis Work，旧 /cli 地址转到 /work
+  ['/cli', '/work'],
   // 先不开放的产品详情页（负责人 2026-10-18）：页面代码留着，地址先转到首页产品区
   ['/life', '/#products'],
   ['/story', '/#products'],

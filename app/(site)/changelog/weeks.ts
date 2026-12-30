@@ -4,16 +4,17 @@ import {
   type Release,
 } from '../../../content/site/resources';
 
-/** 能筛选的产品。Molis Link 没有可以公开核对的记录，先不放 */
+/** 能筛选的产品。Molis Link 与开发中未公开仓库的产品先不放 */
 export const products = [
-  ['work', 'Work Desktop'],
-  ['cli', 'Work CLI'],
+  ['work', 'Molis Work'],
   ['drop-agent', 'Drop Agent'],
 ] as const;
 export type ProductFilter = (typeof products)[number][0] | null;
 
-export const pickProduct = (value: unknown): ProductFilter =>
-  products.find(([id]) => id === value)?.[0] ?? null;
+export const pickProduct = (value: unknown): ProductFilter => {
+  if (value === 'cli') return 'work';
+  return products.find(([id]) => id === value)?.[0] ?? null;
+};
 
 export const releases = changes.filter((c): c is Release => !!c.version);
 const progress = changes.filter((c): c is Progress => !c.version);
