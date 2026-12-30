@@ -13,11 +13,10 @@ export function Painting({
   keep = false,
   pan = 0.24,
   narrow = pan,
-  loose,
   eager = false,
   onReady,
 }: {
-  name: 'table' | 'desk' | 'garden' | 'bench' | 'pots' | 'dusk' | 'lamp';
+  name: 'table' | 'desk' | 'garden';
   alt?: string;
   /** 一开始就画完的东西（编号） */
   start?: number[];
@@ -27,15 +26,13 @@ export function Painting({
   pan?: number;
   /** 手机上让出几成 */
   narrow?: number;
-  /** 底下垫的是另一幅画完的画（灯灭着的那张），收放都要快 */
-  loose?: string;
   eager?: boolean;
   onReady?: (easel: Easel | null) => void;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const image = useRef<HTMLImageElement>(null);
   const ready = useRef(onReady);
-  const first = useRef({ start, keep, pan, narrow, loose });
+  const first = useRef({ start, keep, pan, narrow });
   useEffect(() => {
     ready.current = onReady;
   }, [onReady]);
@@ -53,7 +50,6 @@ export function Painting({
     }
     let easel: Easel | null = null;
     let turn = 0;
-    // 画架趁空闲支好；快滚到时才把画搬上去，走远了就还掉显存，手机上不会同时占着几幅画
     const idle =
       window.requestIdleCallback ??
       ((run: () => void) => window.setTimeout(run, 400));
@@ -74,12 +70,11 @@ export function Painting({
         const mine = ++turn;
         void createEasel(board, {
           fine,
-          loose: at(first.current.loose ?? `${name}-loose.webp`),
+          loose: at(`${name}-loose.webp`),
           map: at(`${name}-map.png`),
           start: first.current.start,
           keep: first.current.keep,
           pan: small ? first.current.narrow : first.current.pan,
-          swift: !!first.current.loose,
         })
           .catch(() => null)
           .then((made) => {
@@ -116,7 +111,7 @@ export function Painting({
     >
       <img
         ref={image}
-        src={at(loose ?? `${name}-loose.webp`)}
+        src={at(`${name}-loose.webp`)}
         alt={alt}
         width={1950}
         height={1050}
