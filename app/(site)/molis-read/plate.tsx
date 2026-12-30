@@ -3,7 +3,7 @@ import { contactHref } from '../../_site/routes';
 import { ActHead } from '../../_site/matrix/title';
 import { Btn } from '../../_site/ui';
 
-/** 第五幕：收尾与事实铭牌（严格诚实呈现开发中状态与真实边界） */
+/** 第五幕：克制收尾与事实铭牌 */
 export function ReadPlate() {
   return (
     <footer className="rd-plate m-wrap">
