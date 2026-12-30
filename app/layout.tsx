@@ -40,7 +40,7 @@ const soft = Fraunces({
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: 'Molis AI · 技术，回到人的尺度',
+    default: 'Molis AI · 重造人与这个时代的相处方式',
     template: '%s · Molis AI',
   },
   icons: { icon: '/site/molis-logo-96.png' },

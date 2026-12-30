@@ -116,8 +116,8 @@ export const footer = {
     studio: '工作室',
     elsewhere: '联系',
   },
-  /** 与 content/site/studio.ts 的 vision 同一句 */
-  vision: '技术，回到人的尺度。',
+  /** 公司级 Slogan（页尾落款）；「关于」页首屏仍沿用 studio.vision */
+  vision: '重造人与这个时代的相处方式。',
   privacy: '隐私说明',
   github: 'GitHub',
   // 版权、字体与配图来源那一段，负责人 2026-10-16 从页尾删去

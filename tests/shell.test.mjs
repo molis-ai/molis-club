@@ -52,7 +52,8 @@ void test('产品面板的介绍逐字取自底稿，每件产品一句', () => 
     const section = intro.split(`### ${name}\n\n`)[1];
     assert.ok(section?.startsWith(showcase[id].say), `${name} 的介绍不是原句`);
   }
-  assert.equal(footer.vision, studio.vision);
+  assert.equal(footer.vision, '重造人与这个时代的相处方式。');
+  assert.equal(studio.vision, '技术，回到人的尺度。');
 });
 
 void test('面板与菜单的图都在，尺寸和裁切对得上原图', async () => {

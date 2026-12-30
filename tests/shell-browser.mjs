@@ -231,7 +231,10 @@ const parts = {
         reach,
       ];
     });
-    assert(ring[0] > 8 && ring[1] > 8 && ring[2] > 0, `焦点框 ${ring.join(' ')}`);
+    assert(
+      ring[0] > 8 && ring[1] > 8 && ring[2] > 0,
+      `焦点框 ${ring.join(' ')}`,
+    );
 
     await page.keyboard.press('Enter');
     await until(page, '产品');
@@ -318,10 +321,12 @@ const parts = {
       ['资源', '更新日志'],
     ]) {
       await summary(page, name).click();
-      assert(await page.locator('.m-drop[open] a', { hasText: link }).isVisible());
+      assert(
+        await page.locator('.m-drop[open] a', { hasText: link }).isVisible(),
+      );
       assert.equal(await page.locator('.m-drop[open]').count(), 1);
     }
-    assert(await page.locator('.m-footer-mark').isVisible());
+    assert(await page.locator('.m-footer-brand').isVisible());
     // 「回到顶部」没有脚本也回得去
     // （页面里没有定时器可用，从外面读滚动位置）
     await page.locator('.m-footer-up').click();
@@ -375,8 +380,12 @@ const parts = {
     await settled(page);
     const dock = await page.locator('.m-menu-dock').boundingBox();
     assert(Math.abs(dock.y + dock.height - 560) < 1);
-    await page.locator('.m-menu-line', { hasText: '关于我们' }).scrollIntoViewIfNeeded();
-    const last = await page.locator('.m-menu-line', { hasText: '关于我们' }).boundingBox();
+    await page
+      .locator('.m-menu-line', { hasText: '关于我们' })
+      .scrollIntoViewIfNeeded();
+    const last = await page
+      .locator('.m-menu-line', { hasText: '关于我们' })
+      .boundingBox();
     assert(last.y + last.height <= dock.y + 1);
     // 登录：菜单收起，弹窗出现，关掉以后焦点回到菜单键
     await page.locator('.m-menu-dock a', { hasText: '登录' }).tap();
@@ -396,26 +405,23 @@ const parts = {
 
   async footer() {
     const page = await visit('/pricing', { reducedMotion: 'no-preference' });
-    const mark = page.locator('.m-footer-mark');
-    // 先让观察器记录字标在屏外。首次观察时已在屏内，页尾会按设计直接显示。
-    await page.locator('.m-footer-mark[data-rise="wait"]').waitFor({
-      state: 'attached',
-    });
+    const brand = page.locator('.m-footer-brand');
     await page.evaluate(() => scrollTo({ top: 1e6, behavior: 'instant' }));
-    await page.waitForFunction(() => {
-      const node = document.querySelector('.m-footer-mark');
-      return (
-        node.dataset.rise === 'in' && getComputedStyle(node).opacity === '1'
-      );
-    });
-    const { x, width } = await mark.boundingBox();
-    assert.deepEqual([x, width], [0, 1440]);
+    assert(await brand.isVisible());
+    assert.equal(
+      await page.locator('.m-footer-lead p').innerText(),
+      '重造人与这个时代的相处方式。',
+    );
+    const brandSize = await brand.evaluate((node) =>
+      parseFloat(getComputedStyle(node).fontSize),
+    );
+    assert(brandSize >= 60, `常规页尾字标保持完整大字 (${brandSize}px)`);
     await page.locator('.m-footer-up').click();
     await page.waitForFunction(() => scrollY === 0);
     assert.equal(await focused(page), 'Molis AI 首页');
     assert.equal(new URL(page.url()).hash, '');
 
-    // 短页各归各档：大字只在长页；只留一条的页，页尾不到 100px
+    // 短页各归各档：short 缩字标与留白；只留一条的页，页尾不到 100px
     const tiers = [
       ['/contact', 'short'],
       ['/login', 'line'],
@@ -424,10 +430,10 @@ const parts = {
     ];
     for (const [path, tier] of tiers) {
       const other = await visit(path);
-      assert(!(await other.locator('.m-footer-mark').isVisible()), path);
+      assert(await other.locator('.m-footer-brand').isVisible(), path);
       const height = (await other.locator('.m-footer').boundingBox()).height;
       assert(
-        tier === 'line' ? height < 100 : height > 200 && height < 340,
+        tier === 'line' ? height < 100 : height > 200 && height < 380,
         `${path} 页尾高 ${height}`,
       );
       assert.equal(
@@ -490,10 +496,13 @@ const parts = {
       `**/account?returnTo=${encodeURIComponent('/pricing?from=menu')}`,
       { timeout: 60_000 },
     );
-    // 账号页登录以后内容长了，页尾从一条回到中间一档，仍然没有大字
+    // 账号页登录以后内容长了，页尾从一条回到中间一档
     await small.locator('.m-account-foot').waitFor();
     assert(await small.locator('.m-footer-cols h2').first().isVisible());
-    assert(!(await small.locator('.m-footer-mark').isVisible()));
+    const smallBrand = await small
+      .locator('.m-footer-brand')
+      .evaluate((node) => parseFloat(getComputedStyle(node).fontSize));
+    assert(smallBrand <= 32, `登录账号页页尾保持紧凑字标 (${smallBrand}px)`);
   },
 
   // 文档直达：从别的页来和已经在文档页，都落到对应手册
@@ -531,10 +540,7 @@ const parts = {
     assert((await fitted(page)) < 1.5);
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => !document.querySelector('.m-drop[open]'));
-    assert.equal(
-      await page.locator('.m-footer-mark').getAttribute('data-rise'),
-      null,
-    );
+    assert(await page.locator('.m-footer-brand').isVisible());
   },
 };
 

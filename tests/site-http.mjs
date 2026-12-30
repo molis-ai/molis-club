@@ -168,33 +168,56 @@ for (const path of pages) {
 }
 
 const home = await html('/');
-assert.match(home, /<h1[^>]*>Molis AI<\/h1>/);
 const homeMain = mainOf(home);
-const hero = homeMain.split('</section>')[0];
-assert.match(hero, /home-sky\.mp4/);
-assert(!hero.includes('class="m-keys"'), '首屏去掉左下角中文');
+const homeText = homeMain
+  .replace(/<script[\s\S]*?<\/script>/g, '')
+  .replace(/<style[\s\S]*?<\/style>/g, '')
+  .replace(/<[^>]+>/g, '');
+assert.match(
+  homeMain,
+  /<h1[^>]*>[\s\S]*?造东西，[\s\S]*?前所未有地容易。[\s\S]*?<\/h1>/,
+);
+assert.match(homeMain, /class="m-home m-home-film"/);
 const homePlot = [
-  'Molis AI',
-  '重新定义',
-  'id="products"',
-  '人和 AI 共用的沉浸式工作空间',
-  'We build WarmHumanware',
-  'Beyond Software',
+  '造东西，',
+  '正在变得前所未有地容易。',
+  '可人的注意力，',
+  '依然只有一份。',
+  '效率越容易得到，',
+  '人越在意细腻的东西。',
+  '人愿意为一场好电影关掉灯光，',
+  '却总想尽快关掉手头的工具。',
+  '敢删，敢留白，',
+  '有自己的色温和脾气。',
+  '把人仅有的那份注意力，',
+  '去拓展一个人的创造边界。',
+  '「来来来，我给你看个东西。」',
+  '正在做的作品',
 ];
 let last = -1;
 for (const phrase of homePlot) {
-  const at = homeMain.indexOf(phrase, last + 1);
+  const at = homeText.indexOf(phrase, last + 1);
   assert(at > last, `home: ${phrase}`);
   last = at;
 }
-for (const text of ['插件 Builder', '从 IM 到工作', '个人助理', '界面示意'])
-  assert(homeMain.includes(text), `home demo: ${text}`);
-assert.equal(
-  count(homeMain, /class="m-work-window/g),
-  1,
-  'home: one shared workbench',
+assert(
+  homeMain.includes('id="products"'),
+  'home: #products anchor for redirects',
 );
-assert.match(homeMain, /aria-label="了解 Molis Work"/);
+for (const [href, name] of [
+  ['/work', 'Molis Work Desktop'],
+  ['/contact?topic=read', 'Molis Read'],
+  ['/molis-link', 'Molis Link'],
+  ['/drop-agent', 'Drop Agent'],
+  ['/tool', 'Molis Tool'],
+]) {
+  assert(homeMain.includes(`href="${href}"`), `home work link: ${href}`);
+  assert(homeText.includes(name), `home work name: ${name}`);
+}
+assert(
+  !homeText.includes('Molis Work CLI'),
+  'home: CLI removed from homepage works',
+);
 assert(!homeMain.includes('让口味相近的人'), 'home: old closing title removed');
 assert(
   !homeMain.includes('探索中，敬请期待'),
@@ -207,17 +230,11 @@ assert(
 );
 assert(!home.includes('这些产品怎样联系'), 'no product relations on home');
 assert(!home.includes('目前如何了解与体验'), 'home: removed access overview');
-// 「想法」从首页直接到「关于」桌上的三本书。
-const closing = homeMain.slice(last);
-for (const path of ['/enterprise', '/about#essays', '/about'])
-  assert(closing.includes(`href="${path}"`), `home closing links ${path}`);
-assert.match(
-  closing,
-  /<a\b(?=[^>]*href="\/about#essays")(?=[^>]*aria-label="想法")[^>]*>/,
-);
-assert(!closing.includes('href="/community"'), 'home: no community card');
+for (const path of ['/enterprise', '/about'])
+  assert(homeMain.includes(`href="${path}"`), `home more link ${path}`);
+assert(!homeMain.includes('href="/community"'), 'home: no community card');
 assert(!home.includes('home-painting'), 'home: no legacy painting entry');
-assert.match(home, /技术，回到人的尺度。/);
+assert.match(home, /重造人与这个时代的相处方式。/);
 assert(!home.includes('安装 Molis Work 开源版'), 'no install promise on home');
 assert.match(home, new RegExp(`rel="canonical" href="${canonicalOrigin}/?"`));
 
@@ -247,8 +264,18 @@ for (const text of [
   '页面里的窗口都是示意',
 ])
   assert(workText.includes(text), `Desktop scenario: ${text}`);
-assert(work.includes('placeholder="发消息，@ 引用，/ 命令"'), 'work: real composer');
-for (const id of ['wo-desk', 'wo-change', 'wo-origin', 'wo-grown', 'wo-handoff', 'wo-aide'])
+assert(
+  work.includes('placeholder="发消息，@ 引用，/ 命令"'),
+  'work: real composer',
+);
+for (const id of [
+  'wo-desk',
+  'wo-change',
+  'wo-origin',
+  'wo-grown',
+  'wo-handoff',
+  'wo-aide',
+])
   assert(work.includes(`id="${id}"`), `work: act #${id}`);
 for (const [path, name] of Object.entries(productPages)) {
   const main = mainOf(await html(path));
@@ -363,7 +390,11 @@ for (const text of [
 assert.equal(count(docs, /class="hb-lesson"/g), 20, 'docs: lessons');
 // 44 张截图在正文里各出现一次大图，都带替代文字和尺寸
 assert.equal(count(docs, /class="hb-figure"/g), 44, 'docs: screenshots');
-assert.doesNotMatch(docs, /桌面端开发中|源码版 · |Mac 端 0\.5\.7/, 'docs: 不标版本');
+assert.doesNotMatch(
+  docs,
+  /桌面端开发中|源码版 · |Mac 端 0\.5\.7/,
+  'docs: 不标版本',
+);
 const changelog = mainOf(await html('/changelog'));
 for (const text of [
   '可以下载',
@@ -464,10 +495,7 @@ assert.match(
 );
 
 // 404：一句干幽默和回去的路
-for (const path of [
-  '/not-a-page',
-  '/essays/not-an-essay',
-]) {
+for (const path of ['/not-a-page', '/essays/not-an-essay']) {
   const response = await fetch(`${origin}${path}`);
   assert.equal(response.status, 404, path);
 }
@@ -678,7 +706,10 @@ for (const [path, text] of [
   }
   const hidden = await html('/essays/hidden-work');
   const text = mainOf(hidden).replace(/<[^>]+>/g, '');
-  assert.match(hidden, /<title>隐形的工作：我们为什么做 Molis Work · Molis AI</);
+  assert.match(
+    hidden,
+    /<title>隐形的工作：我们为什么做 Molis Work · Molis AI</,
+  );
   assert.match(text, /来来来，我给你看个东西/, 'hidden-work: the full text');
   assert.match(text, /然后，他就可以开始了。/, 'hidden-work: to the last line');
   assert(!text.includes('一骏'), 'hidden-work: byline is not decided yet');

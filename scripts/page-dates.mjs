@@ -20,6 +20,7 @@ const pages = {
   '/': [
     `${site}/page.tsx`,
     'app/_site/home',
+    'content/site/home-film.ts',
     'content/site/home.ts',
     'content/site/home-work.ts',
     'content/site/studio.ts',

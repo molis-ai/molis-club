@@ -75,6 +75,7 @@ export const topics: Record<
   'molis-link': { intent: 'follow', product: 'molis-link' },
   'drop-agent': { intent: 'follow', product: 'drop-agent' },
   tool: { intent: 'follow', product: 'tool' },
+  read: { intent: 'other', idea: '我想了解 Molis Read 的进展。' },
   life: { intent: 'follow', product: 'life' },
   story: { intent: 'follow', product: 'story' },
   world: { intent: 'follow', product: 'world' },

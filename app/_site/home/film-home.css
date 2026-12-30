@@ -1,0 +1,786 @@
+/* =====================================================================
+   Molis AI 官网首页 · 电影感纯享版（全站统一 Jost + 思源柔黑）
+   不借一张图片，让纸面、窗光、微动树影、比例与排印节奏自己演完一部短片。
+   所有视觉变量以 --hf- 隔离在 .m-home-film 内，不与 .m 的外壳令牌冲突。
+   ===================================================================== */
+
+.m-home-film {
+  --hf-paper: 250 249 246;
+  --hf-ink: 27 26 24;
+  --hf-ink2: 68 66 62;
+  --hf-mute: 115 112 106;
+  --hf-accent: 234 146 96;
+
+  --hf-m: clamp(24px, 5.8vw, 84px);
+  --hf-gut: clamp(14px, 1.7vw, 24px);
+
+  --hf-fs-hero: clamp(40px, 5.8vw, 86px);
+  --hf-fs-d: clamp(30px, 3.6vw, 54px);
+  --hf-fs-d-lg: clamp(29px, 4.4vw, 66px);
+  --hf-fs-q: clamp(34px, 4.7vw, 70px);
+  --hf-fs-b: clamp(15.5px, 1.15vw, 18px);
+
+  --hf-ease: cubic-bezier(0.19, 0.76, 0.12, 1);
+  --hf-ease-soft: cubic-bezier(0.33, 0.1, 0.2, 1);
+
+  --hf-sun: 1;
+  --hf-sx: 86%;
+  --hf-sy: 2%;
+  --hf-beam: 0;
+  --hf-shaft: 0;
+  --hf-shx: 0vw;
+  --hf-lamp: 0;
+  --hf-lx: 50%;
+  --hf-ly: 46%;
+  --hf-lbr: 1;
+
+  position: relative;
+  color: rgb(var(--hf-ink));
+  font-family: var(--sans);
+  font-weight: 400;
+  font-synthesis: none;
+  text-spacing-trim: trim-start;
+  line-break: strict;
+}
+
+/* ── 舞台：纸、窗光、微动树影、金色斜光、影院银幕光、傍晚台灯 ── */
+.m-home-film .hf-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: rgb(var(--hf-paper));
+}
+
+.m-home-film .hf-sun {
+  position: absolute;
+  inset: 0;
+  opacity: var(--hf-sun, 1);
+  background:
+    radial-gradient(
+      78% 64% at var(--hf-sx, 86%) var(--hf-sy, 2%),
+      rgb(255 253 246 / 0.78),
+      rgb(255 253 246 / 0) 68%
+    ),
+    radial-gradient(
+      95% 75% at 0% 104%,
+      rgb(96 100 106 / 0.042),
+      rgb(96 100 106 / 0) 70%
+    );
+}
+
+/* 树影 */
+.m-home-film .hf-shade {
+  position: absolute;
+  right: -10vmax;
+  top: -16vmax;
+  width: 112vmax;
+  height: 112vmax;
+  transform-origin: 100% 0;
+  opacity: 1;
+  will-change: transform, opacity;
+}
+.js .m-home-film:not(.hf-instant) .hf-shade {
+  opacity: 0;
+}
+.m-home-film .hf-shade svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-origin: 100% 0;
+  will-change: transform;
+  fill: rgb(52 55 59);
+  stroke: rgb(52 55 59);
+  stroke-linecap: round;
+}
+.m-home-film .hf-shade svg path {
+  fill: none;
+}
+.m-home-film .hf-shade .hf-far {
+  filter: blur(20px);
+  opacity: 0.036;
+}
+.m-home-film .hf-shade .hf-na,
+.m-home-film .hf-shade .hf-nb {
+  filter: blur(4.5px);
+  opacity: 0.092;
+}
+
+/* 第四幕：熄灯后的银幕微光 */
+.m-home-film .hf-beam {
+  position: absolute;
+  inset: 0;
+  opacity: var(--hf-beam, 0);
+  background: radial-gradient(
+    66% 36% at 50% 48%,
+    rgb(255 247 232 / 0.075) 0%,
+    rgb(255 247 232 / 0.022) 52%,
+    rgb(255 247 232 / 0) 82%
+  );
+}
+
+/* 第五幕：午后斜照进窗的一片明亮光斑（外层柔焦形成真实阳光半影） */
+.m-home-film .hf-shaft {
+  position: absolute;
+  inset: -16% -14%;
+  opacity: var(--hf-shaft, 0);
+  transform: translate3d(var(--hf-shx, 0vw), 0, 0);
+  filter: blur(26px);
+  will-change: transform, opacity;
+}
+.m-home-film .hf-shaft::before,
+.m-home-film .hf-shaft::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.m-home-film .hf-shaft::before {
+  background: linear-gradient(
+    122deg,
+    rgb(255 251 240 / 0) 10%,
+    rgb(255 250 237 / 0.76) 46%,
+    rgb(255 245 224 / 0.42) 72%,
+    rgb(255 245 224 / 0) 90%
+  );
+  clip-path: polygon(54% 0%, 94% 0%, 66% 100%, 26% 100%);
+}
+.m-home-film .hf-shaft::after {
+  background: linear-gradient(
+    122deg,
+    rgb(255 249 235 / 0) 18%,
+    rgb(255 249 235 / 0.46) 54%,
+    rgb(255 249 235 / 0) 86%
+  );
+  clip-path: polygon(74% 0%, 92% 0%, 71% 100%, 53% 100%);
+}
+
+/* 第六幕：傍晚亮起的一盏台灯光池 */
+.m-home-film .hf-lamp {
+  position: absolute;
+  inset: 0;
+  opacity: var(--hf-lamp, 0);
+  background:
+    radial-gradient(
+      ellipse calc(46vmax * var(--hf-lbr, 1)) calc(38vmax * var(--hf-lbr, 1)) at
+        var(--hf-lx, 50%) var(--hf-ly, 46%),
+      rgb(255 250 238 / 0.96) 0%,
+      rgb(254 242 218 / 0.62) 40%,
+      rgb(246 226 192 / 0.18) 68%,
+      rgb(246 226 192 / 0) 100%
+    ),
+    radial-gradient(
+      circle calc(22vmax * var(--hf-lbr, 1)) at var(--hf-lx, 50%)
+        var(--hf-ly, 46%),
+      rgb(255 232 188 / 0.34) 0%,
+      rgb(255 232 188 / 0) 78%
+    );
+}
+
+/* ── 12 栏骨架与字阶 ──────────────────────────────── */
+.m-home-film .hf-acts {
+  position: relative;
+  z-index: 2;
+}
+.m-home-film .hf-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--hf-gut);
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 0 var(--hf-m);
+}
+.m-home-film .hf-act {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(96px, 14vh, 170px) 0;
+}
+
+.m-home-film .hf-display {
+  font-family: var(--sans);
+  font-weight: 300;
+  font-size: var(--hf-fs-d);
+  line-height: 1.34;
+  letter-spacing: -0.018em;
+  color: rgb(var(--hf-ink));
+  text-wrap: balance;
+  font-feature-settings: 'palt' 1;
+}
+.m-home-film .hf-ln {
+  display: block;
+}
+.m-home-film .hf-ph {
+  display: inline-block;
+}
+.m-home-film .hf-body {
+  font-size: var(--hf-fs-b);
+  line-height: 1.95;
+  letter-spacing: 0.02em;
+  color: rgb(var(--hf-ink2));
+  max-width: 28em;
+  text-wrap: pretty;
+  text-spacing-trim: trim-start;
+}
+.m-home-film .hf-body + .hf-display {
+  margin-top: clamp(14px, 1.5vw, 22px);
+}
+.m-home-film .hf-display + .hf-body {
+  margin-top: clamp(24px, 2.6vw, 38px);
+}
+
+/* 细线：唯一的结构笔画，只在转折与银幕框处轻画一笔 */
+.m-home-film .hf-rule-h {
+  display: block;
+  height: 1px;
+  background: rgb(var(--hf-ink) / 0.13);
+  transform-origin: left center;
+  transition: transform 1.65s var(--hf-ease);
+  transition-delay: var(--dl, 0.15s);
+}
+.js .m-home-film:not(.hf-instant) .hf-rule-h {
+  transform: scaleX(0);
+}
+.js .m-home-film .hf-rg.is-on .hf-rule-h {
+  transform: scaleX(1);
+}
+
+/* 统一的电影字幕出场语法：轻焦浮现 + 柔和上移，无 JS 时默认完整可见 */
+.m-home-film .hf-rv {
+  transition:
+    opacity 1.25s var(--hf-ease-soft),
+    transform 1.65s var(--hf-ease),
+    filter 1.25s var(--hf-ease-soft);
+  transition-delay: var(--dl, 0s);
+}
+.js .m-home-film:not(.hf-instant) .hf-rv {
+  opacity: 0;
+  transform: translate3d(0, 0.48em, 0);
+  filter: blur(6px);
+}
+.js .m-home-film .hf-rg.is-on .hf-rv {
+  opacity: 1;
+  transform: none;
+  filter: blur(0);
+}
+
+/* ── 第一幕（序幕）：上部留出大片晨光与树影，字落偏下如精装扉页 ── */
+.m-home-film .hf-hero {
+  justify-content: flex-end;
+  padding-top: 22vh;
+  padding-bottom: clamp(104px, 16vh, 176px);
+}
+.m-home-film .hf-hero .hf-display {
+  grid-column: 2 / span 10;
+  font-size: var(--hf-fs-hero);
+  line-height: 1.24;
+  letter-spacing: -0.022em;
+}
+.m-home-film .hf-hero .hf-rule-h {
+  grid-column: 2 / span 10;
+  margin-top: clamp(44px, 6.5vh, 72px);
+  background: rgb(var(--hf-ink) / 0.1);
+}
+
+/* ── 第二幕：对角张力（左上铺垫，右下转折，中间一道极细墨线拉出停顿）── */
+.m-home-film .hf-a2 .hf-grid {
+  row-gap: 0;
+}
+.m-home-film .hf-a2 .hf-pre {
+  grid-column: 2 / span 5;
+  max-width: 24em;
+  color: rgb(var(--hf-mute));
+}
+.m-home-film .hf-a2 .hf-rule-h {
+  grid-column: 2 / span 10;
+  margin: clamp(44px, 7vh, 80px) 0;
+}
+.m-home-film .hf-a2 .hf-turn {
+  grid-column: 7 / span 5;
+}
+.m-home-film .hf-a2 .hf-turn .hf-display {
+  font-size: var(--hf-fs-d-lg);
+  line-height: 1.32;
+}
+
+/* ── 第三幕：错位两行大字 + 双栏细线注记（随滚动微幅视差）── */
+.m-home-film .hf-a3 .hf-lockup {
+  grid-column: 2 / span 10;
+}
+.m-home-film .hf-a3 .hf-display {
+  font-size: var(--hf-fs-d-lg);
+  line-height: 1.38;
+}
+.m-home-film .hf-a3 .hf-st-a {
+  display: block;
+  transform: translate3d(calc(var(--px, 0px) * -1), 0, 0);
+  will-change: transform;
+}
+.m-home-film .hf-a3 .hf-st-b {
+  display: block;
+  text-align: right;
+  margin-top: 0.18em;
+  transform: translate3d(var(--px, 0px), 0, 0);
+  will-change: transform;
+}
+.m-home-film .hf-a3 .hf-notes {
+  grid-column: 2 / span 10;
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  column-gap: var(--hf-gut);
+  margin-top: clamp(64px, 10vh, 112px);
+}
+.m-home-film .hf-a3 .hf-note {
+  padding-top: 22px;
+  position: relative;
+}
+.m-home-film .hf-a3 .hf-note:first-child {
+  grid-column: 1 / span 4;
+}
+.m-home-film .hf-a3 .hf-note:last-child {
+  grid-column: 6 / span 4;
+}
+.m-home-film .hf-a3 .hf-note .hf-rule-h {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+}
+.m-home-film .hf-a3 .hf-note .hf-body {
+  max-width: none;
+}
+
+/* ── 第四幕（熄灯）：2.39:1 宽银幕光帧，上下两道细线自中心缓缓拉开 ── */
+.m-home-film .hf-a4 {
+  padding-top: clamp(120px, 18vh, 210px);
+  padding-bottom: clamp(120px, 18vh, 210px);
+}
+.m-home-film .hf-a4 .hf-screen {
+  grid-column: 2 / span 10;
+  position: relative;
+  text-align: center;
+  padding: clamp(68px, 11.5vh, 132px) clamp(12px, 3vw, 48px);
+}
+.m-home-film .hf-a4 .hf-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgb(var(--hf-ink) / 0),
+    rgb(var(--hf-ink) / 0.22) 20%,
+    rgb(var(--hf-ink) / 0.22) 80%,
+    rgb(var(--hf-ink) / 0)
+  );
+  transform-origin: center center;
+  transition: transform 2s var(--hf-ease);
+}
+.js .m-home-film:not(.hf-instant) .hf-a4 .hf-bar {
+  transform: scaleX(0);
+}
+.m-home-film .hf-a4 .hf-bar-t {
+  top: 0;
+}
+.m-home-film .hf-a4 .hf-bar-b {
+  bottom: 0;
+  transition-delay: 0.12s;
+}
+.js .m-home-film .hf-rg.is-on .hf-bar {
+  transform: scaleX(1);
+}
+.m-home-film .hf-a4 .hf-display {
+  font-size: var(--hf-fs-d-lg);
+  line-height: 1.44;
+}
+.m-home-film .hf-a4 .hf-ln-dim {
+  color: rgb(var(--hf-ink2));
+}
+.m-home-film .hf-a4 .hf-pair {
+  grid-column: 2 / span 10;
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  column-gap: var(--hf-gut);
+  margin-top: clamp(52px, 8vh, 92px);
+}
+.m-home-film .hf-a4 .hf-pair .hf-body:first-child {
+  grid-column: 1 / span 4;
+  color: rgb(var(--hf-mute));
+}
+.m-home-film .hf-a4 .hf-pair .hf-body:last-child {
+  grid-column: 6 / span 4;
+  color: rgb(var(--hf-ink));
+}
+
+/* ── 第五幕（色温与脾气）：午后斜光穿过纸面，大幅留白里的三段对角呼吸 ── */
+.m-home-film .hf-a5 .hf-lead {
+  grid-column: 2 / span 5;
+  color: rgb(var(--hf-mute));
+}
+.m-home-film .hf-a5 .hf-lead .hf-ln + .hf-ln {
+  margin-top: 0.12em;
+}
+.m-home-film .hf-a5 .hf-core {
+  grid-column: 2 / span 10;
+  margin-top: clamp(48px, 8vh, 88px);
+  font-size: clamp(32px, 5vw, 74px);
+  line-height: 1.32;
+  letter-spacing: -0.018em;
+}
+.m-home-film .hf-a5 .hf-core .hf-sp {
+  display: inline-block;
+  width: 0.35em;
+}
+.m-home-film .hf-a5 .hf-tail {
+  grid-column: 7 / span 5;
+  margin-top: clamp(52px, 8vh, 92px);
+}
+.m-home-film .hf-a5 .hf-tail .hf-body + .hf-body {
+  margin-top: 0.85em;
+}
+.m-home-film .hf-a5 .hf-tail-amb {
+  color: rgb(var(--hf-ink));
+}
+
+/* ── 第六幕（台灯）：傍晚光池里的两拍直接引语 ────────── */
+.m-home-film .hf-a6 .hf-rg {
+  grid-column: 2 / span 10;
+  text-align: center;
+}
+.m-home-film .hf-quote {
+  font-family: var(--sans);
+  font-weight: 300;
+  font-size: var(--hf-fs-q);
+  line-height: 1.28;
+  letter-spacing: -0.016em;
+  color: rgb(var(--hf-ink));
+  font-feature-settings: 'palt' 1;
+}
+.m-home-film .hf-a6 .hf-body {
+  margin: clamp(30px, 3.6vw, 50px) auto 0;
+  max-width: 24em;
+}
+
+/* ── 片尾字幕：纯排版作品表，悬停时兄弟退让 + 极细游标线 ── */
+.m-home-film .hf-credits .hf-rg {
+  grid-column: 2 / span 10;
+}
+.m-home-film .hf-cr-h {
+  text-align: center;
+  font-weight: 400;
+  font-size: 13px;
+  letter-spacing: 0.32em;
+  text-indent: 0.32em;
+  color: rgb(var(--hf-mute));
+  margin-bottom: clamp(42px, 6vh, 66px);
+}
+.m-home-film .hf-cr {
+  position: relative;
+}
+.m-home-film .hf-cr li {
+  position: relative;
+  transition: opacity 0.35s var(--hf-ease-soft);
+}
+.m-home-film .hf-cr li::after {
+  content: '';
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 0;
+  height: 1px;
+  background: rgb(var(--hf-ink) / 0.09);
+  transform: scaleX(0);
+  transform-origin: center center;
+  transition:
+    transform 0.55s var(--hf-ease),
+    opacity 0.35s var(--hf-ease-soft);
+  opacity: 0;
+  pointer-events: none;
+}
+.m-home-film .hf-cr li a {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: clamp(28px, 3.2vw, 52px);
+  align-items: baseline;
+  padding: clamp(16px, 1.8vh, 22px) 0;
+}
+.m-home-film .hf-cr-d {
+  text-align: right;
+  font-size: 14.5px;
+  line-height: 1.6;
+  letter-spacing: 0.03em;
+  color: rgb(var(--hf-mute));
+  transition:
+    color 0.35s var(--hf-ease-soft),
+    transform 0.5s var(--hf-ease);
+  text-wrap: balance;
+}
+.m-home-film .hf-cr-n {
+  font: 400 clamp(21px, 2.05vw, 29px) / 1.2 var(--latin);
+  letter-spacing: 0.005em;
+  color: rgb(var(--hf-ink));
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45em;
+  transition: transform 0.5s var(--hf-ease);
+}
+.m-home-film .hf-cr-n::after {
+  content: '→';
+  font-size: 0.62em;
+  opacity: 0;
+  transform: translateX(-6px);
+  transition:
+    opacity 0.35s var(--hf-ease-soft),
+    transform 0.5s var(--hf-ease);
+  color: rgb(var(--hf-ink2));
+}
+.m-home-film .hf-cr li a:active .hf-cr-n {
+  transform: translateX(3px) scale(0.985);
+}
+@media (hover: hover) and (pointer: fine) {
+  .m-home-film .hf-cr:has(li:hover) li:not(:hover),
+  .m-home-film .hf-cr:has(a:focus-visible) li:not(:has(a:focus-visible)) {
+    opacity: 0.38;
+  }
+  .m-home-film .hf-cr li:hover::after,
+  .m-home-film .hf-cr li:has(a:focus-visible)::after {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  .m-home-film .hf-cr li a:hover .hf-cr-d,
+  .m-home-film .hf-cr li a:focus-visible .hf-cr-d {
+    color: rgb(var(--hf-ink2));
+    transform: translateX(-3px);
+  }
+  .m-home-film .hf-cr li a:hover .hf-cr-n,
+  .m-home-film .hf-cr li a:focus-visible .hf-cr-n {
+    transform: translateX(6px);
+  }
+  .m-home-film .hf-cr li a:hover .hf-cr-n::after,
+  .m-home-film .hf-cr li a:focus-visible .hf-cr-n::after {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 轻入口：45° 双箭穿窗接力 + 左入右出细墨线 + 兄弟退让 */
+.m-home-film .hf-cr-more {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px clamp(30px, 3.6vw, 54px);
+  margin-top: clamp(56px, 9vh, 96px);
+}
+.m-home-film .hf-cr-more-i {
+  display: inline-flex;
+}
+.m-home-film .hf-cr-more a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14.5px;
+  letter-spacing: 0.04em;
+  color: rgb(var(--hf-ink2));
+  padding: 8px 0;
+  transition:
+    color 0.32s var(--hf-ease-soft),
+    opacity 0.35s var(--hf-ease-soft),
+    transform 0.14s var(--hf-ease);
+}
+.m-home-film .hf-cr-more a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2px;
+  height: 1px;
+  background: rgb(var(--hf-ink) / 0.34);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.48s var(--hf-ease);
+}
+.m-home-film .hf-cr-more .hf-ar {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 12px;
+  height: 12px;
+  overflow: hidden;
+  flex: none;
+  color: rgb(var(--hf-mute));
+  transition: color 0.32s var(--hf-ease-soft);
+}
+.m-home-film .hf-cr-more .hf-ar svg {
+  grid-area: 1 / 1;
+  width: 11px;
+  height: 11px;
+  transition:
+    transform 0.44s var(--hf-ease),
+    opacity 0.3s var(--hf-ease-soft);
+}
+.m-home-film .hf-cr-more .hf-ar-a {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+}
+.m-home-film .hf-cr-more .hf-ar-b {
+  transform: translate3d(-115%, 115%, 0);
+  opacity: 0;
+}
+.m-home-film .hf-cr-more a:active {
+  transform: scale(0.97);
+}
+@media (hover: hover) and (pointer: fine) {
+  .m-home-film .hf-cr-more:has(a:hover) a:not(:hover),
+  .m-home-film .hf-cr-more:has(a:focus-visible) a:not(:focus-visible) {
+    opacity: 0.42;
+  }
+  .m-home-film .hf-cr-more a:hover,
+  .m-home-film .hf-cr-more a:focus-visible {
+    color: rgb(var(--hf-ink));
+  }
+  .m-home-film .hf-cr-more a:hover::after,
+  .m-home-film .hf-cr-more a:focus-visible::after {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+  .m-home-film .hf-cr-more a:hover .hf-ar,
+  .m-home-film .hf-cr-more a:focus-visible .hf-ar {
+    color: rgb(var(--hf-ink));
+  }
+  .m-home-film .hf-cr-more a:hover .hf-ar-a,
+  .m-home-film .hf-cr-more a:focus-visible .hf-ar-a {
+    transform: translate3d(115%, -115%, 0);
+    opacity: 0;
+  }
+  .m-home-film .hf-cr-more a:hover .hf-ar-b,
+  .m-home-film .hf-cr-more a:focus-visible .hf-ar-b {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+/* ── 侧边分屏（约 720–960）──────────────────────── */
+@media (max-width: 960px) {
+  .m-home-film .hf-hero .hf-display,
+  .m-home-film .hf-hero .hf-rule-h,
+  .m-home-film .hf-a2 .hf-rule-h,
+  .m-home-film .hf-a3 .hf-lockup,
+  .m-home-film .hf-a3 .hf-notes,
+  .m-home-film .hf-a4 .hf-screen,
+  .m-home-film .hf-a4 .hf-pair,
+  .m-home-film .hf-a5 .hf-core,
+  .m-home-film .hf-a6 .hf-rg,
+  .m-home-film .hf-credits .hf-rg {
+    grid-column: 1 / -1;
+  }
+  .m-home-film .hf-a2 .hf-pre {
+    grid-column: 1 / span 7;
+  }
+  .m-home-film .hf-a2 .hf-turn {
+    grid-column: 5 / span 8;
+  }
+  .m-home-film .hf-a3 .hf-note:first-child {
+    grid-column: 1 / span 5;
+  }
+  .m-home-film .hf-a3 .hf-note:last-child {
+    grid-column: 6 / span 5;
+  }
+  .m-home-film .hf-a4 .hf-pair .hf-body:first-child {
+    grid-column: 1 / span 5;
+  }
+  .m-home-film .hf-a4 .hf-pair .hf-body:last-child {
+    grid-column: 6 / span 5;
+  }
+  .m-home-film .hf-a5 .hf-lead {
+    grid-column: 1 / span 8;
+  }
+  .m-home-film .hf-a5 .hf-tail {
+    grid-column: 5 / span 8;
+  }
+  .m-home-film .hf-cr li::after {
+    left: 0;
+    right: 0;
+  }
+  .m-home-film .hf-cr-d {
+    font-size: 13.5px;
+  }
+}
+
+/* ── 窄屏手机（<= 640）─────────────────────────── */
+@media (max-width: 640px) {
+  .m-home-film .hf-a2 .hf-pre,
+  .m-home-film .hf-a2 .hf-turn,
+  .m-home-film .hf-a5 .hf-lead,
+  .m-home-film .hf-a5 .hf-tail {
+    grid-column: 1 / -1;
+  }
+  .m-home-film .hf-a3 .hf-st-b {
+    text-align: left;
+    margin-top: 0.14em;
+  }
+  .m-home-film .hf-a3 .hf-notes,
+  .m-home-film .hf-a4 .hf-pair {
+    display: block;
+  }
+  .m-home-film .hf-a3 .hf-note + .hf-note {
+    margin-top: 36px;
+  }
+  .m-home-film .hf-a4 .hf-pair .hf-body:last-child {
+    margin-top: 1.5em;
+  }
+  .m-home-film .hf-cr li a {
+    grid-template-columns: 1fr;
+    row-gap: 6px;
+    text-align: center;
+    justify-items: center;
+  }
+  .m-home-film .hf-cr-d {
+    text-align: center;
+    order: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m-home-film .hf-rv,
+  .m-home-film .hf-rule-h,
+  .m-home-film .hf-bar,
+  .m-home-film .hf-cr li,
+  .m-home-film .hf-cr li::after,
+  .m-home-film .hf-cr-d,
+  .m-home-film .hf-cr-n,
+  .m-home-film .hf-cr-n::after,
+  .m-home-film .hf-cr-more a,
+  .m-home-film .hf-cr-more a::after,
+  .m-home-film .hf-cr-more .hf-ar svg {
+    transition: none !important;
+  }
+  .js .m-home-film .hf-rv {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  .js .m-home-film .hf-rule-h,
+  .js .m-home-film .hf-bar {
+    transform: scaleX(1);
+  }
+  .js .m-home-film .hf-shade {
+    opacity: 1;
+  }
+  .m-home-film .hf-a3 .hf-st-a,
+  .m-home-film .hf-a3 .hf-st-b {
+    transform: none;
+  }
+}
+
+.m-home-film.hf-instant .hf-rv,
+.m-home-film.hf-instant .hf-rule-h,
+.m-home-film.hf-instant .hf-bar {
+  transition: none !important;
+}

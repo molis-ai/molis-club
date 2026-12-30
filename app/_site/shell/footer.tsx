@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowUp, ArrowUpRight } from 'lucide-react';
-import { useEffect, useRef, type MouseEvent } from 'react';
+import type { MouseEvent } from 'react';
 import { footer, nav } from '../../../content/site/nav';
 import pageDates from '../../../content/site/page-dates.json';
 import { ACCOUNT, CONTACT, GITHUB, HOME, LOGIN, PRIVACY } from '../routes';
@@ -20,9 +20,10 @@ function lastModified(path: string) {
 }
 
 /**
- * 页尾分三档，短页不放大字：默认完整；short 去掉大字；line 只留一条。
+ * 页尾分三档：默认采用 main 版式（左上完整 Molis AI + 口号 + 三栏目录）；
+ * short 缩小左上字标与留白；line 只留一行常用去处与日期。
  * 地址看不出来的两种情况由 footer.css 用 :has() 认：404（.m-notfound）只留一条，
- * 账号页登录以后（.m-account-foot）从一条回到 short。都是样式，不量高度，不会跳。
+ * 账号页登录以后（.m-account-foot）从一条回到 short。
  */
 const sizeOf = (path: string) => {
   if (isUnder(path, CONTACT)) return 'short';
@@ -30,37 +31,10 @@ const sizeOf = (path: string) => {
   return undefined;
 };
 
-const columns = [
-  { title: nav.products, links: productLinks },
-  { title: nav.resources, links: resourceLinks, quick: true },
-  { title: footer.columns.studio, links: pageLinks },
+const studioLinks = [
+  ...pageLinks.map((item) => ({ ...item, quick: false })),
+  ...resourceLinks.map((item) => ({ ...item, quick: true })),
 ];
-
-/** 大字第一次进入视口时升起一次；进来时已经看得见就不动 */
-function useRise() {
-  const ref = useRef<HTMLAnchorElement>(null);
-  useEffect(() => {
-    const mark = ref.current;
-    if (!mark || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const seen = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) {
-          mark.dataset.rise = 'wait';
-          return;
-        }
-        if (mark.dataset.rise) mark.dataset.rise = 'in';
-        seen.disconnect();
-      },
-      { threshold: 0.3 },
-    );
-    seen.observe(mark);
-    return () => {
-      seen.disconnect();
-      delete mark.dataset.rise;
-    };
-  }, []);
-  return ref;
-}
 
 /** 平滑回到顶部，键盘焦点也交回页面开头。没有脚本时就是正文开头的锚点 */
 function toTop(event: MouseEvent) {
@@ -75,7 +49,6 @@ function toTop(event: MouseEvent) {
 export function Footer() {
   const path = usePathname() ?? '/';
   const date = lastModified(path);
-  const mark = useRise();
   return (
     <footer
       className="m-footer"
@@ -96,18 +69,28 @@ export function Footer() {
             <p>{footer.vision}</p>
           </div>
           <nav className="m-footer-cols" aria-label="页尾导航">
-            {columns.map(({ title, links, quick }) => (
-              <div key={title}>
-                <h2>{title}</h2>
-                <ul>
-                  {links.map(({ href, label }) => (
-                    <li key={href} data-quick={quick}>
-                      <Link href={href}>{label}</Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+            <div>
+              <h2>{nav.products}</h2>
+              <ul>
+                {productLinks.map(({ href, label }) => (
+                  <li key={href}>
+                    <Link href={href} lang="en">
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h2>{footer.columns.studio}</h2>
+              <ul>
+                {studioLinks.map(({ href, label, quick }) => (
+                  <li key={href} data-quick={quick || undefined}>
+                    <Link href={href}>{label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
             <div>
               <h2>{footer.columns.elsewhere}</h2>
               <ul>
@@ -144,15 +127,6 @@ export function Footer() {
           </a>
         </div>
       </div>
-      <Link
-        ref={mark}
-        href={HOME}
-        className="m-footer-mark"
-        aria-label={nav.home}
-        lang="en"
-      >
-        Molis AI
-      </Link>
     </footer>
   );
 }

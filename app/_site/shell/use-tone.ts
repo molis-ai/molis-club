@@ -2,9 +2,9 @@ import { useLayoutEffect, useState } from 'react';
 import { ABOUT, CONTACT } from '../routes';
 
 type Tone = 'film' | 'light' | 'paper';
-/** 首屏是满幅照片的页：服务端渲染时就按压在照片上画（没有 JS 时也是这个样子） */
+/** 首屏不是白纸的页：服务端渲染时就按对应底色画（没有 JS 时也是这个样子） */
 const topTone: Record<string, Tone> = {
-  '/': 'film',
+  '/': 'light',
   '/login': 'film',
   // 「关于」第二版首屏是压暗的白展厅，白字（负责人 2026-10-19）
   [ABOUT]: 'film',
