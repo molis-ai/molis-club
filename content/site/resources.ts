@@ -2,7 +2,7 @@ import type { CatalogId } from './catalog';
 import { DROPAGENT_REPO, WORK_GITHUB } from './products';
 
 // 日期采用 GitHub 的 UTC 记录：能下载的版本按发布时间，开发中的条目按改动进入主干的时间。
-// 每条正文都对着真实改动写。改文案前先重读 links 里的原始改动。
+// 每条正文都对着真实改动写：公开仓（molis-work、molis-drop）附原始提交链接；私有仓（molis-read、molis-link）不挂对外 404 链接。
 type Entry = {
   /** 页面锚点，已经分享出去的地址靠它，定了不改 */
   id: string;
@@ -10,11 +10,17 @@ type Entry = {
   product: CatalogId;
   title: string;
   summary: string;
-  /** 可核对的出处：发布页，或者原始改动 */
-  links: [string, string][];
+  /** 改动要点（可选，用于没有手工定制示意图的日常更新摘要卡，建议 2–3 条） */
+  highlights?: string[];
+  /** 可核对的出处：公开仓为发布页或原始改动；私有仓留空或省略 */
+  links?: [string, string][];
 };
 /** 可以下载的版本 */
-export type Release = Entry & { version: string; guide?: never };
+export type Release = Entry & {
+  version: string;
+  links: [string, string][];
+  guide?: never;
+};
 /** 开发中的进展：还没有安装包，正文不许诺「已经能下载」 */
 export type Progress = Entry & {
   version?: never;
@@ -23,11 +29,132 @@ export type Progress = Entry & {
 };
 export type Change = Release | Progress;
 
+const DROP_GITHUB = 'https://github.com/molis-ai/molis-drop';
 const commit = (hash: string) => WORK_GITHUB + '/commit/' + hash;
+const dropCommit = (hash: string) => DROP_GITHUB + '/commit/' + hash;
 const release = (version: string) =>
   DROPAGENT_REPO + '/releases/tag/' + version;
 
 export const changes: Change[] = [
+  {
+    id: 'read-card-assistant',
+    date: '2026-12-30',
+    product: 'molis-read',
+    title: '每一章、每一条笔记都是独立卡片，划词发问就在句旁作答',
+    summary:
+      '章节、文章、回答、笔记和练习都有固定地址与独立卡片，不设路径和目标也能顺着读下去。选中句子发问，解释就展在句旁或段下，不挤动正文；底部助理在切章、划词和滚动时保持打开，按 Esc 或 ⌘J 收起。助理只参考你已经读过的段落，记住的阅读习惯也可以随时回看。',
+    highlights: [
+      '选中文字发问就在句旁或段下展开，每句话留着各自的追问线索',
+      '底部助理能查找、按明确要求动手或给选项等待确认，每次改动可预览、可撤销',
+      '只在本机授权目录内只读搜索，阅读上下文限定在已读段落',
+    ],
+  },
+  {
+    id: 'scheduled-briefing',
+    date: '2026-12-30',
+    product: 'work',
+    title: '定时简报到点自己写，打开就能读',
+    summary:
+      '简报页打开直接看最新一期，生成节奏在顶部一行就地调整。新的一期在后台写好后，等你点「现在看」才换掉眼前正在读的内容，同一天再写也不会覆盖早上那一期。同期新增「个人事务与每日简报」场景包，一次打开待办、日历、简报、自动与订阅。',
+    highlights: [
+      '最新一期直接呈现为正文，生成节奏与频率在顶部一行就能修改',
+      '新期写好不打断当前阅读，由你点「现在看」切换，同日重跑不覆盖旧期',
+      '配套「个人事务与每日简报」场景包，开箱配齐待办、简报、自动与订阅',
+    ],
+    links: [
+      ['定时简报', commit('25c8e2863572a200ed46d024dce67a3e1927bef8')],
+      ['场景包', commit('72c9459ba58d8b057ff6ac1bf4c53124d5067c45')],
+    ],
+  },
+  {
+    id: 'plugin-studio-flow',
+    date: '2026-12-30',
+    product: 'work',
+    title: '新创作台：从一句想法看着插件长出来并装上',
+    summary:
+      '重做了插件创作台的整体界面与编写流程：从手头重复的活说起，可以一路看着新插件或小型多页应用生成、预览并装进工作台。同时支持中、英、日三种界面语言。',
+    highlights: [
+      '串联从描述想法、实时预览到安装进工作台的完整创作流程',
+      '除单一小工具外，也支持搭建多页面联动的小型应用',
+      '界面与引导文案同步支持中、英、日三语',
+    ],
+    links: [['原始改动', commit('f1f2b2b1d30b1668b53fcf1d8cff5f401b08c95a')]],
+  },
+  {
+    id: 'auto-dispatch-plugins',
+    date: '2026-12-30',
+    product: 'work',
+    title: '「自动」任务到点派给选好的插件，结果页随运行更新',
+    summary:
+      '定时触发的自动任务可以把活交给本人选好的插件去办。任务板会标明排队中的事项在等哪一件；外派出去的步骤必须由助理核对或由你亲手确认，才会记作「已办到」。任务列表与详情页也合成了一处，支持查看完整结果和切换历史运行记录。',
+    highlights: [
+      '到点可将任务派给指定插件，并在任务板写明排队等待的具体事项',
+      '外派步骤须经核对或本人确认才标记完成，避免误判结束',
+      '统一任务列表与详情视图，可阅读完整输出并翻看历次运行记录',
+    ],
+    links: [
+      ['派活与核对', commit('818402802245341401efda0464ceffd2fdc30bd9')],
+      ['列表与详情', commit('c2b8e81cc0f76fa8ebe55bb023269eb325189841')],
+    ],
+  },
+  {
+    id: 'home-drag-and-skills',
+    date: '2026-12-29',
+    product: 'work',
+    title: '工作台首页可拖移调宽，技能改用卡墙并支持 @ 多项引用',
+    summary:
+      '重做了工作台首页版面，拖动卡片时相邻项当场让位，松手滑入并排补齐，边线可直接拉宽。全局设置改为目录直达，技能改用卡墙浏览、点开收进左侧目录；角色和场景可以各自装配常用技能，跟助理对话时也能一次 @ 多个技能。',
+    highlights: [
+      '首页卡片拖动时实时让位、松手自然落位，拖拽边缘可调整列宽',
+      '技能支持卡墙浏览、Markdown 阅读与原文编辑，角色与场景各自管理常用项',
+      '设置目录直达各模块，和助理对话时可同时 @ 多个技能',
+    ],
+    links: [
+      ['首页版面', commit('438745d6c36b672b14f5a727eebbadc9db3accb2')],
+      ['技能与设置', commit('980f15eb26393aa09d83ce51312149e342ca39f4')],
+    ],
+  },
+  {
+    id: 'cross-project-relations',
+    date: '2026-12-29',
+    product: 'work',
+    title: '跨项目的两件事有关联，助理会在手边提醒',
+    summary:
+      '在个人空间里，助理读完材料后会找出不同项目之间互相影响的事项，并在助理回复下方与事项页里一并列出。如果另一段对话正在修改同一份内容，助理在动手前会先停下来问你，避免互相覆盖。',
+    highlights: [
+      '识别跨项目事项之间的关联，在回复下方和事项页同步展示',
+      '检测到其他会话正在改动同一内容时，修改前先停下询问',
+      '两处入口状态一致，在任意一处确认都会同步落定',
+    ],
+    links: [['原始改动', commit('2207e248be63d844e94a9d7dbf67f0f2ae7af801')]],
+  },
+  {
+    id: 'link-kit-whiteboard',
+    date: '2026-12-29',
+    product: 'molis-link',
+    title: '统一远控、传文件、多人会议与局域网协作白板',
+    summary:
+      '把远程控制、文件投送、多人会议和独立白板收拢到同一套 Link Kit 底座，按宿主隔离设备身份与运行状态。新增可随时撤销的实时上下文授权、成果交接、局域网白板协作与版本恢复，并整合了会议 AI 图记。',
+    highlights: [
+      '远控工作台、轻量文件连接、多人会议与协作白板共用同一套连接流程',
+      '新增可撤销的实时上下文授权与局域网白板版本恢复',
+      '整合会议 AI 图记，补齐访客默认权限与退会状态处理',
+    ],
+  },
+  {
+    id: 'drop-prologue-models',
+    date: '2026-12-26',
+    product: 'drop-agent',
+    title: '支持自配模型接入，并完善文件与任务恢复',
+    summary:
+      '在保留现有三家命令行代理的同时，接入 Prologue 自配模型，你可以直接用自己的模型服务处理拖入的文件。同时补齐了中断后的任务恢复与副本交付流程，原件仍然留在原处不动。',
+    highlights: [
+      '接入自配模型能力，与三家命令行代理并存可选',
+      '完善异常中断后的任务恢复与副本交付校验',
+      '所有处理继续在副本上进行，不改动原始文件',
+    ],
+    links: [['原始改动', dropCommit('d6e518420e9da8c993d20888af11af4398d937d3')]],
+  },
   {
     id: 'project-list',
     date: '2026-12-25',

@@ -409,7 +409,29 @@ assert(cliLog.includes('id="drag-to-split"'), 'changelog: cli includes work');
 assert(!cliLog.includes('id="drop-agent-0.2.0"'), 'changelog: hides drop-agent');
 const dropLog = mainOf(await html('/changelog?p=drop-agent'));
 assert(dropLog.includes('id="drop-agent-0.2.0"'), 'changelog: drop agent');
+assert(
+  dropLog.includes('id="drop-prologue-models"'),
+  'changelog: drop agent progress',
+);
 assert(!dropLog.includes('/molis-work/commit/'), 'changelog: drop agent only');
+const readLog = mainOf(await html('/changelog?p=molis-read'));
+assert(
+  readLog.includes('id="read-card-assistant"'),
+  'changelog: molis-read entry',
+);
+assert(
+  !readLog.includes('github.com/molis-ai/molis-read'),
+  'changelog: no private read link',
+);
+const linkLog = mainOf(await html('/changelog?p=molis-link'));
+assert(
+  linkLog.includes('id="link-kit-whiteboard"'),
+  'changelog: molis-link entry',
+);
+assert(
+  !linkLog.includes('github.com/molis-ai/molis-link'),
+  'changelog: no private link link',
+);
 
 // 旧地址：全部转到新页面里对应的位置
 for (const [from, to] of [

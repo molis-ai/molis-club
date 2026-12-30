@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { Progress } from '../../../content/site/resources';
 import {
   Bot,
   Calendar,
@@ -625,22 +626,63 @@ export const scenes: Record<string, Scene> = {
   },
 };
 
-export function Figure({ id }: { id: string }) {
+export function Figure({
+  id,
+  entry,
+  productLabel,
+}: {
+  id: string;
+  entry?: Progress;
+  productLabel?: string;
+}) {
   const scene = scenes[id];
-  if (!scene) return null;
-  if ('shot' in scene)
+  if (scene) {
+    if ('shot' in scene)
+      return (
+        <figure
+          className="cl-real"
+          style={{ ['--zoom' as string]: scene.zoom }}
+        >
+          <Shot image={scene.shot} alt={scene.alt} />
+        </figure>
+      );
     return (
-      <figure className="cl-real" style={{ ['--zoom' as string]: scene.zoom }}>
-        <Shot image={scene.shot} alt={scene.alt} />
+      <figure className="cl-draw">
+        <div aria-hidden>{scene.node}</div>
+        <span className="cl-tag" data-sim aria-hidden>
+          示意
+        </span>
+        <figcaption className="sr-only">示意图。{scene.alt}</figcaption>
       </figure>
     );
+  }
+  if (!entry) return null;
+  const points = entry.highlights?.length ? entry.highlights : [entry.summary];
+  const shortHash = entry.links
+    ?.map(([, href]) => /\/commit\/([0-9a-f]{7})[0-9a-f]{33}$/.exec(href)?.[1])
+    .find(Boolean);
+  const name = productLabel ?? entry.product;
   return (
-    <figure className="cl-draw">
-      <div aria-hidden>{scene.node}</div>
-      <span className="cl-tag" data-sim aria-hidden>
-        示意
-      </span>
-      <figcaption className="sr-only">示意图。{scene.alt}</figcaption>
+    <figure className="cl-brief">
+      <div className="fw f-brief">
+        <header className="f-brief-head">
+          <span className="f-brief-prod">{name}</span>
+          <time dateTime={entry.date}>{entry.date.replaceAll('-', '.')}</time>
+        </header>
+        <h5 className="f-brief-title">{entry.title}</h5>
+        <ul className="f-brief-list">
+          {points.map((point) => (
+            <li key={point}>{point}</li>
+          ))}
+        </ul>
+        <footer className="f-brief-foot">
+          <span>开发中</span>
+          {shortHash && <code>{shortHash}</code>}
+        </footer>
+      </div>
+      <figcaption className="sr-only">
+        {name} {entry.date} 更新摘要：{points.join('；')}
+      </figcaption>
     </figure>
   );
 }

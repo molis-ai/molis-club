@@ -4,9 +4,11 @@ import {
   type Release,
 } from '../../../content/site/resources';
 
-/** 能筛选的产品。Molis Link 与开发中未公开仓库的产品先不放 */
+/** 能筛选的产品（覆盖四条活跃产品线；私有仓条目不挂源码链接） */
 export const products = [
   ['work', 'Molis Work'],
+  ['molis-read', 'Molis Read'],
+  ['molis-link', 'Molis Link'],
   ['drop-agent', 'Drop Agent'],
 ] as const;
 export type ProductFilter = (typeof products)[number][0] | null;

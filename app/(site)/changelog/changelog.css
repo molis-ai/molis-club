@@ -902,7 +902,8 @@ a.cl-src:not([target]):hover svg {
   }
 }
 @media print {
-  .cl-draw * {
+  .cl-draw *,
+  .cl-brief * {
     animation: none !important;
   }
   .cl-stage,

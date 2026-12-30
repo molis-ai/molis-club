@@ -1,10 +1,12 @@
 /* 台上的画面。.cl-real 是真机截图，.cl-draw 是照界面画的示意。
    动作都是展开时演一次，停在最后一格；减少动态时直接是最后一格（changelog.css 末尾统一关掉）。 */
-html.js .cl-act:not([data-seen]) .cl-draw * {
+html.js .cl-act:not([data-seen]) .cl-draw *,
+html.js .cl-act:not([data-seen]) .cl-brief * {
   animation-play-state: paused;
 }
 .cl-real,
-.cl-draw {
+.cl-draw,
+.cl-brief {
   position: relative;
   height: 100%;
 }
@@ -1135,9 +1137,122 @@ html.js .cl-act:not([data-seen]) .cl-draw * {
   }
 }
 
+/* 日常同步默认「改动摘要卡」：没有定制示意图的条目立在同一块画作台子上，沿用首卡纸面与 1px 细线语言 */
+.cl-brief {
+  display: grid;
+  align-content: center;
+  padding: 28px 32px;
+}
+.f-brief {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  padding: 22px 24px 18px;
+  border-radius: 17px;
+  background: rgb(251 250 247 / 0.96);
+  color: var(--ink);
+}
+.f-brief-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--hair);
+}
+.f-brief-prod {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font: 500 13px/1.2 var(--latin), var(--sans);
+  letter-spacing: 0.01em;
+  color: var(--ink);
+}
+.f-brief-prod::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  margin-left: 3px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow:
+    0 0 0 2.5px var(--paper),
+    0 0 0 3.6px var(--accent);
+}
+.f-brief-head time {
+  font: 400 13px/1 var(--latin);
+  font-variant-numeric: tabular-nums;
+  color: var(--mute);
+}
+.f-brief-title {
+  margin: 0;
+  font: 400 17px/1.46 var(--sans);
+  letter-spacing: -0.005em;
+  text-wrap: pretty;
+  color: var(--ink);
+}
+.f-brief-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--hair);
+}
+.f-brief-list li {
+  position: relative;
+  padding: 9px 0 9px 15px;
+  border-bottom: 1px solid var(--hair);
+  font: 400 13.5px/1.64 var(--sans);
+  color: var(--ink-2);
+  animation: f-rise 0.38s var(--ease) both;
+}
+.f-brief-list li:nth-child(2) {
+  animation-delay: 0.05s;
+}
+.f-brief-list li:nth-child(3) {
+  animation-delay: 0.1s;
+}
+.f-brief-list li:nth-child(4) {
+  animation-delay: 0.15s;
+}
+.f-brief-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 13px;
+  bottom: 13px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--faint);
+}
+.f-brief-list li:first-child::before {
+  background: var(--accent);
+}
+.f-brief-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 2px;
+  font: 400 12px/1.2 var(--sans);
+  color: var(--mute);
+}
+.f-brief-foot code {
+  font: 400 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.02em;
+  color: var(--mute);
+}
+
 @media (max-width: 480px) {
   .cl-draw > div {
     padding: 20px 14px 52px;
+  }
+  .cl-brief {
+    padding: 20px 14px;
+  }
+  .f-brief {
+    padding: 18px 16px 16px;
+    gap: 11px;
   }
   .cl-real .cl-shot > img {
     left: 16px;
