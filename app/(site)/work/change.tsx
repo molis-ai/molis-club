@@ -1,44 +1,67 @@
 'use client';
 
-import { useState } from 'react';
-import { count, follow, kept, over, price, season, seasonWorld, type SiteId } from '../../../content/site/work-season';
+import { useRef, useState } from 'react';
+import {
+  count,
+  follow,
+  kept,
+  over,
+  price,
+  season,
+  seasonWorld,
+  type SiteId,
+} from '../../../content/site/work-season';
 import { Glyph } from '../../_site/brand-icons';
 import { Workbench } from '../../_site/work/story/kit';
 import { CoastMap } from './coast-map';
-import { Cursor } from './deck';
-import { Act, Frame, Painting } from './frame';
+import { Act, Frame } from './frame';
+import { type Flow, Valley } from './valley';
 
 const TABS = [
   { id: 'home', label: '项目主页', icon: 'home' },
   { id: 'map', label: '放映季方案', icon: 'slides' },
 ] as const;
 
-/** 点海岸图上的点，留几场由你；八处当场重算。按住的那一处不动 */
+/** 第 2 幕（核心交互 #1）：点放映点改场次，八处当场重算；点锁头按住的那一处纹丝不动。 */
 export function ChangeAct() {
+  const flow = useRef<Flow | null>(null);
   const [on, setOn] = useState<readonly SiteId[]>(kept);
   const [pinned, setPinned] = useState<Readonly<Record<string, string>>>({});
   const n = on.length;
   const rows = follow(n, pinned);
   const extra = over(n);
-  const pick = (id: SiteId) => setOn((old) => (old.includes(id) ? old.filter((item) => item !== id) : [...old, id]));
-  const pin = (id: string, value: string) =>
+
+  const pick = (id: SiteId) => {
+    flow.current?.(8);
+    setOn((old) =>
+      old.includes(id) ? old.filter((item) => item !== id) : [...old, id],
+    );
+  };
+  const pin = (id: string, value: string) => {
+    flow.current?.(5);
     setPinned((old) => {
       if (!(id in old)) return { ...old, [id]: value };
       const rest = { ...old };
       delete rest[id];
       return rest;
     });
+  };
+
   const held = Object.keys(pinned).length;
+  const unchanged =
+    held === 0 &&
+    on.length === kept.length &&
+    kept.every((id) => on.includes(id));
+
   return (
-    <Act id="wo-change" name="change" stage="团队协作 · 开发中">
+    <Act id="wo-change" name="change">
       <Frame className="wo-change">
-        <Painting name="bay-day" at="50% 78%" />
+        <Valley id={1} ref={flow} />
         <div className="wo-win">
           <Workbench
             tabs={TABS}
             active="map"
-            setDressing={['home']}
-            onTab={() => {}}
+            decorative
             label="改一个数，看八处怎么跟"
             world={seasonWorld}
           >
@@ -46,14 +69,20 @@ export function ChangeAct() {
               <article className="wo-deck">
                 <small>点一个点，留下或砍掉</small>
                 <h3>
-                  {count(n)}场 <b data-over={extra > 0 || undefined}>{price(n)} 万</b>
+                  {count(n)}场{' '}
+                  <b data-over={extra > 0 || undefined}>{price(n)} 万</b>
                 </h3>
                 <CoastMap on={on} onPick={pick} />
-                <p className="wo-budget" style={{ ['--v' as string]: price(n) / price(6), ['--at' as string]: season.budget / price(6) }}>
+                <p
+                  className="wo-budget"
+                  style={{
+                    ['--v' as string]: price(n) / price(6),
+                    ['--at' as string]: season.budget / price(6),
+                  }}
+                >
                   <i data-over={extra > 0 || undefined} />
                   <span>批复 {season.budget} 万</span>
                 </p>
-                <Cursor name="小林" />
               </article>
               <ol className="wo-rows">
                 {rows.map((row) => (
@@ -79,7 +108,9 @@ export function ChangeAct() {
         <button
           type="button"
           className="wo-reset"
+          disabled={unchanged}
           onClick={() => {
+            flow.current?.(6);
             setOn(kept);
             setPinned({});
           }}
@@ -91,7 +122,7 @@ export function ChangeAct() {
             ? `${count(n)}场要 ${price(n)} 万，超出批复 ${extra} 万。`
             : held
               ? `你按住了 ${held} 处，其余 ${8 - held} 处照着${count(n)}场重算。`
-              : `${count(n)}场，${price(n)} 万，八处已经对上。`}
+              : `${count(n)}场，${price(n)} 万，八处已经对上。点右侧锁图标可按住任意一处。`}
         </p>
       </div>
     </Act>

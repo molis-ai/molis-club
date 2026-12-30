@@ -1,5 +1,4 @@
-// /work 整页的故事：「夏日放映季」。和 CLI、Molis Link、Drop Agent 三页是同一片海岸、同一场放映；
-// 那三页讲放映那天，这一页讲更早的那个周末：周五下午四点，客户说预算砍三成，周一上会。
+// /work 整页的故事：「夏日放映季」——周五下午四点，客户说预算砍三成，周一上会。
 // 数字、人名、时间都是示例；算式是纯函数，tests/work-desktop.test.mjs 逐项覆盖。
 
 import { shellBase, type ShellWorld } from './work-story/shell.ts';
@@ -8,7 +7,6 @@ export const season = {
   project: '夏日放映季',
   client: '西岸',
   contact: '沈岚',
-  studio: '山坡上的工作室',
   /** 批复下来的预算，万元 */
   budget: 56,
   was: 80,
@@ -22,7 +20,7 @@ export type SiteId = 'light' | 'pier' | 'bridge' | 'square' | 'field' | 'ranch';
 export interface Site {
   readonly id: SiteId;
   readonly name: string;
-  /** 海岸图上的位置，画布 520×250 */
+  /** 线路图上的位置，画布 520×250 */
   readonly at: readonly [number, number];
 }
 export const sites: readonly Site[] = [
@@ -69,27 +67,36 @@ export function plan(n: number): Row[] {
 }
 
 /** 你亲手定下的那几处不跟着动 */
-export function follow(n: number, pinned: Readonly<Record<string, string>>): (Row & { pinned: boolean })[] {
+export function follow(
+  n: number,
+  pinned: Readonly<Record<string, string>>,
+): (Row & { pinned: boolean })[] {
   return plan(n).map((row) =>
-    row.id in pinned ? { ...row, value: pinned[row.id], pinned: true } : { ...row, pinned: false },
+    row.id in pinned
+      ? { ...row, value: pinned[row.id], pinned: true }
+      : { ...row, pinned: false },
   );
 }
 export const over = (n: number) => price(n) - season.budget;
 
-/* ------------------------------ 开屏：从周五到周一 ------------------------------ */
+/* ------------------------------ 开屏：从周五到周一（4 拍自动演完） ------------------------------ */
 
 export interface Stop {
-  readonly id: 'hit' | 'decide' | 'night' | 'relay' | 'send';
+  readonly id: 'hit' | 'decide' | 'night' | 'ready';
   readonly at: string;
-  readonly hour: 'day' | 'dusk' | 'night' | 'morning';
   readonly line: string;
 }
 export const stops: readonly Stop[] = [
-  { id: 'hit', at: '周五 16:02', hour: 'day', line: '一条消息进来，来龙去脉都在它旁边。' },
-  { id: 'decide', at: '周五 18:20', hour: 'dusk', line: '你只定一件事：砍哪儿。' },
-  { id: 'night', at: '周五 23:40', hour: 'night', line: '你下班了，八处还在跟着改。' },
-  { id: 'relay', at: '周日 11:10', hour: 'day', line: '搭档打开就能接着改，不用问你进度。' },
-  { id: 'send', at: '周一 08:50', hour: 'morning', line: '三处报价对得上。发出去那一下，等你点。' },
+  { id: 'hit', at: '周五 16:02', line: '一条消息进来，来龙去脉都在它旁边。' },
+  { id: 'decide', at: '周五 18:20', line: '你只定一件事：砍哪儿。' },
+  { id: 'night', at: '周五 23:40', line: '你下班了，八处还在跟着改。' },
+  { id: 'ready', at: '周一 08:50', line: '三处报价对得上，改好了等你过目。' },
+];
+
+export const morningChecks: readonly string[] = [
+  '方案、报价、合同三处对上 56 万',
+  '档期与放映机租期同步调整为 4 周',
+  '给沈岚的回信已起草，停在发出前',
 ];
 
 /** 窗口外壳里各面板的内容 */
@@ -160,49 +167,72 @@ export const asks = [
   },
 ] as const;
 
-/* ------------------------------ 收尾：一年以后 ------------------------------ */
+/* ------------------------------ 缺一件工具：插件生长 + CLI 扩展 ------------------------------ */
 
-export const months = [
-  { done: 1, tool: null },
-  { done: 2, tool: '报价台' },
-  { done: 2, tool: null },
-  { done: 3, tool: '合同核对' },
-  { done: 3, tool: null },
-  { done: 4, tool: '排期表' },
-  { done: 4, tool: null },
-  { done: 5, tool: '交付清单' },
-  { done: 6, tool: null },
-  { done: 6, tool: '对账器' },
-  { done: 7, tool: null },
-  { done: 8, tool: '年报' },
+/** CLI 命令与输出节选自真实 tooling/plugin-cli 的返回结构 */
+export const cliSteps = [
+  {
+    verb: 'create',
+    rest: 'tide',
+    time: '0.14s',
+    out: '{"created":true,"directory":"~/plugins/tide"}',
+  },
+  {
+    verb: 'dev',
+    rest: 'tide',
+    time: '4.3s',
+    out: '{"health":{"ok":true,"status":"connected"}}',
+  },
+  {
+    verb: 'pack',
+    rest: 'tide',
+    time: '0.93s',
+    out: '{"packed":true,"output":"~/plugins/tide.json"}',
+  },
+  {
+    verb: 'install',
+    rest: 'tide.json',
+    time: undefined,
+    out: '{"installed":{"plugin_id":"3fd727e5-…"}}',
+  },
 ] as const;
-export const doneBy = (month: number) => months.slice(0, month).reduce((sum, item) => sum + item.done, 0);
-export const toolsBy = (month: number) => months.slice(0, month).filter((item) => item.tool !== null).length;
+
+export const grownBeats = [
+  { id: 'build', label: '打包装入', line: '说一句长出插件，或由开发者在终端用 CLI 写好装进工作台。' },
+  { id: 'installed', label: '长进工作台', line: '工作台多了「潮汐笔记」页签，水位与开场时间一眼看清。' },
+  { id: 'shared', label: '人和 AI 共用', line: '装一次，你能打开看曲线，助理和外部 Agent 也能直接调用。' },
+] as const;
+
+export const tideCall = {
+  ask: '周六傍晚几点满潮？放映来得及吗',
+  action: 'molis-work · plugin.tide.high',
+  result: '{"time":"18:52","metres":2.8,"next_low":"01:05"}',
+  answerLead: '周六 18:52 满潮（2.8 米）。',
+  answerTail: '20:00 开场时水位 2.6 米，来得及；第一排往后挪半米更稳。',
+} as const;
+
+export const todoPreview = [
+  { text: '确认西岸灯塔的场地', when: '周二', done: true },
+  { text: '印好二十份放映单', when: '周四', done: true },
+  { text: '查周六傍晚几点涨潮', when: '今天', done: false },
+  { text: '约好投影师傅', when: '周六 16:00', done: false },
+] as const;
 
 /* ------------------------------ 各屏的标题 ------------------------------ */
 
-/** 每屏两行：前一行说好处或担心，后一行说它怎么做到。写法和另外三个产品页一致 */
+/** 每屏两行：前一行说好处或担心，后一行说它怎么做到 */
 export const acts = {
-  desk: ['有了这么多 AI，为什么还是这么忙？', '十二件事，要你换十二个地方。'],
   change: ['改一个数，八处跟着改。', '你亲手定下的那一处，它不动。'],
-  origin: ['中途进来的人，往下问一句就懂。', '每个决定都连着当时的原话。'],
-  grown: ['缺一个工具，说一句就有。', '你能点，AI 能调，下一单接着用。'],
+  origin: ['中途回来，往下问一句就懂。', '每个决定都连着当时的原话。'],
+  grown: ['缺一件工具，长出来就用。', '你能点，AI 能调，开发者也能用 CLI 写。'],
   handoff: ['交出去，就不用老回头看。', '改不动、漏不掉、发不出，都不靠它自觉。'],
-  aide: ['你只顾得上一件事。', '其余的，它替你看着。'],
   close: ['判断归人，', '执行可以托付。'],
 } as const;
 
-/** 「说一句就有」：四句话长出四张形态不同的工作台 */
-export const wishes = [
-  { id: 'quarterly', name: '季刊', say: '把这一期季刊排出来，数字都能点回出处。' },
-  { id: 'popup', name: '快闪展', say: '三个人一起摆展位，谁动了都看得见。' },
-  { id: 'shop', name: '小店', say: '店里的订单、库存、对账放在一起。' },
-  { id: 'cashflow', name: '现金流', say: '开业前的钱够不够，给我三套方案比一比。' },
-] as const;
-
-/** 铭牌：阶段和限制，一项一行 */
+/** 铭牌：阶段、扩展和限制，一项一行 */
 export const plate = [
   ['现在', '开发中，还没有公开安装包。可以报名内测，或从源码构建。'],
-  ['标注', '团队协作在开发中，插件创作是预览。页面里的窗口都是示意，内容是示例数据。'],
+  ['扩展', '支持插件创作（预览）；开发者也可用 CLI 在终端创建、试跑、打包和安装工作台插件。'],
+  ['标注', '页面里的窗口与终端输出均为示意，内容是示例数据。'],
   ['数据', '工作数据保存在本机。使用 AI 时会调用你配置的模型服务。'],
 ] as const;

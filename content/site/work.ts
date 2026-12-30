@@ -1,13 +1,13 @@
-// Molis Work Desktop 产品页（/work）的文案与产品名词。
-// 结构：开屏（从周五到周一）→ 破题 → 改一个数 → 往下问一句 → 说一句就有 → 敢交托 → 个人助理 → 收尾。
-// 故事和各屏标题在 work-season.ts，破题、敢交托、个人助理各有一份 work-<名>.ts，四张工作台在 work-cases/。画面里的名字、数字、时间都是示意。
+// Molis Work 产品页（/work）的文案与产品名词。
+// 结构：开屏（周五到周一总览）→ 改一个数（交互 #1）→ 往下问一句 → 缺一件工具（含 CLI 扩展）→ 敢交托（交互 #2）→ 收尾。
+// 故事与各屏标题在 work-season.ts，敢交托在 work-trust.ts。画面里的名字、数字、时间都是示意。
 
 /**
  * 工作台名词表：页面、演示和企业版共用同一套叫法（与首页工作台一致）。
  * 新写界面文字时从这里取词，不另起别名。
  */
 export const workTerms = {
-  /** Molis Work Desktop 的主窗口，也指人和 AI 共用的整个工作环境 */
+  /** Molis Work 的主窗口，也指人和 AI 共用的整个工作环境 */
   bench: '工作台',
   /** 一件事的全部：资料、进展、决定和成果 */
   project: '项目',
@@ -48,7 +48,7 @@ export const workTerms = {
 } as const;
 
 export const workHero = {
-  name: 'Molis Work Desktop',
+  name: 'Molis Work',
   stage: '开发中',
   /** 负责人 2026-10-30 改定的开场句 */
   title: '工作，不止于 AI 对话。',
@@ -57,13 +57,3 @@ export const workHero = {
   go: '报名内测',
   source: '源码',
 };
-
-/** 破题：四重痛点。每一条在旧桌面上各占三件事，收进工作台后各落到一个真实控件上 */
-export const workBreak = {
-  pains: [
-    { id: 'attention', name: '注意力被榨干', short: '注意力', cause: '每个工具各自抢注意力，没有「全局」这一层。' },
-    { id: 'context', name: '上下文散在各处', short: '上下文', cause: '上下文跟着工具走，不跟着事情走。' },
-    { id: 'keep', name: '攒不住，接不上', short: '攒不住', cause: '产出是聊天记录里的附件，不是大家共同操作的那份真内容。' },
-    { id: 'trust', name: '不敢放手', short: '不敢放手', cause: '边界靠提示词叮嘱，不在环境里。' },
-  ],
-} as const;
