@@ -1,24 +1,11 @@
 import { pageMetadata } from '../../../lib/site';
 import { products } from '../../../content/site/products';
-import {
-  toolDesk,
-  toolEnd,
-  toolHero,
-  toolMark,
-  toolPlug,
-  toolResume,
-} from '../../../content/site/tool';
+import { toolEnd, toolHero } from '../../../content/site/tool';
 import { contactHref, productHref } from '../../_site/routes';
 import { Btn } from '../../_site/ui';
 import { Errand } from './errand';
 import { Ladder } from './ladder';
-import { Lens } from './lens';
-import { Letter } from './letter';
-import { Night } from './night';
-import { Painting } from './painting';
-import { Plug } from './plug';
-import { Resume } from './resume';
-import { Things } from './things';
+import { HeroStage } from './lens';
 import './tool.css';
 
 const tool = products.tool;
@@ -29,15 +16,16 @@ export const metadata = pageMetadata(
   productHref.tool,
 );
 
-// Molis Tool（2026-12-25 按同系列的统一风格重做，方案和取舍见 specs/tool-rebuild/）。
-// 一幅画、一封信、一个取景框走完全页：
-// 首屏停在哪，哪里就画完（painting.tsx、easel.ts）；整页的字、表、画都能停上去用（lens.tsx）；
-// 第二幕从一个词扩到整张桌面（ladder.tsx）；第三幕一封信做到回信，量光标走了多远（errand.tsx）。
+// Molis Tool（4 幕精简版）：
+// 1. 首屏：光标在哪里，软件就在哪里（核心手操交互仅限于首屏舞台内，绝不全局劫持页面阅读）；
+// 2. 范围阶梯：进视口自动从 1 个词外扩到整张桌面，并可轻点 5 级档位停驻对比；
+// 3. 原地做完：4 步自动接力，从读信到写好回信、做完即收，原信不动；
+// 4. 诚实收尾：4 项事实铭牌 + 静谧夜桌油画。
 export default function ToolPage() {
   return (
-    <Lens>
+    <div className="tl">
       <section className="tl-hero tl-in" aria-labelledby="tl-title">
-        <h1 id="tl-title" data-read>
+        <h1 id="tl-title">
           {toolHero.name}
           <span>{toolHero.line}</span>
         </h1>
@@ -45,86 +33,35 @@ export default function ToolPage() {
           <Btn href={contactHref('tool')}>{toolHero.go}</Btn>
           <span>{toolHero.state}</span>
         </p>
-        <div className="tl-stage" data-rest="1">
-          <Things ids={[1, 2, 3, 4, 11]} />
-          <div className="tl-clip">
-            <Painting
-              name="table"
-              alt={toolHero.painting}
-              start={[1]}
-              keep
-              eager
-            />
-            <Letter />
-          </div>
-          <span className="tl-note">{toolMark.sketch}</span>
-        </div>
+        <HeroStage />
       </section>
       <Ladder />
       <Errand />
-      <section className="tl-act tl-desk tl-in" aria-labelledby="tl-desk">
-        <h2 id="tl-desk" data-read>
-          {toolDesk.title}
-          <span>{toolDesk.more}</span>
-        </h2>
-        <div className="tl-stage" data-rest="7" data-tour="7 5 6 4 12">
-          <Things ids={[7, 5, 6, 4, 12]} />
-          <div className="tl-clip">
-            <div className="tl-world">
-              <Painting
-                name="bench"
-                alt={toolDesk.painting}
-                start={[4, 5, 6, 7, 12]}
-                keep
-              />
-            </div>
-          </div>
-          <span className="tl-note">{toolMark.sketch}</span>
-        </div>
-      </section>
-      <section className="tl-act tl-in" aria-labelledby="tl-resume">
-        <div className="tl-pair">
-          <div className="tl-words">
-            <h2 id="tl-resume" data-read>
-              {toolResume.title}
-              <span>{toolResume.more}</span>
-            </h2>
-          </div>
-          <Resume />
-        </div>
-      </section>
-      <section className="tl-act tl-in" aria-labelledby="tl-plug">
-        <div className="tl-pair tl-plug">
-          <Plug>
-            <h2 id="tl-plug" data-read>
-              {toolPlug.title}
-              <span>{toolPlug.more}</span>
-            </h2>
-          </Plug>
-        </div>
-      </section>
       <section className="tl-end tl-in" aria-labelledby="tl-end">
         <dl>
-          {toolEnd.facts.map(([name, fact], i) => (
+          {toolEnd.facts.map(([name, fact]) => (
             <div key={name}>
               <dt>{name}</dt>
-              <dd data-read data-follow={i === 0 || undefined}>
-                {fact}
-              </dd>
+              <dd>{fact}</dd>
             </div>
           ))}
         </dl>
-        <h2 id="tl-end" data-read>
-          {toolEnd.title}
-        </h2>
+        <h2 id="tl-end">{toolEnd.title}</h2>
         <Btn href={contactHref('tool')}>{toolHero.go}</Btn>
-        <p data-read>{toolEnd.note}</p>
-        <div className="tl-stage">
+        <p>{toolEnd.note}</p>
+        <div className="tl-stage tl-still">
           <div className="tl-clip">
-            <Night alt={toolEnd.painting} />
+            <img
+              src="/site/tool/dusk.webp"
+              alt={toolEnd.painting}
+              width={1950}
+              height={1050}
+              loading="lazy"
+              decoding="async"
+            />
           </div>
         </div>
       </section>
-    </Lens>
+    </div>
   );
 }

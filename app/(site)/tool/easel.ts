@@ -40,25 +40,18 @@ export type Easel = {
   look: (id: number) => void;
   /** 把这一块画完，从哪一点往外铺；null 是放开 */
   area: (box: Box | null, from?: [x: number, y: number]) => void;
-  /** 开灯、关灯：光从台灯那里往外铺，或者收回去 */
-  lamp: (on: boolean) => void;
   /** 画完几成：0 到 1，从左上往右下 */
   part: (amount: number) => void;
   /** 等这样东西画完；最多等一秒多，不让人干等 */
   ripen: (id: number) => Promise<void>;
   /** 取下一块：取的就是此刻画成的样子 */
   take: (box: Box, type?: string, quality?: number) => Promise<Taken>;
-  /** 现在画完了几成（量出来的） */
-  done: () => number;
-  stats: () => { strokes: number; cost: number };
   stop: () => void;
 };
 
 /** 画布 → 画架。镜头（lens）指到一块画布时从这里找它的画架 */
 export const easels = new WeakMap<Element, Easel>();
 
-/** 台灯的编号 */
-const LAMP = 13;
 const CELL = 22;
 const MAX = 2400;
 const ramp = (a: number, b: number, x: number) => {
@@ -154,8 +147,6 @@ export async function createEasel(
     keep?: boolean;
     /** 台面比画窄时，从左边让出几成 */
     pan?: number;
-    /** 收得快：给「一拨就亮、一拨就灭」用 */
-    swift?: boolean;
   },
 ): Promise<Easel | null> {
   const rig = await prepare(canvas);
@@ -289,9 +280,6 @@ export async function createEasel(
   let seen = new Float64Array(0);
   let owner: Set<number>[] = [];
   let count = 0;
-  let laid = 0;
-  let glazed = { of: -1, layers: 0 };
-  let cost = 0;
   const box: Record<number, Box> = {};
   const hand = { x: 0, y: 0, in: false, speed: 0, still: 0, at: 0 };
   let focus = 0;
@@ -302,7 +290,7 @@ export async function createEasel(
   let last = 0;
   let raf = 0;
   let ended = false;
-  const { start = [], keep: stays = false, pan = 0.24, swift = false } = source;
+  const { start = [], keep: stays = false, pan = 0.24 } = source;
 
   const bind = (made: WebGLProgram) => {
     g.useProgram(made);
@@ -433,7 +421,6 @@ export async function createEasel(
   function step(now: number) {
     raf = 0;
     if (ended || g.isContextLost()) return;
-    const from = performance.now();
     const dt = Math.min(50, last ? now - last : 16);
     last = now;
     if (now - hand.at > 40) hand.speed *= 0.8;
@@ -483,47 +470,22 @@ export async function createEasel(
         ripe[c] = Math.min(1, ripe[c]! + dt / 640);
       } else if (ripe[c]! > 0 && w < 0.02) {
         busy = true;
-        const rest = swift
-          ? Math.max(0, far * 0.5 - waited) + 40
-          : 1900 + 900 * rough * rough;
+        const rest = 1900 + 900 * rough * rough;
         if (now - seen[c]! > rest) {
-          if (Math.random() < (swift ? 0.0026 : 0.00078) * dt) {
+          if (Math.random() < 0.00078 * dt) {
             const r = 0.8 + Math.random() * 0.5;
             dab(cx, cy, 170 * r, 46 * r, 3);
           }
-          ripe[c] = Math.max(0, ripe[c]! - dt / (swift ? 700 : 2400));
+          ripe[c] = Math.max(0, ripe[c]! - dt / 2400);
           if (!ripe[c] && Math.random() < 0.5) dab(cx, cy, 120, 40, 3);
         }
       } else if (w >= 0.02) seen[c] = now;
     }
-    // 灯全亮或全灭以后，再轻轻罩几层，把笔触之间漏掉的小点盖住
-    if (swift && !busy) {
-      const lit = ripe.length > 0 && ripe.every((v) => v > 0.98);
-      const dark = ripe.every((v) => v < 0.02);
-      const side = lit ? 0 : dark ? 1 : -1;
-      if (side !== glazed.of) glazed = { of: side, layers: 0 };
-      if (side >= 0 && glazed.layers < 26) {
-        glazed.layers++;
-        busy = true;
-        g.bindFramebuffer(g.FRAMEBUFFER, fbo);
-        g.bindVertexArray(bare);
-        bind(copy);
-        g.uniform1i(g.getUniformLocation(copy, 'loose'), side);
-        g.enable(g.BLEND);
-        g.blendColor(0, 0, 0, glazed.layers === 26 ? 1 : 0.14);
-        g.blendFunc(g.CONSTANT_ALPHA, g.ONE_MINUS_CONSTANT_ALPHA);
-        g.drawArrays(g.TRIANGLES, 0, 3);
-        g.disable(g.BLEND);
-        g.uniform1i(g.getUniformLocation(copy, 'loose'), 1);
-        bind(stroke);
-        show();
-      }
-    } else glazed.of = -1;
     if (count) {
       g.bindFramebuffer(g.FRAMEBUFFER, fbo);
       g.bindVertexArray(strokes);
       g.enable(g.BLEND);
-      // 透明度锁在 1：屏幕上看不出差别，取下来存成图片时才不会发黑
+      // 透明度锁在 1：屏幕上看不出差别，取下来预览时才不会发黑
       g.blendFuncSeparate(g.SRC_ALPHA, g.ONE_MINUS_SRC_ALPHA, g.ZERO, g.ONE);
       g.bindBuffer(g.ARRAY_BUFFER, buffer);
       g.bufferSubData(g.ARRAY_BUFFER, 0, data, 0, count * 8);
@@ -531,8 +493,6 @@ export async function createEasel(
       g.disable(g.BLEND);
       show();
     }
-    laid += count;
-    cost = cost * 0.95 + (performance.now() - from) * 0.05;
     // 画是从手边往外铺开的，头一帧还没轮到远处，不能就此停下
     if (busy || now - hand.at < 1200 || now - since < 1800) wake();
     else last = 0;
@@ -590,13 +550,6 @@ export async function createEasel(
       zone = next;
       wake();
     },
-    lamp(on) {
-      const [l, t, r, b] = box[LAMP] ?? [0, 0, W, H];
-      easel.area(on ? [-40, -40, W + 40, H + 40] : null, [
-        (l + r) / 2,
-        t + (b - t) * 0.3,
-      ]);
-    },
     part(amount) {
       if (amount === portion) return;
       portion = amount;
@@ -641,9 +594,6 @@ export async function createEasel(
       );
       return { blob, url: URL.createObjectURL(blob), width: w, height: h };
     },
-    done: () =>
-      ripe.length ? ripe.reduce((sum, v) => sum + v, 0) / ripe.length : 0,
-    stats: () => ({ strokes: laid, cost }),
     stop() {
       ended = true;
       cancelAnimationFrame(raf);

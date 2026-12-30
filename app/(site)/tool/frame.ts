@@ -1,4 +1,19 @@
+import { useSyncExternalStore } from 'react';
 import type { Box } from './easel';
+
+const REDUCE = '(prefers-reduced-motion: reduce)';
+const subscribeReduce = (onChange: () => void) => {
+  const query = window.matchMedia(REDUCE);
+  query.addEventListener('change', onChange);
+  return () => query.removeEventListener('change', onChange);
+};
+
+export const useReducedMotion = () =>
+  useSyncExternalStore(
+    subscribeReduce,
+    () => window.matchMedia(REDUCE).matches,
+    () => false,
+  );
 
 // 取景框：四个铜角各自贴着一块东西的四个角。换目标时像被吸过去，中途改主意就从此刻的位置接着走。
 
@@ -20,16 +35,10 @@ export function setCorners(frame: HTMLElement, [l, t, r, b]: Box) {
 
 /** 台面露出多少算「到眼前」：屏幕矮、台面高的时候放低一点，不然永远够不着 */
 export const enough = (stage: HTMLElement, want: number) =>
-  Math.min(want, (0.8 * (window.innerHeight - 64)) / stage.offsetHeight);
-
-/** 回到页面上的一块，放在眼前正中 */
-export const scrollBack = (to: Element | null) =>
-  to?.scrollIntoView({
-    block: 'center',
-    behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
-      ? 'instant'
-      : 'smooth',
-  });
+  Math.max(
+    0.15,
+    Math.min(want, (0.8 * (window.innerHeight - 64)) / stage.offsetHeight),
+  );
 
 export type Spring = {
   now: number[];
